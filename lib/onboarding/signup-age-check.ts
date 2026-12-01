@@ -21,7 +21,7 @@ export const PARENT_APPROVAL_MIN_AGE = 16;
 
 export const BIRTH_YEAR_PROMPT = "What year were you born?";
 export const BIRTH_YEAR_HELPER =
-  "We only use this to check if a parent or guardian needs to approve.";
+  "This is the learner's birth year. We use it only to flag whether parental approval is needed, then delete it.";
 
 /**
  * The stored flag is only under 16 versus 16 and over, so it cannot hide a

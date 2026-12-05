@@ -12,6 +12,7 @@
  * venture (stubbed here as a second localStorage key). Nothing here talks to Supabase.
  */
 import { parseLaunchpadAnswers } from "@/lib/launchpad/content/answers";
+import { markAccountProgressDirty } from "@/lib/dashboard/account-progress-dirty";
 import {
   EMPTY_VENTURE_TEST_PROGRESS,
   type TaskProgressEntry,
@@ -90,6 +91,7 @@ export function loadVentureTestProgress(ventureId: string): VentureTestProgress 
 export function saveVentureTestProgress(ventureId: string, progress: VentureTestProgress): void {
   try {
     window.localStorage.setItem(ventureTestStorageKey(ventureId), JSON.stringify(progress));
+    markAccountProgressDirty();
   } catch {
     // Private mode or storage full: progress lives in memory for this visit.
   }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   launchpadLearnerMayEnterProfile,
+  launchpadLearnerMayPlayOnDevice,
   launchpadLearnerRoleAllowed,
 } from "@/lib/launchpad/learner-access";
 
@@ -74,6 +75,34 @@ describe("launchpadLearnerMayEnterProfile", () => {
     ).toBe(false);
     expect(launchpadLearnerMayEnterProfile({})).toBe(false);
     expect(launchpadLearnerRoleAllowed(undefined)).toBe(false);
+  });
+
+  it("lets a pending child play on the device and still refuses a declined child", () => {
+    expect(
+      launchpadLearnerMayPlayOnDevice({
+        accountRole: "child",
+        accountStatus: "pending_consent",
+      }),
+    ).toBe(true);
+    expect(
+      launchpadLearnerMayPlayOnDevice({
+        accountRole: "child",
+        accountStatus: "PENDING_CONSENT",
+      }),
+    ).toBe(true);
+    expect(
+      launchpadLearnerMayPlayOnDevice({
+        accountRole: "child",
+        accountStatus: "active",
+      }),
+    ).toBe(true);
+    expect(
+      launchpadLearnerMayPlayOnDevice({
+        accountRole: "child",
+        accountStatus: "declined",
+      }),
+    ).toBe(false);
+    expect(launchpadLearnerMayPlayOnDevice({ accountRole: "child" })).toBe(false);
   });
 
   it("fails closed when a child has no account status", () => {

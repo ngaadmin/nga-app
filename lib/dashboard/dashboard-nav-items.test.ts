@@ -54,7 +54,7 @@ describe("dashboardNavItemsFor (phone bar and desktop sidebar)", () => {
     expect(ids(eligibleNonParent)).toContain("launchpad");
   });
 
-  it("hides Launchpad from a pending or declined child", () => {
+  it("shows Launchpad to a pending child and hides it from a declined child", () => {
     const pending = dashboardNavItemsFor({
       parentTabEligible: false,
       isParentProfile: false,
@@ -67,9 +67,10 @@ describe("dashboardNavItemsFor (phone bar and desktop sidebar)", () => {
       audience: "child",
       accountStatus: "declined",
     });
-    expect(ids(pending)).not.toContain("launchpad");
-    expect(ids(declined)).not.toContain("launchpad");
+    expect(ids(pending)).toContain("launchpad");
     expect(ids(pending)).toContain("academy");
+    expect(ids(declined)).not.toContain("launchpad");
+    expect(ids(declined)).toContain("academy");
   });
 
   it("shows guests the Launchpad tab as a normal link to the route", () => {

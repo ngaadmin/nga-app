@@ -46,6 +46,10 @@ import {
   readCurrentPageIntroFlags,
 } from "@/lib/dashboard/page-intro-seen";
 import { readUserSession } from "@/lib/onboarding/guest-session";
+import {
+  applyLaunchpadAccountProgress,
+  readLaunchpadAccountProgress,
+} from "@/lib/launchpad/progress-account";
 
 /** Durable per-account cache — survives logout so the same device can restore. */
 export const ACCOUNT_PROGRESS_CACHE_KEY = "nga_account_progress_by_user_v1";
@@ -126,6 +130,7 @@ export function collectAccountProgress(): AccountProgressPayload {
   const vaultSessionRaw = readVaultSessionRaw(VAULT_SESSION_STORAGE_KEY);
 
   const pageIntros = readCurrentPageIntroFlags();
+  const launchpadProgress = readLaunchpadAccountProgress();
 
   return {
     schemaVersion: ACCOUNT_PROGRESS_SCHEMA_VERSION,
@@ -142,6 +147,7 @@ export function collectAccountProgress(): AccountProgressPayload {
       : null,
     ...(readStoredDayStreak() > 0 ? { dayStreak: readStoredDayStreak() } : {}),
     ...(pageIntros ? { pageIntros } : {}),
+    ...(launchpadProgress ? { launchpadProgress } : {}),
   };
 }
 
@@ -178,6 +184,7 @@ export function applyAccountProgress(payload: AccountProgressPayload): void {
 
     writeStoredDayStreak(payload.dayStreak ?? 0);
     mergeRemotePageIntroFlags(payload.pageIntros);
+    applyLaunchpadAccountProgress(payload.launchpadProgress);
 
     const session = readUserSession();
     if (session?.accessMode === "registered") {

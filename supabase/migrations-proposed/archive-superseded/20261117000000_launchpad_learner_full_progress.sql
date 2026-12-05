@@ -1,3 +1,4 @@
+-- SUPERSEDED 5 Dec 2026: PR #108 stores Launchpad progress in the existing learner_progress.payload jsonb instead. Do not apply.
 -- NOT APPLIED. Do not run this against production or the shared preview database.
 -- Additive columns so one launchpad_learner_ventures row can restore every
 -- answer and the learner's progress on a new device. The Level 1 answer

@@ -14,6 +14,12 @@ import type { VaultSkillTierOverrides } from "@/lib/dashboard/vault-skill-progre
 import type { PersistedVaultProfile } from "@/lib/dashboard/vault/vault-profile-storage";
 import { sumJarBalances } from "@/lib/dashboard/destination-jars";
 import { pickExchangeRate } from "@/lib/dashboard/xp-cash";
+import {
+  hasLaunchpadAccountProgress,
+  mergeLaunchpadAccountProgress,
+  parseLaunchpadAccountProgress,
+  type LaunchpadAccountProgress,
+} from "@/lib/launchpad/progress-account";
 
 export const ACCOUNT_PROGRESS_SCHEMA_VERSION = 1;
 
@@ -31,6 +37,11 @@ export type AccountProgressPayload = {
    * payload so a new device does not show them again.
    */
   pageIntros?: AccountPageIntroFlags;
+  /**
+   * Launchpad venture play (tasks, workbook answers, open drafts).
+   * Parent-approval keys are not stored here.
+   */
+  launchpadProgress?: LaunchpadAccountProgress;
 };
 
 const SKILL_TIER_RANK: Record<SkillTrophyTier, number> = {
@@ -163,6 +174,9 @@ export function parseAccountProgressPayload(
 
   const dayStreak = parseDayStreak(value.dayStreak ?? value.day_streak);
   const pageIntros = parsePageIntros(value.pageIntros ?? value.page_intros);
+  const launchpadProgress = parseLaunchpadAccountProgress(
+    value.launchpadProgress ?? value.launchpad_progress,
+  );
 
   if (
     !academyProgress &&
@@ -171,7 +185,8 @@ export function parseAccountProgressPayload(
     !vaultProfile &&
     !vaultSession &&
     dayStreak == null &&
-    !pageIntros
+    !pageIntros &&
+    !launchpadProgress
   ) {
     return null;
   }
@@ -188,6 +203,7 @@ export function parseAccountProgressPayload(
     vaultSession,
     ...(dayStreak != null ? { dayStreak } : {}),
     ...(pageIntros ? { pageIntros } : {}),
+    ...(launchpadProgress ? { launchpadProgress } : {}),
   };
 }
 
@@ -264,7 +280,8 @@ export function isEmptyAccountProgress(
     vaultBalanceScore(payload.vaultProfile) > 0 ||
     vaultBalanceScore(payload.vaultSession) > 0;
   const hasStreak = (payload.dayStreak ?? 0) > 0;
-  return !hasAcademy && !hasWallet && !hasSkills && !hasVault && !hasStreak;
+  const hasLaunchpad = hasLaunchpadAccountProgress(payload.launchpadProgress);
+  return !hasAcademy && !hasWallet && !hasSkills && !hasVault && !hasStreak && !hasLaunchpad;
 }
 
 /** True when the payload records at least one dismissed page intro. */
@@ -480,6 +497,10 @@ export function mergeAccountProgress(
 
   const dayStreak = mergedDayStreak(left.dayStreak, right.dayStreak);
   const pageIntros = mergePageIntroFlags(left.pageIntros, right.pageIntros);
+  const launchpadProgress = mergeLaunchpadAccountProgress(
+    left.launchpadProgress,
+    right.launchpadProgress,
+  );
 
   return {
     schemaVersion: ACCOUNT_PROGRESS_SCHEMA_VERSION,
@@ -490,6 +511,7 @@ export function mergeAccountProgress(
     vaultSession: richerVault(left.vaultSession, right.vaultSession),
     ...(dayStreak != null ? { dayStreak } : {}),
     ...(pageIntros ? { pageIntros } : {}),
+    ...(launchpadProgress ? { launchpadProgress } : {}),
   };
 }
 
@@ -506,6 +528,10 @@ export function overlayAccountProgress(
 
   const dayStreak = mergedDayStreak(base.dayStreak, overlay.dayStreak);
   const pageIntros = mergePageIntroFlags(base.pageIntros, overlay.pageIntros);
+  const launchpadProgress = mergeLaunchpadAccountProgress(
+    base.launchpadProgress,
+    overlay.launchpadProgress,
+  );
 
   return {
     schemaVersion: ACCOUNT_PROGRESS_SCHEMA_VERSION,
@@ -519,6 +545,7 @@ export function overlayAccountProgress(
     vaultSession: overlay.vaultSession ?? base.vaultSession,
     ...(dayStreak != null ? { dayStreak } : {}),
     ...(pageIntros ? { pageIntros } : {}),
+    ...(launchpadProgress ? { launchpadProgress } : {}),
   };
 }
 

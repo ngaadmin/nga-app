@@ -20,7 +20,7 @@ import type { VentureTestProgress } from "@/lib/launchpad/venture-test/venture-t
 
 const payload = launchpadTestVentureSeed("dog-walking");
 const floors = payload.floors;
-const CHILD = { accountRole: "child" as const, accessMode: "registered" as const };
+const CHILD = { accountRole: "child" as const, accessMode: "registered" as const, accountStatus: "ACTIVE" };
 const USER = "child-user-1";
 
 const offer = { kind: "selection" as const, version: 1 as const, selected: ["walks", "grooming"] };
@@ -59,11 +59,15 @@ describe("launchpad learner save flag", () => {
     expect(launchpadLearnerSaveEnabled({ NEXT_PUBLIC_LAUNCHPAD_LEARNER_SAVE: "true" })).toBe(true);
   });
 
-  it("refuses parents, teachers, and guests", () => {
+  it("refuses parents, teachers, guests, pending, and declined", () => {
     expect(launchpadLearnerMaySave(CHILD)).toBe(true);
     expect(launchpadLearnerMaySave({ accountRole: "parent_master", accessMode: "registered" })).toBe(false);
     expect(launchpadLearnerMaySave({ accountRole: "teacher", accessMode: "registered" })).toBe(false);
     expect(launchpadLearnerMaySave({ accountRole: "child", accessMode: "guest" })).toBe(false);
+    expect(launchpadLearnerMaySave({ accountRole: "child", accessMode: "registered", accountStatus: "PENDING_CONSENT" })).toBe(false);
+    expect(launchpadLearnerMaySave({ accountRole: "child", accessMode: "registered", accountStatus: "pending_consent" })).toBe(false);
+    expect(launchpadLearnerMaySave({ accountRole: "child", accessMode: "registered", accountStatus: "DECLINED" })).toBe(false);
+    expect(launchpadLearnerMaySave({ accountRole: "child", accessMode: "registered" })).toBe(false);
     expect(launchpadLearnerMaySave(null)).toBe(false);
   });
 });
@@ -130,7 +134,11 @@ describe("launchpad learner save calls", () => {
 
   function arm(
     client: LaunchpadLearnerGateway,
-    session: { accountRole: "child" | "parent_master" | "teacher"; accessMode: "registered" | "guest" } = CHILD,
+    session: {
+      accountRole: "child" | "parent_master" | "teacher";
+      accessMode: "registered" | "guest";
+      accountStatus?: string;
+    } = CHILD,
   ) {
     setLaunchpadLearnerSaveDepsForTests({
       gateway: async () => client,
@@ -186,11 +194,65 @@ describe("launchpad learner save calls", () => {
     expect(row.rooftop_completed_at).toBeNull();
     expect(row.onboarding_seen_at).toBe("2026-11-17T12:00:00.000Z");
     expect(row).not.toHaveProperty("wrap_up_confirmed_at");
+    expect(row.answers).not.toHaveProperty("parent-approval-requested");
+    expect(row.answers).not.toHaveProperty("parent-approval-yes");
+    expect(row.answers).not.toHaveProperty("parent-approval-no");
+    expect(row.completed_task_ids).not.toContain("parent-approval-yes");
     expect(row).not.toHaveProperty("gold_earned_at");
     const answerCall = client.answers.mock.calls[0]?.[0] as { user_id: string; answer_key: string }[];
     expect(answerCall.map((item) => item.user_id)).toEqual([USER, USER]);
     expect(answerCall.map((item) => item.answer_key).sort()).toEqual(["business_offer", "my_why"]);
     expect(answerRowsForSave({ userId: USER, learnerVentureId: "row-1", progress: saved, floors, completedAt: "2026-11-17T12:00:00.000Z" }).some((item) => item.answer_key === "goal_make_money")).toBe(false);
+  });
+
+  it("does not promote parent-approval keys from the device payload", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv("LAUNCHPAD_LEARNER_SAVE", "1");
+    const client = gateway();
+    arm(client);
+    scheduleLaunchpadLearnerSave({
+      route: "dashboard",
+      ventureId: "dog-walking",
+      versionId: null,
+      contentHash: null,
+      floors,
+      progress: progress(["l1-s1-b1-t1", "parent-approval-yes"], {
+        "l1-offer": offer,
+        "parent-approval-yes": offer,
+        "parent-approval-requested": offer,
+        "parent-approval-no": offer,
+      }),
+      onboardingSeen: false,
+    });
+    await vi.advanceTimersByTimeAsync(SAVE_WAIT);
+    const row = client.venture.mock.calls[0]![0];
+    expect(row.answers?.["l1-offer"]).toEqual(offer);
+    expect(row.answers).not.toHaveProperty("parent-approval-yes");
+    expect(row.answers).not.toHaveProperty("parent-approval-requested");
+    expect(row.answers).not.toHaveProperty("parent-approval-no");
+    expect(row.completed_task_ids).toEqual(["l1-s1-b1-t1"]);
+    expect(row).not.toHaveProperty("wrap_up_confirmed_at");
+    expect(JSON.stringify(row)).not.toContain("parent-approval-");
+  });
+
+  it("does not write while consent is pending, and keeps the device copy", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv("LAUNCHPAD_LEARNER_SAVE", "1");
+    saveVentureTestProgress("dog-walking", progress(["keep-local"]));
+    const client = gateway();
+    arm(client, { accountRole: "child", accessMode: "registered", accountStatus: "PENDING_CONSENT" });
+    scheduleLaunchpadLearnerSave({
+      route: "dashboard",
+      ventureId: "dog-walking",
+      versionId: null,
+      contentHash: null,
+      floors,
+      progress: progress(["keep-local"]),
+      onboardingSeen: false,
+    });
+    expect(await flushLaunchpadLearnerSave()).toBe("skipped");
+    expect(client.venture).not.toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem("lp-venture-test:v1:dog-walking") ?? "{}").completedTaskIds).toEqual(["keep-local"]);
   });
 
   it("keeps the browser copy when the write fails", async () => {

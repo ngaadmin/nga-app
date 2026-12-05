@@ -4,7 +4,7 @@ import {
   type DashboardNavLinkItem,
 } from "@/lib/dashboard/navigation";
 import type { UserSession } from "@/lib/onboarding/guest-session";
-import { launchpadLearnerMayEnterProfile } from "@/lib/launchpad/learner-access";
+import { launchpadLearnerMayPlayOnDevice } from "@/lib/launchpad/learner-access";
 import {
   parentBottomBarItems,
   withParentTabNavItem,
@@ -23,11 +23,12 @@ export function dashboardNavAudience(session: UserSession | null): DashboardNavA
 
 /**
  * The one list both the phone bottom bar and the desktop sidebar render, so
- * they can't drift apart. An active child sees Launchpad. A guest sees it too
- * and can look around and play Level 1 (the page asks them to create an
- * account to go further). A pending or declined child, or a teacher, does not
- * see the tab. A parent sees Academy, Launchpad, Vault, Community,
- * Subscription. Settings and the Parent Hub open from the avatar menu.
+ * they can't drift apart. An active child sees Launchpad. A child waiting on
+ * parent consent sees it too and plays on this device. A guest sees it and
+ * can look around and play Level 1 (the page asks them to create an account
+ * to go further). A declined child, or a teacher, does not see the tab. A
+ * parent sees Academy, Launchpad, Vault, Community, Subscription. Settings
+ * and the Parent Hub open from the avatar menu.
  */
 export function dashboardNavItemsFor(options: {
   advancedMoneyUnlocked?: boolean;
@@ -51,12 +52,12 @@ export function dashboardNavItemsFor(options: {
   const items = parentBottomBarItems(base, options.isParentProfile);
   const audience = options.audience ?? (options.isParentProfile ? "parent" : "child");
   // A parent keeps Launchpad on their bar (the five tabs approved on 2 Nov).
-  // A child sees it only once their account is active. Teachers, and children
-  // who are pending or declined, do not.
+  // A child sees it while active, and while waiting on parent consent so
+  // device play can start. Teachers and declined children do not.
   const showLaunchpad =
     audience === "parent" ||
     (audience === "child" &&
-      launchpadLearnerMayEnterProfile({
+      launchpadLearnerMayPlayOnDevice({
         accountRole: "child",
         accountStatus: options.accountStatus,
       }));

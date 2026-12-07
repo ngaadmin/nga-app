@@ -21,13 +21,34 @@ import {
 } from "@/lib/academy/lessons/payload/master/media-url";
 import { academyMediaBase, mediaBaseName } from "@/lib/academy/media/academy-media";
 import { lessonImageSrcs } from "@/lib/academy/lessons/lesson-image-srcs";
-import { resolvePayloadLesson } from "@/lib/academy/lessons/payload/map-payload-lesson";
+import {
+  mapPayloadScreen,
+  resolvePayloadLesson,
+} from "@/lib/academy/lessons/payload/map-payload-lesson";
+import { lessonMetaFromNotes } from "@/lib/academy/lessons/payload/master/note-lesson-meta";
 import { payloadGameDropsNamedPicture } from "@/lib/academy/lessons/resolve-lesson-screen-illustration";
 
 export const MASTER_WORKBOOK_PATH = path.join(
   process.cwd(),
   "lib/academy/lessons/payload/source/master/module-1-screens.xlsx",
 );
+
+/** Workbook with Module 1 and Module 2 tabs for every cohort. */
+export const ALL_COHORTS_WORKBOOK_PATH = path.join(
+  process.cwd(),
+  "lib/academy/lessons/payload/source/master/academy-screens-all-cohorts.xlsx",
+);
+
+/**
+ * Module 1 keeps its current workbook. A later module is read from the
+ * all-cohorts workbook unless the tool is given `--workbook`.
+ */
+export function masterWorkbookPath(moduleNumber: number): string {
+  return moduleNumber === 1 ? MASTER_WORKBOOK_PATH : ALL_COHORTS_WORKBOOK_PATH;
+}
+
+/** Used when a file build has no Supabase URL. Publish with a real URL replaces it. */
+export const MASTER_PAYLOAD_PLACEHOLDER_MEDIA_BASE = "https://example.invalid/academy-media";
 
 export { MASTER_PAYLOAD_SCHEMA_VERSION } from "@/lib/academy/lessons/payload/master/schema-version";
 
@@ -85,6 +106,11 @@ export type MasterModule = {
   media: { images: string[]; audio: string[] };
   byCohort: Record<MasteryCohort, LessonPayload[]>;
   missing: MissingMasterAsset[];
+  /**
+   * Cells the shared templates could not use. They do not reject the module.
+   * `issues` does. Module 1's current workbook has none.
+   */
+  unmapped: MasterRowIssue[];
   /** Any entry rejects the whole module. The last good publish stays current. */
   issues: MasterRowIssue[];
   contentHash: string;
@@ -213,12 +239,16 @@ export function masterModuleFromSheets(
   };
   const issues: MasterRowIssue[] = [];
   const missing: MissingMasterAsset[] = [];
+  const unmapped: MasterRowIssue[] = [];
+  const screenRows = new Map<string, number>();
+  const noteFallback = new Set<string>();
   const empty = (): MasterModule => ({
     moduleNumber,
     mediaBase,
     media: { images: [], audio: [] },
     byCohort: EMPTY_COHORTS,
     missing,
+    unmapped,
     issues,
     contentHash: "",
   });
@@ -257,11 +287,22 @@ export function masterModuleFromSheets(
   for (const cohort of COHORTS) {
     const sheet = moduleCohortSheet(sheets, moduleNumber, cohort);
     if (!sheet) continue;
-    byCohort[cohort] = readCohortSheet(sheet, cohort, detailLessons, issues, missing, context);
+    byCohort[cohort] = readCohortSheet(
+      sheet,
+      cohort,
+      detailLessons,
+      issues,
+      unmapped,
+      missing,
+      screenRows,
+      noteFallback,
+      context,
+    );
   }
 
   if (issues.length > 0) return empty();
   addPlayerPictures(byCohort, missing, context);
+  recordPlayGaps(byCohort, screenRows, unmapped, noteFallback, moduleNumber);
   // The media list is part of the hash, so a reader change that names more
   // pictures stores a fresh version even when no cell changed.
   const contentHash = createHash("sha256")
@@ -276,6 +317,7 @@ export function masterModuleFromSheets(
     },
     byCohort,
     missing,
+    unmapped,
     issues,
     contentHash,
   };
@@ -402,17 +444,6 @@ function readLessonDetails(
     });
   }
 
-  for (const cohort of COHORTS) {
-    for (let lessonNumber = 1; lessonNumber <= 9; lessonNumber += 1) {
-      if (!found.has(`${cohort}:${lessonNumber}`)) {
-        issues.push({
-          sheet: sheet.name,
-          row: 1,
-          reason: `Missing ${cohort} lesson ${lessonNumber}.`,
-        });
-      }
-    }
-  }
   return found;
 }
 
@@ -421,7 +452,10 @@ function readCohortSheet(
   cohort: MasteryCohort,
   details: Map<string, DetailLesson>,
   issues: MasterRowIssue[],
+  unmapped: MasterRowIssue[],
   missing: MissingMasterAsset[],
+  screenRows: Map<string, number>,
+  noteFallback: Set<string>,
   context: ReadContext,
 ): LessonPayload[] {
   const header = sheet.rows[0]?.values ?? [];
@@ -435,6 +469,7 @@ function readCohortSheet(
   const errorCol = header.findIndex((item) => item.trim().toLowerCase().startsWith("error"));
   const briefCol = headerIndex(header, "Image Name");
   const audioCol = headerIndex(header, "Audio File Name");
+  const notesCol = headerIndex(header, "Notes");
   if (textCol < 0) issues.push({ sheet: sheet.name, row: 1, reason: "Missing a Text column." });
   if (imageCol < 0) issues.push({ sheet: sheet.name, row: 1, reason: "Missing an Image column." });
   if (settingsCol < 0) issues.push({ sheet: sheet.name, row: 1, reason: "Missing a Settings column." });
@@ -442,6 +477,8 @@ function readCohortSheet(
   if (issues.some((issue) => issue.sheet === sheet.name)) return [];
 
   const lessons = new Map<number, PayloadScreenRow[]>();
+  const notesByLesson = new Map<number, string[]>();
+  const firstRowByLesson = new Map<number, number>();
   let currentLesson = 0;
 
   for (const entry of sheet.rows.slice(1)) {
@@ -458,6 +495,16 @@ function readCohortSheet(
     const text = cell(entry.values, textCol);
     const imageRaw = cell(entry.values, imageCol);
     const image = pictureCell(imageRaw);
+    if (!image) {
+      unmapped.push({
+        sheet: sheet.name,
+        row: entry.row,
+        reason:
+          imageRaw.toLowerCase() === "not allowed"
+            ? 'Image cell is "not allowed", so no picture is stored.'
+            : "Image cell is blank, so no picture is stored.",
+      });
+    }
     const audioName = cell(entry.values, audioCol);
     const brief = briefCol >= 0 ? cell(entry.values, briefCol) : "";
 
@@ -515,6 +562,7 @@ function readCohortSheet(
       const screens = lessons.get(lessonNumber) ?? [];
       screens.push(row);
       lessons.set(lessonNumber, screens);
+      screenRows.set(`${cohort}:${lessonNumber}:${row.screenLabel}`, entry.row);
       continue;
     }
 
@@ -538,6 +586,15 @@ function readCohortSheet(
       continue;
     }
     currentLesson = lessonNumber;
+    if (!firstRowByLesson.has(lessonNumber)) firstRowByLesson.set(lessonNumber, entry.row);
+    if (notesCol >= 0) {
+      const note = cell(entry.values, notesCol);
+      if (note) {
+        const notes = notesByLesson.get(lessonNumber) ?? [];
+        notes.push(note);
+        notesByLesson.set(lessonNumber, notes);
+      }
+    }
     const screenNumber = Number.parseInt(screenLabel, 10);
     const screens = lessons.get(lessonNumber) ?? [];
     screens.push({
@@ -550,6 +607,7 @@ function readCohortSheet(
       error: mirror(errorCol >= 0 ? cell(entry.values, errorCol) : ""),
     });
     lessons.set(lessonNumber, screens);
+    screenRows.set(`${cohort}:${lessonNumber}:${screenLabel}`, entry.row);
   }
 
   if (issues.some((issue) => issue.sheet === sheet.name)) return [];
@@ -566,9 +624,18 @@ function readCohortSheet(
   }
   const payloads: LessonPayload[] = [];
   for (let lessonNumber = 1; lessonNumber <= 9; lessonNumber += 1) {
-    const meta = details.get(`${cohort}:${lessonNumber}`);
     const screens = creditOpeningBeat(lessons.get(lessonNumber) ?? []);
-    if (!meta || screens.length === 0) {
+    const meta = lessonMetaFor(
+      cohort,
+      lessonNumber,
+      details,
+      notesByLesson.get(lessonNumber) ?? [],
+      firstRowByLesson.get(lessonNumber) ?? 1,
+      sheet.name,
+      unmapped,
+      noteFallback,
+    );
+    if (screens.length === 0) {
       issues.push({
         sheet: sheet.name,
         row: 1,
@@ -597,6 +664,130 @@ function readCohortSheet(
   }
   if (issues.some((issue) => issue.sheet === sheet.name)) return [];
   return payloads;
+}
+
+function lessonMetaFor(
+  cohort: MasteryCohort,
+  lessonNumber: number,
+  details: Map<string, DetailLesson>,
+  notes: readonly string[],
+  noteRow: number,
+  sheetName: string,
+  unmapped: MasterRowIssue[],
+  noteFallback: Set<string>,
+): DetailLesson {
+  const fromDetails = details.get(`${cohort}:${lessonNumber}`);
+  if (fromDetails) return fromDetails;
+  noteFallback.add(`${cohort}:${lessonNumber}`);
+
+  const parsed = lessonMetaFromNotes(notes.join("\n"));
+  if (!parsed.title) {
+    unmapped.push({
+      sheet: sheetName,
+      row: noteRow,
+      reason: `Lesson ${lessonNumber} has no lesson title in Lesson Details or Notes.`,
+    });
+  }
+  if (!parsed.lead) {
+    unmapped.push({
+      sheet: sheetName,
+      row: noteRow,
+      reason: `Lesson ${lessonNumber} has no Main Character in Lesson Details or Notes.`,
+    });
+  }
+  if (!parsed.skillName) {
+    const reason =
+      parsed.skillHint === "numbered"
+        ? `Lesson ${lessonNumber} Notes say Skill ${parsed.skillNumber} but do not give a skill name or skill id.`
+        : parsed.skillHint === "all"
+          ? `Lesson ${lessonNumber} Notes say all three skills but do not give a skill name or skill id.`
+          : `Lesson ${lessonNumber} has no skill name or skill id in Lesson Details or Notes.`;
+    unmapped.push({ sheet: sheetName, row: noteRow, reason });
+  }
+  unmapped.push({
+    sheet: "Lesson Details",
+    row: 1,
+    reason:
+      `No ${cohort} lesson ${lessonNumber} row. Skill ID is blank. ` +
+      "Level is not in the workbook, so the reader fallback is 1. Support Character is blank.",
+  });
+  return {
+    row: noteRow,
+    title: parsed.title,
+    level: 1,
+    lead: parsed.lead,
+    support: "",
+    skillName: parsed.skillName,
+    skillId: "",
+  };
+}
+
+function screenLabelFromResolveError(message: string): string | undefined {
+  const screen = /^Screen (\S+)/.exec(message);
+  if (screen?.[1]) return screen[1];
+  return /screen (\S+) \(/.exec(message)?.[1];
+}
+
+/**
+ * Play-time gaps the shared templates leave behind. A thrown screen stays in
+ * the payload as authored text. It is listed here with its sheet row.
+ */
+function recordPlayGaps(
+  byCohort: Record<MasteryCohort, LessonPayload[]>,
+  screenRows: ReadonlyMap<string, number>,
+  unmapped: MasterRowIssue[],
+  noteFallback: ReadonlySet<string>,
+  moduleNumber: number,
+): void {
+  for (const cohort of COHORTS) {
+    for (const lesson of byCohort[cohort]) {
+      const sheet = moduleTabName(moduleNumber, cohort);
+      const fromNotes = noteFallback.has(`${cohort}:${lesson.lessonNumber}`);
+      for (const row of lesson.screens) {
+        if (!fromNotes || row.gameType !== "completion") continue;
+        const excelRow = screenRows.get(`${cohort}:${lesson.lessonNumber}:${row.screenLabel}`) ?? 0;
+        try {
+          const screen = mapPayloadScreen(row, cohort, {
+            skillId: lesson.skillId,
+            skillName: lesson.skillName,
+            lessonNumber: lesson.lessonNumber,
+            leadCharacter: lesson.characters[cohort],
+          });
+          if (screen.type !== "completion" || screen.suppressMedal || screen.medalId) continue;
+          const image = row.image[cohort].trim();
+          const imageNote = image
+            ? `Image "${image}" is not a medal file.`
+            : "Image cell is blank.";
+          unmapped.push({
+            sheet,
+            row: excelRow,
+            reason:
+              `Completion MEDAL cannot choose a medal file. ${imageNote} ` +
+              "Skill ID is blank, so the template has no skill number.",
+          });
+        } catch (error) {
+          unmapped.push({
+            sheet,
+            row: excelRow,
+            reason: error instanceof Error ? error.message : "Completion screen could not be mapped.",
+          });
+        }
+      }
+      try {
+        resolvePayloadLesson(lesson, cohort, lesson.lessonNumber);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Lesson could not be mapped.";
+        const label = screenLabelFromResolveError(message);
+        unmapped.push({
+          sheet,
+          row: label
+            ? (screenRows.get(`${cohort}:${lesson.lessonNumber}:${label}`) ?? 0)
+            : 0,
+          reason: message,
+        });
+      }
+    }
+  }
 }
 
 function creditOpeningBeat(screens: PayloadScreenRow[]): PayloadScreenRow[] {

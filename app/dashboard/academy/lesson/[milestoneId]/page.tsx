@@ -96,8 +96,10 @@ export default async function AcademyLessonPage({
 
   // Local and other non-production deploys. Production does not reach this
   // for a module in ACADEMY_DB_LESSON_MODULES.
+  // Module 1 has bundled sheets. Module 2 does not, so a missing sheet 404s
+  // here instead of throwing. The database path above is unchanged.
   const payload = bundled
-    ? loadBundledLessonPayload(bundled.moduleNumber, bundled.lessonNumber)
+    ? loadBundledLessonIfPresent(bundled.moduleNumber, bundled.lessonNumber)
     : directOpen
       ? loadUnshippedLessonPayload(parsedId)
       : undefined;
@@ -111,7 +113,7 @@ export default async function AcademyLessonPage({
       ? loadExplorerM1Payload(bundled.lessonNumber)
       : undefined;
 
-  if (!hasShippedLesson(parsedId) && !payload) {
+  if (!payload) {
     notFound();
   }
 
@@ -124,6 +126,21 @@ export default async function AcademyLessonPage({
       />
     </div>
   );
+}
+
+/** Bundled Sheets1.csv. A module that is not in that sheet 404s. */
+function loadBundledLessonIfPresent(moduleNumber: number, lessonNumber: number) {
+  try {
+    return loadBundledLessonPayload(moduleNumber, lessonNumber);
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      /No (lesson details|screens) for module/.test(error.message)
+    ) {
+      return undefined;
+    }
+    throw error;
+  }
 }
 
 /** Sheet lesson for a milestone that has no hard-coded file. Missing rows 404. */

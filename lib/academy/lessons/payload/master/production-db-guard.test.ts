@@ -193,9 +193,20 @@ describe("academyLessonMustUseDatabase", () => {
     ).toBe(false);
   });
 
+  it("reads Module 2 from the database under the same rules as Module 1", () => {
+    expect(
+      academyLessonMustUseDatabase(2, { VERCEL_ENV: "production", ACADEMY_MASTER_PAYLOAD: "0" }),
+    ).toBe(true);
+    expect(academyLessonMustUseDatabase(2, { VERCEL_ENV: "preview" })).toBe(true);
+    expect(
+      academyLessonMustUseDatabase(2, { VERCEL_ENV: "preview", ACADEMY_MASTER_PAYLOAD: "0" }),
+    ).toBe(false);
+    expect(academyLessonMustUseDatabase(2, {})).toBe(false);
+  });
+
   it("does not pull a module that is not database-led onto the database path", () => {
     expect(
-      academyLessonMustUseDatabase(2, { VERCEL_ENV: "production", ACADEMY_MASTER_PAYLOAD: "1" }),
+      academyLessonMustUseDatabase(3, { VERCEL_ENV: "production", ACADEMY_MASTER_PAYLOAD: "1" }),
     ).toBe(false);
   });
 });

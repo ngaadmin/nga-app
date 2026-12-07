@@ -1,4 +1,8 @@
 import type { MasteryCohort } from "@/lib/dashboard/mastery-cohort";
+import {
+  lessonNumberForMilestoneId,
+  levelGroupForMilestoneId,
+} from "@/lib/dashboard/academy-state";
 import { isDevClient } from "@/lib/dev/client-persist";
 
 /** Dev / QA route for Academy template restyle. Not on the Academy map. */
@@ -13,11 +17,15 @@ export const ACADEMY_DESIGN_SHELL_PATH =
 export const DEFINITION_MILESTONE_IDS = [] as const;
 
 /**
- * Module 1 lessons 1–9. Milestone id matches the lesson number.
- * Production reads these from the database. The bundled sheets
+ * Milestones the Academy map can open from a published lesson payload.
+ * 1–9 are Module 1 lessons 1–9. 10–18 are Module 2 lessons 1–9.
+ * Production reads these from the database. Module 1's bundled sheets
  * (lessons.json, Screens1.csv) are the local authoring source only.
+ * Module 2 has no bundled sheet.
  */
-export const BUNDLED_PAYLOAD_MILESTONE_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+export const BUNDLED_PAYLOAD_MILESTONE_IDS = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+] as const;
 
 const definitionIds = new Set<number>(DEFINITION_MILESTONE_IDS);
 const bundledIds = new Set<number>(BUNDLED_PAYLOAD_MILESTONE_IDS);
@@ -29,10 +37,11 @@ export function hasShippedLesson(milestoneId: number): boolean {
 export function bundledPayloadMilestone(
   milestoneId: number,
 ): { moduleNumber: number; lessonNumber: number } | undefined {
-  if (bundledIds.has(milestoneId)) {
-    return { moduleNumber: 1, lessonNumber: milestoneId };
-  }
-  return undefined;
+  if (!bundledIds.has(milestoneId)) return undefined;
+  return {
+    moduleNumber: levelGroupForMilestoneId(milestoneId),
+    lessonNumber: lessonNumberForMilestoneId(milestoneId),
+  };
 }
 
 /** Milestone ids the Academy map can open. Used to prebuild those lesson routes. */
@@ -72,7 +81,8 @@ export function readVercelDeployEnv(env?: VercelDeployEnv): string | undefined {
 }
 
 /**
- * Test builds can open lessons 1–9 out of order for every cohort.
+ * Test builds can open a shipped lesson out of order for every cohort.
+ * Shipped milestones are 1–18 (Module 1 and Module 2).
  * Exact condition: the deploy env is `preview` or `development`.
  * `production`, any other string, and an unset env keep today's sequential gate.
  */
@@ -86,8 +96,8 @@ export function isExplorerPreviewLessonUnlock(env?: VercelDeployEnv): boolean {
  * Do not use per-cohort `shippedCohorts` here — that was blocking the continue
  * node after lesson 2 for Maverick while the map still marked lesson 3 current.
  * Locked stays locked in production. A preview or development deploy may open a
- * locked lesson in 1–9 for any cohort without writing progress. Content still falls
- * back Pathfinder → Maverick on resolve.
+ * locked shipped lesson (milestones 1–18) for any cohort without writing progress.
+ * Content still falls back Pathfinder → Maverick on resolve.
  */
 export function canLaunchAcademyLesson(
   milestoneId: number,

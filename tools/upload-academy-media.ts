@@ -14,7 +14,7 @@
  * --apply needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the
  * environment. --verify needs only NEXT_PUBLIC_SUPABASE_URL (public reads).
  */
-import { MASTER_WORKBOOK_PATH, readMasterWorkbookFile } from "@/lib/academy/lessons/payload/master/read-master";
+import { masterWorkbookPath, readMasterWorkbookFile } from "@/lib/academy/lessons/payload/master/read-master";
 import { ACADEMY_MEDIA_CACHE_CONTROL } from "@/lib/academy/media/held-media";
 import {
   DEFAULT_MEDIA_SOURCE_DIRS,
@@ -41,7 +41,7 @@ async function main(): Promise<number> {
   const verify = process.argv.includes("--verify");
   const releaseHeld = process.argv.includes("--release-held");
   const moduleNumber = Number(argValue("--module") ?? "1");
-  const workbook = argValue("--workbook") ?? MASTER_WORKBOOK_PATH;
+  const workbook = argValue("--workbook") ?? masterWorkbookPath(moduleNumber);
   const sourceDirs = [...argValues("--source"), ...DEFAULT_MEDIA_SOURCE_DIRS];
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
 

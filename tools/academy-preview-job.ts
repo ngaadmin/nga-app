@@ -10,7 +10,7 @@
  * ACADEMY_JOB_FAILED and the build goes on. Keys are never printed.
  */
 import { publishMasterDraft } from "@/lib/academy/lessons/payload/master/publish-master";
-import { MASTER_WORKBOOK_PATH, readMasterWorkbookFile } from "@/lib/academy/lessons/payload/master/read-master";
+import { masterWorkbookPath, readMasterWorkbookFile } from "@/lib/academy/lessons/payload/master/read-master";
 import { ACADEMY_DB_LESSON_MODULES } from "@/lib/academy/lessons/payload/master/schema-version";
 import { currentPayload, restVersionStore } from "@/lib/academy/lessons/payload/master/version-store";
 import { isHeldLarsMedia } from "@/lib/academy/media/held-media";
@@ -90,7 +90,8 @@ async function run(): Promise<void> {
   }
   const credentials = { supabaseUrl, serviceKey };
   for (const moduleNumber of ACADEMY_DB_LESSON_MODULES) {
-    const master = readMasterWorkbookFile(MASTER_WORKBOOK_PATH, { moduleNumber });
+    const workbook = masterWorkbookPath(moduleNumber);
+    const master = readMasterWorkbookFile(workbook, { moduleNumber });
     if (master.issues.length > 0) {
       log("ACADEMY_JOB_FAILED", { moduleNumber, issues: master.issues.slice(0, 20) });
       continue;
@@ -185,7 +186,7 @@ async function run(): Promise<void> {
       });
     }
     const heads = await headPublicObjects(supabaseUrl, objects);
-    const checked = readMasterWorkbookFile(MASTER_WORKBOOK_PATH, {
+    const checked = readMasterWorkbookFile(workbook, {
       moduleNumber,
       knownMedia: knownMediaFrom(heads),
     });

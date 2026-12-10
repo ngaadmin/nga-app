@@ -1,3 +1,5 @@
+import "server-only";
+
 import { createHmac, timingSafeEqual } from "crypto";
 import { getPasswordResetTokenSecretSource } from "@/lib/auth/password-reset-token";
 

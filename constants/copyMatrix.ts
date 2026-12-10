@@ -724,6 +724,21 @@ export const copyMatrix = {
       saveError: "Could not save that. Try again.",
     },
   },
+  /** Beta feedback button. Short functional labels only. */
+  feedback: {
+    button: "Feedback",
+    title: "Feedback",
+    pageLabel: "Page",
+    messageLabel: "Your feedback (optional)",
+    emailLabel: "Email (optional)",
+    send: "Send",
+    sending: "Sending...",
+    cancel: "Cancel",
+    close: "Close",
+    sent: "Thanks. Your feedback was sent.",
+    invalidEmail: "Enter a valid email address.",
+    sendError: "Could not send. Try again.",
+  },
 } as const;
 
 export type DashboardCopyPillar = keyof Pick<

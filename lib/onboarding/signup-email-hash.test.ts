@@ -93,3 +93,87 @@ describe("takeParentSignupEmailPrefill", () => {
     expect(window.location.hash).toBe("#email=p%40example.com");
   });
 });
+
+describe("unsafe characters in the email hash", () => {
+  it("rejects angle brackets, including the script-looking value", () => {
+    expect(
+      parseEmailFromHash("#email=%3Cscript%3Ealert(1)%3C%2Fscript%3E%40x.com"),
+    ).toBeNull();
+    expect(parseEmailFromHash("#email=<script>alert(1)</script>@x.com")).toBeNull();
+    expect(parseEmailFromHash("#email=a%3Cb%40example.com")).toBeNull();
+  });
+
+  it("rejects quotes, backslash, spaces and control characters", () => {
+    for (const bad of [
+      "#email=a%22b%40example.com",
+      "#email=a'b%40example.com",
+      "#email=a%60b%40example.com",
+      "#email=a%5Cb%40example.com",
+      "#email=a%20b%40example.com",
+      "#email=a%09b%40example.com",
+      "#email=a%00b%40example.com",
+      "#email=a%0Ab%40example.com",
+      "#email=a(b)%40example.com",
+      "#email=a,b%40example.com",
+      "#email=a;b%40example.com",
+      "#email=a:b%40example.com",
+      "#email=a/b%40example.com",
+    ]) {
+      expect(parseEmailFromHash(bad)).toBeNull();
+    }
+  });
+
+  it("rejects odd domains", () => {
+    expect(parseEmailFromHash("#email=a%40-example.com")).toBeNull();
+    expect(parseEmailFromHash("#email=a%40example.c")).toBeNull();
+    expect(parseEmailFromHash("#email=a%40example..com")).toBeNull();
+  });
+
+  it("still accepts ordinary, plus and dot addresses", () => {
+    expect(parseEmailFromHash("#email=parent%40example.com")).toBe("parent@example.com");
+    expect(parseEmailFromHash("#email=parent+beta%40example.com")).toBe("parent+beta@example.com");
+    expect(parseEmailFromHash("#email=first.last_1%40mail.example.co.uk")).toBe(
+      "first.last_1@mail.example.co.uk",
+    );
+  });
+});
+
+describe("bare #email and empty #email= on parent sign-up", () => {
+  const original = window.location.href;
+  afterEach(() => window.history.replaceState(null, "", original));
+
+  it("clears a bare #email", () => {
+    window.history.replaceState(null, "", "/onboarding/sign-up?as=parent#email");
+    expect(takeParentSignupEmailPrefill()).toBeNull();
+    expect(window.location.hash).toBe("");
+    expect(window.location.search).toBe("?as=parent");
+  });
+
+  it("clears #email= with an empty value", () => {
+    window.history.replaceState(null, "", "/onboarding/sign-up?as=parent#email=");
+    expect(takeParentSignupEmailPrefill()).toBeNull();
+    expect(window.location.hash).toBe("");
+    expect(window.location.search).toBe("?as=parent");
+  });
+
+  it("clears #email&utm=x but keeps the path and query", () => {
+    window.history.replaceState(null, "", "/onboarding/sign-up?as=parent#email&utm=x");
+    expect(takeParentSignupEmailPrefill()).toBeNull();
+    expect(window.location.hash).toBe("");
+  });
+
+  it("leaves a bare #email on the learner path alone", () => {
+    window.history.replaceState(null, "", "/onboarding/sign-up?as=learner#email");
+    expect(takeParentSignupEmailPrefill()).toBeNull();
+    expect(window.location.hash).toBe("#email");
+  });
+
+  it("leaves an unrelated hash such as #emailx or #foo alone", () => {
+    window.history.replaceState(null, "", "/onboarding/sign-up?as=parent#emailx");
+    takeParentSignupEmailPrefill();
+    expect(window.location.hash).toBe("#emailx");
+    window.history.replaceState(null, "", "/onboarding/sign-up?as=parent#foo=1");
+    takeParentSignupEmailPrefill();
+    expect(window.location.hash).toBe("#foo=1");
+  });
+});

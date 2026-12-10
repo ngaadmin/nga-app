@@ -1,4 +1,12 @@
-import { EMAIL_PATTERN } from "@/lib/validation/email";
+/**
+ * Stricter than the shared EMAIL_PATTERN, used only for the go-live link
+ * pre-fill. Allows letters, digits and . _ % + - in the local part, and
+ * letters, digits and . - in the domain (which must end in a 2+ letter TLD or
+ * punycode). Rejects < > quotes, backslash, spaces, control characters and
+ * other punctuation. Plus addressing (name+tag@) is allowed.
+ */
+const PREFILL_EMAIL_PATTERN =
+  /^[a-z0-9._%+-]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:[a-z]{2,}|xn--[a-z0-9-]+)$/;
 
 /** Longest email address accepted (RFC 5321). */
 export const SIGNUP_EMAIL_HASH_MAX_LENGTH = 254;
@@ -50,7 +58,7 @@ export function parseEmailFromHash(hash: string): string | null {
 
   const email = decoded.trim().toLowerCase();
   if (!email || email.length > SIGNUP_EMAIL_HASH_MAX_LENGTH) return null;
-  if (/\s/.test(email) || !EMAIL_PATTERN.test(email)) return null;
+  if (!PREFILL_EMAIL_PATTERN.test(email)) return null;
   return email;
 }
 
@@ -89,7 +97,8 @@ export function takeParentSignupEmailPrefill(): string | null {
 
   if (location.hash) {
     const email = readParentSignupEmailHash(location);
-    const carriesEmailKey = /(^|[#&])email=/.test(location.hash);
+    // `#email=...`, `#email=` (empty) and a bare `#email` all count.
+    const carriesEmailKey = /(^|[#&])email(=|&|$)/.test(location.hash);
     if (carriesEmailKey && isParentSignup(location.pathname, location.search)) {
       remembered = { key, email };
       window.history.replaceState(

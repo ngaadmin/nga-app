@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   applyCashUpdate,
   type CashUpdate,
@@ -36,4 +44,19 @@ export function LessonCashProvider({ children }: { children: ReactNode }) {
 
 export function useLessonCash(): LessonCashContextValue {
   return useContext(LessonCashContext);
+}
+
+/**
+ * `ENTRY: SET cash …` on a screen. Applies once each time play lands on that
+ * screen index, before the learner picks anything. A re-render on the same
+ * screen does not apply it again.
+ */
+export function useEntryCash(update: CashUpdate | undefined, screenIndex: number): void {
+  const { commitCash } = useLessonCash();
+  const enteredRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (enteredRef.current === screenIndex) return;
+    enteredRef.current = screenIndex;
+    if (update) commitCash(update);
+  }, [commitCash, screenIndex, update]);
 }

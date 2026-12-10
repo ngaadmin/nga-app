@@ -6,19 +6,8 @@ Source: Cath's Mac `Academy Content/module-1-screens.xlsx`, modified 9 Dec 2026 
 (md5 2f6011db5fe87084feb4fb14ba916c1b). The committed `module-1-screens.xlsx` is that file with only
 the build changes listed below.
 
-## Flagged: "Recommended" values Cath has not approved yet
-
-These are built exactly as the workbook's Recommended values. They need Cath's yes before merge.
-
-- **M1 Explorer row 2** (module-opening Scenario Beat, picture `explorer-m1-l1-intro-lars-family-r3.webp`):
-  the last line reads "Are you ready? Let's go!" The app plays this as the FOLLOW prompt after the beat.
-  Workbook note: "Recommended: the last line now reads "Are you ready? Let's go!", because that is the exact
-  line the app plays as the follow-on prompt, so it works with no app change. The rest of the v3 beat is unchanged."
-- **M1 Explorer row 11** (Lesson 1 Screen 7, savings-goal): `TARGET: 18`, `LABEL: Savings`,
-  `ITEMS: Comic book ($6) Hot chips ($3) Gummy bears ($4) Sunglasses ($5)`.
-  Workbook note: "Recommended: TARGET 18 and LABEL Savings, because the four skipped buys add up to $18.
-  Recommended: the meter counts money Lars chose not to spend this week, not cash in hand, so it does not
-  clash with the $5 he still has in the next beat."
+Explorer row 2 (the opener ends "Are you ready? Let's go!") and Explorer row 11 (Lesson 1 Screen 7,
+TARGET 18, LABEL Savings) are approved by Cath (10 Dec 2026) and built as written.
 
 ## Build changes to the workbook (no copy changed)
 
@@ -34,26 +23,28 @@ These are built exactly as the workbook's Recommended values. They need Cath's y
    all three skills are done)" written in the template syntax "BUTTON: Complete Lesson → GO Screen 8 WHEN
    complete". The label "Complete Lesson" and the behavior are unchanged. The STATE line was left as is.
 
-## Known blocker: Lesson 8 does not play in any cohort
+## Lesson 8 branching: template support added (content unchanged)
 
-The reader accepts Lesson 8, but the player refuses it. The new branching screens use syntax the current
-game templates don't support. Not changed, because it needs either a template change or a content
-decision from Cath:
-
-- Screen 3 (spotlight-rounds): "No choices (directed)" with CONTINUE. Spotlight-rounds needs two choices.
-- Screen 5: "ENTRY: SET cash = $9" (Pathfinder $16, Maverick $32). ENTRY is not read, so cash is not set.
-- Screens 5-redirect, 5-buy and 6-chore (binary-choice): "CONTINUE → SET cash ... → GO". A CONTINUE
-  screen can't change cash, and "SET cash = $4" with a dollar sign is not read.
-- Screen 6 (spotlight-rounds): DOOR 1, DOOR 2 and DOOR 3. Spotlight-rounds supports CHOICE A and B only.
+- `SET cash` accepts spaces and a dollar sign (`SET cash = $9`), and several SET steps in a row apply in order.
+- `ENTRY: SET cash …` sets path cash when the screen opens (Screen 5: $9 / $16 / $32).
+- `CONTINUE → SET cash … → GO Screen X` changes path cash when Continue is pressed (Screens 5-redirect,
+  5-buy, 6-chore).
+- `DOOR 1:` … `DOOR 3:` are numbered paths on a spotlight decision (Screen 6, three options).
+- A spotlight with no choices and a `CONTINUE → GO` ("No choices (directed)", Screen 3) plays as a
+  continue card. The "No choices (directed)" line is an authoring note and is not shown.
 
 ## Pictures
 
-Added to `public/assets/illustrations` (new file names, nothing overwritten):
+Added to `public/assets/illustrations` (new file names, never served before this branch):
 `characters/pairs/explorer-m1-l1-intro-lars-family-r3.webp`, `characters/pairs/prop-ex-m1-art-supplies-r2.webp`,
 `characters/pairs/prop-ex-m1-drink-sign-r1.webp`, `characters/pairs/prop-ex-m1-water-bottle-r1.webp`,
 `characters/pairs/prop-mv-m1-chore-list-r1.webp`, `characters/pairs/prop-mv-m1-phone-r1.webp`,
 `characters/pairs/prop-mv-m1-wallet-r1.webp`, `pairs/senna-older-max-sidebyside-r3-512.webp`.
 
-Over the upload size caps, so the media upload will refuse them until smaller approved files are supplied:
-`explorer-m1-l1-intro-lars-family-r3.webp` (203KB, held Lars art, 90KB cap), `prop-ex-m1-water-bottle-r1.webp`
-(127KB, 120KB cap), `prop-mv-m1-chore-list-r1.webp` (381KB), `prop-mv-m1-phone-r1.webp` (344KB).
+Four were re-encoded from the same files to fit the upload caps (same 1600x1200 size, same name, WebP):
+lars-family-r3 207,710 to 86,992 bytes; water-bottle 129,582 to 117,640; chore-list 389,748 to 103,748;
+phone 352,590 to 116,878.
+
+Still open before a load: `explorer-m1-l1-intro-lars-family-r3.webp` and `lars-walking-512.webp` are held Lars
+art that is not in Jasper's approved 31 Oct set. `holly-immi-chatting.webp` (existing file, 200KB) is over the
+120KB cap. `max-celebrating-512.webp` and `pippa-celebrating-512.webp` are not drawn.

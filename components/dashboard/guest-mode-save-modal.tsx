@@ -3,9 +3,9 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { ModalShell } from "@/components/ui/modal-shell";
+import { GUEST_SAVE_PROGRESS_LABEL, GUEST_SAVE_SIGN_UP_HREF } from "@/lib/onboarding/guest-save-prompt";
 import {
   ONBOARDING_SIGN_IN_PATH,
-  ONBOARDING_SIGN_UP_PATH,
   readUserSession,
 } from "@/lib/onboarding/guest-session";
 import { readPendingParentConsent } from "@/lib/onboarding/parent-consent-pending";
@@ -58,16 +58,16 @@ export function GuestModeSaveModal({
         Don&apos;t lose your achievements!
       </h2>
       <p className="mt-3 font-sans text-sm leading-relaxed text-[#1E3A5F]">
-        Create a learner login or a parent login to keep your coins, streaks
-        and skills.
+        Save a parent login and a learner login. Your coins, streaks and skills
+        stay on your child&apos;s profile.
       </p>
 
       <Link
-        href={ONBOARDING_SIGN_UP_PATH}
+        href={GUEST_SAVE_SIGN_UP_HREF}
         onClick={onClose}
         className={cn("mt-5", orangeCtaClass)}
       >
-        Create an account
+        {GUEST_SAVE_PROGRESS_LABEL}
       </Link>
 
       <p className="mt-3 text-center font-sans text-xs leading-relaxed text-[#1E3A5F]">

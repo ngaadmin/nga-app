@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { createClassSeats } from "@/lib/school/class-roster";
 import type { createTeacherAccount } from "@/lib/school/create-teacher-account";
 import { GUEST_SAVE_SIGN_UP_HREF } from "@/lib/onboarding/guest-save-prompt";
-import { ONBOARDING_SIGN_UP_LEARNER_PATH } from "@/lib/onboarding/guest-session";
 import {
   LEARNER_MARKETING_CHECKBOX_VISIBLE,
   PARENT_APPROVAL_MIN_AGE,
@@ -255,12 +254,12 @@ describe("marketing stays off for learners", () => {
 });
 
 describe("who is asked for a birth year", () => {
-  it("asks once at learner sign-up, including guest conversion, and never during guest play", () => {
+  it("asks once at learner sign-up and never during guest play", () => {
     expect(collectsBirthYear("learner")).toBe(true);
     expect(collectsBirthYear("guest")).toBe(false);
     expect(collectsBirthYear("teacher")).toBe(false);
     expect(collectsBirthYear("class-seat")).toBe(false);
-    expect(GUEST_SAVE_SIGN_UP_HREF).toBe(ONBOARDING_SIGN_UP_LEARNER_PATH);
+    expect(GUEST_SAVE_SIGN_UP_HREF).toBe("/onboarding/save");
 
     const picker = readFileSync(
       "components/onboarding/cohort-track-picker.tsx",

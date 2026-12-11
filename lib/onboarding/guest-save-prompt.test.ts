@@ -24,6 +24,7 @@ import {
   GUEST_SAVE_PROMPT_LATER_SEEN_KEY,
   GUEST_SAVE_SIGN_UP_HREF,
   guestHasUnsavedProgress,
+  isGuestSaveFlowPath,
   guestLeavePromptCopy,
   guestSaveBannerForCelebration,
   readGuestUnsavedXp,
@@ -135,7 +136,10 @@ describe("guest save prompt copy", () => {
     expect(guestLeavePromptCopy(1)).toBe(
       "You've earned 1 coin! Save it before you go?",
     );
-    expect(GUEST_SAVE_SIGN_UP_HREF).toBe("/onboarding/sign-up?as=learner");
+    expect(GUEST_SAVE_SIGN_UP_HREF).toBe("/onboarding/save");
+    expect(isGuestSaveFlowPath("/onboarding/save")).toBe(true);
+    expect(isGuestSaveFlowPath("/onboarding/sign-up?as=parent")).toBe(true);
+    expect(isGuestSaveFlowPath("/dashboard/academy")).toBe(false);
   });
 });
 

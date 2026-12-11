@@ -10,7 +10,7 @@ import { readVaultSkillTierOverrides } from "@/lib/dashboard/vault-skill-progres
 import { GUEST_SAVE_PROMPT_FIRST_SEEN_KEY } from "@/lib/dev/guest-device-store";
 import {
   isGuestSession,
-  ONBOARDING_SIGN_UP_LEARNER_PATH,
+  ONBOARDING_SAVE_PATH,
   readUserSession,
 } from "@/lib/onboarding/guest-session";
 
@@ -23,8 +23,15 @@ export const GUEST_SAVE_PROGRESS_LABEL = "Save my progress";
 export const GUEST_SAVE_NOT_NOW_LABEL = "Not now";
 export const GUEST_LEAVE_ANYWAY_LABEL = "Leave anyway";
 
-/** Learner sign-up. The guest session already preselects the track. */
-export const GUEST_SAVE_SIGN_UP_HREF = ONBOARDING_SIGN_UP_LEARNER_PATH;
+/** Combined parent and learner save screen. Guest cohort stays on this device. */
+export const GUEST_SAVE_SIGN_UP_HREF = ONBOARDING_SAVE_PATH;
+
+export function isGuestSaveFlowPath(pathname: string): boolean {
+  return (
+    pathname.startsWith("/onboarding/sign-up") ||
+    pathname.startsWith("/onboarding/save")
+  );
+}
 
 export type GuestSaveBannerMoment = "first" | "later";
 
@@ -250,7 +257,7 @@ function onGuestBackPopState(event: PopStateEvent): void {
   if (!leaveOpener) return;
   if (!trackedPath.startsWith("/dashboard")) return;
   if (now.startsWith("/dashboard")) return;
-  if (now.startsWith("/onboarding/sign-up")) return;
+  if (isGuestSaveFlowPath(now)) return;
   if (!guestHasUnsavedProgress()) return;
 
   // Capture runs before the App Router applies the back navigation.

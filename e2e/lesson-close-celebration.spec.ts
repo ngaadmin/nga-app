@@ -119,7 +119,7 @@ test("perfect close screen counts up, cashes in, and offers guest sign-up", asyn
   await expect(page.getByText("Cashed in ✓")).toBeVisible({ timeout: 8_000 });
   await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
   await expect(page.getByText("Don't lose your achievements!")).toBeVisible();
-  await expect(page.locator("a", { hasText: "Create an account" })).toBeVisible();
+  await expect(page.locator("a", { hasText: "Save my progress" })).toBeVisible();
   await page.screenshot({
     path: `${ARTIFACTS}/lesson-close-guest-popup.png`,
   });

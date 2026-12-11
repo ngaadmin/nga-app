@@ -25,6 +25,8 @@ const LEGACY_GHOST_SESSION_STORAGE_KEY = "nga_ghost_session";
 
 export const ONBOARDING_ENTRY_PATH = "/" as const;
 export const ONBOARDING_START_PATH = "/onboarding/start" as const;
+export const ONBOARDING_SAVE_PATH = "/onboarding/save" as const;
+export const BETA_START_PATH = "/beta/start" as const;
 export const ONBOARDING_SIGN_IN_PATH = "/onboarding/sign-in" as const;
 export const ONBOARDING_SIGN_UP_PATH = "/onboarding/sign-up" as const;
 export const ONBOARDING_SIGN_UP_LEARNER_PATH =

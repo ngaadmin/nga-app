@@ -26,15 +26,29 @@ const fieldClass =
 type SubmitState = "idle" | "sending" | "sent";
 
 /**
+ * Lessons pin Next, Cash in, and the answer row to the bottom, so the
+ * button sits under the mute control instead of on those targets.
+ */
+const LESSON_BUTTON_OFFSET =
+  "top-[calc(env(safe-area-inset-top,0px)+4.25rem)]";
+
+/**
+ * Clears the phone bottom nav (~4.5rem) and the Launchpad tab bar (~5rem)
+ * without sitting on those controls.
+ */
+const CHROME_BUTTON_OFFSET =
+  "bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)]";
+
+/**
  * Always-on Feedback button. Not behind the Parent PIN, usable many times,
  * and never a separate page. The page it was opened from is captured
- * automatically. Hidden for signed-in learners (see resolveFeedbackVisibility).
+ * automatically. Signed-in accounts are not asked for an email.
  */
 export function FeedbackWidget() {
   const pathname = usePathname() ?? "";
   const [visibility, setVisibility] = useState<FeedbackVisibility>({
     show: false,
-    email: "",
+    collectEmail: false,
   });
 
   useEffect(() => {
@@ -50,26 +64,33 @@ export function FeedbackWidget() {
   }, [pathname]);
 
   if (!visibility.show) return null;
-  return <FeedbackControl pathname={pathname} prefillEmail={visibility.email} />;
+  return (
+    <FeedbackControl
+      pathname={pathname}
+      collectEmail={visibility.collectEmail}
+    />
+  );
 }
 
 function FeedbackControl({
   pathname,
-  prefillEmail,
+  collectEmail,
 }: {
   pathname: string;
-  prefillEmail: string;
+  collectEmail: boolean;
 }) {
   const baseId = useId();
   const titleId = `${baseId}-title`;
   const panelRef = useRef<HTMLDivElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  const sentCloseRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [openedFrom, setOpenedFrom] = useState(pathname);
   const [message, setMessage] = useState("");
-  const [email, setEmail] = useState(prefillEmail);
+  const [email, setEmail] = useState("");
   const [state, setState] = useState<SubmitState>("idle");
   const [error, setError] = useState<string | null>(null);
+  const aboveLessonFooter = pathname.startsWith("/dashboard/academy/lesson");
 
   const close = useCallback(() => {
     setOpen(false);
@@ -79,20 +100,32 @@ function FeedbackControl({
 
   useDialogFocusTrap(panelRef, open, close, messageRef);
 
+  useEffect(() => {
+    if (!open || state !== "sent") return;
+    sentCloseRef.current?.focus();
+  }, [open, state]);
+
   const openDialog = () => {
     // The page is fixed at the moment of opening.
     setOpenedFrom(pathname);
-    setEmail(prefillEmail);
+    setEmail("");
     setMessage("");
     setState("idle");
     setError(null);
     setOpen(true);
   };
 
+  const sendAnother = () => {
+    setMessage("");
+    setError(null);
+    setState("idle");
+    window.requestAnimationFrame(() => messageRef.current?.focus());
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (state === "sending") return;
-    const trimmedEmail = email.trim();
+    const trimmedEmail = collectEmail ? email.trim() : "";
     if (trimmedEmail && !isValidEmail(trimmedEmail)) {
       setError(copy.invalidEmail);
       return;
@@ -128,7 +161,8 @@ function FeedbackControl({
         onClick={openDialog}
         data-testid="feedback-button"
         className={cn(
-          "fixed right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+5.25rem)] inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#031F82] bg-white px-4 font-heading text-sm font-bold text-[#031F82] shadow-nga-pop hover:bg-[#FFF8EC] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#031F82] print:hidden",
+          "fixed right-3 inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#031F82] bg-white px-4 font-heading text-sm font-bold text-[#031F82] shadow-nga-pop hover:bg-[#FFF8EC] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#031F82] print:hidden",
+          aboveLessonFooter ? LESSON_BUTTON_OFFSET : CHROME_BUTTON_OFFSET,
           LAYER_CLASS.chrome,
         )}
       >
@@ -138,7 +172,7 @@ function FeedbackControl({
         <ClientPortal rootId={LAYER_ROOT_IDS.modal}>
           <div
             className={cn(
-              "pointer-events-auto fixed inset-0 flex items-end justify-center bg-[#031F82]/50 p-4 sm:items-center",
+              "pointer-events-auto fixed inset-0 flex items-end justify-center bg-[#031F82]/50 p-4 print:hidden sm:items-center",
               LAYER_CLASS.modal,
             )}
             onClick={close}
@@ -163,17 +197,28 @@ function FeedbackControl({
                 <>
                   <p
                     role="status"
-                    className="mt-3 font-sans text-base leading-relaxed text-[#1E3A5F]"
+                    data-testid="feedback-sent"
+                    className="mt-4 font-sans text-base font-semibold leading-relaxed text-[#1E3A5F]"
                   >
                     {copy.sent}
                   </p>
-                  <button
-                    type="button"
-                    onClick={close}
-                    className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] border-b-4 border-[#C88202] bg-[#FFA503] px-4 font-heading text-base font-bold text-[#031F82] hover:brightness-[1.02]"
-                  >
-                    {copy.close}
-                  </button>
+                  <div className="mt-6 flex flex-col gap-3">
+                    <button
+                      ref={sentCloseRef}
+                      type="button"
+                      onClick={close}
+                      className="inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] border-b-4 border-[#C88202] bg-[#FFA503] px-4 font-heading text-base font-bold text-[#031F82] hover:brightness-[1.02]"
+                    >
+                      {copy.close}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={sendAnother}
+                      className="inline-flex min-h-12 w-full items-center justify-center rounded-[16px] font-heading text-base font-semibold text-[#031F82] hover:bg-[#031F82]/5"
+                    >
+                      {copy.another}
+                    </button>
+                  </div>
                 </>
               ) : (
                 <form onSubmit={submit} className="mt-3 flex flex-col gap-3" noValidate>
@@ -194,17 +239,19 @@ function FeedbackControl({
                       className={fieldClass}
                     />
                   </label>
-                  <label className="flex flex-col gap-1 font-sans text-sm font-medium text-[#1E3A5F]">
-                    {copy.emailLabel}
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      maxLength={FEEDBACK_EMAIL_MAX}
-                      autoComplete="email"
-                      className={fieldClass}
-                    />
-                  </label>
+                  {collectEmail ? (
+                    <label className="flex flex-col gap-1 font-sans text-sm font-medium text-[#1E3A5F]">
+                      {copy.emailLabel}
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        maxLength={FEEDBACK_EMAIL_MAX}
+                        autoComplete="email"
+                        className={fieldClass}
+                      />
+                    </label>
+                  ) : null}
                   {error ? (
                     <p role="alert" className="font-sans text-sm font-medium text-[#031F82]">
                       {error}

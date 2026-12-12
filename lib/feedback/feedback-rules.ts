@@ -1,16 +1,7 @@
 import type { UserSession } from "@/lib/onboarding/guest-session";
-import { resolveHouseholdEmail } from "@/lib/onboarding/registered-accounts";
-import { EMAIL_PATTERN } from "@/lib/validation/email";
+import { EMAIL_PATTERN, normalizeEmailAddress } from "@/lib/validation/email";
 
-export type FeedbackSessionInput = Pick<
-  UserSession,
-  | "accessMode"
-  | "accountRole"
-  | "isTeacher"
-  | "learnerEmail"
-  | "email"
-  | "parentEmail"
->;
+export type FeedbackSessionInput = Pick<UserSession, "accessMode">;
 
 export const FEEDBACK_API_PATH = "/api/feedback" as const;
 export const FEEDBACK_MESSAGE_MAX = 2000;
@@ -18,61 +9,70 @@ export const FEEDBACK_EMAIL_MAX = 254;
 export const FEEDBACK_PATH_MAX = 200;
 export const FEEDBACK_USER_AGENT_MAX = 300;
 
-/** Lessons stay free of floating chrome. */
-const HIDDEN_PREFIXES = ["/dashboard/academy/lesson"] as const;
-
-/** Pages before the app proper: front door, sign-in, sign-up, school, privacy. */
-function isPreAppPath(pathname: string): boolean {
-  return (
-    pathname === "/" ||
-    pathname.startsWith("/onboarding") ||
-    pathname.startsWith("/school") ||
-    pathname.startsWith("/privacy")
-  );
-}
+export type FeedbackActorRole = "parent_master" | "teacher" | "child";
 
 export type FeedbackVisibility = {
   show: boolean;
-  /** Pre-filled email. Only ever a parent or teacher account email. */
-  email: string;
+  /**
+   * Guests and visitors may type an optional email.
+   * Signed-in accounts never see the field. The server stores the parent
+   * or teacher account email itself.
+   */
+  collectEmail: boolean;
 };
 
 /**
- * Who sees the Feedback button.
- * - Signed-in parent or teacher: every page except lessons.
- * - Signed-in learner (any child role): never.
- * - Guest session (a guest may be a child playing): front door and sign-up
- *   pages only, never inside the dashboard.
- * - No session: front door and sign-up pages, email left blank.
+ * Who sees the Feedback button during the beta.
+ * Signed-in parents, teachers, and learners, guests, and visitors all see
+ * it on every screen, including lessons and the dashboard.
  */
 export function resolveFeedbackVisibility(
   session: FeedbackSessionInput | null,
   pathname: string,
 ): FeedbackVisibility {
-  const hidden = { show: false, email: "" };
-  if (!pathname || HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    return hidden;
-  }
+  if (!pathname) return { show: false, collectEmail: false };
+  const signedIn = session?.accessMode === "registered";
+  return { show: true, collectEmail: !signedIn };
+}
 
-  if (!session) {
-    return isPreAppPath(pathname) ? { show: true, email: "" } : hidden;
-  }
+/**
+ * The user id written to beta_feedback.
+ * A learner is attributed to their linked parent. Their own id is never returned.
+ * Guests, and learners with no parent, store null.
+ */
+export function feedbackAttributionUserId(input: {
+  actorId: string | null;
+  role: FeedbackActorRole | null;
+  parentId: string | null;
+}): string | null {
+  if (!input.actorId || !input.role) return null;
+  if (input.role === "parent_master" || input.role === "teacher") return input.actorId;
+  if (!input.parentId || input.parentId === input.actorId) return null;
+  return input.parentId;
+}
 
-  const isAdult =
-    session.accessMode === "registered" &&
-    (session.accountRole === "parent_master" ||
-      session.accountRole === "teacher" ||
-      session.isTeacher === true);
-  if (isAdult) {
-    return { show: true, email: resolveHouseholdEmail(session as UserSession) ?? "" };
+/**
+ * The email written to beta_feedback.
+ * Learners never contribute an address: only the linked parent's account email,
+ * and only when that parent id is the value being stored.
+ * Parents and teachers use an address they typed, otherwise their account email.
+ * Guests use the optional address they typed.
+ */
+export function feedbackAttributionEmail(input: {
+  role: FeedbackActorRole | null;
+  submittedEmail: string | null;
+  accountEmail: string | null;
+  storedUserId: string | null;
+}): string | null {
+  const submitted = normalizeEmailAddress(input.submittedEmail) ?? null;
+  const account = normalizeEmailAddress(input.accountEmail) ?? null;
+  if (input.role === "child") {
+    return input.storedUserId ? account : null;
   }
-
-  if (session.accessMode === "guest") {
-    return isPreAppPath(pathname) ? { show: true, email: "" } : hidden;
+  if (input.role === "parent_master" || input.role === "teacher") {
+    return submitted ?? account;
   }
-
-  // A registered learner.
-  return hidden;
+  return submitted;
 }
 
 /** Route only: no query string, no hash, no host. Null when unusable. */

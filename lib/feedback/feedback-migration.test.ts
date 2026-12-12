@@ -29,4 +29,23 @@ describe("beta_feedback migration", () => {
     expect(sql).toMatch(/user_id = auth\.uid\(\)/);
     expect(sql).toMatch(/account_role IN \('parent_master', 'teacher'\)/);
   });
+
+  it("describes user_id as a parent or teacher id, or null, never a learner id", () => {
+    expect(sql).toMatch(/Never a learner id/);
+    expect(sql).toMatch(/auth\.users id of a parent or teacher account, or null/);
+    expect(sql).not.toMatch(/CREATE POLICY[\s\S]*account_role = 'child'/);
+  });
+
+  it("rejects a learner id in the database, including a service role write", () => {
+    expect(sql).toMatch(/beta_feedback\.user_id must be a parent or teacher, or null/);
+    expect(sql).toMatch(
+      /CREATE TRIGGER beta_feedback_user_id_is_adult[\s\S]*BEFORE INSERT OR UPDATE ON public\.beta_feedback/,
+    );
+    expect(sql).toMatch(
+      /REVOKE ALL ON FUNCTION public\.beta_feedback_user_id_is_adult\(\) FROM PUBLIC/,
+    );
+    expect(sql).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.beta_feedback_user_id_is_adult\(\) TO anon, authenticated, service_role/,
+    );
+  });
 });

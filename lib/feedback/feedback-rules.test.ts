@@ -1,74 +1,178 @@
 import { describe, expect, it } from "vitest";
 import {
+  feedbackAttributionEmail,
+  feedbackAttributionUserId,
   normalizeFeedbackPath,
   parseFeedbackBody,
   resolveFeedbackVisibility,
   type FeedbackSessionInput,
 } from "@/lib/feedback/feedback-rules";
 
-const parent: FeedbackSessionInput = {
-  accessMode: "registered",
-  accountRole: "parent_master",
-  learnerEmail: "Parent@Example.com",
-};
-const teacher: FeedbackSessionInput = {
-  accessMode: "registered",
-  accountRole: "teacher",
-  isTeacher: true,
-  email: "teacher@example.com",
-};
-const learner: FeedbackSessionInput = {
-  accessMode: "registered",
-  accountRole: "child",
+const parent: FeedbackSessionInput = { accessMode: "registered" };
+const teacher: FeedbackSessionInput = { accessMode: "registered" };
+const learner = {
+  accessMode: "registered" as const,
+  accountRole: "child" as const,
+  learnerEmail: "kid@example.com",
   parentEmail: "parent@example.com",
 };
 const guest: FeedbackSessionInput = { accessMode: "guest" };
 
+const screens = [
+  "/",
+  "/onboarding/sign-in",
+  "/onboarding/sign-up",
+  "/privacy",
+  "/school",
+  "/dashboard/academy",
+  "/dashboard/academy/lesson/101",
+  "/dashboard/parent",
+  "/dashboard/vault",
+  "/dashboard/launchpad",
+];
+
 describe("resolveFeedbackVisibility", () => {
-  it("shows on the front door for a visitor with no session, email blank", () => {
-    expect(resolveFeedbackVisibility(null, "/")).toEqual({ show: true, email: "" });
-  });
-
-  it("shows on sign-in, sign-up and privacy for a visitor", () => {
-    for (const path of ["/onboarding/sign-in", "/onboarding/sign-up", "/privacy"]) {
-      expect(resolveFeedbackVisibility(null, path).show).toBe(true);
-    }
-  });
-
-  it("hides inside the dashboard with no session", () => {
-    expect(resolveFeedbackVisibility(null, "/dashboard/parent").show).toBe(false);
-  });
-
-  it("shows for a guest on the front door but never inside the dashboard", () => {
-    expect(resolveFeedbackVisibility(guest, "/")).toEqual({ show: true, email: "" });
-    expect(resolveFeedbackVisibility(guest, "/dashboard/academy").show).toBe(false);
-  });
-
-  it("shows for a parent everywhere except lessons, pre-filling their email", () => {
-    expect(resolveFeedbackVisibility(parent, "/dashboard/parent")).toEqual({
-      show: true,
-      email: "parent@example.com",
-    });
-    expect(resolveFeedbackVisibility(parent, "/dashboard/academy").show).toBe(true);
-    expect(
-      resolveFeedbackVisibility(parent, "/dashboard/academy/lesson/101").show,
-    ).toBe(false);
-  });
-
-  it("shows for a teacher", () => {
-    expect(resolveFeedbackVisibility(teacher, "/dashboard/class")).toEqual({
-      show: true,
-      email: "teacher@example.com",
-    });
-  });
-
-  it("never shows for a signed-in learner, and never exposes their email", () => {
-    for (const path of ["/", "/dashboard/academy", "/dashboard/parent", "/onboarding/sign-in"]) {
-      expect(resolveFeedbackVisibility(learner, path)).toEqual({
-        show: false,
-        email: "",
+  it("shows on every screen for a visitor, and offers the optional email", () => {
+    for (const path of screens) {
+      expect(resolveFeedbackVisibility(null, path)).toEqual({
+        show: true,
+        collectEmail: true,
       });
     }
+  });
+
+  it("shows on every screen for a guest, including the dashboard and lessons", () => {
+    for (const path of screens) {
+      expect(resolveFeedbackVisibility(guest, path)).toEqual({
+        show: true,
+        collectEmail: true,
+      });
+    }
+  });
+
+  it("shows on every screen for a parent, a teacher, and a learner, with no email field", () => {
+    for (const session of [parent, teacher, learner]) {
+      for (const path of screens) {
+        expect(resolveFeedbackVisibility(session, path)).toEqual({
+          show: true,
+          collectEmail: false,
+        });
+      }
+    }
+  });
+
+  it("does not put a learner email on the visibility result", () => {
+    const result = resolveFeedbackVisibility(learner, "/dashboard/academy/lesson/101");
+    expect(result).not.toHaveProperty("email");
+    expect(JSON.stringify(result)).not.toContain("kid@example.com");
+    expect(JSON.stringify(result)).not.toContain("parent@example.com");
+  });
+
+  it("hides only when there is no path", () => {
+    expect(resolveFeedbackVisibility(null, "")).toEqual({
+      show: false,
+      collectEmail: false,
+    });
+    expect(resolveFeedbackVisibility(learner, "").show).toBe(false);
+  });
+});
+
+describe("feedback attribution", () => {
+  it("stores a parent or teacher id, and never a learner id", () => {
+    expect(
+      feedbackAttributionUserId({
+        actorId: "parent-1",
+        role: "parent_master",
+        parentId: null,
+      }),
+    ).toBe("parent-1");
+    expect(
+      feedbackAttributionUserId({
+        actorId: "teacher-1",
+        role: "teacher",
+        parentId: null,
+      }),
+    ).toBe("teacher-1");
+    expect(
+      feedbackAttributionUserId({
+        actorId: "kid-1",
+        role: "child",
+        parentId: "parent-1",
+      }),
+    ).toBe("parent-1");
+  });
+
+  it("stores null for a guest and for a learner with no other parent", () => {
+    expect(
+      feedbackAttributionUserId({ actorId: null, role: null, parentId: null }),
+    ).toBeNull();
+    expect(
+      feedbackAttributionUserId({ actorId: "kid-1", role: "child", parentId: null }),
+    ).toBeNull();
+    expect(
+      feedbackAttributionUserId({
+        actorId: "kid-1",
+        role: "child",
+        parentId: "kid-1",
+      }),
+    ).toBeNull();
+  });
+
+  it("uses the parent account email for a learner and ignores anything they typed", () => {
+    expect(
+      feedbackAttributionEmail({
+        role: "child",
+        submittedEmail: "kid@example.com",
+        accountEmail: "Parent@Home.com",
+        storedUserId: "parent-1",
+      }),
+    ).toBe("parent@home.com");
+    expect(
+      feedbackAttributionEmail({
+        role: "child",
+        submittedEmail: "kid@example.com",
+        accountEmail: "parent@home.com",
+        storedUserId: null,
+      }),
+    ).toBeNull();
+  });
+
+  it("uses a submitted adult email, otherwise the account email", () => {
+    expect(
+      feedbackAttributionEmail({
+        role: "parent_master",
+        submittedEmail: "typed@example.com",
+        accountEmail: "account@example.com",
+        storedUserId: "parent-1",
+      }),
+    ).toBe("typed@example.com");
+    expect(
+      feedbackAttributionEmail({
+        role: "teacher",
+        submittedEmail: null,
+        accountEmail: "Teacher@Example.com",
+        storedUserId: "teacher-1",
+      }),
+    ).toBe("teacher@example.com");
+  });
+
+  it("keeps a guest email optional", () => {
+    expect(
+      feedbackAttributionEmail({
+        role: null,
+        submittedEmail: "guest@example.com",
+        accountEmail: "ignored@example.com",
+        storedUserId: null,
+      }),
+    ).toBe("guest@example.com");
+    expect(
+      feedbackAttributionEmail({
+        role: null,
+        submittedEmail: null,
+        accountEmail: null,
+        storedUserId: null,
+      }),
+    ).toBeNull();
   });
 });
 

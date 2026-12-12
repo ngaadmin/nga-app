@@ -1,10 +1,12 @@
 -- =============================================================================
--- Beta feedback capture (parents and guests).
+-- Beta feedback capture.
 -- NOT APPLIED to any project. File only, for review.
 --
 -- One row per submission from the always-on Feedback button.
--- Privacy: no child data. user_id is only ever a parent or teacher account.
--- Signed-in learners never see the button and cannot insert (see policies).
+-- Privacy: user_id is always a parent or teacher auth id, or null.
+-- It is never a learner id. A signed-in learner's note is written by the
+-- server with the service role and attributed to their linked parent.
+-- There is no client insert policy for a learner.
 -- Safe to re-run.
 -- =============================================================================
 
@@ -13,9 +15,10 @@ CREATE TABLE IF NOT EXISTS public.beta_feedback (
   created_at timestamptz NOT NULL DEFAULT now(),
   -- Route the button was opened from, no query string.
   page_path text NOT NULL,
-  -- Parent or teacher account only. Null for guests.
+  -- Parent or teacher auth id, or null. Never a learner id.
   user_id uuid REFERENCES auth.users (id) ON DELETE SET NULL,
-  -- Optional. Pre-filled from the account, blank for guests, editable.
+  -- Parent or teacher account email, or the optional address a guest typed.
+  -- A learner note stores the linked parent's account email only.
   email text,
   -- Optional free text.
   message text,
@@ -32,10 +35,10 @@ CREATE TABLE IF NOT EXISTS public.beta_feedback (
 );
 
 COMMENT ON TABLE public.beta_feedback IS
-  'Beta feedback from parents and guests. Never holds a learner identifier. Insert-only for clients; read with the service role.';
+  'Beta feedback. user_id is a parent or teacher account, or null. Never a learner id. Insert-only for clients. Learner notes are written with the service role. No client SELECT, UPDATE, or DELETE.';
 
 COMMENT ON COLUMN public.beta_feedback.user_id IS
-  'auth.users id of a parent or teacher account. Null for guests. Never a learner.';
+  'auth.users id of a parent or teacher account, or null. Never a learner id.';
 
 CREATE INDEX IF NOT EXISTS beta_feedback_created_at_idx
   ON public.beta_feedback (created_at DESC);
@@ -57,7 +60,8 @@ CREATE POLICY beta_feedback_insert_guest
   WITH CHECK (user_id IS NULL);
 
 -- Signed-in parents and teachers: insert only, tagged with their own id.
--- A signed-in learner (account_role child) matches no policy, so is refused.
+-- A signed-in learner matches no policy. The server writes that note with
+-- the service role, and user_id is the linked parent, never the learner.
 DROP POLICY IF EXISTS beta_feedback_insert_adult ON public.beta_feedback;
 CREATE POLICY beta_feedback_insert_adult
   ON public.beta_feedback
@@ -75,3 +79,39 @@ CREATE POLICY beta_feedback_insert_adult
 
 -- There is no SELECT, UPDATE or DELETE policy: clients cannot read or change
 -- feedback. service_role bypasses RLS and is the read path.
+-- The trigger still rejects a learner id, including a service-role write.
+
+CREATE OR REPLACE FUNCTION public.beta_feedback_user_id_is_adult()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+DECLARE
+  role text;
+BEGIN
+  IF NEW.user_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT p.account_role INTO role
+  FROM public.profiles AS p
+  WHERE p.id = NEW.user_id;
+
+  IF role IS DISTINCT FROM 'parent_master' AND role IS DISTINCT FROM 'teacher' THEN
+    RAISE EXCEPTION 'beta_feedback.user_id must be a parent or teacher, or null';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+-- Inserters need EXECUTE so the trigger can run. Calling it directly does
+-- nothing useful: Postgres only allows trigger functions from a trigger.
+REVOKE ALL ON FUNCTION public.beta_feedback_user_id_is_adult() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.beta_feedback_user_id_is_adult() TO anon, authenticated, service_role;
+
+DROP TRIGGER IF EXISTS beta_feedback_user_id_is_adult ON public.beta_feedback;
+CREATE TRIGGER beta_feedback_user_id_is_adult
+  BEFORE INSERT OR UPDATE ON public.beta_feedback
+  FOR EACH ROW
+  EXECUTE FUNCTION public.beta_feedback_user_id_is_adult();

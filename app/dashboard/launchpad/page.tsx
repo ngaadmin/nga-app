@@ -3,8 +3,12 @@ import { redirect } from "next/navigation";
 import { VentureFlow } from "@/components/launchpad/venture-test/venture-flow";
 import { copyMatrix } from "@/constants/copyMatrix";
 import { DASHBOARD_DEFAULT_HREF } from "@/lib/dashboard/navigation";
-import { launchpadLearnerMayEnter, launchpadViewerIsGuest, launchpadViewerIsParent } from "@/lib/launchpad/dashboard-access";
-import { LaunchpadDashboard } from "@/components/dashboard/launchpad/launchpad-dashboard";
+import {
+  launchpadLearnerMayEnter,
+  launchpadViewerIsGuest,
+  launchpadViewerIsParent,
+  resolveLaunchpadDashboardViewer,
+} from "@/lib/launchpad/dashboard-access";
 import { loadDashboardLaunchpadVenture } from "@/lib/launchpad/content/dashboard-source";
 import type { LaunchpadVentureView } from "@/lib/launchpad/content/venture-view";
 import { VENTURE_BLUEPRINTS } from "@/lib/launchpad/venture-blueprints";
@@ -21,26 +25,21 @@ const DOG_WALKING_ID = "dog-walking";
 /**
  * Launchpad route. Query shortcuts (?complete, ?level, ?rooftop, ?reset,
  * ?venture, ?draft) are not read. Content is loadDashboardLaunchpadVenture.
- * An active learner gets the full flow. A guest (no Auth user) gets the same
- * shop front and can play Level 1; Level 2 asks them to create an account.
+ * An active learner and a signed-in parent get the full flow. Parent play
+ * stays on this device and is not written as a learner save. A guest (no Auth
+ * user) gets the same shop front and can play Levels 1, 2, and 3; Level 4
+ * asks them to create an account.
  */
 export default async function LaunchpadPage() {
-  let guest = false;
-  if (!(await launchpadLearnerMayEnter())) {
-    // A parent has the Launchpad tab but is not a learner: the same "coming
-    // soon" page they see today.
-    if (await launchpadViewerIsParent()) {
-      return (
-        <div className="mx-auto flex min-h-0 w-full min-w-0 max-w-md flex-1 flex-col bg-white">
-          <LaunchpadDashboard />
-        </div>
-      );
-    }
-    // A guest may explore. Any other signed-in account (pending or declined
-    // child, teacher) goes back to the dashboard.
-    guest = await launchpadViewerIsGuest();
-    if (!guest) redirect(DASHBOARD_DEFAULT_HREF);
-  }
+  const learnerMayEnter = await launchpadLearnerMayEnter();
+  const isParent = !learnerMayEnter && (await launchpadViewerIsParent());
+  const isGuest = !learnerMayEnter && !isParent && (await launchpadViewerIsGuest());
+  const viewer = resolveLaunchpadDashboardViewer({
+    learnerMayEnter,
+    isParent,
+    isGuest,
+  });
+  if (viewer === "blocked") redirect(DASHBOARD_DEFAULT_HREF);
 
   const load = await loadDashboardLaunchpadVenture(DOG_WALKING_ID);
   const view: LaunchpadVentureView = load.ok
@@ -57,7 +56,8 @@ export default async function LaunchpadPage() {
   return (
     <VentureFlow
       live
-      guest={guest}
+      guest={viewer === "guest"}
+      parentExplore={viewer === "parent"}
       initialVentureId={null}
       ventureTitles={{ [DOG_WALKING_ID]: title }}
       ventures={{ [DOG_WALKING_ID]: view }}

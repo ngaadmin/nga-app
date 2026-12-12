@@ -19,9 +19,6 @@ import {
   pickableLabelActiveClass,
   pickableLabelClass,
   pickableLabelMutedClass,
-  pickableMetaActiveClass,
-  pickableMetaClass,
-  pickableMetaMutedClass,
 } from "@/components/ui/pickable-circle";
 import { cn } from "@/lib/utils/cn";
 
@@ -51,18 +48,14 @@ const MILESTONE_TILE: Record<
   "saved-2500": { icon: "💰", shortLabel: "Saved $2500" },
 };
 
-function MilestoneTile({
-  id,
-  label,
-  achieverCount,
-  achieved,
-}: CommunityMilestoneRow) {
+function MilestoneTile({ id, label, achieved }: CommunityMilestoneRow) {
   const tile = MILESTONE_TILE[id];
+  const status = achieved ? "Achieved" : "Not achieved";
 
   return (
     <li
-      title={`${label}. ${achieverCount.toLocaleString()} people achieved this`}
-      aria-label={`${label} - ${achieved ? "achieved" : "not achieved"}. ${achieverCount.toLocaleString()} people achieved this`}
+      title={`${label}. ${status}`}
+      aria-label={`${label}. ${status}`}
       className={pickableCarouselItemClass}
     >
       <span
@@ -81,14 +74,6 @@ function MilestoneTile({
         )}
       >
         {tile.shortLabel}
-      </p>
-      <p
-        className={cn(
-          pickableMetaClass,
-          achieved ? pickableMetaActiveClass : pickableMetaMutedClass,
-        )}
-      >
-        {achieverCount.toLocaleString()} people
       </p>
     </li>
   );

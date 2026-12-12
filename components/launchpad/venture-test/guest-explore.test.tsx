@@ -33,11 +33,21 @@ const content: LaunchpadVentureView = { ok: true, payload, versionId: "version-1
 const titles = { "dog-walking": "Dog walking" };
 const copy = copyMatrix.dashboard.launchpad.guestExplore;
 
-function levelOneDone() {
-  const first = payload.floors.find((f) => f.level === 1)!;
-  const ids = first.silvers.flatMap((s) => s.bronzes.flatMap((b) => b.tasks.map((t) => t.id)));
-  saveVentureTestProgress("dog-walking", { completedTaskIds: ids });
+function taskIdsThrough(level: number): string[] {
+  return payload.floors
+    .filter((floor) => floor.level <= level)
+    .flatMap((floor) => floor.silvers.flatMap((silver) => silver.bronzes.flatMap((bronze) => bronze.tasks.map((task) => task.id))));
+}
+
+function saveThrough(level: number) {
+  saveVentureTestProgress("dog-walking", { completedTaskIds: taskIdsThrough(level) });
   markVentureTestOnboardingSeen("dog-walking");
+}
+
+function allTaskIds(): string[] {
+  return payload.floors.flatMap((floor) =>
+    floor.silvers.flatMap((silver) => silver.bronzes.flatMap((bronze) => bronze.tasks.map((task) => task.id))),
+  );
 }
 
 function renderFlow(guest: boolean) {
@@ -65,42 +75,109 @@ describe("guest exploring the Launchpad", () => {
     expect(document.querySelector("[data-launchpad-frame]")).toBeTruthy();
   });
 
-  it("asks for an account when the guest tries to enter Level 2", async () => {
-    levelOneDone();
+  it("lets a guest enter Levels 2 and 3 with no account prompt", async () => {
+    saveThrough(1);
     renderFlow(true);
     fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
     fireEvent.click(screen.getByRole("button", { name: "Go to Level 2" }));
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain(copy.heading);
-    expect(dialog.textContent).toContain(copy.body);
-    const cta = screen.getByRole("link", { name: copy.cta });
-    expect(cta.getAttribute("href")).toBe(GUEST_SAVE_SIGN_UP_HREF);
-    // Still on the building: Level 2 did not open.
-    expect(screen.getByRole("button", { name: "Go to Level 2" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: copy.notNow }));
     expect(screen.queryByRole("dialog")).toBeNull();
-  });
+    expect(document.querySelector("#lp-corridor-title")?.textContent).toMatch(/^Level 2/);
 
-  it("asks once when the guest is back on a finished Level 1", async () => {
-    levelOneDone();
+    cleanup();
+    document.body.innerHTML = "";
+    const root = document.createElement("div");
+    root.id = LAYER_ROOT_IDS.modal;
+    document.body.appendChild(root);
+    saveThrough(2);
     renderFlow(true);
     fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
-    // Level 1 floor on the building.
-    fireEvent.click(screen.getByRole("button", { name: /Level 1/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to Level 3" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.querySelector("#lp-corridor-title")?.textContent).toMatch(/^Level 3/);
+  });
+
+  it("does not ask for an account when a guest reviews a finished Level 1", async () => {
+    saveThrough(1);
+    renderFlow(true);
+    fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
+    fireEvent.click(screen.getByRole("button", { name: /Level 1 ·/ }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.querySelector("#lp-corridor-title")?.textContent).toMatch(/^Level 1/);
+  });
+
+  it("asks once when the guest is back on a finished Level 3", async () => {
+    saveThrough(3);
+    renderFlow(true);
+    fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
+    fireEvent.click(screen.getByRole("button", { name: /Level 3 ·/ }));
     expect(await screen.findByRole("dialog")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: copy.notNow }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("asks for an account at Level 4, the lift up to it, and the rooftop", async () => {
+    saveThrough(3);
+    renderFlow(true);
+    fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
+    fireEvent.click(screen.getByRole("button", { name: /Level 4 ·/ }));
+    let dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain(copy.heading);
+    expect(dialog.textContent).toContain(copy.body);
+    const cta = screen.getByRole("link", { name: copy.cta });
+    expect(cta.getAttribute("href")).toBe(GUEST_SAVE_SIGN_UP_HREF);
+    expect(document.querySelector("#lp-corridor-title")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: copy.notNow }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Go to Level 4" }));
+    dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain(copy.heading);
+    expect(screen.getByRole("button", { name: "Go to Level 4" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: copy.notNow }));
+
+    fireEvent.click(screen.getByRole("button", { name: /Level 3 ·/ }));
+    fireEvent.click(await screen.findByRole("button", { name: copy.notNow }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to Level 4" }));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    expect(document.querySelector("#lp-corridor-title")?.textContent).toMatch(/^Level 3/);
+    fireEvent.click(screen.getByRole("button", { name: copy.notNow }));
+
+    cleanup();
+    document.body.innerHTML = "";
+    const root = document.createElement("div");
+    root.id = LAYER_ROOT_IDS.modal;
+    document.body.appendChild(root);
+    saveVentureTestProgress("dog-walking", { completedTaskIds: allTaskIds() });
+    markVentureTestOnboardingSeen("dog-walking");
+    renderFlow(true);
+    fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to the rooftop" }));
+    expect((await screen.findByRole("dialog")).textContent).toContain(copy.heading);
+    expect(screen.getByRole("button", { name: "Go to the rooftop" })).toBeTruthy();
+  });
 });
 
 describe("a signed-in learner is unchanged", () => {
-  it("enters Level 2 with no prompt and counts the visit", async () => {
-    levelOneDone();
+  it("enters Level 2 and Level 4 with no guest prompt and counts the visit", async () => {
+    saveThrough(1);
     renderFlow(false);
     fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
     fireEvent.click(screen.getByRole("button", { name: "Go to Level 2" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByText(copy.heading)).toBeNull();
+    expect(document.querySelector("#lp-corridor-title")?.textContent).toMatch(/^Level 2/);
     expect(recordUsageEvent).toHaveBeenCalledWith("launchpad_visit");
+
+    cleanup();
+    document.body.innerHTML = "";
+    const root = document.createElement("div");
+    root.id = LAYER_ROOT_IDS.modal;
+    document.body.appendChild(root);
+    saveThrough(3);
+    renderFlow(false);
+    fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to Level 4" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText(copy.heading)).toBeNull();
+    expect(document.querySelector("#lp-corridor-title")?.textContent).toMatch(/^Level 4/);
   });
 });

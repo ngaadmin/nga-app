@@ -37,39 +37,30 @@ export type CommunityMilestoneId =
 export type CommunityMilestoneDefinition = {
   id: CommunityMilestoneId;
   label: string;
-  achieverCount: number;
 };
 
-/** Journey order. Seed social proof is exact. */
+/** Journey order. A milestone is achieved or not. There is no public headcount. */
 export const COMMUNITY_MILESTONES: readonly CommunityMilestoneDefinition[] = [
-  { id: "first-session", label: "First session complete", achieverCount: 4827 },
-  { id: "first-lesson", label: "First lesson complete", achieverCount: 4113 },
-  { id: "first-savings-goal", label: "First savings goal set", achieverCount: 2946 },
-  { id: "first-savings-deposit", label: "First savings deposit", achieverCount: 2618 },
-  { id: "first-medal", label: "First medal unlocked", achieverCount: 2184 },
-  { id: "opened-launchpad", label: "Opened Launchpad", achieverCount: 1963 },
-  { id: "first-module", label: "First module complete", achieverCount: 1647 },
-  { id: "streak-3", label: "3-day streak", achieverCount: 1422 },
-  { id: "first-bronze", label: "First Bronze skill", achieverCount: 1185 },
-  {
-    id: "started-business",
-    label: "Started first business idea",
-    achieverCount: 983,
-  },
-  { id: "saved-50", label: "Saved $50", achieverCount: 861 },
-  { id: "skills-5", label: "5 skills unlocked", achieverCount: 724 },
-  { id: "streak-7", label: "7-day streak", achieverCount: 610 },
-  { id: "module-1", label: "Module 1 complete", achieverCount: 543 },
-  {
-    id: "launchpad-step",
-    label: "Completed first Launchpad step",
-    achieverCount: 417,
-  },
-  { id: "saved-100", label: "Saved $100", achieverCount: 356 },
-  { id: "saved-250", label: "Saved $250", achieverCount: 214 },
-  { id: "saved-500", label: "Saved $500", achieverCount: 128 },
-  { id: "saved-1000", label: "Saved $1000", achieverCount: 64 },
-  { id: "saved-2500", label: "Saved $2500", achieverCount: 23 },
+  { id: "first-session", label: "First session complete" },
+  { id: "first-lesson", label: "First lesson complete" },
+  { id: "first-savings-goal", label: "First savings goal set" },
+  { id: "first-savings-deposit", label: "First savings deposit" },
+  { id: "first-medal", label: "First medal unlocked" },
+  { id: "opened-launchpad", label: "Opened Launchpad" },
+  { id: "first-module", label: "First module complete" },
+  { id: "streak-3", label: "3-day streak" },
+  { id: "first-bronze", label: "First Bronze skill" },
+  { id: "started-business", label: "Started first business idea" },
+  { id: "saved-50", label: "Saved $50" },
+  { id: "skills-5", label: "5 skills unlocked" },
+  { id: "streak-7", label: "7-day streak" },
+  { id: "module-1", label: "Module 1 complete" },
+  { id: "launchpad-step", label: "Completed first Launchpad step" },
+  { id: "saved-100", label: "Saved $100" },
+  { id: "saved-250", label: "Saved $250" },
+  { id: "saved-500", label: "Saved $500" },
+  { id: "saved-1000", label: "Saved $1000" },
+  { id: "saved-2500", label: "Saved $2500" },
 ] as const;
 
 export const COMMUNITY_MILESTONE_TOTAL = COMMUNITY_MILESTONES.length;

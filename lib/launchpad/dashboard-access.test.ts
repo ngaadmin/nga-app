@@ -11,11 +11,24 @@ vi.mock("@/lib/supabase/server", () => ({
   },
 }));
 
-import { launchpadViewerIsGuest } from "@/lib/launchpad/dashboard-access";
+import { launchpadViewerIsGuest, resolveLaunchpadDashboardViewer } from "@/lib/launchpad/dashboard-access";
 
 beforeEach(() => {
   getUser.mockReset();
   state.unreadable = false;
+});
+
+describe("resolveLaunchpadDashboardViewer", () => {
+  it("gives an active learner and a parent the real flow, and a guest the gated flow", () => {
+    expect(resolveLaunchpadDashboardViewer({ learnerMayEnter: true, isParent: false, isGuest: false })).toBe("learner");
+    expect(resolveLaunchpadDashboardViewer({ learnerMayEnter: false, isParent: true, isGuest: false })).toBe("parent");
+    expect(resolveLaunchpadDashboardViewer({ learnerMayEnter: false, isParent: false, isGuest: true })).toBe("guest");
+    expect(resolveLaunchpadDashboardViewer({ learnerMayEnter: false, isParent: false, isGuest: false })).toBe("blocked");
+  });
+
+  it("keeps a parent from being treated as the learner when both flags are set", () => {
+    expect(resolveLaunchpadDashboardViewer({ learnerMayEnter: true, isParent: true, isGuest: true })).toBe("learner");
+  });
 });
 
 describe("launchpadViewerIsGuest", () => {

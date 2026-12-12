@@ -294,6 +294,8 @@ describe("venture test storage stub", () => {
     expect(parseVentureTestProgress("not json")).toEqual(EMPTY_VENTURE_TEST_PROGRESS);
     expect(parseVentureTestProgress('{"completedTaskIds":[1,"a"]}')).toEqual({ completedTaskIds: ["a"] });
     expect(ventureTestStorageKey("lemonade-stand")).toBe("lp-venture-test:v1:lemonade-stand");
+    expect(ventureTestStorageKey("dog-walking", "parent")).toBe("lp-venture-test:v1:parent:dog-walking");
+    expect(ventureTestStorageKey("dog-walking", "parent")).not.toBe(ventureTestStorageKey("dog-walking"));
   });
 });
 

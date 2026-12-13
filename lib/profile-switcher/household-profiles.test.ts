@@ -43,43 +43,20 @@ describe("buildHouseholdProfiles", () => {
     expect(householdChildCount(result)).toBe(2);
   });
 
-  it("marks the child as current when a child is signed in", () => {
-    const result = buildHouseholdProfiles({
+  it("gives a signed-in child no switch list, so the parent and siblings are not rows", () => {
+    const withSibling = buildHouseholdProfiles({
       currentUserId: "c1",
       parent,
       children: [kid("c1", "amy", "explorer"), kid("c2", "zed", "maverick")],
     });
-    expect(result?.profiles.filter((p) => p.isCurrent).map((p) => p.userId)).toEqual([
-      "c1",
-    ]);
-    // The current profile is listed first.
-    expect(result?.profiles.map((p) => p.userId)).toEqual(["c1", "p1"]);
-  });
-
-  it("hides siblings from a child: only the child and their parent show", () => {
-    const result = buildHouseholdProfiles({
-      currentUserId: "c2",
-      parent,
-      children: [kid("c1", "amy", "explorer"), kid("c2", "zed", "maverick")],
-    });
-    expect(result?.profiles.map((p) => [p.userId, p.role])).toEqual([
-      ["c2", "child"],
-      ["p1", "parent"],
-    ]);
-  });
-
-  it("lists the child first, then their parent, for a signed-in child", () => {
-    const result = buildHouseholdProfiles({
+    const withParent = buildHouseholdProfiles({
       currentUserId: "c1",
       parent,
       children: [kid("c1", "amy", "explorer")],
     });
-    expect(result?.profiles.map((p) => [p.name, p.role, p.isCurrent])).toEqual([
-      ["amy", "child", true],
-      ["qaparent", "parent", false],
-    ]);
-    expect(result?.profiles[0]?.cohort).toBe("explorer");
-    expect(householdChildCount(result)).toBe(1);
+    expect(withSibling).toBeNull();
+    expect(withParent).toBeNull();
+    expect(householdChildCount(withParent)).toBeNull();
   });
 
   it("leaves out children still waiting for approval, unless that is the caller", () => {
@@ -115,7 +92,7 @@ describe("buildHouseholdProfiles", () => {
     expect(householdChildCount(null)).toBeNull();
   });
 
-  it("keeps switching off: separate Auth users need a session decision first", () => {
+  it("keeps switching off, so no coming-soon profile list is offered", () => {
     expect(PROFILE_SWITCHING_AVAILABLE).toBe(false);
   });
 });

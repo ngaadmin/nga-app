@@ -136,17 +136,20 @@ describe("ProfilePanel round 2 (pencil, centred picker, no parent switching)", (
     });
     expect(container.querySelector("[data-profile-switcher-section]")).toBeNull();
     expect(container.querySelector("[data-profile-switcher-row]")).toBeNull();
-    expect(document.body.textContent).not.toMatch(/switch profile/i);
+    expect(document.body.textContent).not.toMatch(/switch profile|coming soon/i);
     expect(document.body.textContent).not.toContain("Amy");
   });
 
-  it("leaves the child's own profile list as it was", () => {
+  it("does not show a child a switch list, a greyed parent row, or a coming soon note", () => {
     const { container } = renderPanel({
       displayName: "Amy",
       household: household("c1"),
     });
-    expect(container.querySelector("[data-profile-switcher-section]")).toBeTruthy();
-    expect(container.querySelectorAll("[data-profile-switcher-row]").length).toBe(2);
+    expect(container.querySelector("[data-profile-switcher-section]")).toBeNull();
+    expect(container.querySelector("[data-profile-switcher-row]")).toBeNull();
+    expect(container.querySelector("[data-profile-switcher-soon]")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/switch profile|coming soon/i);
+    expect(document.body.textContent).not.toContain("Sam");
   });
 });
 

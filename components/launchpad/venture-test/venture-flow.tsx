@@ -35,7 +35,9 @@ import {
   loadVentureTestProgress,
   markVentureTestOnboardingSeen,
   saveVentureTestProgress,
+  type VentureTestStorageScope,
 } from "@/lib/launchpad/venture-test/venture-test-storage";
+import { GUEST_LAUNCHPAD_LAST_FREE_LEVEL, guestLaunchpadNeedsAccount } from "@/lib/launchpad/guest-gate";
 import { VentureTestShell } from "@/components/launchpad/venture-test/venture-test-shell";
 import { VentureBuilding, type BuildingFloorView } from "@/components/launchpad/venture-test/venture-building";
 import { GuestExplorePrompt } from "@/components/launchpad/venture-test/guest-explore-prompt";
@@ -174,13 +176,14 @@ function loadInProgress(
   ids: string[],
   titles: Record<string, string>,
   ventures: Record<string, LaunchpadVentureView>,
+  scope: VentureTestStorageScope = "device",
 ): InProgressVenture[] {
   return ids.flatMap((id) => {
     const content = ventures[id];
     if (!content?.ok) return [];
     const floors = content.payload.floors;
-    const p = loadVentureTestProgress(id);
-    if (!hasSeenVentureTestOnboarding(id) && p.completedTaskIds.length === 0) return [];
+    const p = loadVentureTestProgress(id, scope);
+    if (!hasSeenVentureTestOnboarding(id, scope) && p.completedTaskIds.length === 0) return [];
     const floor = floorAt(floors, currentLevel(p, floors));
     // Progress through the whole business: silvers done out of every silver in the content.
     const silvers = floors.flatMap((f) => f.silvers);
@@ -223,6 +226,7 @@ export function VentureFlow({
   openSilverWorkbook: openSilverWorkbookRequested = null,
   live = false,
   guest: guestRequested = false,
+  parentExplore: parentExploreRequested = false,
 }: {
   initialVentureId: string | null;
   ventureTitles: Record<string, string>;
@@ -251,12 +255,20 @@ export function VentureFlow({
   live?: boolean;
   /**
    * Guest on the signed-in route (live only). They see the shop front and can
-   * play Level 1 with progress kept on the device. Finishing Level 1 or
-   * opening Level 2 asks them to create an account. Never set for a learner.
+   * play Levels 1, 2, and 3 with progress kept on the device. Level 4 asks
+   * them to create an account. Never set for a learner or a parent.
    */
   guest?: boolean;
+  /**
+   * Signed-in parent exploring the same flow (live only). Progress stays in a
+   * parent device copy. Learner database saves and the parent-approval stop
+   * are not used. Never set for a learner.
+   */
+  parentExplore?: boolean;
 }) {
-  const guest = live && guestRequested;
+  const parentExplore = live && parentExploreRequested && !guestRequested;
+  const guest = live && guestRequested && !parentExplore;
+  const storageScope: VentureTestStorageScope = parentExplore ? "parent" : "device";
   const initialVentureId = live ? null : requestedVentureId;
   const reset = live ? false : resetRequested;
   const shortcut = live ? null : shortcutRequested;
@@ -299,10 +311,11 @@ export function VentureFlow({
     return () => setLaunchpadFrame(false);
   }, [ventureFrame, setLaunchpadFrame]);
   const remember = useCallback(
-    (id: string, next: VentureTestProgress, onboardingSeen = hasSeenVentureTestOnboarding(id)) => {
-      if (live) noteAnswerStamps(id, loadVentureTestProgress(id), next);
-      saveVentureTestProgress(id, next);
-      if (!live) return;
+    (id: string, next: VentureTestProgress, onboardingSeen = hasSeenVentureTestOnboarding(id, storageScope)) => {
+      // Parents keep a separate device copy. They never stamp or write learner rows.
+      if (live && !parentExplore) noteAnswerStamps(id, loadVentureTestProgress(id, storageScope), next);
+      saveVentureTestProgress(id, next, storageScope);
+      if (!live || parentExplore) return;
       const content = ventures[id];
       scheduleLaunchpadLearnerSave({
         route: "dashboard",
@@ -314,7 +327,7 @@ export function VentureFlow({
         onboardingSeen,
       });
     },
-    [live, ventures],
+    [live, parentExplore, storageScope, ventures],
   );
   const ventureTitle = ventureId ? (ventureTitles[ventureId] ?? ventureId) : "";
   const served = (ventureId && ventures[ventureId]) || ventures["dog-walking"];
@@ -355,8 +368,8 @@ export function VentureFlow({
 
   const go = useCallback(
     (next: View) => {
-      // A guest stays on Level 1. Level 2 and above, the lift and the rooftop ask for an account instead.
-      if (guest && ((next.screen === "corridor" || next.screen === "doors" || next.screen === "workbook") ? next.level >= 2 : next.screen === "lift" || next.screen === "rooftop")) {
+      // A guest plays Levels 1 to 3. Level 4, the lift up to it, and the rooftop ask for an account.
+      if (guest && guestLaunchpadNeedsAccount(next)) {
         setGuestPromptOpen(true);
         return;
       }
@@ -370,10 +383,10 @@ export function VentureFlow({
   const openVenture = useCallback(
     (id: string) => {
       setVentureId(id);
-      setProgress(loadVentureTestProgress(id));
-      go({ screen: hasSeenVentureTestOnboarding(id) ? "building" : "onboarding" });
+      setProgress(loadVentureTestProgress(id, storageScope));
+      go({ screen: hasSeenVentureTestOnboarding(id, storageScope) ? "building" : "onboarding" });
     },
-    [go],
+    [go, storageScope],
   );
 
   /** Go on an open task from the home tile: into the venture, the draft restored, on the page left. */
@@ -381,7 +394,7 @@ export function VentureFlow({
     (id: string, taskId: string) => {
       const c = ventures[id];
       if (!c?.ok) return;
-      const p = loadVentureTestProgress(id);
+      const p = loadVentureTestProgress(id, storageScope);
       const ref = openTasks(p, c.payload.floors).find((t) => t.taskId === taskId);
       if (!ref) return openVenture(id);
       const page = draftPageOf(p, taskId);
@@ -391,27 +404,27 @@ export function VentureFlow({
       setProgress(restored);
       go({ screen: "workbook", level: ref.level, silverId: ref.silverId, bronzeId: ref.bronzeId, index: ref.taskIndex, ...(page ? { page } : {}) });
     },
-    [go, openVenture, ventures, remember],
+    [go, openVenture, ventures, remember, storageScope],
   );
 
   const toHome = useCallback(() => {
-    setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures));
+    setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures, storageScope));
     go({ screen: "home" });
-  }, [go, ventureTitles, ventures]);
+  }, [go, storageScope, ventureTitles, ventures]);
 
   useEffect(() => {
     if (reset) {
-      for (const id of new Set([...liveVentureIds(), ...(initialVentureId ? [initialVentureId] : [])])) clearVentureTestProgress(id);
+      for (const id of new Set([...liveVentureIds(), ...(initialVentureId ? [initialVentureId] : [])])) clearVentureTestProgress(id, storageScope);
     }
     const shortcutContent = shortcut && initialVentureId ? ventures[initialVentureId] : undefined;
     const applied =
       shortcut && initialVentureId && shortcutContent?.ok
-        ? applyVentureTestShortcut(shortcut, shortcutContent.payload.floors, loadVentureTestProgress(initialVentureId))
+        ? applyVentureTestShortcut(shortcut, shortcutContent.payload.floors, loadVentureTestProgress(initialVentureId, storageScope))
         : null;
     const loaded = initialVentureId ? ventures[initialVentureId] : undefined;
     const bronzeLanding = openBronze && loaded?.ok ? bronzeTaskView(loaded.payload.floors, openBronze) : null;
     if (openSilverWorkbook && initialVentureId && loaded?.ok) {
-      const through = applyVentureTestShortcut({ kind: "through-silver", silverId: openSilverWorkbook }, loaded.payload.floors, loadVentureTestProgress(initialVentureId));
+      const through = applyVentureTestShortcut({ kind: "through-silver", silverId: openSilverWorkbook }, loaded.payload.floors, loadVentureTestProgress(initialVentureId, storageScope));
       const floor = loaded.payload.floors.find((item) => item.silvers.some((silver) => silver.id === openSilverWorkbook));
       if (through && floor) {
         const sampled = withShortcutSampleAnswers(
@@ -420,9 +433,9 @@ export function VentureFlow({
           iconSetOverride ?? initialVentureId,
           tileName(initialVentureId) ?? ventureTitles[initialVentureId] ?? initialVentureId,
         );
-        saveVentureTestProgress(initialVentureId, sampled);
-        markVentureTestOnboardingSeen(initialVentureId);
-        setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures));
+        saveVentureTestProgress(initialVentureId, sampled, storageScope);
+        markVentureTestOnboardingSeen(initialVentureId, storageScope);
+        setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures, storageScope));
         setVentureId(initialVentureId);
         setProgress(sampled);
         go({ screen: "corridor", level: floor.level, entering: false });
@@ -438,9 +451,9 @@ export function VentureFlow({
         tileName(initialVentureId) ?? ventureTitles[initialVentureId] ?? initialVentureId,
       );
       const shortcutProgress = applied.land.screen === "rooftop" ? { ...sampled, complete: true as const } : sampled;
-      saveVentureTestProgress(initialVentureId, shortcutProgress);
-      markVentureTestOnboardingSeen(initialVentureId);
-      setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures));
+      saveVentureTestProgress(initialVentureId, shortcutProgress, storageScope);
+      markVentureTestOnboardingSeen(initialVentureId, storageScope);
+      setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures, storageScope));
       setVentureId(initialVentureId);
       setProgress(shortcutProgress);
       go(bronzeLanding ?? (applied.land.screen === "corridor" ? { ...applied.land, entering: true } : applied.land));
@@ -450,14 +463,14 @@ export function VentureFlow({
       return;
     }
     if (bronzeLanding && initialVentureId && loaded?.ok) {
-      markVentureTestOnboardingSeen(initialVentureId);
-      setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures));
+      markVentureTestOnboardingSeen(initialVentureId, storageScope);
+      setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures, storageScope));
       setVentureId(initialVentureId);
-      setProgress(loadVentureTestProgress(initialVentureId));
+      setProgress(loadVentureTestProgress(initialVentureId, storageScope));
       go(bronzeLanding);
       return;
     }
-    setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures));
+    setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures, storageScope));
     if (initialVentureId) openVenture(initialVentureId);
     // Run once per load; reset, the shortcuts and the deep link come from the URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -475,6 +488,11 @@ export function VentureFlow({
   const [stopAttempt, setStopAttempt] = useState(0);
   useLayoutEffect(() => {
     if (!stopActive || !ventureId) return;
+    // A parent exploring is not the learner this stop is for. Do not ask the server.
+    if (parentExplore) {
+      setStopState("open");
+      return;
+    }
     let cancelled = false;
     setStopState("checking");
     void (async () => {
@@ -490,17 +508,17 @@ export function VentureFlow({
     return () => {
       cancelled = true;
     };
-  }, [stopActive, ventureId, stopAttempt]);
+  }, [stopActive, ventureId, stopAttempt, parentExplore]);
 
   useEffect(() => {
-    // A guest is not counted as a learner visit.
+    // A guest is not counted as a learner visit. A parent exploring is.
     if (!live || guest || visitRecorded.current || view.screen !== "home" || !inProgress || !ventures["dog-walking"]?.ok) return;
     visitRecorded.current = true;
     recordUsageEvent("launchpad_visit");
   }, [live, guest, view.screen, inProgress, ventures]);
 
   useEffect(() => {
-    if (!live) return;
+    if (!live || parentExplore) return;
     const id = ventureId ?? "dog-walking";
     const content = ventures[id];
     if (!content?.ok) return;
@@ -511,18 +529,18 @@ export function VentureFlow({
       versionId: content.versionId,
       contentHash: content.contentHash,
       floors: content.payload.floors,
-      progress: loadVentureTestProgress(id),
-      onboardingSeen: hasSeenVentureTestOnboarding(id),
+      progress: loadVentureTestProgress(id, storageScope),
+      onboardingSeen: hasSeenVentureTestOnboarding(id, storageScope),
     }).then((merged) => {
       if (cancelled || !merged) return;
-      if (merged.onboardingSeen) markVentureTestOnboardingSeen(id);
+      if (merged.onboardingSeen) markVentureTestOnboardingSeen(id, storageScope);
       setProgress(merged.progress);
-      setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures));
+      setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures, storageScope));
     });
     return () => {
       cancelled = true;
     };
-  }, [live, ventureId, ventures, ventureTitles]);
+  }, [live, parentExplore, storageScope, ventureId, ventures, ventureTitles]);
 
   useEffect(() => {
     if (view.screen !== "lift") return;
@@ -545,21 +563,21 @@ export function VentureFlow({
     return () => window.clearTimeout(t);
   }, [view, go, ventureId, progress, remember]);
 
-  // A guest who has finished Level 1 and is back on its corridor is asked once to create an account.
-  const guestLevelOneFloor = guest && ventureId ? ventures[ventureId] : undefined;
-  const guestLevelOneDone =
-    guestLevelOneFloor?.ok && progress
+  // A guest who has finished Level 3 (the last free floor) and is back on its corridor is asked once to create an account.
+  const guestFreeFloor = guest && ventureId ? ventures[ventureId] : undefined;
+  const guestFreeLevelDone =
+    guestFreeFloor?.ok && progress
       ? (() => {
-          const first = guestLevelOneFloor.payload.floors.find((f) => f.level === 1);
-          return first ? isFloorDone(progress, first) : false;
+          const free = guestFreeFloor.payload.floors.find((f) => f.level === GUEST_LAUNCHPAD_LAST_FREE_LEVEL);
+          return free ? isFloorDone(progress, free) : false;
         })()
       : false;
   useEffect(() => {
-    if (!guest || guestFinishShown.current || !guestLevelOneDone || handbook) return;
-    if (view.screen !== "corridor" || view.level !== 1) return;
+    if (!guest || guestFinishShown.current || !guestFreeLevelDone || handbook) return;
+    if (view.screen !== "corridor" || view.level !== GUEST_LAUNCHPAD_LAST_FREE_LEVEL) return;
     guestFinishShown.current = true;
     setGuestPromptOpen(true);
-  }, [guest, guestLevelOneDone, handbook, view]);
+  }, [guest, guestFreeLevelDone, handbook, view]);
   const guestPrompt = guest ? <GuestExplorePrompt isOpen={guestPromptOpen} onClose={() => setGuestPromptOpen(false)} /> : null;
 
   if (view.screen === "home") {
@@ -583,7 +601,7 @@ export function VentureFlow({
             onOpenVenture={openVenture}
             onOpenHandbook={(id) => {
               const content = ventures[id];
-              const level = content?.ok ? workbookLandingLevel(loadVentureTestProgress(id), content.payload.floors) : undefined;
+              const level = content?.ok ? workbookLandingLevel(loadVentureTestProgress(id, storageScope), content.payload.floors) : undefined;
               setHandbook({ ventureId: id, entry: "home", ...(level != null ? { openLevel: level } : {}) });
             }}
             onOpenTask={openTaskFromHome}
@@ -594,7 +612,7 @@ export function VentureFlow({
               const id = handbook.ventureId;
               const c = ventures[id]!;
               if (!c.ok) return null;
-              const p = loadVentureTestProgress(id);
+              const p = loadVentureTestProgress(id, storageScope);
               return (
                 <Handbook
                   entry="home"
@@ -617,7 +635,7 @@ export function VentureFlow({
             const id = handbook.ventureId;
             const c = ventures[id]!;
             if (!c.ok) return null;
-            const p = loadVentureTestProgress(id);
+            const p = loadVentureTestProgress(id, storageScope);
             return focusOverlay(
               <Handbook
                 entry="home"
@@ -689,7 +707,7 @@ export function VentureFlow({
         <VentureOnboarding
           floors={buildingFloors(progress, floors)}
           onStart={() => {
-            markVentureTestOnboardingSeen(ventureId);
+            markVentureTestOnboardingSeen(ventureId, storageScope);
             remember(ventureId, progress, true);
             toBuilding();
           }}

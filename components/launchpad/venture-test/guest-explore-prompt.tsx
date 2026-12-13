@@ -7,7 +7,7 @@ import { copyMatrix } from "@/constants/copyMatrix";
 import { GUEST_SAVE_SIGN_UP_HREF } from "@/lib/onboarding/guest-save-prompt";
 
 /**
- * Shown to a guest at the end of Level 1 and when they try to enter Level 2.
+ * Shown to a guest at the end of Level 3 and when they try to enter Level 4.
  * The button goes to the existing learner sign-up. Wording is placeholder
  * copy in copyMatrix.dashboard.launchpad.guestExplore, for Storybird to replace.
  */

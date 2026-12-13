@@ -77,15 +77,17 @@ test("a child settings page does not offer Change Parent PIN", async ({ page }) 
   await expect(page.getByRole("region", { name: "Coins cash rate" })).toHaveCount(0);
 });
 
-test("launchpad journey caption does not say it is a mockup", async ({ page }) => {
+test("launchpad shows the real shop front", async ({ page }) => {
   await page.addInitScript(seedSession(), [
     SESSION_KEY,
     CHILD_SESSION,
   ] as const);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard/launchpad");
-  await expect(
-    page.getByText("When you start a venture, its progress path will show here."),
-  ).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Dog walking. Open" })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.getByText("Coming soon")).toHaveCount(0);
+  await expect(page.getByText("Launchpad is still being built. It isn't ready for this test round.")).toHaveCount(0);
   await expect(page.getByText("Mockup for testing.")).toHaveCount(0);
 });

@@ -65,8 +65,9 @@ describe("ProfileSwitcherMenu: no parent-to-child switching", () => {
     expect(menu?.textContent).toContain("Approvals and your children's progress");
     expect(menu?.querySelector("[data-profile-switcher-list]")).toBeNull();
     expect(menu?.querySelector("[data-profile-switcher-row]")).toBeNull();
+    expect(menu?.querySelector("[data-profile-switcher-soon]")).toBeNull();
     expect(menu?.querySelector("[data-profile-switcher-soon-note]")).toBeNull();
-    expect(menu?.textContent).not.toMatch(/switch profile/i);
+    expect(menu?.textContent).not.toMatch(/switch profile|coming soon/i);
     expect(menu?.textContent).not.toContain("Amy");
   });
 
@@ -76,10 +77,17 @@ describe("ProfileSwitcherMenu: no parent-to-child switching", () => {
     expect(document.body.textContent).not.toMatch(/switch profile/i);
   });
 
-  it("a child's menu is unchanged: their own row and their parent's", () => {
+  it("a child's menu has no switch list, greyed parent row, or coming soon note", () => {
     renderMenu({ household: childHousehold });
-    expect(document.querySelectorAll("[data-profile-switcher-row]").length).toBe(2);
-    expect(document.body.textContent).toMatch(/switch profile/i);
+    const menu = document.querySelector("[data-profile-switcher-menu]");
+    expect(menu?.querySelector("[data-profile-switcher-view-profile]")).toBeTruthy();
+    expect(menu?.textContent).toContain("Settings");
+    expect(menu?.querySelector("[data-profile-switcher-list]")).toBeNull();
+    expect(menu?.querySelector("[data-profile-switcher-row]")).toBeNull();
+    expect(menu?.querySelector("[data-profile-switcher-soon]")).toBeNull();
+    expect(menu?.querySelector("[data-profile-switcher-soon-note]")).toBeNull();
+    expect(menu?.textContent).not.toMatch(/switch profile|coming soon/i);
+    expect(menu?.textContent).not.toContain("Sam");
   });
 
   it("the top-bar header never shows the switch tip to a parent", () => {

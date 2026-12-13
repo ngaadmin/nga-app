@@ -36,6 +36,26 @@ describe("beta_feedback migration", () => {
     expect(sql).not.toMatch(/CREATE POLICY[\s\S]*account_role = 'child'/);
   });
 
+  it("stores an optional category and viewport", () => {
+    expect(sql).toMatch(/category IN \('love_it', 'idea', 'issue'\)/);
+    expect(sql).toMatch(/viewport ~ '\^\[0-9\]\{2,5\}x\[0-9\]\{2,5\}\$'/);
+  });
+
+  it("keeps the wrap-up survey insert-only and never a learner id", () => {
+    expect(sql).toMatch(/CREATE TABLE IF NOT EXISTS public\.beta_survey_responses/);
+    expect(sql).toMatch(
+      /GRANT INSERT ON TABLE public\.beta_survey_responses TO anon, authenticated/,
+    );
+    expect(sql).toMatch(/beta_survey_insert_guest[\s\S]*WITH CHECK \(user_id IS NULL\)/);
+    expect(sql).toMatch(
+      /CREATE TRIGGER beta_survey_user_id_is_adult[\s\S]*ON public\.beta_survey_responses/,
+    );
+    const surveyPolicies = [
+      ...sql.matchAll(/CREATE POLICY\s+\S+\s+ON public\.beta_survey_responses\s+FOR (\w+)/g),
+    ].map((match) => match[1]);
+    expect(surveyPolicies).toEqual(["INSERT", "INSERT"]);
+  });
+
   it("rejects a learner id in the database, including a service role write", () => {
     expect(sql).toMatch(/beta_feedback\.user_id must be a parent or teacher, or null/);
     expect(sql).toMatch(

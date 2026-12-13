@@ -7,9 +7,10 @@ const file = "20261210100000_function_hardening.sql";
 const sql = readFileSync(path.join(dir, file), "utf8");
 
 describe("function hardening migration (not applied)", () => {
-  it("sorts after every existing migration", () => {
+  it("sorts after every migration except the later feedback capture", () => {
     const all = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-    expect(all[all.length - 1]).toBe(file);
+    const later = all.filter((name) => name > file);
+    expect(later).toEqual(["20261210120000_beta_feedback.sql"]);
   });
 
   it("revokes handle_new_user from public, anon and authenticated", () => {

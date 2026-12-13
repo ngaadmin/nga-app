@@ -17,11 +17,15 @@ CREATE TABLE IF NOT EXISTS public.beta_feedback (
   page_path text NOT NULL,
   -- Parent or teacher auth id, or null. Never a learner id.
   user_id uuid REFERENCES auth.users (id) ON DELETE SET NULL,
-  -- Parent or teacher account email, or the optional address a guest typed.
+  -- Parent or teacher account email, or an invite address for a guest.
   -- A learner note stores the linked parent's account email only.
   email text,
   -- Optional free text.
   message text,
+  -- love_it, idea, or issue. Null when no chip was chosen.
+  category text,
+  -- Viewport at send time, such as 390x844.
+  viewport text,
   user_agent text,
 
   CONSTRAINT beta_feedback_page_path_check
@@ -30,9 +34,16 @@ CREATE TABLE IF NOT EXISTS public.beta_feedback (
     CHECK (email IS NULL OR (char_length(email) <= 254 AND email ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$')),
   CONSTRAINT beta_feedback_message_check
     CHECK (message IS NULL OR char_length(message) <= 2000),
+  CONSTRAINT beta_feedback_category_check
+    CHECK (category IS NULL OR category IN ('love_it', 'idea', 'issue')),
+  CONSTRAINT beta_feedback_viewport_check
+    CHECK (viewport IS NULL OR (char_length(viewport) <= 32 AND viewport ~ '^[0-9]{2,5}x[0-9]{2,5}$')),
   CONSTRAINT beta_feedback_user_agent_check
     CHECK (user_agent IS NULL OR char_length(user_agent) <= 300)
 );
+
+ALTER TABLE public.beta_feedback ADD COLUMN IF NOT EXISTS category text;
+ALTER TABLE public.beta_feedback ADD COLUMN IF NOT EXISTS viewport text;
 
 COMMENT ON TABLE public.beta_feedback IS
   'Beta feedback. user_id is a parent or teacher account, or null. Never a learner id. Insert-only for clients. Learner notes are written with the service role. No client SELECT, UPDATE, or DELETE.';
@@ -113,5 +124,98 @@ GRANT EXECUTE ON FUNCTION public.beta_feedback_user_id_is_adult() TO anon, authe
 DROP TRIGGER IF EXISTS beta_feedback_user_id_is_adult ON public.beta_feedback;
 CREATE TRIGGER beta_feedback_user_id_is_adult
   BEFORE INSERT OR UPDATE ON public.beta_feedback
+  FOR EACH ROW
+  EXECUTE FUNCTION public.beta_feedback_user_id_is_adult();
+
+-- =============================================================================
+-- Wrap-up survey. Same privacy rule: user_id is a parent or teacher, or null.
+-- Never a learner id. Insert-only for clients. NOT APPLIED anywhere yet.
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS public.beta_survey_responses (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  user_id uuid REFERENCES auth.users (id) ON DELETE SET NULL,
+  email text,
+  return_likelihood text NOT NULL,
+  return_follow_up text,
+  area_academy text NOT NULL,
+  area_academy_follow_up text,
+  area_launchpad text NOT NULL,
+  area_launchpad_follow_up text,
+  area_vault text NOT NULL,
+  area_vault_follow_up text,
+  child_reaction text,
+  other_share text,
+  user_agent text,
+  viewport text,
+
+  CONSTRAINT beta_survey_return_check
+    CHECK (return_likelihood IN (
+      'very_likely', 'somewhat_likely', 'not_sure', 'somewhat_unlikely', 'very_unlikely'
+    )),
+  CONSTRAINT beta_survey_academy_check
+    CHECK (area_academy IN ('great', 'okay', 'needs_work', 'didnt_try')),
+  CONSTRAINT beta_survey_launchpad_check
+    CHECK (area_launchpad IN ('great', 'okay', 'needs_work', 'didnt_try')),
+  CONSTRAINT beta_survey_vault_check
+    CHECK (area_vault IN ('great', 'okay', 'needs_work', 'didnt_try')),
+  CONSTRAINT beta_survey_email_check
+    CHECK (email IS NULL OR (char_length(email) <= 254 AND email ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$')),
+  CONSTRAINT beta_survey_return_follow_up_check
+    CHECK (return_follow_up IS NULL OR char_length(return_follow_up) <= 2000),
+  CONSTRAINT beta_survey_academy_follow_up_check
+    CHECK (area_academy_follow_up IS NULL OR char_length(area_academy_follow_up) <= 2000),
+  CONSTRAINT beta_survey_launchpad_follow_up_check
+    CHECK (area_launchpad_follow_up IS NULL OR char_length(area_launchpad_follow_up) <= 2000),
+  CONSTRAINT beta_survey_vault_follow_up_check
+    CHECK (area_vault_follow_up IS NULL OR char_length(area_vault_follow_up) <= 2000),
+  CONSTRAINT beta_survey_child_reaction_check
+    CHECK (child_reaction IS NULL OR char_length(child_reaction) <= 2000),
+  CONSTRAINT beta_survey_other_share_check
+    CHECK (other_share IS NULL OR char_length(other_share) <= 2000),
+  CONSTRAINT beta_survey_user_agent_check
+    CHECK (user_agent IS NULL OR char_length(user_agent) <= 300),
+  CONSTRAINT beta_survey_viewport_check
+    CHECK (viewport IS NULL OR (char_length(viewport) <= 32 AND viewport ~ '^[0-9]{2,5}x[0-9]{2,5}$'))
+);
+
+COMMENT ON TABLE public.beta_survey_responses IS
+  'Wrap-up survey. user_id is a parent or teacher account, or null. Never a learner id. Insert-only for clients.';
+
+COMMENT ON COLUMN public.beta_survey_responses.user_id IS
+  'auth.users id of a parent or teacher account, or null. Never a learner id.';
+
+REVOKE ALL ON TABLE public.beta_survey_responses FROM PUBLIC, anon, authenticated;
+GRANT INSERT ON TABLE public.beta_survey_responses TO anon, authenticated;
+GRANT SELECT, INSERT ON TABLE public.beta_survey_responses TO service_role;
+
+ALTER TABLE public.beta_survey_responses ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS beta_survey_insert_guest ON public.beta_survey_responses;
+CREATE POLICY beta_survey_insert_guest
+  ON public.beta_survey_responses
+  FOR INSERT
+  TO anon
+  WITH CHECK (user_id IS NULL);
+
+DROP POLICY IF EXISTS beta_survey_insert_adult ON public.beta_survey_responses;
+CREATE POLICY beta_survey_insert_adult
+  ON public.beta_survey_responses
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    user_id = auth.uid()
+    AND EXISTS (
+      SELECT 1
+      FROM public.profiles AS p
+      WHERE p.id = auth.uid()
+        AND p.account_role IN ('parent_master', 'teacher')
+    )
+  );
+
+DROP TRIGGER IF EXISTS beta_survey_user_id_is_adult ON public.beta_survey_responses;
+CREATE TRIGGER beta_survey_user_id_is_adult
+  BEFORE INSERT OR UPDATE ON public.beta_survey_responses
   FOR EACH ROW
   EXECUTE FUNCTION public.beta_feedback_user_id_is_adult();

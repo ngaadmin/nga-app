@@ -9,5 +9,9 @@ export function isPublicAppPath(pathname: string): boolean {
     pathname.length > 1 && pathname.endsWith("/")
       ? pathname.slice(0, -1)
       : pathname;
-  return normalized === PRIVACY_POLICY_PATH;
+  return (
+    normalized === PRIVACY_POLICY_PATH ||
+    normalized === "/beta/start" ||
+    normalized === "/beta/survey"
+  );
 }

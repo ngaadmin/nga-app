@@ -98,6 +98,8 @@ describe("POST /api/feedback", () => {
       user_id: null,
       email: null,
       message: "Nice",
+      category: null,
+      viewport: null,
       user_agent: "TestAgent/1.0",
     });
 
@@ -138,16 +140,26 @@ describe("POST /api/feedback", () => {
     expect(mocks.createAdmin).not.toHaveBeenCalled();
   });
 
-  it("keeps a parent typed email when one is submitted", async () => {
+  it("stores the parent account email and ignores a typed address", async () => {
     mocks.claims.mockResolvedValue({ data: { claims: { sub: "user-1" } } });
     mocks.getUser.mockResolvedValue({
       data: { user: { email: "account@example.com" } },
     });
     mocks.profile.mockResolvedValue({ data: { account_role: "parent_master" }, error: null });
-    const res = await post({ pagePath: "/dashboard/parent", email: "typed@example.com" });
+    const res = await post({
+      pagePath: "/dashboard/parent",
+      email: "typed@example.com",
+      category: "love_it",
+      viewport: "1280x800",
+    });
     expect(res.status).toBe(200);
     expect(mocks.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ user_id: "user-1", email: "typed@example.com" }),
+      expect.objectContaining({
+        user_id: "user-1",
+        email: "account@example.com",
+        category: "love_it",
+        viewport: "1280x800",
+      }),
     );
   });
 
@@ -197,6 +209,8 @@ describe("POST /api/feedback", () => {
       user_id: "parent-9",
       email: "parent@home.com",
       message: "The coins were fun",
+      category: null,
+      viewport: null,
       user_agent: "TestAgent/1.0",
     });
     const stored = JSON.stringify(mocks.adminInsert.mock.calls);

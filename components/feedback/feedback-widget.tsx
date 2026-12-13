@@ -1,96 +1,86 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type RefObject,
+} from "react";
 import { ClientPortal } from "@/components/ui/client-portal";
 import { copyMatrix } from "@/constants/copyMatrix";
 import {
   FEEDBACK_API_PATH,
-  FEEDBACK_EMAIL_MAX,
+  FEEDBACK_CATEGORIES,
   FEEDBACK_MESSAGE_MAX,
   resolveFeedbackVisibility,
+  type FeedbackCategory,
   type FeedbackVisibility,
 } from "@/lib/feedback/feedback-rules";
-import { readUserSession } from "@/lib/onboarding/guest-session";
-import { USER_SESSION_UPDATED_EVENT } from "@/lib/onboarding/user-session-events";
+import { readStoredInviteEmail } from "@/lib/feedback/invite-email";
 import { LAYER_CLASS, LAYER_ROOT_IDS } from "@/lib/ui/layers";
 import { useDialogFocusTrap } from "@/lib/ui/use-dialog-focus-trap";
 import { cn } from "@/lib/utils/cn";
-import { isValidEmail } from "@/lib/validation/email";
 
 const copy = copyMatrix.feedback;
 
+const CATEGORY_LABEL: Record<FeedbackCategory, string> = {
+  love_it: copy.loveIt,
+  idea: copy.idea,
+  issue: copy.issue,
+};
+
 const fieldClass =
-  "w-full rounded-nga-lg border-2 border-[#E5E5E5] bg-[#F7F7F7] px-4 py-3 font-sans text-base text-nga-ink transition-colors placeholder:text-nga-slate/60 focus:border-nga-secondary focus:bg-white focus:outline-none";
+  "w-full resize-none rounded-[14px] border-0 bg-[#F1F5F9] px-4 py-3 font-sans text-base text-[#1E3A5F] outline-none placeholder:text-[#1E3A5F]/45 focus:ring-2 focus:ring-[#0CC1E0]";
+
+const primaryClass =
+  "inline-flex min-h-[52px] w-full items-center justify-center rounded-full border-0 bg-[#FFA503] px-4 font-heading text-base font-bold text-[#031F82] hover:brightness-[1.02] disabled:cursor-not-allowed disabled:opacity-40";
+
+const textActionClass =
+  "inline-flex min-h-12 w-full items-center justify-center rounded-full border-0 bg-transparent px-4 font-heading text-base font-semibold text-[#031F82] hover:bg-[#031F82]/5 disabled:cursor-not-allowed disabled:opacity-40";
 
 type SubmitState = "idle" | "sending" | "sent";
 
 /**
- * Lessons pin Next, Cash in, and the answer row to the bottom, so the
- * button sits under the mute control instead of on those targets.
+ * Phone lesson: under the mute control.
+ * Wider lesson: top of the empty margin beside the centered 448px column.
+ * Other screens: above the bottom nav on a phone, 24px from the corner on desktop.
  */
-const LESSON_BUTTON_OFFSET =
-  "top-[calc(env(safe-area-inset-top,0px)+4.25rem)]";
+const LESSON_BUTTON_POSITION =
+  "right-3 top-[calc(env(safe-area-inset-top,0px)+68px)] md:top-6 md:right-[max(1.5rem,calc((100vw-28rem)/2-8.5rem))]";
 
-/**
- * Clears the phone bottom nav (~4.5rem) and the Launchpad tab bar (~5rem)
- * without sitting on those controls.
- */
-const CHROME_BUTTON_OFFSET =
-  "bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)]";
+const STANDARD_BUTTON_POSITION =
+  "right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+88px)] md:bottom-6 md:right-6";
 
-/**
- * Always-on Feedback button. Not behind the Parent PIN, usable many times,
- * and never a separate page. The page it was opened from is captured
- * automatically. Signed-in accounts are not asked for an email.
- */
 export function FeedbackWidget() {
   const pathname = usePathname() ?? "";
-  const [visibility, setVisibility] = useState<FeedbackVisibility>({
-    show: false,
-    collectEmail: false,
-  });
+  const [visibility, setVisibility] = useState<FeedbackVisibility>({ show: false });
 
   useEffect(() => {
-    const sync = () =>
-      setVisibility(resolveFeedbackVisibility(readUserSession(), pathname));
-    sync();
-    window.addEventListener(USER_SESSION_UPDATED_EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(USER_SESSION_UPDATED_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
+    setVisibility(resolveFeedbackVisibility(null, pathname));
   }, [pathname]);
 
   if (!visibility.show) return null;
-  return (
-    <FeedbackControl
-      pathname={pathname}
-      collectEmail={visibility.collectEmail}
-    />
-  );
+  return <FeedbackControl pathname={pathname} />;
 }
 
-function FeedbackControl({
-  pathname,
-  collectEmail,
-}: {
-  pathname: string;
-  collectEmail: boolean;
-}) {
+function FeedbackControl({ pathname }: { pathname: string }) {
   const baseId = useId();
   const titleId = `${baseId}-title`;
   const panelRef = useRef<HTMLDivElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
-  const sentCloseRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [openedFrom, setOpenedFrom] = useState(pathname);
   const [message, setMessage] = useState("");
-  const [email, setEmail] = useState("");
+  const [category, setCategory] = useState<FeedbackCategory | null>(null);
   const [state, setState] = useState<SubmitState>("idle");
   const [error, setError] = useState<string | null>(null);
-  const aboveLessonFooter = pathname.startsWith("/dashboard/academy/lesson");
+  const onLesson = pathname.startsWith("/dashboard/academy/lesson");
 
   const close = useCallback(() => {
     setOpen(false);
@@ -98,18 +88,17 @@ function FeedbackControl({
     setError(null);
   }, []);
 
-  useDialogFocusTrap(panelRef, open, close, messageRef);
+  useDialogFocusTrap(panelRef, open, close, state === "sent" ? closeRef : messageRef);
 
   useEffect(() => {
     if (!open || state !== "sent") return;
-    sentCloseRef.current?.focus();
+    closeRef.current?.focus();
   }, [open, state]);
 
   const openDialog = () => {
-    // The page is fixed at the moment of opening.
     setOpenedFrom(pathname);
-    setEmail("");
     setMessage("");
+    setCategory(null);
     setState("idle");
     setError(null);
     setOpen(true);
@@ -117,6 +106,7 @@ function FeedbackControl({
 
   const sendAnother = () => {
     setMessage("");
+    setCategory(null);
     setError(null);
     setState("idle");
     window.requestAnimationFrame(() => messageRef.current?.focus());
@@ -125,21 +115,19 @@ function FeedbackControl({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (state === "sending") return;
-    const trimmedEmail = collectEmail ? email.trim() : "";
-    if (trimmedEmail && !isValidEmail(trimmedEmail)) {
-      setError(copy.invalidEmail);
-      return;
-    }
     setError(null);
     setState("sending");
+    const viewport = `${window.innerWidth}x${window.innerHeight}`;
     try {
       const response = await fetch(FEEDBACK_API_PATH, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           pagePath: openedFrom,
-          email: trimmedEmail,
           message: message.trim(),
+          category,
+          viewport,
+          email: readStoredInviteEmail() ?? "",
         }),
       });
       if (!response.ok) {
@@ -161,18 +149,19 @@ function FeedbackControl({
         onClick={openDialog}
         data-testid="feedback-button"
         className={cn(
-          "fixed right-3 inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#031F82] bg-white px-4 font-heading text-sm font-bold text-[#031F82] shadow-nga-pop hover:bg-[#FFF8EC] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#031F82] print:hidden",
-          aboveLessonFooter ? LESSON_BUTTON_OFFSET : CHROME_BUTTON_OFFSET,
+          "fixed inline-flex h-11 items-center gap-2 rounded-full border-0 bg-white px-4 font-heading text-sm font-bold text-[#1E3A5F] shadow-[0_4px_14px_rgba(3,31,130,0.12)] hover:bg-[#F8FAFC] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#031F82] print:hidden",
+          onLesson ? LESSON_BUTTON_POSITION : STANDARD_BUTTON_POSITION,
           LAYER_CLASS.chrome,
         )}
       >
+        <SpeechBubbleIcon />
         {copy.button}
       </button>
       {open ? (
         <ClientPortal rootId={LAYER_ROOT_IDS.modal}>
           <div
             className={cn(
-              "pointer-events-auto fixed inset-0 flex items-end justify-center bg-[#031F82]/50 p-4 print:hidden sm:items-center",
+              "pointer-events-auto fixed inset-0 flex items-end justify-center bg-[#031F82]/50 print:hidden md:items-center md:p-6",
               LAYER_CLASS.modal,
             )}
             onClick={close}
@@ -184,85 +173,76 @@ function FeedbackControl({
               aria-labelledby={titleId}
               tabIndex={-1}
               data-testid="feedback-dialog"
-              className="w-full max-w-sm rounded-[24px] bg-white p-6 shadow-nga-pop outline-none"
+              className="max-h-[min(100dvh,760px)] w-full overflow-y-auto rounded-t-[24px] bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_8px_30px_rgba(3,31,130,0.12)] outline-none md:max-w-[384px] md:rounded-[24px] md:px-6 md:pb-6 md:pt-5"
               onClick={(event) => event.stopPropagation()}
             >
-              <h2
-                id={titleId}
-                className="font-heading text-[22px] font-extrabold leading-tight text-[#031F82]"
-              >
-                {copy.title}
-              </h2>
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#E3EDF5] md:hidden" aria-hidden />
               {state === "sent" ? (
+                <SentState titleId={titleId} closeRef={closeRef} onClose={close} onAnother={sendAnother} />
+              ) : (
                 <>
-                  <p
-                    role="status"
-                    data-testid="feedback-sent"
-                    className="mt-4 font-sans text-base font-semibold leading-relaxed text-[#1E3A5F]"
-                  >
-                    {copy.sent}
-                  </p>
-                  <div className="mt-6 flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <h2
+                      id={titleId}
+                      className="font-heading text-[22px] font-extrabold leading-tight text-[#031F82]"
+                    >
+                      {copy.title}
+                    </h2>
                     <button
-                      ref={sentCloseRef}
                       type="button"
                       onClick={close}
-                      className="inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] border-b-4 border-[#C88202] bg-[#FFA503] px-4 font-heading text-base font-bold text-[#031F82] hover:brightness-[1.02]"
+                      aria-label={copy.close}
+                      className="grid size-11 shrink-0 place-items-center rounded-full border-0 bg-transparent text-[28px] leading-none text-[#1E3A5F] hover:bg-[#F1F5F9]"
                     >
-                      {copy.close}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={sendAnother}
-                      className="inline-flex min-h-12 w-full items-center justify-center rounded-[16px] font-heading text-base font-semibold text-[#031F82] hover:bg-[#031F82]/5"
-                    >
-                      {copy.another}
+                      ×
                     </button>
                   </div>
-                </>
-              ) : (
-                <form onSubmit={submit} className="mt-3 flex flex-col gap-3" noValidate>
-                  <p className="font-sans text-sm text-[#1E3A5F]">
-                    <span className="font-semibold">{copy.pageLabel}: </span>
-                    <span data-testid="feedback-page" className="break-all">
-                      {openedFrom}
-                    </span>
+                  <p className="mt-2 font-sans text-sm leading-relaxed text-[#1E3A5F]">
+                    {copy.intro}
                   </p>
-                  <label className="flex flex-col gap-1 font-sans text-sm font-medium text-[#1E3A5F]">
-                    {copy.messageLabel}
+                  <form onSubmit={submit} className="mt-4 flex flex-col gap-4" noValidate>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label={copy.categoryLabel}>
+                      {FEEDBACK_CATEGORIES.map((value) => {
+                        const selected = category === value;
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-pressed={selected}
+                            data-testid={`feedback-category-${value}`}
+                            onClick={() => setCategory(selected ? null : value)}
+                            className={cn(
+                              "inline-flex min-h-11 items-center rounded-full border-0 px-4 font-heading text-sm font-bold",
+                              selected
+                                ? "bg-[#031F82] text-white"
+                                : "bg-[#F1F5F9] text-[#031F82]",
+                            )}
+                          >
+                            {CATEGORY_LABEL[value]}
+                          </button>
+                        );
+                      })}
+                    </div>
                     <textarea
                       ref={messageRef}
                       value={message}
                       onChange={(event) => setMessage(event.target.value)}
                       maxLength={FEEDBACK_MESSAGE_MAX}
                       rows={4}
+                      aria-label={copy.placeholder}
+                      placeholder={copy.placeholder}
                       className={fieldClass}
                     />
-                  </label>
-                  {collectEmail ? (
-                    <label className="flex flex-col gap-1 font-sans text-sm font-medium text-[#1E3A5F]">
-                      {copy.emailLabel}
-                      <input
-                        type="email"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        maxLength={FEEDBACK_EMAIL_MAX}
-                        autoComplete="email"
-                        className={fieldClass}
-                      />
-                    </label>
-                  ) : null}
-                  {error ? (
-                    <p role="alert" className="font-sans text-sm font-medium text-[#031F82]">
-                      {error}
-                    </p>
-                  ) : null}
-                  <div className="mt-2 flex flex-col gap-3">
+                    {error ? (
+                      <p role="alert" className="font-sans text-sm font-medium text-[#031F82]">
+                        {error}
+                      </p>
+                    ) : null}
                     <button
                       type="submit"
                       disabled={state === "sending"}
                       aria-busy={state === "sending" || undefined}
-                      className="inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] border-b-4 border-[#C88202] bg-[#FFA503] px-4 font-heading text-base font-bold text-[#031F82] hover:brightness-[1.02] disabled:cursor-not-allowed disabled:opacity-40"
+                      className={primaryClass}
                     >
                       {state === "sending" ? copy.sending : copy.send}
                     </button>
@@ -270,17 +250,85 @@ function FeedbackControl({
                       type="button"
                       onClick={close}
                       disabled={state === "sending"}
-                      className="inline-flex min-h-12 w-full items-center justify-center rounded-[16px] font-heading text-base font-semibold text-[#031F82] hover:bg-[#031F82]/5 disabled:cursor-not-allowed disabled:opacity-40"
+                      className={textActionClass}
                     >
                       {copy.cancel}
                     </button>
+                  </form>
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E3EDF5] pt-4">
+                    <p className="font-sans text-sm text-[#1E3A5F]">{copy.finished}</p>
+                    <Link
+                      href="/beta/survey"
+                      onClick={close}
+                      className="font-heading text-sm font-bold text-[#031F82] underline decoration-[#0CC1E0] underline-offset-4"
+                    >
+                      {copy.surveyLink}
+                    </Link>
                   </div>
-                </form>
+                </>
               )}
             </div>
           </div>
         </ClientPortal>
       ) : null}
     </>
+  );
+}
+
+function SentState({
+  titleId,
+  closeRef,
+  onClose,
+  onAnother,
+}: {
+  titleId: string;
+  closeRef: RefObject<HTMLButtonElement | null>;
+  onClose: () => void;
+  onAnother: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-center px-1 pb-2 pt-2 text-center">
+      <CheckCircle />
+      <h2
+        id={titleId}
+        data-testid="feedback-sent"
+        className="mt-4 font-heading text-[22px] font-extrabold leading-tight text-[#031F82]"
+      >
+        {copy.sent}
+      </h2>
+      <p className="mt-2 font-sans text-sm leading-relaxed text-[#1E3A5F]">{copy.sentDetail}</p>
+      <div className="mt-6 flex w-full flex-col gap-2">
+        <button ref={closeRef} type="button" onClick={onClose} className={primaryClass}>
+          {copy.keepTesting}
+        </button>
+        <button type="button" onClick={onAnother} className={textActionClass}>
+          {copy.another}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SpeechBubbleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden>
+      <path
+        fill="currentColor"
+        d="M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 19 16.5H9.2L5.5 19.8v-3.3H5A2.5 2.5 0 0 1 2.5 14V6A2.5 2.5 0 0 1 5 3.5Z"
+      />
+    </svg>
+  );
+}
+
+function CheckCircle() {
+  return (
+    <span
+      className="grid size-12 place-items-center rounded-full bg-[#E8F6FC] text-[#031F82]"
+      aria-hidden
+    >
+      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.4">
+        <path d="M5 12.5 9.2 17 19 7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }

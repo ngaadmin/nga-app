@@ -8,31 +8,38 @@ export const FEEDBACK_MESSAGE_MAX = 2000;
 export const FEEDBACK_EMAIL_MAX = 254;
 export const FEEDBACK_PATH_MAX = 200;
 export const FEEDBACK_USER_AGENT_MAX = 300;
+export const FEEDBACK_VIEWPORT_MAX = 32;
+
+export const FEEDBACK_CATEGORIES = ["love_it", "idea", "issue"] as const;
+export type FeedbackCategory = (typeof FEEDBACK_CATEGORIES)[number];
 
 export type FeedbackActorRole = "parent_master" | "teacher" | "child";
 
 export type FeedbackVisibility = {
   show: boolean;
-  /**
-   * Guests and visitors may type an optional email.
-   * Signed-in accounts never see the field. The server stores the parent
-   * or teacher account email itself.
-   */
-  collectEmail: boolean;
 };
 
+const FEEDBACK_HIDDEN_PATHS = new Set(["/beta/start", "/beta/survey"]);
+
+function normalizedPath(pathname: string): string {
+  if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);
+  return pathname;
+}
+
 /**
- * Who sees the Feedback button during the beta.
- * Signed-in parents, teachers, and learners, guests, and visitors all see
- * it on every screen, including lessons and the dashboard.
+ * Who sees the Feedback button.
+ * Parents, teachers, learners, guests, and visitors see it on every screen,
+ * including lessons. It stays off the start and wrap-up survey pages.
+ * `session` is accepted so callers can pass the live session without
+ * the button depending on role.
  */
 export function resolveFeedbackVisibility(
-  session: FeedbackSessionInput | null,
+  _session: FeedbackSessionInput | null,
   pathname: string,
 ): FeedbackVisibility {
-  if (!pathname) return { show: false, collectEmail: false };
-  const signedIn = session?.accessMode === "registered";
-  return { show: true, collectEmail: !signedIn };
+  if (!pathname) return { show: false };
+  if (FEEDBACK_HIDDEN_PATHS.has(normalizedPath(pathname))) return { show: false };
+  return { show: true };
 }
 
 /**
@@ -55,8 +62,9 @@ export function feedbackAttributionUserId(input: {
  * The email written to beta_feedback.
  * Learners never contribute an address: only the linked parent's account email,
  * and only when that parent id is the value being stored.
- * Parents and teachers use an address they typed, otherwise their account email.
- * Guests use the optional address they typed.
+ * Parents and teachers are tagged with their account email.
+ * Guests use the invite or survey address they already have. They are not asked
+ * for it on the feedback panel.
  */
 export function feedbackAttributionEmail(input: {
   role: FeedbackActorRole | null;
@@ -70,7 +78,7 @@ export function feedbackAttributionEmail(input: {
     return input.storedUserId ? account : null;
   }
   if (input.role === "parent_master" || input.role === "teacher") {
-    return submitted ?? account;
+    return account;
   }
   return submitted;
 }
@@ -89,7 +97,26 @@ export type ParsedFeedback = {
   pagePath: string;
   email: string | null;
   message: string | null;
+  category: FeedbackCategory | null;
+  viewport: string | null;
 };
+
+const VIEWPORT_PATTERN = /^\d{2,5}x\d{2,5}$/;
+
+function parseCategory(value: unknown): FeedbackCategory | null | "invalid" {
+  if (value == null || value === "") return null;
+  if (typeof value !== "string") return "invalid";
+  return (FEEDBACK_CATEGORIES as readonly string[]).includes(value)
+    ? (value as FeedbackCategory)
+    : "invalid";
+}
+
+function parseViewport(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > FEEDBACK_VIEWPORT_MAX) return null;
+  return VIEWPORT_PATTERN.test(trimmed) ? trimmed : null;
+}
 
 export type FeedbackParseResult =
   | { ok: true; value: ParsedFeedback }
@@ -115,12 +142,17 @@ export function parseFeedbackBody(body: unknown): FeedbackParseResult {
     return { ok: false, error: "Enter a valid email address." };
   }
 
+  const category = parseCategory(record.category);
+  if (category === "invalid") return { ok: false, error: "Invalid request." };
+
   return {
     ok: true,
     value: {
       pagePath,
       email: rawEmail || null,
       message: rawMessage || null,
+      category,
+      viewport: parseViewport(record.viewport),
     },
   };
 }

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import { Suspense } from "react";
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
+import { InviteEmailCapture } from "@/components/feedback/invite-email-capture";
 import { PendingConsentSweep } from "@/components/onboarding/pending-consent-sweep";
 import { RecordingIntroQueryFlag } from "@/components/recording/recording-intro-query-flag";
 import { RECORDING_SUPPRESS_INTRO_FLAG_KEY } from "@/lib/recording/suppress-intro-flag";
@@ -112,6 +113,7 @@ export default function RootLayout({
           {`try{var q=new URLSearchParams(location.search);var on=q.get("recording")==="1";if(on)sessionStorage.setItem(${JSON.stringify(RECORDING_SUPPRESS_INTRO_FLAG_KEY)},"1");if(on||sessionStorage.getItem(${JSON.stringify(RECORDING_SUPPRESS_INTRO_FLAG_KEY)})==="1")document.documentElement.setAttribute("data-recording","1")}catch(e){}`}
         </Script>
         {children}
+        <InviteEmailCapture />
         <FeedbackWidget />
         <PendingConsentSweep />
         {/* TODO: remove after recordings */}

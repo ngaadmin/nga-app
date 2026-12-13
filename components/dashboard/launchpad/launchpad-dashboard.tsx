@@ -17,8 +17,8 @@ import {
 import { recordUsageEvent } from "@/lib/usage/record-usage-event";
 import { USER_SESSION_UPDATED_EVENT } from "@/lib/onboarding/user-session-events";
 import { DashboardSectionHeading } from "@/components/dashboard/dashboard-section-heading";
+import { COMING_SOON_LINE } from "@/constants/coming-soon";
 import {
-  launchpadBodyClass,
   launchpadBodyMutedClass,
   launchpadCtaLabelClass,
   launchpadEmptyHelperClass,
@@ -315,7 +315,6 @@ function ComingSoonModal({ isOpen, onClose }: ComingSoonModalProps) {
       isOpen={isOpen}
       onClose={onClose}
       labelledBy="launchpad-coming-soon-title"
-      describedBy="launchpad-coming-soon-body"
       align="center"
       panelClassName="max-w-sm rounded-nga-xl bg-white p-5 shadow-nga-pop sm:p-6"
     >
@@ -323,12 +322,8 @@ function ComingSoonModal({ isOpen, onClose }: ComingSoonModalProps) {
         id="launchpad-coming-soon-title"
         className={launchpadModalTitleClass}
       >
-        Coming soon
+        {COMING_SOON_LINE}
       </h2>
-      <p id="launchpad-coming-soon-body" className={cn("mt-3", launchpadBodyClass)}>
-        Launchpad is still being built. It isn&apos;t ready for this test round.
-        Explore and test the other app features instead.
-      </p>
       <button
         type="button"
         onClick={onClose}

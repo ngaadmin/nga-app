@@ -1,16 +1,28 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const nav = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
-
-const session = vi.hoisted(() => ({ value: null as unknown }));
-vi.mock("@/lib/onboarding/guest-session", () => ({
-  readUserSession: () => session.value,
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    onClick,
+  }: {
+    href: string;
+    children: ReactNode;
+    onClick?: () => void;
+  }) => (
+    <a href={href} onClick={onClick}>
+      {children}
+    </a>
+  ),
 }));
 
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
+import { BETA_INVITE_EMAIL_STORAGE_KEY } from "@/lib/feedback/invite-email";
 
 const fetchMock = vi.fn();
 
@@ -18,8 +30,8 @@ beforeEach(() => {
   const root = document.createElement("div");
   root.id = "modal-root";
   document.body.appendChild(root);
-  session.value = null;
   nav.pathname = "/";
+  sessionStorage.clear();
   fetchMock.mockReset();
   fetchMock.mockResolvedValue({ ok: true });
   vi.stubGlobal("fetch", fetchMock);
@@ -36,150 +48,100 @@ async function openFeedback() {
 }
 
 describe("FeedbackWidget", () => {
-  it("shows on the front door for a guest with the email blank", async () => {
+  it("opens a borderless panel without an email field or a page line", async () => {
     render(<FeedbackWidget />);
+    const button = await screen.findByTestId("feedback-button");
+    expect(button.className).toContain("border-0");
+    expect(button.className).toContain("print:hidden");
+    expect(button.className).toContain(
+      "bottom-[calc(env(safe-area-inset-bottom,0px)+88px)]",
+    );
+    expect(button.textContent).toContain("Feedback");
     await openFeedback();
-    expect(screen.getByTestId("feedback-page").textContent).toBe("/");
-    expect((screen.getByLabelText(/Email/) as HTMLInputElement).value).toBe("");
-    expect(screen.getByText("Email (optional)")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Share your feedback" })).toBeTruthy();
+    expect(screen.getByText("Share your thoughts on this screen.")).toBeTruthy();
+    expect(screen.getByPlaceholderText("What are your thoughts on this screen?")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Love it" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Idea" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Issue" })).toBeTruthy();
+    expect(screen.queryByLabelText(/Email/)).toBeNull();
+    expect(screen.queryByText(/Page:/)).toBeNull();
+    expect(screen.queryByText(/What's included/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Take the wrap-up survey" }).getAttribute("href")).toBe(
+      "/beta/survey",
+    );
   });
 
-  it("shows for a guest inside the dashboard and on a lesson", async () => {
-    session.value = { accessMode: "guest" };
-    nav.pathname = "/dashboard/academy";
+  it("sits under the mute control on a lesson and hides on the survey pages", async () => {
+    nav.pathname = "/dashboard/academy/lesson/4";
     const { unmount } = render(<FeedbackWidget />);
-    expect(await screen.findByTestId("feedback-button")).toBeTruthy();
+    const button = await screen.findByTestId("feedback-button");
+    expect(button.className).toContain("top-[calc(env(safe-area-inset-top,0px)+68px)]");
+    expect(button.className).toContain("md:right-[max(1.5rem,calc((100vw-28rem)/2-8.5rem))]");
     unmount();
 
-    nav.pathname = "/dashboard/academy/lesson/101";
-    render(<FeedbackWidget />);
-    const button = await screen.findByTestId("feedback-button");
-    expect(button.className).toContain("print:hidden");
-    expect(button.className).toContain(
-      "top-[calc(env(safe-area-inset-top,0px)+4.25rem)]",
-    );
+    for (const path of ["/beta/survey", "/beta/start"]) {
+      nav.pathname = path;
+      render(<FeedbackWidget />);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(screen.queryByTestId("feedback-button")).toBeNull();
+      cleanup();
+    }
   });
 
-  it("sits above the bottom nav outside a lesson and stays out of print", async () => {
+  it("sends the chosen category, the screen, and a saved invite email", async () => {
+    sessionStorage.setItem(BETA_INVITE_EMAIL_STORAGE_KEY, "parent@example.com");
     nav.pathname = "/dashboard/vault";
     render(<FeedbackWidget />);
-    const button = await screen.findByTestId("feedback-button");
-    expect(button.className).toContain("print:hidden");
-    expect(button.className).toContain(
-      "bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)]",
-    );
-  });
-
-  it("hides the email field for a signed-in parent and sends no address", async () => {
-    session.value = {
-      accessMode: "registered",
-      accountRole: "parent_master",
-      learnerEmail: "parent@example.com",
-    };
-    nav.pathname = "/dashboard/parent";
-    render(<FeedbackWidget />);
     await openFeedback();
-    expect(screen.queryByLabelText(/Email/)).toBeNull();
-    expect(screen.queryByText(/Email/)).toBeNull();
-    fireEvent.change(screen.getByLabelText(/Your feedback/), {
-      target: { value: "Love it" },
+    fireEvent.click(screen.getByRole("button", { name: "Idea" }));
+    fireEvent.change(screen.getByPlaceholderText("What are your thoughts on this screen?"), {
+      target: { value: "Add a hint" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const [url, init] = fetchMock.mock.calls[0] as [string, { body: string }];
-    expect(url).toBe("/api/feedback");
-    expect(JSON.parse(init.body)).toEqual({
-      pagePath: "/dashboard/parent",
-      email: "",
-      message: "Love it",
-    });
-  });
-
-  it("shows for a signed-in learner on a lesson and never asks for an email", async () => {
-    session.value = {
-      accessMode: "registered",
-      accountRole: "child",
-      learnerEmail: "kid@example.com",
-      parentEmail: "parent@example.com",
-    };
-    nav.pathname = "/dashboard/academy/lesson/4";
-    render(<FeedbackWidget />);
-    await openFeedback();
-    expect(screen.queryByLabelText(/Email/)).toBeNull();
-    expect(screen.queryByText(/email/i)).toBeNull();
-    expect(screen.getByTestId("feedback-dialog").textContent).not.toContain("kid@example.com");
-    expect(screen.getByTestId("feedback-dialog").textContent).not.toContain(
-      "parent@example.com",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit this feedback" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     const body = JSON.parse((fetchMock.mock.calls[0] as [string, { body: string }])[1].body) as {
-      email: string;
       pagePath: string;
+      category: string;
+      message: string;
+      email: string;
+      viewport: string;
     };
-    expect(body.pagePath).toBe("/dashboard/academy/lesson/4");
-    expect(body.email).toBe("");
+    expect(body.pagePath).toBe("/dashboard/vault");
+    expect(body.category).toBe("idea");
+    expect(body.message).toBe("Add a hint");
+    expect(body.email).toBe("parent@example.com");
+    expect(body.viewport).toMatch(/^\d+x\d+$/);
+    expect(screen.queryByLabelText(/Email/)).toBeNull();
   });
 
-  it("replaces the form with a confirmation, then can start another note", async () => {
+  it("replaces the form with a confirmation, then can send another note or keep testing", async () => {
     render(<FeedbackWidget />);
     await openFeedback();
-    fireEvent.change(screen.getByLabelText(/Email/), {
-      target: { value: "guest@example.com" },
-    });
-    fireEvent.change(screen.getByLabelText(/Your feedback/), {
+    fireEvent.change(screen.getByPlaceholderText("What are your thoughts on this screen?"), {
       target: { value: "First note" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-
-    const sent = await screen.findByTestId("feedback-sent");
-    expect(sent.textContent).toBe("Your feedback has been submitted.");
-    expect(screen.getByRole("status").textContent).toBe("Your feedback has been submitted.");
-    expect(screen.queryByLabelText(/Your feedback/)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Submit another note" }));
-    expect(screen.queryByTestId("feedback-sent")).toBeNull();
-    expect(screen.getByTestId("feedback-dialog")).toBeTruthy();
-    expect((screen.getByLabelText(/Your feedback/) as HTMLTextAreaElement).value).toBe("");
-    expect((screen.getByLabelText(/Email/) as HTMLInputElement).value).toBe(
-      "guest@example.com",
+    fireEvent.click(screen.getByRole("button", { name: "Submit this feedback" }));
+    expect((await screen.findByTestId("feedback-sent")).textContent).toBe(
+      "Your feedback has been submitted.",
     );
+    expect(
+      screen.getByText(
+        "Thanks for sharing. Every note helps us shape NextGenAchiever$ before launch.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByPlaceholderText("What are your thoughts on this screen?")).toBeNull();
 
-    fireEvent.change(screen.getByLabelText(/Your feedback/), {
-      target: { value: "Second note" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    expect(screen.getByTestId("feedback-dialog")).toBeTruthy();
-  });
+    fireEvent.click(screen.getByRole("button", { name: "Send another note" }));
+    expect(screen.queryByTestId("feedback-sent")).toBeNull();
+    expect(
+      (screen.getByPlaceholderText("What are your thoughts on this screen?") as HTMLTextAreaElement)
+        .value,
+    ).toBe("");
 
-  it("closes from the confirmation and can be opened again", async () => {
-    render(<FeedbackWidget />);
-    await openFeedback();
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit this feedback" }));
+    await screen.findByTestId("feedback-sent");
+    fireEvent.click(screen.getByRole("button", { name: "Keep testing" }));
     expect(screen.queryByTestId("feedback-dialog")).toBeNull();
-    await openFeedback();
-    expect(screen.getByTestId("feedback-dialog")).toBeTruthy();
-    expect(screen.queryByTestId("feedback-sent")).toBeNull();
-    expect((screen.getByLabelText(/Your feedback/) as HTMLTextAreaElement).value).toBe("");
-  });
-
-  it("blocks a bad email and shows an error when sending fails", async () => {
-    render(<FeedbackWidget />);
-    await openFeedback();
-    fireEvent.change(screen.getByLabelText(/Email/), { target: { value: "nope" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toBe("Enter a valid email address.");
-
-    fireEvent.change(screen.getByLabelText(/Email/), { target: { value: "" } });
-    fetchMock.mockResolvedValue({ ok: false });
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await waitFor(() =>
-      expect(screen.getByRole("alert").textContent).toBe("Could not send. Try again."),
-    );
   });
 });

@@ -32,32 +32,18 @@ const screens = [
 ];
 
 describe("resolveFeedbackVisibility", () => {
-  it("shows on every screen for a visitor, and offers the optional email", () => {
-    for (const path of screens) {
-      expect(resolveFeedbackVisibility(null, path)).toEqual({
-        show: true,
-        collectEmail: true,
-      });
-    }
-  });
-
-  it("shows on every screen for a guest, including the dashboard and lessons", () => {
-    for (const path of screens) {
-      expect(resolveFeedbackVisibility(guest, path)).toEqual({
-        show: true,
-        collectEmail: true,
-      });
-    }
-  });
-
-  it("shows on every screen for a parent, a teacher, and a learner, with no email field", () => {
-    for (const session of [parent, teacher, learner]) {
+  it("shows on every screen for visitors, guests, parents, teachers, and learners", () => {
+    for (const session of [null, guest, parent, teacher, learner]) {
       for (const path of screens) {
-        expect(resolveFeedbackVisibility(session, path)).toEqual({
-          show: true,
-          collectEmail: false,
-        });
+        expect(resolveFeedbackVisibility(session, path)).toEqual({ show: true });
       }
+    }
+  });
+
+  it("hides on the start page and the wrap-up survey", () => {
+    for (const path of ["/beta/start", "/beta/start/", "/beta/survey", "/beta/survey/"]) {
+      expect(resolveFeedbackVisibility(null, path)).toEqual({ show: false });
+      expect(resolveFeedbackVisibility(learner, path).show).toBe(false);
     }
   });
 
@@ -65,14 +51,10 @@ describe("resolveFeedbackVisibility", () => {
     const result = resolveFeedbackVisibility(learner, "/dashboard/academy/lesson/101");
     expect(result).not.toHaveProperty("email");
     expect(JSON.stringify(result)).not.toContain("kid@example.com");
-    expect(JSON.stringify(result)).not.toContain("parent@example.com");
   });
 
   it("hides only when there is no path", () => {
-    expect(resolveFeedbackVisibility(null, "")).toEqual({
-      show: false,
-      collectEmail: false,
-    });
+    expect(resolveFeedbackVisibility(null, "")).toEqual({ show: false });
     expect(resolveFeedbackVisibility(learner, "").show).toBe(false);
   });
 });
@@ -137,7 +119,7 @@ describe("feedback attribution", () => {
     ).toBeNull();
   });
 
-  it("uses a submitted adult email, otherwise the account email", () => {
+  it("tags a parent or teacher with their account email and ignores a typed address", () => {
     expect(
       feedbackAttributionEmail({
         role: "parent_master",
@@ -145,7 +127,7 @@ describe("feedback attribution", () => {
         accountEmail: "account@example.com",
         storedUserId: "parent-1",
       }),
-    ).toBe("typed@example.com");
+    ).toBe("account@example.com");
     expect(
       feedbackAttributionEmail({
         role: "teacher",
@@ -193,18 +175,37 @@ describe("parseFeedbackBody", () => {
   it("accepts a page only", () => {
     expect(parseFeedbackBody({ pagePath: "/" })).toEqual({
       ok: true,
-      value: { pagePath: "/", email: null, message: null },
+      value: { pagePath: "/", email: null, message: null, category: null, viewport: null },
     });
   });
   it("trims and lowercases the email and trims the message", () => {
     expect(
       parseFeedbackBody({ pagePath: "/x", email: " A@B.co ", message: "  hi  " }),
-    ).toEqual({ ok: true, value: { pagePath: "/x", email: "a@b.co", message: "hi" } });
+    ).toEqual({
+      ok: true,
+      value: { pagePath: "/x", email: "a@b.co", message: "hi", category: null, viewport: null },
+    });
   });
   it("rejects a bad email, a bad page and an over-long message", () => {
     expect(parseFeedbackBody({ pagePath: "/", email: "nope" }).ok).toBe(false);
     expect(parseFeedbackBody({ pagePath: "x" }).ok).toBe(false);
     expect(parseFeedbackBody({ pagePath: "/", message: "a".repeat(2001) }).ok).toBe(false);
     expect(parseFeedbackBody(null).ok).toBe(false);
+  });
+  it("keeps a known category and a viewport, and drops a bad viewport", () => {
+    expect(
+      parseFeedbackBody({ pagePath: "/", category: "idea", viewport: "390x844" }),
+    ).toEqual({
+      ok: true,
+      value: {
+        pagePath: "/",
+        email: null,
+        message: null,
+        category: "idea",
+        viewport: "390x844",
+      },
+    });
+    expect(parseFeedbackBody({ pagePath: "/", category: "nope" }).ok).toBe(false);
+    expect(parseFeedbackBody({ pagePath: "/", viewport: "wide" }).ok).toBe(true);
   });
 });

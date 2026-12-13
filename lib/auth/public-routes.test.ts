@@ -4,9 +4,12 @@ import { isPublicAppPath } from "@/lib/auth/public-routes";
 import { updateSession } from "@/lib/supabase/middleware";
 
 describe("public app paths", () => {
-  it("treats /privacy as public", () => {
+  it("treats /privacy and the wrap-up pages as public", () => {
     expect(isPublicAppPath("/privacy")).toBe(true);
     expect(isPublicAppPath("/privacy/")).toBe(true);
+    expect(isPublicAppPath("/beta/survey")).toBe(true);
+    expect(isPublicAppPath("/beta/survey/")).toBe(true);
+    expect(isPublicAppPath("/beta/start")).toBe(true);
   });
 
   it("does not treat other app routes as public", () => {

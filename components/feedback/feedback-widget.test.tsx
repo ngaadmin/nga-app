@@ -31,6 +31,7 @@ beforeEach(() => {
   root.id = "modal-root";
   document.body.appendChild(root);
   nav.pathname = "/";
+  window.history.replaceState(null, "", "/");
   sessionStorage.clear();
   fetchMock.mockReset();
   fetchMock.mockResolvedValue({ ok: true });
@@ -52,6 +53,8 @@ describe("FeedbackWidget", () => {
     render(<FeedbackWidget />);
     const button = await screen.findByTestId("feedback-button");
     expect(button.className).toContain("border-0");
+    expect(button.className).toContain("bg-[#FCA311]");
+    expect(button.className).toContain("text-[#001C55]");
     expect(button.className).toContain("print:hidden");
     expect(button.className).toContain(
       "bottom-[calc(env(safe-area-inset-bottom,0px)+88px)]",
@@ -80,11 +83,28 @@ describe("FeedbackWidget", () => {
     expect(button.className).toContain("md:right-[max(1.5rem,calc((100vw-28rem)/2-8.5rem))]");
     unmount();
 
-    for (const path of ["/beta/survey", "/beta/start"]) {
-      nav.pathname = path;
+    nav.pathname = "/";
+    window.history.replaceState(null, "", "/beta/start?step=2");
+    render(<FeedbackWidget />);
+    expect(screen.queryByTestId("feedback-button")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    cleanup();
+
+    for (const path of [
+      "/beta/survey",
+      "/beta/survey/",
+      "/beta/survey?done=1",
+      "/beta/start",
+      "/beta/start/",
+      "/beta/start?step=2",
+      "/beta/start/?step=2",
+      "/beta/start?step=2#email=parent%40example.com",
+    ]) {
+      nav.pathname = path.split(/[?#]/, 1)[0] ?? path;
+      window.history.replaceState(null, "", path);
       render(<FeedbackWidget />);
-      await new Promise((resolve) => setTimeout(resolve, 0));
       expect(screen.queryByTestId("feedback-button")).toBeNull();
+      expect(screen.queryByRole("dialog")).toBeNull();
       cleanup();
     }
   });

@@ -21,9 +21,27 @@ export type FeedbackVisibility = {
 
 const FEEDBACK_HIDDEN_PATHS = new Set(["/beta/start", "/beta/survey"]);
 
-function normalizedPath(pathname: string): string {
-  if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);
-  return pathname;
+/**
+ * Route only: drop a hash, a query (`?step=2`), and trailing slashes.
+ * A full URL is reduced to its pathname.
+ */
+export function feedbackPathname(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  let path = trimmed.split("#", 1)[0]?.split("?", 1)[0] ?? "";
+  if (!path.startsWith("/")) {
+    try {
+      path = new URL(trimmed).pathname;
+    } catch {
+      path = path.startsWith("/") ? path : `/${path}`;
+    }
+  }
+  while (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
+  return path;
+}
+
+export function isFeedbackHiddenPath(pathname: string): boolean {
+  return FEEDBACK_HIDDEN_PATHS.has(feedbackPathname(pathname));
 }
 
 /**
@@ -37,8 +55,7 @@ export function resolveFeedbackVisibility(
   _session: FeedbackSessionInput | null,
   pathname: string,
 ): FeedbackVisibility {
-  if (!pathname) return { show: false };
-  if (FEEDBACK_HIDDEN_PATHS.has(normalizedPath(pathname))) return { show: false };
+  if (isFeedbackHiddenPath(pathname) || !feedbackPathname(pathname)) return { show: false };
   return { show: true };
 }
 

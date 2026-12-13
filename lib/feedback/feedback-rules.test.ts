@@ -42,7 +42,17 @@ describe("resolveFeedbackVisibility", () => {
   });
 
   it("hides on the start page and the wrap-up survey", () => {
-    for (const path of ["/beta/start", "/beta/start/", "/beta/survey", "/beta/survey/"]) {
+    for (const path of [
+      "/beta/start",
+      "/beta/start/",
+      "/beta/start?step=2",
+      "/beta/start/?step=2",
+      "/beta/start?step=2#email=parent%40example.com",
+      "/beta/survey",
+      "/beta/survey/",
+      "/beta/survey?done=1",
+      "https://preview.example/beta/start?step=3",
+    ]) {
       expect(resolveFeedbackVisibility(null, path)).toEqual({ show: false });
       expect(resolveFeedbackVisibility(learner, path).show).toBe(false);
     }

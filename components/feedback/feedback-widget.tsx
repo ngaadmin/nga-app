@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -17,9 +18,9 @@ import {
   FEEDBACK_API_PATH,
   FEEDBACK_CATEGORIES,
   FEEDBACK_MESSAGE_MAX,
-  resolveFeedbackVisibility,
+  feedbackPathname,
+  isFeedbackHiddenPath,
   type FeedbackCategory,
-  type FeedbackVisibility,
 } from "@/lib/feedback/feedback-rules";
 import { readStoredInviteEmail } from "@/lib/feedback/invite-email";
 import { LAYER_CLASS, LAYER_ROOT_IDS } from "@/lib/ui/layers";
@@ -56,16 +57,32 @@ const LESSON_BUTTON_POSITION =
 const STANDARD_BUTTON_POSITION =
   "right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+88px)] md:bottom-6 md:right-6";
 
+function browserAddress(): string {
+  return `${window.location.pathname}${window.location.search}${window.location.hash}`;
+}
+
 export function FeedbackWidget() {
   const pathname = usePathname() ?? "";
-  const [visibility, setVisibility] = useState<FeedbackVisibility>({ show: false });
+  const [browserPath, setBrowserPath] = useState<string | null>(null);
 
-  useEffect(() => {
-    setVisibility(resolveFeedbackVisibility(null, pathname));
+  useLayoutEffect(() => {
+    const read = () => setBrowserPath(browserAddress());
+    read();
+    window.addEventListener("popstate", read);
+    window.addEventListener("hashchange", read);
+    return () => {
+      window.removeEventListener("popstate", read);
+      window.removeEventListener("hashchange", read);
+    };
   }, [pathname]);
 
-  if (!visibility.show) return null;
-  return <FeedbackControl pathname={pathname} />;
+  const route = feedbackPathname(pathname);
+  const fromBrowser = browserPath == null ? null : feedbackPathname(browserPath);
+  const hidden =
+    isFeedbackHiddenPath(pathname) ||
+    (fromBrowser != null && isFeedbackHiddenPath(fromBrowser));
+  if (hidden) return null;
+  return <FeedbackControl pathname={route || fromBrowser || ""} />;
 }
 
 function FeedbackControl({ pathname }: { pathname: string }) {
@@ -149,7 +166,7 @@ function FeedbackControl({ pathname }: { pathname: string }) {
         onClick={openDialog}
         data-testid="feedback-button"
         className={cn(
-          "fixed inline-flex h-11 items-center gap-2 rounded-full border-0 bg-white px-4 font-heading text-sm font-bold text-[#1E3A5F] shadow-[0_4px_14px_rgba(3,31,130,0.12)] hover:bg-[#F8FAFC] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#031F82] print:hidden",
+          "fixed inline-flex h-11 items-center gap-2 rounded-full border-0 bg-[#FCA311] px-4 font-heading text-sm font-bold text-[#001C55] shadow-[0_4px_14px_rgba(0,28,85,0.18)] hover:brightness-[1.03] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#001C55] print:hidden",
           onLesson ? LESSON_BUTTON_POSITION : STANDARD_BUTTON_POSITION,
           LAYER_CLASS.chrome,
         )}

@@ -2,11 +2,12 @@
 
 import { CredentialForm } from "@/components/ui/credential-form";
 import { useHydrated } from "@/lib/ui/use-hydrated";
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { TermsConsentCheckbox } from "@/components/legal/terms-consent-checkbox";
 import { copyMatrix } from "@/constants/copyMatrix";
+import { takeParentSignupEmailPrefill } from "@/lib/onboarding/signup-email-hash";
 import { createParentMasterAccount } from "@/lib/onboarding/create-parent-master";
 import {
   convertToRegisteredProfile,
@@ -65,6 +66,17 @@ export function CreateParentProfilePanel({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const submitInFlightRef = useRef(false);
+
+  // Go-live email link: /onboarding/sign-up?as=parent#email=<encoded email>.
+  // The hash never reaches the server. It only pre-fills the editable field;
+  // sign-up itself is unchanged. The layout effect runs before paint, so there
+  // is no flash, and it drops the hash from the address bar after reading it.
+  useLayoutEffect(() => {
+    const fromHash = takeParentSignupEmailPrefill();
+    if (fromHash && !existingEmail) {
+      setEmail((current) => current || fromHash);
+    }
+  }, [existingEmail]);
 
   function clearError(key: keyof FormErrors) {
     if (errors[key]) {

@@ -132,6 +132,17 @@ function removePendingConsentRaw(): void {
   removePersisted(PENDING_PARENT_CONSENT_KEY);
 }
 
+/**
+ * Drop expired pending consents from this browser. Entries only lived until
+ * something happened to read them; the app shell calls this on load so a
+ * parent email and passcode digest never sit in localStorage past the 24 hour
+ * consent window. Safe to call anywhere: it does nothing when no key is set.
+ */
+export function purgeExpiredPendingParentConsents(): void {
+  if (typeof window === "undefined") return;
+  readAllPendingConsents();
+}
+
 /** Read all valid local pending consents (supports multiple children per parent). */
 function readAllPendingConsents(): PendingParentConsent[] {
   if (typeof window === "undefined") return [];

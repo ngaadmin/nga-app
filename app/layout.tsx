@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import { Suspense } from "react";
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
+import { PendingConsentSweep } from "@/components/onboarding/pending-consent-sweep";
 import { RecordingIntroQueryFlag } from "@/components/recording/recording-intro-query-flag";
 import { RECORDING_SUPPRESS_INTRO_FLAG_KEY } from "@/lib/recording/suppress-intro-flag";
 import { landingShareMetadata } from "@/lib/site-share-metadata";
@@ -112,6 +113,7 @@ export default function RootLayout({
         </Script>
         {children}
         <FeedbackWidget />
+        <PendingConsentSweep />
         {/* TODO: remove after recordings */}
         <Suspense fallback={null}>
           <RecordingIntroQueryFlag />

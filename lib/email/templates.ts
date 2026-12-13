@@ -816,7 +816,7 @@ export function buildParentWelcomeEmail(
 
   const subject = "Welcome to NextGenAchiever$";
   const preheader = "The road to financial freedom for your child starts here";
-  const header = "Let's get them started!";
+  const header = "Time to dive in";
 
   const text = [
     greeting,

@@ -47,6 +47,7 @@ describe("item 7: parent welcome greeting", () => {
     expect(email.to).toEqual(["parent@example.com"]);
     expect(email.text).toContain("Hi there,");
     expect(email.html).toContain("Hi there,");
+    expect(email.html).toContain("Time to dive in");
     expect(email.text).not.toContain("p0123456789abcdef012");
     expect(email.html).not.toContain("p0123456789abcdef012");
   });

@@ -25,6 +25,8 @@ vi.mock("next/image", () => ({
   ),
 }));
 
+import { InviteEmailCapture } from "@/components/feedback/invite-email-capture";
+import { readStoredInviteEmail } from "@/lib/feedback/invite-email";
 import { BetaParentEmailCapture } from "@/components/onboarding/beta-parent-email-capture";
 
 const original = window.location.href;
@@ -143,8 +145,14 @@ function storeAndCheck() {
 describe("beta start instructions", () => {
   it("walks the four screens and forwards a valid email hash", () => {
     window.history.replaceState(null, "", "/beta/start#email=parent%40example.com");
-    render(<BetaStartPage />);
+    render(
+      <>
+        <InviteEmailCapture />
+        <BetaStartPage />
+      </>,
+    );
 
+    expect(readStoredInviteEmail()).toBe("parent@example.com");
     expect(screen.getByRole("heading", { name: "Welcome" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Opening the app…" })).toBeNull();
     expect(window.location.hash).toBe("#email=parent%40example.com");
@@ -165,6 +173,7 @@ describe("beta start instructions", () => {
     window.history.replaceState(null, "", start.getAttribute("href") ?? "/onboarding/start");
     render(<BetaParentEmailCapture />);
     expect(readStoredBetaParentEmail()).toBe("parent@example.com");
+    expect(readStoredInviteEmail()).toBe("parent@example.com");
     expect(window.location.hash).toBe("");
     expect(window.location.search).toBe("");
   });

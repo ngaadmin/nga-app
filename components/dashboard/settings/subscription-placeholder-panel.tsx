@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { COMING_SOON_LINE } from "@/constants/coming-soon";
 import { copyMatrix } from "@/constants/copyMatrix";
 import { cn } from "@/lib/utils/cn";
 import { useUserSession } from "@/lib/dashboard/use-user-session";
@@ -46,7 +47,7 @@ export function SubscriptionPlaceholderPanel() {
           {copy.title}
         </h2>
         <p className="font-sans text-sm leading-relaxed text-[#1E3A5F]">
-          {copy.placeholder}
+          {COMING_SOON_LINE}
         </p>
       </section>
     </div>

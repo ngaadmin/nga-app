@@ -220,7 +220,7 @@ export const copyMatrix = {
         title: "Subscription",
         description: "Manage your NextGenAchievers plan.",
         backLabel: "Back to Settings",
-        placeholder: "Subscription management coming soon.",
+        placeholder: "Coming soon. No need to test this right now.",
       },
       profile: {
         joinDateLabel: "Joined",
@@ -520,8 +520,7 @@ export const copyMatrix = {
         premiumUnlock: "Unlock Premium Tier",
         premiumLater: "Maybe later",
         premiumComingSoonTitle: "Coming soon",
-        premiumComingSoonBody:
-          "This is a premium feature still in development. You don’t need to test it in this round.",
+        premiumComingSoonBody: "Coming soon. No need to test this right now.",
         premiumComingSoonDismiss: "Keep exploring",
         moveTitle: "Move Money",
         markSpentTitle: "Mark as Spent",
@@ -723,6 +722,67 @@ export const copyMatrix = {
       saving: "Saving...",
       saveError: "Could not save that. Try again.",
     },
+  },
+  /** In-app feedback panel. Locked neutral labels. */
+  feedback: {
+    button: "Feedback",
+    title: "Share your feedback",
+    intro: "Share your thoughts on this screen.",
+    categoryLabel: "Category",
+    loveIt: "Love it",
+    idea: "Idea",
+    issue: "Issue",
+    placeholder: "What are your thoughts on this screen?",
+    send: "Submit this feedback",
+    sending: "Sending...",
+    cancel: "Cancel",
+    close: "Close",
+    finished: "Finished testing?",
+    surveyLink: "Take the wrap-up survey",
+    sent: "Your feedback has been submitted.",
+    sentDetail:
+      "Thanks for sharing. Every note helps us shape NextGenAchiever$ before launch.",
+    keepTesting: "Keep testing",
+    another: "Send another note",
+    sendError: "Could not send. Try again.",
+  },
+  survey: {
+    title: "Quick wrap-up survey",
+    intro:
+      "Four quick questions. Complete this survey to lock in your free year when NextGenAchiever$ launches. Your honest perspective helps us make the app right for families before launch.",
+    emailLabel: "Your parent email (so we can match your free year)",
+    returnQuestion:
+      "How likely are you and your child to come back and use NextGenAchiever$ once it launches?",
+    returnOptions: {
+      very_likely: "Very likely",
+      somewhat_likely: "Somewhat likely",
+      not_sure: "Not sure",
+      somewhat_unlikely: "Somewhat unlikely",
+      very_unlikely: "Very unlikely",
+    },
+    areaQuestion: "How was each area for you and your child?",
+    areas: {
+      academy: "Academy",
+      launchpad: "Business Launchpad",
+      vault: "Vault",
+    },
+    areaOptions: {
+      great: "Great",
+      okay: "Okay",
+      needs_work: "Needs work",
+      didnt_try: "Didn't try it",
+    },
+    followUp: "What made you pick that? (optional)",
+    childQuestion: "How did your child react to NextGenAchiever$?",
+    otherQuestion: "What else would you like to share with us before launch?",
+    send: "Submit survey",
+    sending: "Sending...",
+    sent: "Your survey has been submitted.",
+    sentDetail:
+      "Thank you for testing NextGenAchiever$ with your child. You are all set for your free year when we launch.",
+    chooseAnswer: "Choose an answer to continue.",
+    invalidEmail: "Enter a valid email address.",
+    sendError: "Could not send. Try again.",
   },
 } as const;
 

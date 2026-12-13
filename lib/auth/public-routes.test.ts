@@ -4,9 +4,12 @@ import { isPublicAppPath } from "@/lib/auth/public-routes";
 import { updateSession } from "@/lib/supabase/middleware";
 
 describe("public app paths", () => {
-  it("treats /privacy as public", () => {
+  it("treats /privacy and the wrap-up pages as public", () => {
     expect(isPublicAppPath("/privacy")).toBe(true);
     expect(isPublicAppPath("/privacy/")).toBe(true);
+    expect(isPublicAppPath("/beta/survey")).toBe(true);
+    expect(isPublicAppPath("/beta/survey/")).toBe(true);
+    expect(isPublicAppPath("/beta/start")).toBe(true);
   });
 
   it("treats /beta/start as public", () => {
@@ -33,12 +36,14 @@ describe("public app paths", () => {
     expect(response.status).toBe(200);
   });
 
-  it("does not redirect /beta/start when logged out", async () => {
-    const response = await updateSession(
-      new NextRequest("https://app.example/beta/start"),
-    );
+  it("does not redirect /beta/start or /beta/survey when logged out", async () => {
+    for (const path of ["/beta/start", "/beta/survey"]) {
+      const response = await updateSession(
+        new NextRequest(`https://app.example${path}`),
+      );
 
-    expect(response.headers.get("location")).toBeNull();
-    expect(response.status).toBe(200);
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.status).toBe(200);
+    }
   });
 });

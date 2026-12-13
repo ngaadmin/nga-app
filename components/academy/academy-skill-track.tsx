@@ -13,6 +13,7 @@ import {
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AcademyModuleSignpost, ACADEMY_MODULE_SIGNPOST_GAP_PX } from "@/components/academy/academy-module-signpost";
+import { COMING_SOON_LINE } from "@/constants/coming-soon";
 import {
   PENNY_JOURNEY_SIZE_PX,
   PENNY_NODE_GAP_PX,
@@ -576,21 +577,14 @@ function AcademyComingSoonSheet({
       isOpen={isOpen}
       onClose={onClose}
       labelledBy="academy-coming-soon-title"
-      describedBy="academy-coming-soon-body"
     >
       <div className="px-6 pb-6 pt-8 text-center">
         <h2
           id="academy-coming-soon-title"
-          className="font-heading text-[26px] font-extrabold text-[#031F82]"
+          className="font-heading text-[22px] font-extrabold leading-snug text-[#031F82]"
         >
-          Coming soon
+          {COMING_SOON_LINE}
         </h2>
-        <p
-          id="academy-coming-soon-body"
-          className="mt-2 font-sans text-[16px] font-medium leading-snug text-[#1E3A5F]"
-        >
-          This part of the map isn&apos;t open yet. Stick with the lessons you can play.
-        </p>
         <button type="button" onClick={onClose} className={`${lessonNextButtonClass} mt-6`}>
           Got it
         </button>

@@ -59,8 +59,6 @@ export const PROFILE_SWITCHER_COPY = {
   parentTag: "Parent",
   /** Screen-reader label for the check on the current profile. */
   here: "Current profile",
-  soon: "Coming soon",
-  soonNote: "Switching profiles is coming soon.",
   loading: "Loading profiles…",
 } as const;
 
@@ -159,7 +157,6 @@ export function ProfileRow({
       : profile.cohort
         ? masteryCohortLabel(profile.cohort)
         : null;
-  const disabled = !profile.isCurrent && !PROFILE_SWITCHING_AVAILABLE;
 
   return (
     <li
@@ -167,13 +164,11 @@ export function ProfileRow({
       data-profile-switcher-role={profile.role}
       data-current={profile.isCurrent ? "true" : "false"}
       aria-current={profile.isCurrent ? "true" : undefined}
-      data-disabled={disabled ? "true" : undefined}
       className={cn(
         "flex items-center gap-[11px] rounded-[14px] border-2 px-2.5 py-2",
         profile.isCurrent
           ? "border-[#FFA503] bg-[#FFF4DE]"
           : "border-transparent",
-        disabled && "opacity-60",
       )}
     >
       <ProfileAvatarOrInitial
@@ -182,8 +177,7 @@ export function ProfileRow({
         className="size-10 text-base"
       />
       {/* The name gets the full row width on its own line and ellipsis-
-          truncates; it never breaks mid-word. Tag and "Coming soon" sit
-          on the line beneath. */}
+          truncates; it never breaks mid-word. The tag sits beneath. */}
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
         <span
           data-profile-switcher-name
@@ -192,26 +186,14 @@ export function ProfileRow({
         >
           {profile.name}
         </span>
-        {tag || (disabled && !profile.isCurrent) ? (
-          <span className="flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5">
-            {tag ? (
-              <span
-                className={cn(
-                  "rounded-full px-1.5 py-px font-heading text-[9.5px] font-bold uppercase tracking-[0.4px]",
-                  profile.role === "parent" ? PARENT_ROLE_PILL_CLASS : TRACK_PILL_CLASS,
-                )}
-              >
-                {tag}
-              </span>
-            ) : null}
-            {disabled && !profile.isCurrent ? (
-              <span
-                data-profile-switcher-soon
-                className="whitespace-nowrap text-[11px] font-semibold text-[#64748b]"
-              >
-                {PROFILE_SWITCHER_COPY.soon}
-              </span>
-            ) : null}
+        {tag ? (
+          <span
+            className={cn(
+              "rounded-full px-1.5 py-px font-heading text-[9.5px] font-bold uppercase tracking-[0.4px]",
+              profile.role === "parent" ? PARENT_ROLE_PILL_CLASS : TRACK_PILL_CLASS,
+            )}
+          >
+            {tag}
           </span>
         ) : null}
       </span>
@@ -344,9 +326,11 @@ export function ProfileSwitcherMenu({
 
   if (!open || !box || typeof document === "undefined") return null;
   // Parents never get a profile list: no parent-to-child switching (COPPA).
-  const profiles = isParent ? [] : (household?.profiles ?? []);
-  const hasOthers = profiles.some((profile) => !profile.isCurrent);
-  const showList = !isParent && (loading || profiles.length > 0);
+  // While switching is off, children do not get a greyed list or a
+  // "coming soon" note either. The list appears only when a real switch exists.
+  const profiles =
+    isParent || !PROFILE_SWITCHING_AVAILABLE ? [] : (household?.profiles ?? []);
+  const showList = profiles.length > 0 || (!isParent && PROFILE_SWITCHING_AVAILABLE && loading);
 
   return createPortal(
     <>
@@ -455,14 +439,6 @@ export function ProfileSwitcherMenu({
               )}
             </ul>
           </>
-        ) : null}
-        {!isParent && !loading && hasOthers && !PROFILE_SWITCHING_AVAILABLE ? (
-          <p
-            data-profile-switcher-soon-note
-            className="px-2.5 pb-1 pt-2 text-[11.5px] font-medium leading-snug text-[#64748b]"
-          >
-            {PROFILE_SWITCHER_COPY.soonNote}
-          </p>
         ) : null}
       </div>
     </>,

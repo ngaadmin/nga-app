@@ -24,9 +24,9 @@ export type HouseholdProfilesState = {
 };
 
 /**
- * Linked profiles for the switcher, plus whether they are still loading so
- * the dropdown can show a loading row instead of falling through to the
- * Profile page. Guests and teachers never ask the server (never loading).
+ * Linked profiles for the switcher, plus whether they are still loading.
+ * Guests and teachers never ask the server. While switching is off, the
+ * menu does not render a profile list from this result.
  */
 export function useHouseholdProfilesState(): HouseholdProfilesState {
   const session = useUserSession();

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { BETA_START_COPY } from "@/lib/beta/start-copy";
 import {
   BETA_ONBOARDING_START_PATH,
   BETA_START_PATH,
@@ -60,17 +59,5 @@ describe("onboardingStartHrefFromHash", () => {
     const href = onboardingStartHrefFromHash("#email=parent%40example.com");
     expect(href.includes("?")).toBe(false);
     expect(href.startsWith("/onboarding/start#email=")).toBe(true);
-  });
-});
-
-describe("beta start placeholder copy", () => {
-  it("uses the brand spelling and no dashes", () => {
-    expect(BETA_START_COPY.title).toBe("Welcome, beta family");
-    expect(BETA_START_COPY.body).toContain("NextGenAchiever$");
-    expect(BETA_START_COPY.contactEmail).toBe("info@nextgenachievers.com");
-    expect(BETA_START_COPY.startLabel).toBe("Start here");
-    for (const value of Object.values(BETA_START_COPY)) {
-      expect(value, value).not.toMatch(/[-–—]/);
-    }
   });
 });

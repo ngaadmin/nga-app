@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/onboarding/guest-session", () => ({
@@ -28,17 +28,12 @@ afterEach(() => {
 });
 
 function answerReturn(name: string) {
-  fireEvent.click(screen.getByRole("button", { name }));
+  fireEvent.click(screen.getByRole("radio", { name }));
 }
 
 function answerArea(area: string, choice: string) {
-  const block = screen.getByText(area).parentElement;
-  if (!block) throw new Error(`missing ${area}`);
-  const button = Array.from(block.querySelectorAll("button")).find(
-    (item) => item.textContent === choice,
-  );
-  if (!button) throw new Error(`missing ${choice}`);
-  fireEvent.click(button);
+  const group = screen.getByRole("radiogroup", { name: area });
+  fireEvent.click(within(group).getByRole("radio", { name: choice }));
 }
 
 describe("WrapUpSurvey", () => {
@@ -66,16 +61,15 @@ describe("WrapUpSurvey", () => {
     render(<WrapUpSurvey />);
     await screen.findByText("Quick wrap-up survey");
     expect(screen.queryByLabelText(/parent email/i)).toBeNull();
-    expect(screen.queryByText("What made you pick that? (optional)")).toBeNull();
+    expect(screen.queryByLabelText("What made you pick that? (optional)")).toBeNull();
 
     answerReturn("Very unlikely");
-    expect(screen.getAllByText("What made you pick that? (optional)").length).toBeGreaterThan(0);
-    fireEvent.change(screen.getByPlaceholderText("What made you pick that? (optional)"), {
+    fireEvent.change(screen.getByLabelText("What made you pick that? (optional)"), {
       target: { value: "The coins were confusing" },
     });
 
     answerArea("Academy", "Needs work");
-    expect(screen.getAllByPlaceholderText("What made you pick that? (optional)").length).toBe(2);
+    expect(screen.getAllByLabelText("What made you pick that? (optional)")).toHaveLength(2);
     answerArea("Business Launchpad", "Okay");
     answerArea("Vault", "Didn't try it");
 
@@ -108,5 +102,21 @@ describe("WrapUpSurvey", () => {
     fireEvent.click(screen.getByRole("button", { name: "Submit survey" }));
     expect(screen.getByRole("alert").textContent).toBe("Choose an answer to continue.");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("moves the return choices with arrow keys", async () => {
+    render(<WrapUpSurvey />);
+    await screen.findByText("Quick wrap-up survey");
+    const group = screen.getByRole("radiogroup", {
+      name: "How likely are you and your child to come back and use NextGenAchiever$ once it launches?",
+    });
+    const very = within(group).getByRole("radio", { name: "Very likely" });
+    very.focus();
+    fireEvent.keyDown(very, { key: "ArrowRight" });
+    expect(within(group).getByRole("radio", { name: "Somewhat likely" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    expect(screen.queryByLabelText("What made you pick that? (optional)")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/\bBeta\b/);
   });
 });

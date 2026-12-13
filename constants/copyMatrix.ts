@@ -366,7 +366,7 @@ export const copyMatrix = {
         checkingAccount: "Checking your account…",
         guestCashInBody:
           "Save your progress to cash in your coins. Sign up, and it stays with you.",
-        guestCashInAction: "Save my progress",
+        guestCashInAction: "Save progress",
         askParentTitle: "Agree a rate first",
         askParentWhat:
           "Chat with your account manager and agree a rate, like 100 coins = $2.",

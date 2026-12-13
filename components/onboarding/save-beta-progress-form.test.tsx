@@ -102,7 +102,7 @@ describe("SaveBetaProgressForm", () => {
     expect(screen.queryByRole("button", { name: /Pathfinder/ })).toBeNull();
 
     await fillPasswords();
-    fireEvent.click(screen.getByRole("button", { name: "Save and keep playing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save progress" }));
 
     await waitFor(() => {
       expect(replace).toHaveBeenCalledWith("/dashboard/academy");
@@ -139,7 +139,7 @@ describe("SaveBetaProgressForm", () => {
       target: { value: "parent@example.com" },
     });
     await fillPasswords();
-    fireEvent.click(screen.getByRole("button", { name: "Save and keep playing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save progress" }));
     await waitFor(() => {
       expect(saveBetaHousehold).toHaveBeenCalledWith(
         expect.objectContaining({ cohort: "pathfinder" }),
@@ -162,7 +162,7 @@ describe("SaveBetaProgressForm", () => {
     });
     render(<SaveBetaProgressForm />);
     await fillPasswords();
-    fireEvent.click(screen.getByRole("button", { name: "Save and keep playing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save progress" }));
     expect(
       await screen.findByText(/Submit this form again with the same parent password/),
     ).toBeTruthy();

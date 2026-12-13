@@ -19,7 +19,7 @@ export const GUEST_SAVE_PROMPT_LATER_SEEN_KEY = "nga_guest_save_prompt_later_see
 
 export const GUEST_SAVE_PROMPT_COPY =
   "Nice work! Save your coins so it's waiting for you next time.";
-export const GUEST_SAVE_PROGRESS_LABEL = "Save my progress";
+export const GUEST_SAVE_PROGRESS_LABEL = "Save progress";
 export const GUEST_SAVE_NOT_NOW_LABEL = "Not now";
 export const GUEST_LEAVE_ANYWAY_LABEL = "Leave anyway";
 

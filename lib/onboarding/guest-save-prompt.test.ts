@@ -124,7 +124,7 @@ describe("guest save prompt copy", () => {
     expect(GUEST_SAVE_PROMPT_COPY).toBe(
       "Nice work! Save your coins so it's waiting for you next time.",
     );
-    expect(GUEST_SAVE_PROGRESS_LABEL).toBe("Save my progress");
+    expect(GUEST_SAVE_PROGRESS_LABEL).toBe("Save progress");
     expect(GUEST_SAVE_NOT_NOW_LABEL).toBe("Not now");
     expect(GUEST_LEAVE_ANYWAY_LABEL).toBe("Leave anyway");
     expect(guestLeavePromptCopy(40)).toBe(

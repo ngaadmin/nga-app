@@ -359,7 +359,7 @@ export function SaveBetaProgressForm() {
         )}
 
         <Button type="submit" variant="cta" fullWidth disabled={isSubmitting}>
-          {isSubmitting ? "Saving…" : "Save and keep playing"}
+          {isSubmitting ? "Saving…" : "Save progress"}
         </Button>
       </CredentialForm>
 

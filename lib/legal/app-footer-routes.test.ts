@@ -17,6 +17,7 @@ describe("showsAppFooter", () => {
       "/onboarding/sign-up",
       "/onboarding/parent-consent",
       "/privacy",
+      "/beta/start",
       "/dashboard",
       "/dashboard/academy",
       "/dashboard/academy/lesson/1",

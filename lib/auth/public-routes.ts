@@ -1,4 +1,10 @@
+import { BETA_START_PATH } from "@/lib/beta/start-link";
 import { PRIVACY_POLICY_PATH } from "@/lib/legal/paths";
+
+const PUBLIC_APP_PATHS: ReadonlySet<string> = new Set([
+  PRIVACY_POLICY_PATH,
+  BETA_START_PATH,
+]);
 
 /**
  * Routes that must stay reachable with no session.
@@ -9,5 +15,5 @@ export function isPublicAppPath(pathname: string): boolean {
     pathname.length > 1 && pathname.endsWith("/")
       ? pathname.slice(0, -1)
       : pathname;
-  return normalized === PRIVACY_POLICY_PATH;
+  return PUBLIC_APP_PATHS.has(normalized);
 }

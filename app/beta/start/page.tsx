@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import { BetaStartRedirect } from "@/components/onboarding/beta-start-redirect";
-
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+import { TesterInstructions } from "@/components/beta/tester-instructions";
+import {
+  TESTER_PAGE_DESCRIPTION,
+  TESTER_PAGE_TITLE,
+} from "@/lib/beta/start-copy";
 
 export const metadata: Metadata = {
-  title: "Start",
-  description: "Pick a track and start Lesson 1.",
+  title: { absolute: TESTER_PAGE_TITLE },
+  description: TESTER_PAGE_DESCRIPTION,
+  robots: { index: false, follow: false },
 };
 
 export default function BetaStartPage() {
-  return <BetaStartRedirect />;
+  return <TesterInstructions />;
 }

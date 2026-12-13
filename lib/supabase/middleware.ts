@@ -6,7 +6,7 @@ import { shouldRefreshSupabaseSession } from "@/lib/supabase/session-freshness";
 
 export async function updateSession(request: NextRequest) {
   // Do not refresh Auth cookies on sign-out; that would undo cookie deletion.
-  // Public pages such as /privacy must render for guests and signed-in users.
+  // Public pages such as /privacy and /beta/start must render for guests and signed-in users.
   if (
     request.nextUrl.pathname === "/api/auth/sign-out" ||
     isPublicAppPath(request.nextUrl.pathname)

@@ -9,6 +9,13 @@ describe("public app paths", () => {
     expect(isPublicAppPath("/privacy/")).toBe(true);
   });
 
+  it("treats /beta/start as public", () => {
+    expect(isPublicAppPath("/beta/start")).toBe(true);
+    expect(isPublicAppPath("/beta/start/")).toBe(true);
+    expect(isPublicAppPath("/beta")).toBe(false);
+    expect(isPublicAppPath("/beta/other")).toBe(false);
+  });
+
   it("does not treat other app routes as public", () => {
     expect(isPublicAppPath("/")).toBe(false);
     expect(isPublicAppPath("/onboarding/sign-in")).toBe(false);
@@ -20,6 +27,15 @@ describe("public app paths", () => {
   it("does not redirect /privacy", async () => {
     const response = await updateSession(
       new NextRequest("https://app.example/privacy"),
+    );
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.status).toBe(200);
+  });
+
+  it("does not redirect /beta/start when logged out", async () => {
+    const response = await updateSession(
+      new NextRequest("https://app.example/beta/start"),
     );
 
     expect(response.headers.get("location")).toBeNull();

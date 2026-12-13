@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { StrictMode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import BetaStartPage from "@/app/beta/start/page";
 import { clearAllAppSessionState } from "@/lib/onboarding/clear-app-session-state";
 import {
   BETA_PARENT_EMAIL_STORAGE_KEY,
@@ -14,11 +15,17 @@ import {
 const replace = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/beta/start",
   useRouter: () => ({ replace, push: vi.fn() }),
 }));
 
+vi.mock("next/image", () => ({
+  default: ({ alt, src }: { alt?: string; src?: string }) => (
+    <span data-src={typeof src === "string" ? src : ""} aria-label={alt || undefined} />
+  ),
+}));
+
 import { BetaParentEmailCapture } from "@/components/onboarding/beta-parent-email-capture";
-import { BetaStartRedirect } from "@/components/onboarding/beta-start-redirect";
 
 const original = window.location.href;
 
@@ -103,17 +110,15 @@ describe("takeBetaParentEmailPrefill", () => {
   });
 
   it("survives a second read after Strict Mode removes the hash", () => {
-    window.history.replaceState(null, "", "/beta/start#email=p%40example.com");
+    window.history.replaceState(null, "", "/onboarding/start#email=p%40example.com");
     render(
       <StrictMode>
         <BetaParentEmailCapture />
       </StrictMode>,
     );
-    window.history.replaceState(null, "", "/beta/start#email=p%40example.com");
-    render(<BetaStartRedirect />);
     expect(readStoredBetaParentEmail()).toBe("p@example.com");
     expect(window.location.hash).toBe("");
-    expect(replace).toHaveBeenCalledWith("/onboarding/start");
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it("keeps the stored email when guest session state is cleared", () => {
@@ -135,10 +140,32 @@ function storeAndCheck() {
   expect(takeBetaParentEmailPrefill()).toBe("p@example.com");
 }
 
-describe("beta start redirect", () => {
-  it("shows a short holding line", () => {
-    window.history.replaceState(null, "", "/beta/start");
-    render(<BetaStartRedirect />);
-    expect(screen.getByRole("heading", { name: "Opening the app…" })).toBeTruthy();
+describe("beta start instructions", () => {
+  it("walks the four screens and forwards a valid email hash", () => {
+    window.history.replaceState(null, "", "/beta/start#email=parent%40example.com");
+    render(<BetaStartPage />);
+
+    expect(screen.getByRole("heading", { name: "Welcome" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Opening the app…" })).toBeNull();
+    expect(window.location.hash).toBe("#email=parent%40example.com");
+    expect(replace).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("heading", { name: "How to get started" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("heading", { name: "How to share feedback" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("heading", { name: "What to try" })).toBeTruthy();
+    expect(window.location.hash).toBe("#email=parent%40example.com");
+
+    const start = screen.getByRole("link", { name: "Start here" });
+    expect(start.getAttribute("href")).toBe("/onboarding/start#email=parent%40example.com");
+    expect(replace).not.toHaveBeenCalled();
+
+    window.history.replaceState(null, "", start.getAttribute("href") ?? "/onboarding/start");
+    render(<BetaParentEmailCapture />);
+    expect(readStoredBetaParentEmail()).toBe("parent@example.com");
+    expect(window.location.hash).toBe("");
+    expect(window.location.search).toBe("");
   });
 });

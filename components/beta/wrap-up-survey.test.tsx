@@ -118,24 +118,47 @@ describe("WrapUpSurvey", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("keeps submit blocked until Yes or No, and a try shows the hint", async () => {
+  it("keeps submit from posting until Yes or No, and a keyboard try shows the hint", async () => {
     render(<WrapUpSurvey />);
     await screen.findByText("Quick wrap-up survey");
-    const yes = within(praiseGroup()).getByRole("radio", { name: "Yes" });
-    const no = within(praiseGroup()).getByRole("radio", { name: "No" });
+    const group = praiseGroup();
+    const yes = within(group).getByRole("radio", { name: "Yes" });
+    const no = within(group).getByRole("radio", { name: "No" });
     expect(yes.getAttribute("aria-checked")).toBe("false");
     expect(no.getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByRole("checkbox")).toBeNull();
 
     const submit = screen.getByRole("button", { name: "Submit survey" });
-    expect(submit.hasAttribute("disabled")).toBe(true);
-    fireEvent.click(submit.parentElement as HTMLElement);
-    expect(screen.getByRole("alert").textContent).toBe("Pick Yes or No to submit.");
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(submit.hasAttribute("disabled")).toBe(false);
+    expect(submit.getAttribute("aria-disabled")).toBe("true");
+
+    function expectPraiseReminder() {
+      const hint = screen.getByRole("alert");
+      expect(hint.textContent).toBe("Pick Yes or No to submit.");
+      expect(hint.id).toBe("praise-hint");
+      expect(group.getAttribute("aria-invalid")).toBe("true");
+      expect(group.getAttribute("aria-describedby")).toBe("praise-hint");
+      expect(document.activeElement).toBe(yes);
+      expect(fetchMock).not.toHaveBeenCalled();
+    }
+
+    fireEvent.click(submit);
+    expectPraiseReminder();
+
+    submit.focus();
+    fireEvent.keyDown(submit, { key: "Enter" });
+    expectPraiseReminder();
+
+    submit.focus();
+    fireEvent.keyDown(submit, { key: " " });
+    expectPraiseReminder();
 
     answerPraise("No");
     expect(no.getAttribute("aria-checked")).toBe("true");
     expect(screen.queryByRole("alert")).toBeNull();
+    expect(group.hasAttribute("aria-invalid")).toBe(false);
+    expect(group.hasAttribute("aria-describedby")).toBe(false);
+    expect(submit.hasAttribute("aria-disabled")).toBe(false);
     expect(submit.hasAttribute("disabled")).toBe(false);
   });
 

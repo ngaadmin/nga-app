@@ -1046,8 +1046,9 @@ jobs:
               create_stub_roles(restore_db, roles)
               listing = run([pg("pg_restore"), "--list", str(dump_path)], restore_db).stdout
               toc_lines = []
+              preexisting = (" SCHEMA - public ", " SCHEMA - extensions ")
               for line in listing.splitlines():
-                  if " SCHEMA - public " in line and not line.lstrip().startswith(";"):
+                  if any(token in line for token in preexisting) and not line.lstrip().startswith(";"):
                       toc_lines.append(";" + line)
                   else:
                       toc_lines.append(line)

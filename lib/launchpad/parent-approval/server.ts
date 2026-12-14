@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { liveVentureIds } from "@/lib/launchpad/venture-test/launchpad-home-data";
 import {
   isVentureId,
+  launchpadParentStopRequired,
   NO_APPROVAL_GATE,
   parentApprovalStatus,
   withApprovalDecision,
@@ -63,16 +64,29 @@ async function linkedParentId(
   return (data?.parent_id as string | undefined) ?? null;
 }
 
-async function isActiveLearner(
+/**
+ * Stored under-16 flag for an active child.
+ * `undefined` when this signed-in user is not an active child.
+ * `null` when the column is missing.
+ * A profile read error throws so the caller fails closed instead of treating
+ * a broken read as "not a learner".
+ */
+async function loadActiveChildApprovalFlag(
   admin: ReturnType<typeof createAdminClient>,
   userId: string,
-): Promise<boolean> {
-  const { data } = await admin
+): Promise<boolean | null | undefined> {
+  const { data, error } = await admin
     .from("profiles")
-    .select("account_role, account_status")
+    .select("account_role, account_status, parent_approval_required")
     .eq("id", userId)
     .maybeSingle();
-  return data?.account_role === "child" && data?.account_status === "active";
+  if (error) throw new Error("approval-gate-unavailable");
+  if (data?.account_role !== "child" || data?.account_status !== "active") {
+    return undefined;
+  }
+  const flag = data.parent_approval_required;
+  if (flag === true || flag === false) return flag;
+  return null;
 }
 
 async function writeMilestones(
@@ -99,11 +113,14 @@ async function writeMilestones(
 }
 
 /**
- * The learner's view of the stop for one venture. `applies` is true for a
- * signed-in active learner, with or without a linked parent. A learner with no
- * linked parent fails closed: the waiting screen shows and nothing is sent.
- * Learners at 16 or over are not skipped yet: no birth year is stored, so this
- * over-gates (open question (a) in decisions.md).
+ * The learner's view of the stop for one venture.
+ * `parent_approval_required` true (under 16) enforces the stop. False (16+)
+ * skips it and sends no parent request. Null or missing (beta save, legacy
+ * rows) fails closed and enforces the stop. Birth year is not stored and is
+ * not read here.
+ * A learner with no linked parent still fails closed: the waiting screen
+ * shows and nothing is sent. A profile read error throws so the screen
+ * retries instead of opening the task.
  */
 export async function loadLaunchpadApprovalGate(
   ventureId: string,
@@ -114,7 +131,8 @@ export async function loadLaunchpadApprovalGate(
   if (!userId) return NO_APPROVAL_GATE;
   try {
     const admin = createAdminClient();
-    if (!(await isActiveLearner(admin, userId))) return NO_APPROVAL_GATE;
+    const flag = await loadActiveChildApprovalFlag(admin, userId);
+    if (flag === undefined || !launchpadParentStopRequired(flag)) return NO_APPROVAL_GATE;
     const hasParent = (await linkedParentId(admin, userId)) !== null;
     const row = hasParent ? await readVentureRow(admin, userId, ventureId) : null;
     return learnerApprovalGate(hasParent, row?.wrap_up_confirmed_at).view;
@@ -128,6 +146,7 @@ export async function loadLaunchpadApprovalGate(
  * The learner reached the stop. Sends the request to the parent once: the
  * parent sees it in the Parent Hub and the unread dot and count follow.
  * Calling again never re-sends and never resets an answer.
+ * A learner flagged 16+ (`parent_approval_required` false) gets no request.
  */
 export async function requestLaunchpadParentApproval(
   ventureId: string,
@@ -138,7 +157,8 @@ export async function requestLaunchpadParentApproval(
   const userId = await signedInUserId();
   if (!userId) return NO_APPROVAL_GATE;
   const admin = createAdminClient();
-  if (!(await isActiveLearner(admin, userId))) return NO_APPROVAL_GATE;
+  const flag = await loadActiveChildApprovalFlag(admin, userId);
+  if (flag === undefined || !launchpadParentStopRequired(flag)) return NO_APPROVAL_GATE;
   const hasParent = (await linkedParentId(admin, userId)) !== null;
   const row = hasParent ? await readVentureRow(admin, userId, ventureId) : null;
   const { view, needsRequest } = learnerApprovalGate(hasParent, row?.wrap_up_confirmed_at);

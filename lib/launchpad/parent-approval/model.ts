@@ -61,7 +61,10 @@ export function isVentureId(value: unknown): value is string {
 
 /** What the learner's screen needs. */
 export type LearnerApprovalGateView = {
-  /** False for guests, non-learners, and learners with no linked parent. */
+  /**
+   * False for guests, non-learners, and learners aged 16+ (`parent_approval_required`
+   * false). True when the stop is enforced, including a learner with no linked parent.
+   */
   applies: boolean;
   status: ParentApprovalStatus;
 };
@@ -69,9 +72,25 @@ export type LearnerApprovalGateView = {
 export const NO_APPROVAL_GATE: LearnerApprovalGateView = { applies: false, status: "none" };
 
 /**
- * The gate for a signed-in active learner. The stop is a hard stop, so a learner
- * with no linked parent does NOT skip it: they see the waiting screen (fail
- * closed) and nothing is written, because there is no parent to receive a request.
+ * Whether the Level 4 stop applies for the stored under-16 flag.
+ * Birth year is not an input: only the flag already on the profile.
+ *
+ * - `true`: under 16, enforce the stop.
+ * - `false`: 16 or over, skip the stop and do not send a parent request.
+ * - `null` or missing: unknown (beta save, legacy rows). Fail closed and enforce.
+ */
+export function launchpadParentStopRequired(
+  parentApprovalRequired: boolean | null | undefined,
+): boolean {
+  return parentApprovalRequired !== false;
+}
+
+/**
+ * The gate for a signed-in active learner who is under 16, or whose flag is
+ * missing. Age is decided by {@link launchpadParentStopRequired} before this
+ * runs. The stop is a hard stop, so a learner with no linked parent does NOT
+ * skip it: they see the waiting screen (fail closed) and nothing is written,
+ * because there is no parent to receive a request.
  * `needsRequest` is true only when a linked parent should be sent the request now.
  */
 export function learnerApprovalGate(

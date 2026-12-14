@@ -8,6 +8,7 @@ import {
 } from "@/lib/launchpad/parent-approval/config";
 import {
   isVentureId,
+  launchpadParentStopRequired,
   learnerApprovalGate,
   NO_APPROVAL_GATE,
   parentApprovalRequestedAt,
@@ -106,6 +107,21 @@ describe("approval copy rules", () => {
     for (const text of strings) {
       expect(text).not.toMatch(/\b(colour|favourite|organis|centre|programme)/i);
     }
+  });
+});
+
+describe("launchpadParentStopRequired (stored under-16 flag)", () => {
+  it("enforces the stop when the learner is under 16", () => {
+    expect(launchpadParentStopRequired(true)).toBe(true);
+  });
+
+  it("skips the stop when the learner is 16 or over", () => {
+    expect(launchpadParentStopRequired(false)).toBe(false);
+  });
+
+  it("fails closed when the flag is null or missing", () => {
+    expect(launchpadParentStopRequired(null)).toBe(true);
+    expect(launchpadParentStopRequired(undefined)).toBe(true);
   });
 });
 

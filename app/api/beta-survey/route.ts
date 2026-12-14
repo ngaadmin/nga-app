@@ -66,6 +66,7 @@ export async function POST(request: Request) {
       area_vault_follow_up: answers.vaultFollowUp,
       child_reaction: answers.childReaction,
       other_share: answers.otherShare,
+      praise_consent: answers.praiseConsent,
       user_agent: userAgent,
       viewport: answers.viewport,
     };

@@ -17,6 +17,7 @@ describe("function hardening migration (not applied)", () => {
       "20261214171000_parent_email_format_check.sql",
       "20261214180000_beta_tester.sql",
       "20261214190000_beta_tester_access.sql",
+      "20261214210000_beta_survey_praise_consent.sql",
     ]);
   });
 

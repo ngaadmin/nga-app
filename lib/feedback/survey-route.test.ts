@@ -45,6 +45,7 @@ const answers = {
   launchpad: "okay",
   vault: "needs_work",
   vaultFollowUp: "Jars were unclear",
+  praiseConsent: true,
 };
 
 function post(body: unknown) {
@@ -100,6 +101,7 @@ describe("POST /api/beta-survey", () => {
         return_likelihood: "somewhat_likely",
         area_vault: "needs_work",
         area_vault_follow_up: "Jars were unclear",
+        praise_consent: true,
       }),
     );
     expect(mocks.adminInsert).not.toHaveBeenCalled();
@@ -123,7 +125,11 @@ describe("POST /api/beta-survey", () => {
     expect(res.status).toBe(200);
     expect(mocks.insert).not.toHaveBeenCalled();
     expect(mocks.adminInsert).toHaveBeenCalledWith(
-      expect.objectContaining({ user_id: "parent-9", email: "parent@home.com" }),
+      expect.objectContaining({
+        user_id: "parent-9",
+        email: "parent@home.com",
+        praise_consent: true,
+      }),
     );
     const stored = JSON.stringify(mocks.adminInsert.mock.calls);
     expect(stored).not.toContain("kid-1");
@@ -134,5 +140,17 @@ describe("POST /api/beta-survey", () => {
     const res = await post({ returnLikelihood: "very_likely" });
     expect(res.status).toBe(400);
     expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
+  it("stores No as false and rejects anything that is not a boolean", async () => {
+    const no = await post({ ...answers, praiseConsent: false });
+    expect(no.status).toBe(200);
+    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ praise_consent: false }));
+
+    const missing = await post({ ...answers, praiseConsent: undefined });
+    const text = await post({ ...answers, praiseConsent: "no" });
+    expect(missing.status).toBe(400);
+    expect(text.status).toBe(400);
+    expect(mocks.insert).toHaveBeenCalledTimes(1);
   });
 });

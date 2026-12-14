@@ -102,7 +102,6 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
           BACKUP_STAMP: ${{ steps.stamp.outputs.stamp }}
-          SUPABASE_POOLER_REGION: ap-northeast-1
           RESTORE_HOST: 127.0.0.1
           RESTORE_PORT: "5432"
           RESTORE_USER: postgres
@@ -396,10 +395,10 @@ jobs:
 
 
           def use_ipv4_endpoint(url: dict[str, str]) -> dict[str, str]:
-              """GitHub-hosted runners have no IPv6 route.
+              """Use an IPv4 address when the host has one.
 
-              The direct db.<ref>.supabase.co host is often AAAA-only. The session
-              pooler is IPv4. Same password, user postgres.<ref>, port 5432.
+              GitHub-hosted runners have no IPv6 route. A direct Supabase host with
+              only an AAAA record cannot be reached from this job.
               """
               addresses = ipv4_addresses(url["host"])
               if addresses:
@@ -413,68 +412,11 @@ jobs:
                   raise SystemExit(
                       "production host has no IPv4 address. Use the session pooler URI on port 5432."
                   )
-              project_ref = match.group(1)
-              user = url["user"]
-              pooler_user = user if user.endswith("." + project_ref) else f"postgres.{project_ref}"
-              mask(pooler_user)
-              preferred = os.environ.get("SUPABASE_POOLER_REGION", "ap-northeast-1")
-              if not re.fullmatch(r"[a-z0-9-]+", preferred):
-                  raise SystemExit("session pooler region is invalid")
-              regions = [preferred]
-              for region in (
-                  "ap-northeast-1",
-                  "ap-northeast-2",
-                  "ap-northeast-3",
-                  "ap-southeast-1",
-                  "ap-southeast-2",
-                  "ap-south-1",
-                  "ap-east-1",
-                  "us-east-1",
-                  "us-east-2",
-                  "us-west-1",
-                  "us-west-2",
-                  "ca-central-1",
-                  "sa-east-1",
-                  "eu-west-1",
-                  "eu-west-2",
-                  "eu-west-3",
-                  "eu-central-1",
-                  "eu-central-2",
-                  "eu-north-1",
-              ):
-                  if region not in regions:
-                      regions.append(region)
-              for region in regions:
-                  for prefix in ("aws-0", "aws-1"):
-                      host = f"{prefix}-{region}.pooler.supabase.com"
-                      addresses = ipv4_addresses(host)
-                      if not addresses:
-                          continue
-                      candidate = dict(url)
-                      candidate["host"] = host
-                      candidate["user"] = pooler_user
-                      candidate["hostaddr"] = addresses[0]
-                      mask(host)
-                      mask(candidate["hostaddr"])
-                      try:
-                          probe = subprocess.run(
-                              [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-tA", "-c", "SELECT 1"],
-                              env=prod_env_from(candidate),
-                              capture_output=True,
-                              text=True,
-                              errors="replace",
-                              check=False,
-                              timeout=20,
-                          )
-                      except subprocess.TimeoutExpired:
-                          continue
-                      if probe.returncode == 0 and probe.stdout.strip() == "1":
-                          log(f"session_pooler {prefix}-{region}")
-                          return candidate
               raise SystemExit(
-                  "session pooler tenant was not found. Set SUPABASE_DB_URL to the "
-                  "Session pooler URI from the Supabase Connect dialog, port 5432. "
-                  "The direct host has no IPv4 address, so GitHub-hosted runners cannot reach it."
+                  "production host has no IPv4 address. GitHub-hosted runners cannot open "
+                  "the IPv6 direct connection. Set SUPABASE_DB_URL to the Session pooler "
+                  "URI from the Supabase Connect dialog (port 5432, user postgres.<project-ref>). "
+                  "The pooler host cannot be derived from the region."
               )
 
 

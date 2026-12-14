@@ -20,7 +20,7 @@ Both are repository Actions secrets. The workflow file does not contain placehol
 
 | Secret | What to store |
 | --- | --- |
-| `SUPABASE_DB_URL` | Production database URI on port **5432**. Use the Session pooler string from the Supabase Connect dialog. A direct `db.<project>.supabase.co` host is often IPv6-only, and GitHub-hosted runners cannot open that route. If the secret is that direct host, the job tries session-pooler clusters over IPv4 with user `postgres.<project>` and the same password. The transaction pooler on port 6543 cannot run `pg_dump`. |
+| `SUPABASE_DB_URL` | Session pooler URI from the Supabase Connect dialog, port **5432**, user `postgres.<project-ref>`. Copy the host from that dialog. GitHub-hosted runners have no IPv6 route, and the direct `db.<project>.supabase.co` host is often IPv6-only, so the job cannot reach it. The pooler cluster index is not implied by the region. Port 6543 is transaction mode and cannot run `pg_dump`. |
 | `BACKUP_PASSPHRASE` | Passphrase for the AES-256 file. Use a long random value from a password manager. Keep it out of git, tickets, and shell history. |
 
 If either secret is missing, the job stops before it connects.

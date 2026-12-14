@@ -77,14 +77,14 @@ export function level4ParentStopForBucket(bucket: AgeBucket | null | undefined):
 }
 
 /**
- * Teens have no parent at sign-up, so Level 4 asks for the email.
- * Under 13 already has one. A missing bucket does not open that form.
+ * Level 4 asks for a parent email whenever nobody is linked yet.
+ * A linked parent waits on the Parent Hub. Adults never reach this stop.
  */
 export function level4NeedsParentEmail(
   bucket: AgeBucket | null | undefined,
   hasLinkedParent: boolean,
 ): boolean {
-  return bucket === "teen_13_17" && !hasLinkedParent;
+  return !hasLinkedParent && bucket !== "adult_18_plus";
 }
 
 /** Only a teen can be marked adult by a parent. */

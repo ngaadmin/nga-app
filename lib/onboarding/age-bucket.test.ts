@@ -78,11 +78,14 @@ describe("Level 4 reads the bucket", () => {
     expect(level4ParentStopForBucket("adult_18_plus")).toBe(false);
   });
 
-  it("asks a teen with no parent for an email", () => {
+  it("asks for a parent email when nobody is linked", () => {
     expect(level4NeedsParentEmail("teen_13_17", false)).toBe(true);
+    expect(level4NeedsParentEmail("under_13", false)).toBe(true);
+    expect(level4NeedsParentEmail(null, false)).toBe(true);
     expect(level4NeedsParentEmail("teen_13_17", true)).toBe(false);
-    expect(level4NeedsParentEmail("under_13", false)).toBe(false);
-    expect(level4NeedsParentEmail(null, false)).toBe(false);
+    expect(level4NeedsParentEmail("under_13", true)).toBe(false);
+    expect(level4NeedsParentEmail(null, true)).toBe(false);
+    expect(level4NeedsParentEmail("adult_18_plus", false)).toBe(false);
   });
 
   it("lets a parent mark only a teen as an adult", () => {

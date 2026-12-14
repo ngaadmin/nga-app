@@ -9,7 +9,8 @@ export type ParentApprovalStopState =
   | "pending"
   | "declined"
   | "error"
-  | "need-email";
+  | "need-email"
+  | "invited";
 
 /**
  * The Launchpad parent approval stop. Shown in place of the bronze "Tell people
@@ -21,10 +22,12 @@ export function ParentApprovalStop({
   state,
   onBack,
   onRetry,
+  onInvited,
 }: {
   state: ParentApprovalStopState;
   onBack: () => void;
   onRetry: () => void;
+  onInvited?: () => void;
 }) {
   const copy = copyMatrix.launchpadParentApproval.learner;
   const body =
@@ -34,9 +37,11 @@ export function ParentApprovalStop({
         ? copy.errorBody
         : state === "need-email"
           ? copy.needEmailBody
-          : state === "declined"
-            ? copy.notNowBody
-            : copy.waitingBody;
+          : state === "invited"
+            ? copy.inviteWaitingBody
+            : state === "declined"
+              ? copy.notNowBody
+              : copy.waitingBody;
   const title = state === "need-email" ? copy.needEmailTitle : copy.title;
   return (
     <section
@@ -46,7 +51,7 @@ export function ParentApprovalStop({
     >
       <div className="flex flex-1 flex-col justify-center pb-10">
         <Heading>{title}</Heading>
-        {state === "pending" ? (
+        {state === "pending" || state === "invited" ? (
           <p
             data-launchpad-parent-approval-chip
             className="mx-5 mb-2 mt-2 inline-flex w-fit rounded-full bg-[#FFF3D6] px-3 py-1 font-heading text-[13px] font-bold text-[#8A5300]"
@@ -55,8 +60,8 @@ export function ParentApprovalStop({
           </p>
         ) : null}
         <SubLine className="!leading-[22px] !text-[15px]">{body}</SubLine>
-        {state === "pending" || state === "declined" || state === "need-email" ? (
-          <ParentEmailReach placement="approval" />
+        {state === "pending" || state === "declined" || state === "need-email" || state === "invited" ? (
+          <ParentEmailReach placement="approval" onInvited={onInvited} />
         ) : null}
         <div className="mt-6 flex flex-col items-center gap-3">
           {state === "error" ? (

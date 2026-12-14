@@ -74,8 +74,8 @@ export type LearnerApprovalGateView = {
   applies: boolean;
   status: ParentApprovalStatus;
   /**
-   * True for a known 16 or 17 year old with no parent linked yet. The stop asks
-   * for a parent email instead of waiting on a Parent Hub message.
+   * True when no parent is linked yet. The stop asks for a parent email
+   * instead of saying a Parent Hub message was sent.
    */
   needsParentEmail: boolean;
 };
@@ -94,7 +94,7 @@ export function launchpadParentStopRequired(bucket: AgeBucket | null | undefined
   return level4ParentStopForBucket(bucket);
 }
 
-/** Teens with no linked parent are asked for a parent email on this stop. */
+/** A learner with no linked parent is asked for a parent email on this stop. */
 export function launchpadStopNeedsParentEmail(
   bucket: AgeBucket | null | undefined,
   hasLinkedParent: boolean,

@@ -18,7 +18,14 @@ type Placement = "academy" | "settings" | "approval";
  * Re-enter the full parent email, or send the message again.
  * The stored address is never shown.
  */
-export function ParentEmailReach({ placement }: { placement: Placement }) {
+export function ParentEmailReach({
+  placement,
+  onInvited,
+}: {
+  placement: Placement;
+  /** First parent email from this stop. The stop switches to the sent line. */
+  onInvited?: () => void;
+}) {
   const copy = copyMatrix.parentEmailReach;
   const hydrated = useHydrated();
   const [model, setModel] = useState<ParentEmailReachSnapshot | null>(null);
@@ -96,11 +103,13 @@ export function ParentEmailReach({ placement }: { placement: Placement }) {
       setError(result.error);
       return;
     }
-    setNotice(result.notice);
+    const firstSend = model?.status === "ask";
+    setNotice(firstSend ? null : result.notice);
     setEmail("");
     setPassword("");
     const next = await loadParentEmailReach(placement);
     setModel(next);
+    if (firstSend) onInvited?.();
   }
 
   return (
@@ -113,7 +122,7 @@ export function ParentEmailReach({ placement }: { placement: Placement }) {
         <h2 className="font-heading text-sm font-extrabold text-[#031F82]">{lead.title}</h2>
       ) : null}
       {lead.body ? <p className="mt-1 font-sans text-sm text-[#1E3A5F]">{lead.body}</p> : null}
-      {model.status !== "ask" ? (
+      {model.canResend ? (
         <button
           type="button"
           className="mt-3 h-11 rounded-full bg-[#031F82] px-5 font-heading text-sm font-bold text-white disabled:opacity-50"

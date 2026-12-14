@@ -723,7 +723,7 @@ export const copyMatrix = {
       needEmailBody:
         "Before you tell people about your business, a parent needs to know. Type their email and we will send them a link.",
       inviteWaitingBody:
-        "We sent your parent a link. They need to open it and say OK before you tell people about your business.",
+        "We've emailed your parent. Ask them to check their inbox.",
       errorBody: "We couldn't check on that just now. Try again in a moment.",
       retry: "Try again",
       back: "Go back",

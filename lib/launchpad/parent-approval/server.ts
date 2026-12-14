@@ -91,6 +91,20 @@ async function loadActiveChildAgeBucket(
   return { bucket };
 }
 
+/** True once a parent email has actually been sent for this learner. */
+async function parentInviteAlreadySent(
+  admin: ReturnType<typeof createAdminClient>,
+  childId: string,
+): Promise<boolean> {
+  const { data, error } = await admin
+    .from("parent_email_reach")
+    .select("last_sent_at")
+    .eq("child_id", childId)
+    .maybeSingle();
+  if (error) return false;
+  return typeof data?.last_sent_at === "string" && data.last_sent_at.length > 0;
+}
+
 async function writeMilestones(
   admin: ReturnType<typeof createAdminClient>,
   row: VentureRow | null,
@@ -119,8 +133,8 @@ async function writeMilestones(
  * profiles.age_bucket drives the stop. under_13 and teen_13_17 enforce it.
  * adult_18_plus skips it and sends no parent request. A missing bucket fails
  * closed and enforces the stop. Birth year is not read.
- * A teen with no linked parent is asked for a parent email. Under 13 waits
- * on the parent they already have. A profile read error throws so the screen
+ * A learner with no linked parent is asked for a parent email. A linked
+ * parent waits on the Parent Hub. A profile read error throws so the screen
  * retries instead of opening the task.
  */
 export async function loadLaunchpadApprovalGate(
@@ -141,10 +155,14 @@ export async function loadLaunchpadApprovalGate(
     const row = await readVentureRow(admin, userId, ventureId);
     if (needsParentEmail) {
       const status = parentApprovalStatus(row?.wrap_up_confirmed_at);
+      if (status === "approved") {
+        return { applies: true, status: "approved", needsParentEmail: false };
+      }
+      const invited = await parentInviteAlreadySent(admin, userId);
       return {
         applies: true,
-        status,
-        needsParentEmail: status !== "approved",
+        status: invited ? "pending" : "none",
+        needsParentEmail: true,
       };
     }
     return learnerApprovalGate(hasParent, row?.wrap_up_confirmed_at).view;
@@ -158,8 +176,8 @@ export async function loadLaunchpadApprovalGate(
  * The learner reached the stop. Sends the request to the parent once: the
  * parent sees it in the Parent Hub and the unread dot and count follow.
  * Calling again never re-sends and never resets an answer.
- * An adult gets no request. A teen with no parent yet gets no Parent Hub
- * row until a parent email has been sent.
+ * An adult gets no request. A learner with no parent yet gets no Parent Hub
+ * row. The email form sends the invite.
  */
 export async function requestLaunchpadParentApproval(
   ventureId: string,

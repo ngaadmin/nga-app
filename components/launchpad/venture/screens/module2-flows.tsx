@@ -1,7 +1,7 @@
 "use client";
 
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";
 import type { CompetitorAnswer, CompetitorServicePrice, CustomerAnswer, LaunchpadAnswers, OfferAnswer, ServiceOffering } from "@/lib/launchpad/content/answers";
 import { competitorOf, customerOf, offerOf } from "@/lib/launchpad/content/answers";
@@ -347,32 +347,91 @@ function StackedMulti({
   joinWord: string;
   onChange: (next: string[]) => void;
 }) {
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const optionKey = options.map((option) => option.id).join("|");
+  useEffect(() => {
+    setOpen(false);
+    setActive(0);
+  }, [optionKey]);
   const chosen = options.filter((option) => selected.includes(option.id));
   const joined = joinList(chosen.map((option) => option.label), joinWord);
   const filled = joined.length > 0;
+  const activeOption = options[active];
+
+  function toggle(id: string) {
+    onChange(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
+  }
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") {
+      setOpen(false);
+      return;
+    }
+    if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      setOpen(true);
+      return;
+    }
+    if (!open) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActive((index) => Math.min(options.length - 1, index + 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive((index) => Math.max(0, index - 1));
+    } else if ((event.key === "Enter" || event.key === " ") && activeOption) {
+      event.preventDefault();
+      toggle(activeOption.id);
+    }
+  }
+
   return (
     <div className="relative">
-      <div className={`flex w-full min-h-8 items-start justify-between gap-2 border-b-[1.5px] py-1 text-left ${filled ? "border-[#0CC1E0]" : "border-[#8A94A8]"}`}>
+      <div
+        role="combobox"
+        tabIndex={0}
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-haspopup="listbox"
+        aria-activedescendant={open && activeOption ? `${listId}-${activeOption.id}` : undefined}
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={onKeyDown}
+        className={`flex w-full min-h-8 cursor-pointer items-start justify-between gap-2 border-b-[1.5px] py-1 text-left outline-none focus-visible:border-[#0CC1E0] ${filled ? "border-[#0CC1E0]" : "border-[#8A94A8]"}`}
+      >
         <span className={`min-w-0 flex-1 text-left font-sans text-[18px] font-semibold leading-[26px] ${filled ? "text-[#0CC1E0]" : "text-[#8A94A8]"}`}>{joined || emptyLabel}</span>
         <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true" className="ml-1 mt-2 inline-block shrink-0">
           <path d="M1 1l4 4 4-4" fill="none" stroke={filled ? "#0CC1E0" : "#8A94A8"} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
-      <select
-        aria-label={label}
-        value=""
-        onChange={(event) => {
-          const id = event.target.value;
-          if (!id) return;
-          onChange(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
-        }}
-        className="absolute inset-0 z-overlay h-full w-full cursor-pointer opacity-0"
-      >
-        <option value="">{emptyLabel}</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>{option.label}</option>
-        ))}
-      </select>
+      {open ? (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          aria-multiselectable="true"
+          className="absolute z-overlay mt-1 max-h-56 w-full overflow-auto rounded-xl bg-white p-1 shadow-[0_8px_30px_rgba(15,23,42,0.12)]"
+        >
+          {options.map((option, index) => (
+            <li key={option.id} role="presentation">
+              <button
+                type="button"
+                role="option"
+                id={`${listId}-${option.id}`}
+                aria-selected={selected.includes(option.id)}
+                tabIndex={-1}
+                className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left font-sans text-[16px] text-[#19347D] ${index === active ? "bg-[#E8F6FC]" : ""}`}
+                onMouseEnter={() => setActive(index)}
+                onClick={() => toggle(option.id)}
+              >
+                {option.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

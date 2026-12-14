@@ -13,6 +13,7 @@ const db = vi.hoisted(() => ({
   profile: null as Row | null,
   profileError: null as { message: string } | null,
   parentId: "parent-1" as string | null,
+  inviteSentAt: null as string | null,
   inserts: [] as Row[],
 }));
 
@@ -26,6 +27,12 @@ function query(table: string) {
         return { data: db.parentId ? { parent_id: db.parentId } : null, error: null };
       }
       if (table === "launchpad_learner_ventures") return { data: null, error: null };
+      if (table === "parent_email_reach") {
+        return {
+          data: db.inviteSentAt ? { last_sent_at: db.inviteSentAt } : null,
+          error: null,
+        };
+      }
       return { data: null, error: null };
     },
     insert: async (row: Row) => {
@@ -66,6 +73,7 @@ beforeEach(() => {
   db.profile = child("under_13");
   db.profileError = null;
   db.parentId = "parent-1";
+  db.inviteSentAt = null;
   db.inserts = [];
 });
 
@@ -103,7 +111,34 @@ describe("loadLaunchpadApprovalGate age bucket", () => {
     expect(db.inserts).toEqual([]);
   });
 
-  it("fails closed when the bucket is missing", async () => {
+  it("shows the sent state after a parent email has gone out", async () => {
+    db.profile = child("teen_13_17");
+    db.parentId = null;
+    db.inviteSentAt = "2026-12-14T00:00:00.000Z";
+    expect(await loadLaunchpadApprovalGate("dog-walking")).toEqual({
+      applies: true,
+      status: "pending",
+      needsParentEmail: true,
+    });
+  });
+
+  it("asks for an email when the bucket is missing and no parent is linked", async () => {
+    db.profile = child(null);
+    db.parentId = null;
+    expect(await loadLaunchpadApprovalGate("dog-walking")).toEqual({
+      applies: true,
+      status: "none",
+      needsParentEmail: true,
+    });
+    expect(await requestLaunchpadParentApproval("dog-walking")).toEqual({
+      applies: true,
+      status: "none",
+      needsParentEmail: true,
+    });
+    expect(db.inserts).toEqual([]);
+  });
+
+  it("waits on the parent hub when the bucket is missing but a parent is linked", async () => {
     db.profile = child(null);
     expect(await loadLaunchpadApprovalGate("dog-walking")).toEqual({
       applies: true,

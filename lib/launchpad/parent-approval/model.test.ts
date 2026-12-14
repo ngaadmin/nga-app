@@ -132,16 +132,18 @@ describe("launchpadStopNeedsParentEmail", () => {
     expect(launchpadStopNeedsParentEmail("teen_13_17", false)).toBe(true);
   });
 
-  it("keeps under 13 on the existing stop", () => {
-    expect(launchpadStopNeedsParentEmail("under_13", false)).toBe(false);
+  it("asks for an email when under 13 has no linked parent", () => {
+    expect(launchpadStopNeedsParentEmail("under_13", false)).toBe(true);
   });
 
-  it("waits on the parent hub once a teen has a linked parent", () => {
+  it("waits on the parent hub once a parent is linked", () => {
     expect(launchpadStopNeedsParentEmail("teen_13_17", true)).toBe(false);
+    expect(launchpadStopNeedsParentEmail("under_13", true)).toBe(false);
+    expect(launchpadStopNeedsParentEmail(null, true)).toBe(false);
   });
 
-  it("does not open the email ask when the bucket is missing", () => {
-    expect(launchpadStopNeedsParentEmail(null, false)).toBe(false);
+  it("asks for an email when the bucket is missing and no parent is linked", () => {
+    expect(launchpadStopNeedsParentEmail(null, false)).toBe(true);
   });
 });
 

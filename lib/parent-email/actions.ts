@@ -18,7 +18,8 @@ import {
   PARENT_EMAIL_TOKEN_TTL_MS,
 } from "@/lib/parent-email/tokens";
 import { readBounceEvent, shouldMarkParentEmailBounced } from "@/lib/parent-email/bounce";
-import { level4NeedsParentEmail, parseAgeBucket } from "@/lib/onboarding/age-bucket";
+import { parseAgeBucket } from "@/lib/onboarding/age-bucket";
+import { parentEmailReachView } from "@/lib/parent-email/reach-view";
 import { findAuthUserIdByEmail } from "@/lib/onboarding/parent-master-lookup";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -32,6 +33,7 @@ export type ParentEmailReachSnapshot = {
   status: "unverified" | "verified" | "bounced" | "ask";
   resendAvailableAt: string | null;
   requirePassword: boolean;
+  canResend: boolean;
 };
 
 type ReachRow = {
@@ -109,16 +111,14 @@ export async function loadParentEmailReach(
     const admin = createAdminClient();
     const ctx = await childContext(admin, childId);
     if (!ctx || ctx.bucket === "adult_18_plus") return null;
-    const status = ctx.row?.status ?? (level4NeedsParentEmail(ctx.bucket, Boolean(ctx.parentId)) ? "ask" : null);
-    if (!status) return null;
-    if (placement === "academy" && status !== "unverified" && status !== "bounced") return null;
-    if (placement === "settings" && status === "ask" && !ctx.row) return null;
     const ready = resendReadyAt(ctx.row?.last_sent_at, Date.now());
-    return {
-      status,
+    return parentEmailReachView({
+      placement,
+      bucket: ctx.bucket,
+      hasParent: Boolean(ctx.parentId),
+      rowStatus: ctx.row?.status ?? null,
       resendAvailableAt: ready ? new Date(ready).toISOString() : null,
-      requirePassword: Boolean(ctx.parentId),
-    };
+    });
   } catch {
     return null;
   }
@@ -376,7 +376,7 @@ export async function submitParentEmail(input: {
     ? await admin.from("parent_email_reach").update(patch).eq("id", ctx.row.id).select("id").maybeSingle()
     : await admin.from("parent_email_reach").insert(patch).select("id").maybeSingle();
   if (saved.data?.id) await recordSend(admin, saved.data.id, email, sent.id);
-  return { ok: true, notice: copy.saved };
+  return { ok: true, notice: copyMatrix.launchpadParentApproval.learner.inviteWaitingBody };
 }
 
 export async function applyParentEmailBounce(event: unknown): Promise<boolean> {

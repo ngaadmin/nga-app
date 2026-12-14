@@ -497,10 +497,10 @@ export function VentureFlow({
    * Opening the gated door asks the server whether this learner needs a parent's OK.
    * Guests, parents exploring, and learners flagged 18+ go straight to the task,
    * and no parent request is sent.
-   * Under 18, and unknown flags (null or missing, including beta save accounts),
-   * see the stop. Under 16 waits on the linked parent. A known 16 or 17 year old
-   * with no parent is asked for a parent email. Anything unclear fails closed
-   * (retry), never open.
+ * Under 18, and unknown flags (null or missing, including beta save accounts),
+ * see the stop. A linked parent gets a Parent Hub message. No linked parent
+ * is asked for a parent email. After that email is sent, the stop says so.
+ * Anything unclear fails closed (retry), never open.
    */
   const stopActive = view.screen === "workbook" && view.bronzeId === PARENT_APPROVAL_GATED_BRONZE_ID && ventureId !== null;
   const [stopState, setStopState] = useState<ParentApprovalStopState | "open">("checking");
@@ -523,6 +523,7 @@ export function VentureFlow({
         if (cancelled) return;
         if (!gate.applies || gate.status === "approved") setStopState("open");
         else if (gate.needsParentEmail && gate.status === "none") setStopState("need-email");
+        else if (gate.needsParentEmail) setStopState("invited");
         else if (gate.status === "declined") setStopState("declined");
         else setStopState("pending");
       } catch {
@@ -905,6 +906,7 @@ export function VentureFlow({
             state={stopState}
             onBack={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
             onRetry={() => setStopAttempt((n) => n + 1)}
+            onInvited={() => setStopState("invited")}
           />
         );
         break;

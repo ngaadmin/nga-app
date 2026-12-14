@@ -82,7 +82,13 @@ jobs:
             | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends postgresql-client-17
-          pg_dump --version
+          PG_BIN=/usr/lib/postgresql/17/bin
+          if [ ! -x "$PG_BIN/pg_dump" ] || [ ! -x "$PG_BIN/pg_restore" ] || [ ! -x "$PG_BIN/psql" ]; then
+            echo "::error::PostgreSQL 17 client binaries were not installed from PGDG"
+            exit 1
+          fi
+          "$PG_BIN/pg_dump" --version
+          echo "PG_BIN=$PG_BIN" >> "$GITHUB_ENV"
 
       - name: Stamp UTC date
         id: stamp
@@ -245,6 +251,15 @@ jobs:
               shutil.rmtree(directory, ignore_errors=True)
 
 
+          def pg(name: str) -> str:
+              base = os.environ.get("PG_BIN", "")
+              if base:
+                  path = Path(base) / name
+                  if path.is_file():
+                      return str(path)
+              return name
+
+
           def tool_env(**updates: str) -> dict[str, str]:
               skipped = {"SUPABASE_DB_URL", "BACKUP_PASSPHRASE"}
               env = {key: value for key, value in os.environ.items() if key not in skipped}
@@ -390,7 +405,7 @@ jobs:
 
           def psql_text(env: dict[str, str], sql: str) -> str:
               proc = run(
-                  ["psql", "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-tA", "-c", sql],
+                  [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-tA", "-c", sql],
                   env,
               )
               return proc.stdout
@@ -398,7 +413,7 @@ jobs:
 
           def psql_exec(env: dict[str, str], sql: str) -> None:
               run(
-                  ["psql", "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-c", sql],
+                  [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-c", sql],
                   env,
               )
 
@@ -553,7 +568,7 @@ jobs:
                       return 1
                   schemas.append(name)
               cmd = [
-                  "pg_dump",
+                  pg("pg_dump"),
                   "--format=custom",
                   "--file",
                   os.environ["DUMP_PATH"],
@@ -852,9 +867,13 @@ jobs:
               stamp = os.environ.get("BACKUP_STAMP", "")
               if not re.fullmatch(r"\d{8}T\d{6}Z", stamp):
                   raise SystemExit("backup stamp is missing")
-              version = run(["pg_dump", "--version"], tool_env()).stdout
-              matched = re.search(r"pg_dump \(PostgreSQL\) 17\.\d+", version)
+              version_proc = run([pg("pg_dump"), "--version"], tool_env())
+              version_text = f"{version_proc.stdout}\n{version_proc.stderr}"
+              matched = re.search(r"pg_dump \(PostgreSQL\) 17\.\d+", version_text)
               if not matched:
+                  shown = re.search(r"pg_dump \(PostgreSQL\) \d+\.\d+", version_text)
+                  if shown:
+                      log(shown.group(0))
                   raise SystemExit("expected pg_dump from PostgreSQL 17")
               log(matched.group(0))
 
@@ -865,7 +884,7 @@ jobs:
               ready = False
               for _ in range(30):
                   probe = subprocess.run(
-                      ["pg_isready", "-h", local["PGHOST"], "-p", local["PGPORT"], "-U", local["PGUSER"]],
+                      [pg("pg_isready"), "-h", local["PGHOST"], "-p", local["PGPORT"], "-U", local["PGUSER"]],
                       env=local,
                       capture_output=True,
                       text=True,
@@ -906,7 +925,7 @@ jobs:
                   }
               )
               hold = run(
-                  ["psql", "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-f", str(hold_path)],
+                  [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-f", str(hold_path)],
                   child_env,
               )
               del hold
@@ -946,7 +965,7 @@ jobs:
               create_stub_roles(restore_db, roles)
               run(
                   [
-                      "pg_restore",
+                      pg("pg_restore"),
                       "--no-owner",
                       "--exit-on-error",
                       "--single-transaction",

@@ -7,7 +7,7 @@ import { copyMatrix } from "@/constants/copyMatrix";
 import { GUEST_SAVE_SIGN_UP_HREF } from "@/lib/onboarding/guest-save-prompt";
 
 /**
- * Shown to a guest at the end of Level 3 and when they try to enter Level 4.
+ * Shown to a guest after Level 2, and when they try to open Level 3 or above.
  * The button goes to the combined save screen. Wording is placeholder
  * copy in copyMatrix.dashboard.launchpad.guestExplore, for Storybird to replace.
  */
@@ -20,16 +20,12 @@ export function GuestExplorePrompt({ isOpen, onClose }: { isOpen: boolean; onClo
       layer="modal"
       align="center"
       labelledBy="launchpad-guest-explore-title"
-      describedBy="launchpad-guest-explore-body"
       backdropClassName="bg-[#031F82]/45"
       panelClassName="max-w-sm rounded-nga-xl bg-white p-6 text-center"
     >
       <h2 id="launchpad-guest-explore-title" className="font-heading text-lg font-extrabold text-[#031F82]">
         {copy.heading}
       </h2>
-      <p id="launchpad-guest-explore-body" className="mt-2 text-sm text-[#1E3A5F]">
-        {copy.body}
-      </p>
       <Link href={GUEST_SAVE_SIGN_UP_HREF} className={`${BTN_PRIMARY} mt-5`} data-guest-explore-cta="">
         {copy.cta}
       </Link>

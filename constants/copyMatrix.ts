@@ -258,9 +258,21 @@ export const copyMatrix = {
         pointsConversionSummaryLocked: "Set what 100 coins are worth in the app",
         pointsConversionNotSet: "Not set yet",
         learningTrack: "Change learning track",
+        removeOversight: "Parental oversight",
+        removeOversightSummary: "Mark a learner as 18 or over",
         learningTrackSummaryLocked: "View and update the learner age track",
         currency: "Display currency",
         currencySummaryLocked: "Choose currency shown in Vault",
+      },
+      removeParentalOversight: {
+        tick: "My child is now over 18, remove parental oversight",
+        pinHint: "Enter your Parent PIN to confirm.",
+        confirm: "Confirm",
+        confirming: "Saving...",
+        done: "Parental oversight is removed for this learner.",
+        wrongChild: "That learner can't be updated.",
+        notLinked: "That learner isn't linked to your account.",
+        refused: "Only a parent can do that.",
       },
       learningTrack: {
         intro:
@@ -441,13 +453,20 @@ export const copyMatrix = {
       description:
         "Launch your own business, step by step. Start with the Dog Walking business!",
       /**
-       * PLACEHOLDER wording for Storybird to replace. Shown to a guest at the
-       * end of Level 1 or when they try to enter Level 2. The button goes to
-       * the existing learner sign-up.
+       * PLACEHOLDER wording for Storybird to replace.
+       * Shown to an under-13 learner before a parent has approved the account.
+       */
+      under13LevelStop: {
+        title: "A parent still needs to say OK",
+        body: "You can play Level 1 and Level 2. The next levels open after a parent approves your account.",
+        back: "Go back",
+      },
+      /**
+       * Launchpad guests only, after Level 2. Cath's sentence. Not the Academy
+       * save-your-progress line. The button still opens learner sign-up.
        */
       guestExplore: {
-        heading: "Like what you're building?",
-        body: "Create a free account to keep going and save your progress.",
+        heading: "If you want to continue playing, create an account.",
         cta: "Create my account",
         notNow: "Not now",
       },
@@ -696,6 +715,15 @@ export const copyMatrix = {
       notNowBody:
         "Your parent said not right now. You can keep building the rest of your business while you wait.",
       checking: "Checking in with your parent...",
+      /**
+       * PLACEHOLDER wording for Storybird to replace.
+       * Shown when a 16 or 17 year old has no parent linked yet.
+       */
+      needEmailTitle: "Ask a parent first",
+      needEmailBody:
+        "Before you tell people about your business, a parent needs to know. Type their email and we will send them a link.",
+      inviteWaitingBody:
+        "We sent your parent a link. They need to open it and say OK before you tell people about your business.",
       errorBody: "We couldn't check on that just now. Try again in a moment.",
       retry: "Try again",
       back: "Go back",
@@ -783,6 +811,52 @@ export const copyMatrix = {
     chooseAnswer: "Choose an answer to continue.",
     invalidEmail: "Enter a valid email address.",
     sendError: "Could not send. Try again.",
+  },
+  /**
+   * PLACEHOLDER wording for Storybird to replace.
+   * Parent email check on the Level 4 stop, Academy home, and Settings.
+   * The stored address is never shown.
+   */
+  parentEmailReach: {
+    academyTitle: "Check the parent email",
+    academyBody: "We sent your parent an email. Ask them to open it and tap the link.",
+    bouncedTitle: "That email didn't arrive",
+    bouncedBody:
+      "We couldn't reach that email. Type the full parent email below so we can try a new one.",
+    settingsTitle: "Parent email",
+    settingsUnverifiedBody: "We still need your parent to open the email and tap the link.",
+    settingsVerifiedBody:
+      "Need a different parent email? Type the new one. Your parent enters their password.",
+    approvalHint:
+      "Wrong email? Type the full one below. Your parent enters their password.",
+    resend: "Send again",
+    resendSending: "Sending...",
+    resendWait: "Send again in {seconds}s.",
+    resendSent: "Sent. Ask your parent to check their inbox.",
+    resendFailed: "We couldn't send that just now. Try again in a moment.",
+    emailLabel: "Parent email",
+    passwordLabel: "Parent password",
+    passwordHint: "Your parent types this, so the email can't be changed without them.",
+    submit: "Update email",
+    submitting: "Updating...",
+    sendLink: "Send the link",
+    typoSuggest: "Did you mean {suggestion}?",
+    typoUse: "Yes, use that",
+    typoKeep: "No, keep mine",
+    formatError: "Type a full email, like name@email.com.",
+    passwordError: "That parent password isn't right.",
+    lockedError: "Too many tries. Wait a few minutes, then try again.",
+    takenError: "That email is already used. Try a different one.",
+    ownEmailError: "Use your parent's email, not your own.",
+    saved: "Updated. We sent a new email.",
+    savedSendFailed: "Updated, but the email didn't send. Tap Send again.",
+    sameVerified: "That email is already confirmed.",
+    verifyTitle: "Email confirmed",
+    verifyBody: "Thanks. This parent email is confirmed. You can close this page.",
+    verifyInvalidTitle: "That link didn't work",
+    verifyInvalidBody: "Ask for a new email from the app, then open the latest one.",
+    verifyExpiredTitle: "That link has expired",
+    verifyExpiredBody: "Ask for a new email from the app. Your progress is still there.",
   },
 } as const;
 

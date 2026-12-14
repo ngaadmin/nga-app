@@ -1,9 +1,9 @@
 /**
- * Guests play Launchpad Levels 1, 2, and 3 on this device.
- * Level 4 is the account gate, the same floor where a signed-in learner
- * stops for parent approval.
+ * Guests play Launchpad Levels 1 and 2 on this device.
+ * The lift or door past Level 2 asks them to create an account, and blocks
+ * Level 3, Level 4, and the rooftop. Signed-in learners are not gated here.
  */
-export const GUEST_LAUNCHPAD_LAST_FREE_LEVEL = 3;
+export const GUEST_LAUNCHPAD_LAST_FREE_LEVEL = 2;
 
 type GuestGateScreen =
   | { screen: "corridor" | "doors" | "workbook"; level: number }

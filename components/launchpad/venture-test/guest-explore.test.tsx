@@ -75,7 +75,7 @@ describe("guest exploring the Launchpad", () => {
     expect(document.querySelector("[data-launchpad-frame]")).toBeTruthy();
   });
 
-  it("lets a guest enter Levels 2 and 3 with no account prompt", async () => {
+  it("lets a guest enter Level 2 and asks for an account at Level 3", async () => {
     saveThrough(1);
     renderFlow(true);
     fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
@@ -92,8 +92,9 @@ describe("guest exploring the Launchpad", () => {
     renderFlow(true);
     fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
     fireEvent.click(screen.getByRole("button", { name: "Go to Level 3" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.querySelector("#lp-corridor-title")?.textContent).toMatch(/^Level 3/);
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    expect(screen.getByText(copy.heading)).toBeTruthy();
+    expect(document.querySelector("#lp-corridor-title")).toBeNull();
   });
 
   it("does not ask for an account when a guest reviews a finished Level 1", async () => {
@@ -105,40 +106,39 @@ describe("guest exploring the Launchpad", () => {
     expect(document.querySelector("#lp-corridor-title")?.textContent).toMatch(/^Level 1/);
   });
 
-  it("asks once when the guest is back on a finished Level 3", async () => {
-    saveThrough(3);
+  it("asks once when the guest is back on a finished Level 2", async () => {
+    saveThrough(2);
     renderFlow(true);
     fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
-    fireEvent.click(screen.getByRole("button", { name: /Level 3 ·/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Level 2 ·/ }));
     expect(await screen.findByRole("dialog")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: copy.notNow }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("asks for an account at Level 4, the lift up to it, and the rooftop", async () => {
-    saveThrough(3);
+  it("asks for an account at Level 3, the lift up from Level 2, Level 4, and the rooftop", async () => {
+    saveThrough(2);
     renderFlow(true);
     fireEvent.click(await screen.findByRole("button", { name: "Dog walking. Open" }));
-    fireEvent.click(screen.getByRole("button", { name: /Level 4 ·/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Level 3 ·/ }));
     let dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toContain(copy.heading);
-    expect(dialog.textContent).toContain(copy.body);
     const cta = screen.getByRole("link", { name: copy.cta });
     expect(cta.getAttribute("href")).toBe(GUEST_SAVE_SIGN_UP_HREF);
     expect(document.querySelector("#lp-corridor-title")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: copy.notNow }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Go to Level 4" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to Level 3" }));
     dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toContain(copy.heading);
-    expect(screen.getByRole("button", { name: "Go to Level 4" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Go to Level 3" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: copy.notNow }));
 
-    fireEvent.click(screen.getByRole("button", { name: /Level 3 ·/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Level 2 ·/ }));
     fireEvent.click(await screen.findByRole("button", { name: copy.notNow }));
-    fireEvent.click(screen.getByRole("button", { name: "Go to Level 4" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to Level 3" }));
     expect(await screen.findByRole("dialog")).toBeTruthy();
-    expect(document.querySelector("#lp-corridor-title")?.textContent).toMatch(/^Level 3/);
+    expect(document.querySelector("#lp-corridor-title")?.textContent).toMatch(/^Level 2/);
     fireEvent.click(screen.getByRole("button", { name: copy.notNow }));
 
     cleanup();

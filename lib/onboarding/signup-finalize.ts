@@ -13,6 +13,7 @@ import {
   readGuestDevicePageIntroFlags,
 } from "@/lib/dashboard/page-intro-seen";
 import { isExplorerPendingConsent } from "@/lib/onboarding/explorer-pending-consent";
+import { learnerSessionCloudWriteBlocked } from "@/lib/onboarding/learner-progress-access";
 import {
   absorbLiveProgressIntoHeldSnapshot,
   ensureGuestProgressSnapshot,
@@ -135,7 +136,7 @@ export async function finalizeRegisteredSignup(
     absorbLiveProgressIntoHeldSnapshot();
     mergeGuestProgressSnapshot();
   }
-  if (!switchedOntoTeacher) {
+  if (!switchedOntoTeacher && !learnerSessionCloudWriteBlocked(withMarketingGate)) {
     await persistRegisteredAccountProgress(withMarketingGate);
   }
   if (!keepForeignDeviceProgress) {

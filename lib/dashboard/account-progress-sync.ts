@@ -16,6 +16,7 @@ import {
   restoreAccountProgressForUser,
 } from "@/lib/dashboard/account-progress-local";
 import { isExplorerPendingConsent } from "@/lib/onboarding/explorer-pending-consent";
+import { learnerSessionCloudWriteBlocked } from "@/lib/onboarding/learner-progress-access";
 import { readUserSession } from "@/lib/onboarding/guest-session";
 import {
   loadLearnerProgressByUserId,
@@ -77,7 +78,8 @@ function logProgressWrite(
 }
 
 function pendingConsentBlocksProgressWrite(): boolean {
-  return isExplorerPendingConsent(readUserSession());
+  const session = readUserSession();
+  return isExplorerPendingConsent(session) || learnerSessionCloudWriteBlocked(session);
 }
 
 async function pushAccountProgressNow(): Promise<void> {

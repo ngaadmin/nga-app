@@ -36,6 +36,16 @@ function answerArea(area: string, choice: string) {
   fireEvent.click(within(group).getByRole("radio", { name: choice }));
 }
 
+function praiseGroup() {
+  return screen.getByRole("radiogroup", {
+    name: "Can we share your comments (first name only) as praise for NextGenAchiever$?",
+  });
+}
+
+function answerPraise(choice: "Yes" | "No") {
+  fireEvent.click(within(praiseGroup()).getByRole("radio", { name: choice }));
+}
+
 describe("WrapUpSurvey", () => {
   it("asks a guest for an email only when no invite address is saved", async () => {
     render(<WrapUpSurvey />);
@@ -72,6 +82,7 @@ describe("WrapUpSurvey", () => {
     expect(screen.getAllByLabelText("What made you pick that? (optional)")).toHaveLength(2);
     answerArea("Business Launchpad", "Okay");
     answerArea("Vault", "Didn't try it");
+    answerPraise("No");
 
     fireEvent.click(screen.getByRole("button", { name: "Submit survey" }));
     expect(await screen.findByTestId("survey-sent")).toBeTruthy();
@@ -89,19 +100,43 @@ describe("WrapUpSurvey", () => {
       returnFollowUp: string;
       academy: string;
       email: string;
+      praiseConsent: boolean;
     };
     expect(body.returnLikelihood).toBe("very_unlikely");
     expect(body.returnFollowUp).toBe("The coins were confusing");
     expect(body.academy).toBe("needs_work");
     expect(body.email).toBe("parent@example.com");
+    expect(body.praiseConsent).toBe(false);
   });
 
   it("asks for the required answers before sending", async () => {
     render(<WrapUpSurvey />);
     await screen.findByText("Quick wrap-up survey");
+    answerPraise("Yes");
     fireEvent.click(screen.getByRole("button", { name: "Submit survey" }));
     expect(screen.getByRole("alert").textContent).toBe("Choose an answer to continue.");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps submit blocked until Yes or No, and a try shows the hint", async () => {
+    render(<WrapUpSurvey />);
+    await screen.findByText("Quick wrap-up survey");
+    const yes = within(praiseGroup()).getByRole("radio", { name: "Yes" });
+    const no = within(praiseGroup()).getByRole("radio", { name: "No" });
+    expect(yes.getAttribute("aria-checked")).toBe("false");
+    expect(no.getAttribute("aria-checked")).toBe("false");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+
+    const submit = screen.getByRole("button", { name: "Submit survey" });
+    expect(submit.hasAttribute("disabled")).toBe(true);
+    fireEvent.click(submit.parentElement as HTMLElement);
+    expect(screen.getByRole("alert").textContent).toBe("Pick Yes or No to submit.");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    answerPraise("No");
+    expect(no.getAttribute("aria-checked")).toBe("true");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(submit.hasAttribute("disabled")).toBe(false);
   });
 
   it("moves the return choices with arrow keys", async () => {

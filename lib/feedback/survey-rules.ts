@@ -27,6 +27,7 @@ export type ParsedSurvey = {
   vaultFollowUp: string | null;
   childReaction: string | null;
   otherShare: string | null;
+  praiseConsent: boolean;
   email: string | null;
   viewport: string | null;
 };
@@ -81,6 +82,11 @@ export function parseSurveyBody(body: unknown): SurveyParseResult {
     return { ok: false, error: "Choose an answer to continue." };
   }
 
+  const praiseConsent = record.praiseConsent;
+  if (typeof praiseConsent !== "boolean") {
+    return { ok: false, error: "Choose an answer to continue." };
+  }
+
   const returnFollowUp = optionalText(record.returnFollowUp);
   const academyFollowUp = optionalText(record.academyFollowUp);
   const launchpadFollowUp = optionalText(record.launchpadFollowUp);
@@ -117,6 +123,7 @@ export function parseSurveyBody(body: unknown): SurveyParseResult {
       vaultFollowUp: areaFollowUpAllowed(vault) ? (vaultFollowUp as string | null) : null,
       childReaction: childReaction as string | null,
       otherShare: otherShare as string | null,
+      praiseConsent,
       email: normalizeEmailAddress(rawEmail) ?? null,
       viewport: optionalViewport(record.viewport),
     },

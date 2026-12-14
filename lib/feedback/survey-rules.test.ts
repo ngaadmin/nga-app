@@ -6,6 +6,7 @@ const complete = {
   academy: "great",
   launchpad: "okay",
   vault: "didnt_try",
+  praiseConsent: true,
 };
 
 describe("parseSurveyBody", () => {
@@ -29,6 +30,20 @@ describe("parseSurveyBody", () => {
     expect(kept.value.returnFollowUp).toBe("Too hard");
     expect(kept.value.academyFollowUp).toBe("The map");
     expect(kept.value.launchpadFollowUp).toBeNull();
+  });
+
+  it("requires a boolean praise answer and accepts No", () => {
+    expect(parseSurveyBody({ ...complete, praiseConsent: undefined }).ok).toBe(false);
+    expect(parseSurveyBody({ ...complete, praiseConsent: "no" }).ok).toBe(false);
+    expect(parseSurveyBody({ ...complete, praiseConsent: null }).ok).toBe(false);
+    const no = parseSurveyBody({ ...complete, praiseConsent: false });
+    expect(no.ok).toBe(true);
+    if (!no.ok) return;
+    expect(no.value.praiseConsent).toBe(false);
+    const yes = parseSurveyBody(complete);
+    expect(yes.ok).toBe(true);
+    if (!yes.ok) return;
+    expect(yes.value.praiseConsent).toBe(true);
   });
 
   it("drops a follow up when the choice does not ask for one", () => {

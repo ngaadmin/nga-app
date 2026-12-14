@@ -102,6 +102,7 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
           BACKUP_STAMP: ${{ steps.stamp.outputs.stamp }}
+          SUPABASE_POOLER_REGION: ap-northeast-1
           RESTORE_HOST: 127.0.0.1
           RESTORE_PORT: "5432"
           RESTORE_USER: postgres
@@ -124,6 +125,7 @@ jobs:
           import os
           import re
           import shutil
+          import socket
           import subprocess
           import sys
           import tempfile
@@ -360,7 +362,7 @@ jobs:
 
 
           def prod_env_from(url: dict[str, str]) -> dict[str, str]:
-              return tool_env(
+              env = tool_env(
                   PGHOST=url["host"],
                   PGPORT=url["port"],
                   PGUSER=url["user"],
@@ -369,12 +371,87 @@ jobs:
                   PGSSLMODE=url["sslmode"],
                   PGCHANNELBINDING="disable",
                   PGGSSENCMODE="disable",
-                  PGCONNECT_TIMEOUT="30",
+                  PGCONNECT_TIMEOUT="20",
                   PGKEEPALIVES="1",
                   PGKEEPALIVES_IDLE="30",
                   PGAPPNAME="nga-nightly-backup",
                   PGOPTIONS="-c default_transaction_read_only=on -c client_min_messages=warning",
               )
+              if url.get("hostaddr"):
+                  env["PGHOSTADDR"] = url["hostaddr"]
+              return env
+
+
+          def ipv4_addresses(host: str) -> list[str]:
+              try:
+                  infos = socket.getaddrinfo(host, 5432, socket.AF_INET, socket.SOCK_STREAM)
+              except socket.gaierror:
+                  return []
+              found: list[str] = []
+              for info in infos:
+                  address = info[4][0]
+                  if address not in found:
+                      found.append(address)
+              return found
+
+
+          def use_ipv4_endpoint(url: dict[str, str]) -> dict[str, str]:
+              """GitHub-hosted runners have no IPv6 route.
+
+              The direct db.<ref>.supabase.co host is often AAAA-only. The session
+              pooler is IPv4. Same password, user postgres.<ref>, port 5432.
+              """
+              addresses = ipv4_addresses(url["host"])
+              if addresses:
+                  chosen = dict(url)
+                  chosen["hostaddr"] = addresses[0]
+                  mask(chosen["hostaddr"])
+                  log("prod_connect ipv4")
+                  return chosen
+              match = re.fullmatch(r"db\.([a-z0-9]+)\.supabase\.co", url["host"])
+              if not match:
+                  raise SystemExit(
+                      "production host has no IPv4 address. Use the session pooler URI on port 5432."
+                  )
+              project_ref = match.group(1)
+              user = url["user"]
+              pooler_user = user if user.endswith("." + project_ref) else f"postgres.{project_ref}"
+              mask(pooler_user)
+              region = os.environ.get("SUPABASE_POOLER_REGION", "ap-northeast-1")
+              if not re.fullmatch(r"[a-z0-9-]+", region):
+                  raise SystemExit("session pooler region is invalid")
+              last_error = "could not reach the session pooler over IPv4"
+              for prefix in ("aws-0", "aws-1"):
+                  host = f"{prefix}-{region}.pooler.supabase.com"
+                  addresses = ipv4_addresses(host)
+                  if not addresses:
+                      continue
+                  candidate = dict(url)
+                  candidate["host"] = host
+                  candidate["user"] = pooler_user
+                  candidate["hostaddr"] = addresses[0]
+                  mask(host)
+                  mask(candidate["hostaddr"])
+                  try:
+                      probe = subprocess.run(
+                          [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-tA", "-c", "SELECT 1"],
+                          env=prod_env_from(candidate),
+                          capture_output=True,
+                          text=True,
+                          errors="replace",
+                          check=False,
+                          timeout=25,
+                      )
+                  except subprocess.TimeoutExpired:
+                      last_error = "session pooler connection timed out"
+                      continue
+                  if probe.returncode == 0 and probe.stdout.strip() == "1":
+                      log(f"session_pooler {prefix}")
+                      return candidate
+                  filtered = filter_output(probe.stderr)
+                  if filtered:
+                      last_error = filtered.splitlines()[-1][:200]
+              raise SystemExit(sanitize(last_error))
 
 
           def restore_env() -> dict[str, str]:
@@ -864,6 +941,7 @@ jobs:
               mask(parsed["password"])
               mask(parsed["user"])
               mask(parsed["host"])
+              parsed = use_ipv4_endpoint(parsed)
               stamp = os.environ.get("BACKUP_STAMP", "")
               if not re.fullmatch(r"\d{8}T\d{6}Z", stamp):
                   raise SystemExit("backup stamp is missing")

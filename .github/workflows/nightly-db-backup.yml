@@ -905,7 +905,10 @@ jobs:
               mask(passphrase)
               parsed = parse_db_url(url_raw)
               mask(parsed["password"])
-              mask(parsed["user"])
+              # The role name "postgres" is not a secret. Masking it hides the word
+              # inside "postgresql" and the client path.
+              if parsed["user"] != "postgres":
+                  mask(parsed["user"])
               mask(parsed["host"])
               parsed = use_ipv4_endpoint(parsed)
               stamp = os.environ.get("BACKUP_STAMP", "")

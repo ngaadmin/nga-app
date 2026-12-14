@@ -417,41 +417,65 @@ jobs:
               user = url["user"]
               pooler_user = user if user.endswith("." + project_ref) else f"postgres.{project_ref}"
               mask(pooler_user)
-              region = os.environ.get("SUPABASE_POOLER_REGION", "ap-northeast-1")
-              if not re.fullmatch(r"[a-z0-9-]+", region):
+              preferred = os.environ.get("SUPABASE_POOLER_REGION", "ap-northeast-1")
+              if not re.fullmatch(r"[a-z0-9-]+", preferred):
                   raise SystemExit("session pooler region is invalid")
-              last_error = "could not reach the session pooler over IPv4"
-              for prefix in ("aws-0", "aws-1"):
-                  host = f"{prefix}-{region}.pooler.supabase.com"
-                  addresses = ipv4_addresses(host)
-                  if not addresses:
-                      continue
-                  candidate = dict(url)
-                  candidate["host"] = host
-                  candidate["user"] = pooler_user
-                  candidate["hostaddr"] = addresses[0]
-                  mask(host)
-                  mask(candidate["hostaddr"])
-                  try:
-                      probe = subprocess.run(
-                          [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-tA", "-c", "SELECT 1"],
-                          env=prod_env_from(candidate),
-                          capture_output=True,
-                          text=True,
-                          errors="replace",
-                          check=False,
-                          timeout=25,
-                      )
-                  except subprocess.TimeoutExpired:
-                      last_error = "session pooler connection timed out"
-                      continue
-                  if probe.returncode == 0 and probe.stdout.strip() == "1":
-                      log(f"session_pooler {prefix}")
-                      return candidate
-                  filtered = filter_output(probe.stderr)
-                  if filtered:
-                      last_error = filtered.splitlines()[-1][:200]
-              raise SystemExit(sanitize(last_error))
+              regions = [preferred]
+              for region in (
+                  "ap-northeast-1",
+                  "ap-northeast-2",
+                  "ap-northeast-3",
+                  "ap-southeast-1",
+                  "ap-southeast-2",
+                  "ap-south-1",
+                  "ap-east-1",
+                  "us-east-1",
+                  "us-east-2",
+                  "us-west-1",
+                  "us-west-2",
+                  "ca-central-1",
+                  "sa-east-1",
+                  "eu-west-1",
+                  "eu-west-2",
+                  "eu-west-3",
+                  "eu-central-1",
+                  "eu-central-2",
+                  "eu-north-1",
+              ):
+                  if region not in regions:
+                      regions.append(region)
+              for region in regions:
+                  for prefix in ("aws-0", "aws-1"):
+                      host = f"{prefix}-{region}.pooler.supabase.com"
+                      addresses = ipv4_addresses(host)
+                      if not addresses:
+                          continue
+                      candidate = dict(url)
+                      candidate["host"] = host
+                      candidate["user"] = pooler_user
+                      candidate["hostaddr"] = addresses[0]
+                      mask(host)
+                      mask(candidate["hostaddr"])
+                      try:
+                          probe = subprocess.run(
+                              [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-tA", "-c", "SELECT 1"],
+                              env=prod_env_from(candidate),
+                              capture_output=True,
+                              text=True,
+                              errors="replace",
+                              check=False,
+                              timeout=20,
+                          )
+                      except subprocess.TimeoutExpired:
+                          continue
+                      if probe.returncode == 0 and probe.stdout.strip() == "1":
+                          log(f"session_pooler {prefix}-{region}")
+                          return candidate
+              raise SystemExit(
+                  "session pooler tenant was not found. Set SUPABASE_DB_URL to the "
+                  "Session pooler URI from the Supabase Connect dialog, port 5432. "
+                  "The direct host has no IPv4 address, so GitHub-hosted runners cannot reach it."
+              )
 
 
           def restore_env() -> dict[str, str]:

@@ -38,7 +38,7 @@ If either secret is missing, the job stops before it connects.
 
 The archive keeps owners and grants. The restore test passes `--no-owner` because the throwaway server is stock Postgres, not Supabase.
 
-The production session is read-only (`default_transaction_read_only=on`). The only production commands are `pg_dump` and `SELECT` counts, taken in one snapshot so the counts match the dump.
+Production statements are read-only. The session pooler ignores startup parameters, so each `psql` session runs `SET default_transaction_read_only = on` and `BEGIN READ ONLY` after it connects. `pg_dump` uses its own connection and starts a `REPEATABLE READ, READ ONLY` transaction; it only takes read locks and copies rows. Counts use that same snapshot so they match the dump.
 
 ## What is left out
 

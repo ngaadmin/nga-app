@@ -446,7 +446,18 @@ jobs:
               )
 
 
-          def psql_text(env: dict[str, str], sql: str) -> str:
+          def psql_text(env: dict[str, str], sql: str, *, read_only: bool = False) -> str:
+              if read_only:
+                  # Supavisor drops PGOPTIONS. SET and BEGIN run after connect.
+                  # psql -c does not wrap the string in one transaction when BEGIN
+                  # is present, so the SELECT runs inside the read-only transaction.
+                  statement = sql.strip().rstrip(";")
+                  sql = (
+                      "SET default_transaction_read_only = on; "
+                      "BEGIN READ ONLY; "
+                      f"{statement}; "
+                      "COMMIT;"
+                  )
               proc = run(
                   [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-tA", "-c", sql],
                   env,
@@ -473,7 +484,15 @@ jobs:
 
 
           def read_only_proof(env: dict[str, str]) -> None:
-              value = psql_text(env, "SHOW default_transaction_read_only").strip()
+              # One session: set the default, then prove this transaction is read-only.
+              # PGOPTIONS is still set on the connection and is not sufficient alone.
+              value = psql_text(
+                  env,
+                  "SET default_transaction_read_only = on; "
+                  "BEGIN READ ONLY; "
+                  "SHOW transaction_read_only; "
+                  "COMMIT;",
+              ).strip()
               if value != "on":
                   raise SystemExit("production session is not read-only")
               log("prod_default_transaction_read_only on")
@@ -491,7 +510,7 @@ jobs:
                   ORDER BY 1
               """
               names = []
-              for line in psql_text(env, sql).splitlines():
+              for line in psql_text(env, sql, read_only=True).splitlines():
                   item = line.strip()
                   if not item:
                       continue
@@ -517,7 +536,7 @@ jobs:
                   ORDER BY 1
               """
               tables = []
-              for line in psql_text(env, sql).splitlines():
+              for line in psql_text(env, sql, read_only=True).splitlines():
                   item = line.strip()
                   if not item:
                       continue
@@ -536,7 +555,7 @@ jobs:
                   ORDER BY 1
               """
               roles = []
-              for line in psql_text(env, sql).splitlines():
+              for line in psql_text(env, sql, read_only=True).splitlines():
                   item = line.strip()
                   if not item:
                       continue
@@ -578,6 +597,7 @@ jobs:
                       "\\pset format unaligned",
                       "\\pset fieldsep '\\t'",
                       "\\pset footer off",
+                      "SET default_transaction_read_only = on;",
                       "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;",
                       "SET idle_in_transaction_session_timeout = 0;",
                       "SET lock_timeout = '30s';",
@@ -610,6 +630,10 @@ jobs:
                       Path(os.environ["DUMP_STATUS"]).write_text("1")
                       return 1
                   schemas.append(name)
+              # pg_dump opens its own connection. Supavisor ignores PGOPTIONS, and
+              # pg_dump has no hook for a preceding SET. It starts a REPEATABLE
+              # READ, READ ONLY transaction itself and only issues reads
+              # (ACCESS SHARE locks and COPY/SELECT).
               cmd = [
                   pg("pg_dump"),
                   "--format=custom",

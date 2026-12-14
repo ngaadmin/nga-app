@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AcademyJourney } from "@/components/academy/academy-journey";
+import { ParentEmailReach } from "@/components/parent-email/parent-email-reach";
 import { readAcademyMilestones } from "@/lib/dashboard/academy-progress-storage";
 import { ACCOUNT_PROGRESS_RESTORED_EVENT } from "@/lib/dashboard/account-progress-dirty";
 import { LEARNING_PROGRESS_RESET_EVENT } from "@/lib/dashboard/learning-progress-reset";
@@ -34,5 +35,10 @@ export function AcademyJourneyContainer() {
     );
   }
 
-  return <AcademyJourney milestones={milestones} />;
+  return (
+    <>
+      <ParentEmailReach placement="academy" />
+      <AcademyJourney milestones={milestones} />
+    </>
+  );
 }

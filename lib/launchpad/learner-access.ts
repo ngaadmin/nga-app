@@ -1,11 +1,11 @@
+import { parseAgeBucket } from "@/lib/onboarding/age-bucket";
+
 /**
  * Who may enter the signed-in Launchpad.
  *
- * The live column is profiles.account_status (active, pending_consent,
- * declined). Launchpad is only for a child whose account is active: a parent
- * has approved, or the learner is 16+ so parent_approval_required is false
- * and the account starts active. A pending or declined child, and anyone who
- * is not a child, is refused. A missing or unknown status fails closed.
+ * An active child may enter. An under_13 child still waiting for a parent
+ * may enter Levels 1 and 2 only. Anyone else who is not an active child is
+ * refused. A missing status fails closed. The learning track is not read.
  */
 
 /** A signed-in learner. Parents, teachers, and guests are not learners. */
@@ -15,11 +15,33 @@ export function launchpadLearnerRoleAllowed(
   return accountRole === "child";
 }
 
+export type LaunchpadEntry = {
+  mayEnter: boolean;
+  /** Set for an unapproved under_13 learner. Null means no extra cap. */
+  levelCap: number | null;
+};
+
+export function launchpadEntryForProfile(input: {
+  accountRole?: string | null;
+  accountStatus?: string | null;
+  ageBucket?: unknown;
+}): LaunchpadEntry {
+  if (!launchpadLearnerRoleAllowed(input.accountRole)) {
+    return { mayEnter: false, levelCap: null };
+  }
+  const status = input.accountStatus?.trim().toLowerCase() ?? "";
+  const bucket = parseAgeBucket(input.ageBucket);
+  if (status === "active") return { mayEnter: true, levelCap: null };
+  if (status === "pending_consent" && bucket === "under_13") {
+    return { mayEnter: true, levelCap: 2 };
+  }
+  return { mayEnter: false, levelCap: null };
+}
+
 export function launchpadLearnerMayEnterProfile(input: {
   accountRole?: string | null;
   accountStatus?: string | null;
+  ageBucket?: unknown;
 }): boolean {
-  if (!launchpadLearnerRoleAllowed(input.accountRole)) return false;
-  const status = input.accountStatus?.trim().toLowerCase() ?? "";
-  return status === "active";
+  return launchpadEntryForProfile(input).mayEnter;
 }

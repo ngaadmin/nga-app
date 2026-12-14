@@ -37,6 +37,7 @@ import {
   saveVentureTestProgress,
   type VentureTestStorageScope,
 } from "@/lib/launchpad/venture-test/venture-test-storage";
+import { copyMatrix } from "@/constants/copyMatrix";
 import { GUEST_LAUNCHPAD_LAST_FREE_LEVEL, guestLaunchpadNeedsAccount } from "@/lib/launchpad/guest-gate";
 import { VentureTestShell } from "@/components/launchpad/venture-test/venture-test-shell";
 import { VentureBuilding, type BuildingFloorView } from "@/components/launchpad/venture-test/venture-building";
@@ -226,6 +227,7 @@ export function VentureFlow({
   openSilverWorkbook: openSilverWorkbookRequested = null,
   live = false,
   guest: guestRequested = false,
+  levelCap = null,
   parentExplore: parentExploreRequested = false,
 }: {
   initialVentureId: string | null;
@@ -255,10 +257,12 @@ export function VentureFlow({
   live?: boolean;
   /**
    * Guest on the signed-in route (live only). They see the shop front and can
-   * play Levels 1, 2, and 3 with progress kept on the device. Level 4 asks
+   * play Levels 1 and 2 with progress kept on the device. The next floor asks
    * them to create an account. Never set for a learner or a parent.
    */
   guest?: boolean;
+  /** Unapproved under_13: no Level 3 or above. Null for everyone else. */
+  levelCap?: number | null;
   /**
    * Signed-in parent exploring the same flow (live only). Progress stays in a
    * parent device copy. Learner database saves and the parent-approval stop
@@ -315,7 +319,7 @@ export function VentureFlow({
       // Parents keep a separate device copy. They never stamp or write learner rows.
       if (live && !parentExplore) noteAnswerStamps(id, loadVentureTestProgress(id, storageScope), next);
       saveVentureTestProgress(id, next, storageScope);
-      if (!live || parentExplore) return;
+      if (!live || parentExplore || levelCap != null) return;
       const content = ventures[id];
       scheduleLaunchpadLearnerSave({
         route: "dashboard",
@@ -327,7 +331,7 @@ export function VentureFlow({
         onboardingSeen,
       });
     },
-    [live, parentExplore, storageScope, ventures],
+    [live, parentExplore, levelCap, storageScope, ventures],
   );
   const ventureTitle = ventureId ? (ventureTitles[ventureId] ?? ventureId) : "";
   const served = (ventureId && ventures[ventureId]) || ventures["dog-walking"];
@@ -364,20 +368,32 @@ export function VentureFlow({
   };
 
   const [guestPromptOpen, setGuestPromptOpen] = useState(false);
+  const [levelHold, setLevelHold] = useState(false);
   const guestFinishShown = useRef(false);
 
   const go = useCallback(
     (next: View) => {
-      // A guest plays Levels 1 to 3. Level 4, the lift up to it, and the rooftop ask for an account.
+      // A guest plays Levels 1 and 2. The lift past Level 2, Level 3, Level 4, and the rooftop ask for an account.
       if (guest && guestLaunchpadNeedsAccount(next)) {
         setGuestPromptOpen(true);
         return;
       }
+      if (
+        levelCap != null &&
+        ((next.screen === "corridor" || next.screen === "doors" || next.screen === "workbook") &&
+          next.level > levelCap ||
+          next.screen === "lift" && (next.rooftop || next.from >= levelCap) ||
+          next.screen === "rooftop")
+      ) {
+        setLevelHold(true);
+        return;
+      }
+      setLevelHold(false);
       setHandbook(null);
       setView(next);
       window.scrollTo({ top: 0 });
     },
-    [guest],
+    [guest, levelCap],
   );
 
   const openVenture = useCallback(
@@ -479,12 +495,12 @@ export function VentureFlow({
   /**
    * Parent approval stop (the signed-in Launchpad and the preview test route).
    * Opening the gated door asks the server whether this learner needs a parent's OK.
-   * Guests, parents exploring, and learners flagged 16+ (`parent_approval_required`
-   * false) go straight to the task, and no parent request is sent.
-   * Under 16 (true) and unknown (null or missing, including beta save accounts)
-   * see the stop. A learner with no linked parent still sees it, and nothing is
-   * sent. The first visit for a linked parent sends the request.
-   * Anything unclear fails closed (retry), never open.
+   * Guests, parents exploring, and learners flagged 18+ go straight to the task,
+   * and no parent request is sent.
+   * Under 18, and unknown flags (null or missing, including beta save accounts),
+   * see the stop. Under 16 waits on the linked parent. A known 16 or 17 year old
+   * with no parent is asked for a parent email. Anything unclear fails closed
+   * (retry), never open.
    */
   const stopActive = view.screen === "workbook" && view.bronzeId === PARENT_APPROVAL_GATED_BRONZE_ID && ventureId !== null;
   const [stopState, setStopState] = useState<ParentApprovalStopState | "open">("checking");
@@ -501,9 +517,14 @@ export function VentureFlow({
     void (async () => {
       try {
         let gate = await loadLaunchpadApprovalGate(ventureId);
-        if (gate.applies && gate.status === "none") gate = await requestLaunchpadParentApproval(ventureId);
+        if (gate.applies && gate.status === "none" && !gate.needsParentEmail) {
+          gate = await requestLaunchpadParentApproval(ventureId);
+        }
         if (cancelled) return;
-        setStopState(!gate.applies || gate.status === "approved" ? "open" : gate.status === "declined" ? "declined" : "pending");
+        if (!gate.applies || gate.status === "approved") setStopState("open");
+        else if (gate.needsParentEmail && gate.status === "none") setStopState("need-email");
+        else if (gate.status === "declined") setStopState("declined");
+        else setStopState("pending");
       } catch {
         if (!cancelled) setStopState("error");
       }
@@ -566,7 +587,7 @@ export function VentureFlow({
     return () => window.clearTimeout(t);
   }, [view, go, ventureId, progress, remember]);
 
-  // A guest who has finished Level 3 (the last free floor) and is back on its corridor is asked once to create an account.
+  // A guest who has finished the last free floor (Level 2) and is back on its corridor is asked once to create an account.
   const guestFreeFloor = guest && ventureId ? ventures[ventureId] : undefined;
   const guestFreeLevelDone =
     guestFreeFloor?.ok && progress
@@ -582,6 +603,16 @@ export function VentureFlow({
     setGuestPromptOpen(true);
   }, [guest, guestFreeLevelDone, handbook, view]);
   const guestPrompt = guest ? <GuestExplorePrompt isOpen={guestPromptOpen} onClose={() => setGuestPromptOpen(false)} /> : null;
+  const under13Stop = copyMatrix.dashboard.launchpad.under13LevelStop;
+  const levelHoldScreen = levelHold ? (
+    <section className="mx-5 flex flex-1 flex-col justify-center gap-3 py-8" data-launchpad-under13-stop>
+      <h2 className="font-heading text-2xl font-extrabold text-nga-ink">{under13Stop.title}</h2>
+      <p className="font-sans text-base text-nga-slate">{under13Stop.body}</p>
+      <button type="button" className="font-heading font-bold text-nga-secondary" onClick={() => setLevelHold(false)}>
+        {under13Stop.back}
+      </button>
+    </section>
+  ) : null;
 
   if (view.screen === "home") {
     const dogWalking = ventures["dog-walking"];
@@ -654,6 +685,7 @@ export function VentureFlow({
             );
           })()
         : null}
+      {levelHoldScreen}
       {guestPrompt}
       </SurfaceCopyProvider>
     );
@@ -1274,6 +1306,7 @@ export function VentureFlow({
       </div>,
       view.screen === "workbook" || view.screen === "rooftop",
     )}
+    {levelHoldScreen}
     {guestPrompt}
     </SurfaceCopyProvider>
   );

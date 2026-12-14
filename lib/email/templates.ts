@@ -15,7 +15,9 @@ export type OnboardingEmailType =
   | "INACTIVITY_WARNING"
   | "TEACHER_CLASS_CONFIRM"
   | "PARENT_PIN_RESET"
-  | "LEARNER_WELCOME";
+  | "LEARNER_WELCOME"
+  | "PARENT_EMAIL_VERIFY"
+  | "LAUNCHPAD_PARENT_INVITE";
 
 export type ExplorerParentEmailData = {
   username: string;
@@ -116,6 +118,15 @@ export type ParentPinResetEmailData = {
   token: string;
 };
 
+export type ParentEmailVerifyEmailData = {
+  token: string;
+};
+
+export type LaunchpadParentInviteEmailData = {
+  username: string;
+  token: string;
+};
+
 export type OnboardingEmailDataMap = {
   EXPLORER_PARENT: ExplorerParentEmailData;
   PATHFINDER_PARENT: PathfinderParentEmailData;
@@ -131,6 +142,8 @@ export type OnboardingEmailDataMap = {
   TEACHER_CLASS_CONFIRM: TeacherClassConfirmEmailData;
   PARENT_PIN_RESET: ParentPinResetEmailData;
   LEARNER_WELCOME: LearnerWelcomeEmailData;
+  PARENT_EMAIL_VERIFY: ParentEmailVerifyEmailData;
+  LAUNCHPAD_PARENT_INVITE: LaunchpadParentInviteEmailData;
 };
 
 export type BuiltEmail = {
@@ -1426,6 +1439,72 @@ export function buildCancellationConfirmedEmail(
   return { subject, preheader, html, text };
 }
 
+function buildParentEmailVerifyEmail(
+  data: ParentEmailVerifyEmailData,
+  appUrl?: string,
+): BuiltEmail {
+  const base = resolveAppUrl(appUrl);
+  const verifyUrl = `${base}/onboarding/verify-parent-email?token=${encodeURIComponent(data.token)}`;
+  const subject = "Confirm your NextGenAchiever$ parent email";
+  const preheader = "Tap the link so we know this inbox is yours.";
+  const text = [
+    "Hi,",
+    "",
+    "Please confirm this is the right email for your child's NextGenAchiever$ parent login.",
+    "",
+    `Confirm email: ${verifyUrl}`,
+    "",
+    "If your child is waiting to tell people about a business, you can also open the Parent Hub after you sign in.",
+    "",
+    "The Team at NextGenAchiever$",
+  ].join("\n");
+  const html = wrapHtml({
+    header: "Confirm your email",
+    preheader,
+    bodyInner: `
+      <p style="margin:0 0 16px;font-size:16px;">Hi,</p>
+      <p style="margin:0 0 16px;font-size:16px;">Please confirm this is the right email for your child's NextGenAchiever$ parent login.</p>
+      ${ctaButton("Confirm email", verifyUrl)}
+      <p style="margin:0 0 16px;font-size:16px;">If your child is waiting to tell people about a business, you can also open the Parent Hub after you sign in.</p>
+      <p style="margin:24px 0 0;font-size:16px;">The Team at NextGenAchiever$</p>
+    `,
+  });
+  return { subject, preheader, html, text };
+}
+
+function buildLaunchpadParentInviteEmail(
+  data: LaunchpadParentInviteEmailData,
+  appUrl?: string,
+): BuiltEmail {
+  const username = emailPlain(data.username).trim() || "your child";
+  const base = resolveAppUrl(appUrl);
+  const approveUrl = `${base}/onboarding/sign-up?role=parent_master&token=${encodeURIComponent(data.token)}`;
+  const subject = `${username} needs a parent to say OK`;
+  const preheader = "They want to start telling people about their business.";
+  const text = [
+    "Hi,",
+    "",
+    `${username} is ready to tell people about their business on NextGenAchiever$.`,
+    "Create the parent login to say OK. Nothing is sent to customers until you do.",
+    "",
+    `Open the link: ${approveUrl}`,
+    "",
+    "The Team at NextGenAchiever$",
+  ].join("\n");
+  const html = wrapHtml({
+    header: "A parent needs to say OK",
+    preheader,
+    bodyInner: `
+      <p style="margin:0 0 16px;font-size:16px;">Hi,</p>
+      <p style="margin:0 0 16px;font-size:16px;"><strong>${escapeHtml(username)}</strong> is ready to tell people about their business on NextGenAchiever$.</p>
+      <p style="margin:0 0 16px;font-size:16px;">Create the parent login to say OK. Nothing is sent to customers until you do.</p>
+      ${ctaButton("Say OK", approveUrl)}
+      <p style="margin:24px 0 0;font-size:16px;">The Team at NextGenAchiever$</p>
+    `,
+  });
+  return { subject, preheader, html, text };
+}
+
 export function buildOnboardingEmail<T extends OnboardingEmailType>(
   type: T,
   data: OnboardingEmailDataMap[T],
@@ -1500,6 +1579,16 @@ export function buildOnboardingEmail<T extends OnboardingEmailType>(
     case "LEARNER_WELCOME":
       return buildLearnerWelcomeEmail(
         data as LearnerWelcomeEmailData,
+        appUrl,
+      );
+    case "PARENT_EMAIL_VERIFY":
+      return buildParentEmailVerifyEmail(
+        data as ParentEmailVerifyEmailData,
+        appUrl,
+      );
+    case "LAUNCHPAD_PARENT_INVITE":
+      return buildLaunchpadParentInviteEmail(
+        data as LaunchpadParentInviteEmailData,
         appUrl,
       );
     default: {

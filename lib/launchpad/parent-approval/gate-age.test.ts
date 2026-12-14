@@ -1,6 +1,6 @@
 /**
- * Level 4 stop follows profiles.parent_approval_required.
- * true enforces, false skips and sends nothing, null fails closed.
+ * Level 4 reads profiles.age_bucket.
+ * Adults skip. Everyone else, including a missing bucket, is stopped.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -13,43 +13,26 @@ const db = vi.hoisted(() => ({
   profile: null as Row | null,
   profileError: null as { message: string } | null,
   parentId: "parent-1" as string | null,
-  venture: null as Row | null,
   inserts: [] as Row[],
 }));
 
 function query(table: string) {
-  const filters: Array<[string, unknown]> = [];
   const api = {
     select: () => api,
-    eq: (col: string, val: unknown) => {
-      filters.push([col, val]);
-      return api;
-    },
+    eq: () => api,
     maybeSingle: async () => {
-      if (table === "profiles") {
-        return { data: db.profile, error: db.profileError };
-      }
+      if (table === "profiles") return { data: db.profile, error: db.profileError };
       if (table === "parent_child") {
-        const linked = filters.every(([col, val]) =>
-          col === "child_id" ? val === "kid-1" && db.parentId : true,
-        );
-        return {
-          data: linked && db.parentId ? { parent_id: db.parentId } : null,
-          error: null,
-        };
+        return { data: db.parentId ? { parent_id: db.parentId } : null, error: null };
       }
-      if (table === "launchpad_learner_ventures") {
-        return { data: db.venture, error: null };
-      }
+      if (table === "launchpad_learner_ventures") return { data: null, error: null };
       return { data: null, error: null };
     },
     insert: async (row: Row) => {
       db.inserts.push(row);
       return { error: null };
     },
-    update: () => ({
-      eq: async () => ({ error: null }),
-    }),
+    update: () => ({ eq: async () => ({ error: null }) }),
   };
   return api;
 }
@@ -69,41 +52,64 @@ import {
   requestLaunchpadParentApproval,
 } from "@/lib/launchpad/parent-approval/server";
 
-function child(flag: boolean | null): Row {
+function child(bucket: string | null, status = "active"): Row {
   return {
     id: "kid-1",
     account_role: "child",
-    account_status: "active",
-    parent_approval_required: flag,
+    account_status: status,
+    age_bucket: bucket,
   };
 }
 
 beforeEach(() => {
   db.userId = "kid-1";
-  db.profile = child(true);
+  db.profile = child("under_13");
   db.profileError = null;
   db.parentId = "parent-1";
-  db.venture = null;
   db.inserts = [];
 });
 
-describe("loadLaunchpadApprovalGate age flag", () => {
-  it("enforces the stop when parent_approval_required is true", async () => {
-    db.profile = child(true);
-    const gate = await loadLaunchpadApprovalGate("dog-walking");
-    expect(gate).toEqual({ applies: true, status: "none" });
+describe("loadLaunchpadApprovalGate age bucket", () => {
+  it("stops an under_13 learner", async () => {
+    db.profile = child("under_13");
+    expect(await loadLaunchpadApprovalGate("dog-walking")).toEqual({
+      applies: true,
+      status: "none",
+      needsParentEmail: false,
+    });
   });
 
-  it("lets a 16+ learner through and does not look up a request", async () => {
-    db.profile = child(false);
-    const gate = await loadLaunchpadApprovalGate("dog-walking");
-    expect(gate).toEqual({ applies: false, status: "none" });
+  it("asks a teen with no parent for an email and writes nothing", async () => {
+    db.profile = child("teen_13_17");
+    db.parentId = null;
+    expect(await loadLaunchpadApprovalGate("dog-walking")).toEqual({
+      applies: true,
+      status: "none",
+      needsParentEmail: true,
+    });
+    expect(await requestLaunchpadParentApproval("dog-walking")).toEqual({
+      applies: true,
+      status: "none",
+      needsParentEmail: true,
+    });
+    expect(db.inserts).toEqual([]);
   });
 
-  it("fails closed when parent_approval_required is null", async () => {
+  it("skips an adult, including after a parent flips the bucket", async () => {
+    db.profile = child("adult_18_plus");
+    const gate = await loadLaunchpadApprovalGate("dog-walking");
+    expect(gate).toEqual({ applies: false, status: "none", needsParentEmail: false });
+    expect(await requestLaunchpadParentApproval("dog-walking")).toEqual(gate);
+    expect(db.inserts).toEqual([]);
+  });
+
+  it("fails closed when the bucket is missing", async () => {
     db.profile = child(null);
-    const gate = await loadLaunchpadApprovalGate("dog-walking");
-    expect(gate).toEqual({ applies: true, status: "none" });
+    expect(await loadLaunchpadApprovalGate("dog-walking")).toEqual({
+      applies: true,
+      status: "none",
+      needsParentEmail: false,
+    });
   });
 
   it("fails closed when the profile read errors", async () => {
@@ -111,28 +117,5 @@ describe("loadLaunchpadApprovalGate age flag", () => {
     await expect(loadLaunchpadApprovalGate("dog-walking")).rejects.toThrow(
       "approval-gate-unavailable",
     );
-  });
-});
-
-describe("requestLaunchpadParentApproval age flag", () => {
-  it("sends a request for an under-16 learner", async () => {
-    db.profile = child(true);
-    const gate = await requestLaunchpadParentApproval("dog-walking");
-    expect(gate).toEqual({ applies: true, status: "pending" });
-    expect(db.inserts).toHaveLength(1);
-  });
-
-  it("sends nothing for a 16+ learner", async () => {
-    db.profile = child(false);
-    const gate = await requestLaunchpadParentApproval("dog-walking");
-    expect(gate).toEqual({ applies: false, status: "none" });
-    expect(db.inserts).toEqual([]);
-  });
-
-  it("still sends a request when the flag is null", async () => {
-    db.profile = child(null);
-    const gate = await requestLaunchpadParentApproval("dog-walking");
-    expect(gate).toEqual({ applies: true, status: "pending" });
-    expect(db.inserts).toHaveLength(1);
   });
 });

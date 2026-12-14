@@ -4,7 +4,7 @@ import { VentureFlow } from "@/components/launchpad/venture-test/venture-flow";
 import { copyMatrix } from "@/constants/copyMatrix";
 import { DASHBOARD_DEFAULT_HREF } from "@/lib/dashboard/navigation";
 import {
-  launchpadLearnerMayEnter,
+  launchpadLearnerEntry,
   launchpadViewerIsGuest,
   launchpadViewerIsParent,
   resolveLaunchpadDashboardViewer,
@@ -27,11 +27,12 @@ const DOG_WALKING_ID = "dog-walking";
  * ?venture, ?draft) are not read. Content is loadDashboardLaunchpadVenture.
  * An active learner and a signed-in parent get the full flow. Parent play
  * stays on this device and is not written as a learner save. A guest (no Auth
- * user) gets the same shop front and can play Levels 1, 2, and 3; Level 4
+ * user) gets the same shop front and can play Levels 1 and 2. The next floor
  * asks them to create an account.
  */
 export default async function LaunchpadPage() {
-  const learnerMayEnter = await launchpadLearnerMayEnter();
+  const entry = await launchpadLearnerEntry();
+  const learnerMayEnter = entry.mayEnter;
   const isParent = !learnerMayEnter && (await launchpadViewerIsParent());
   const isGuest = !learnerMayEnter && !isParent && (await launchpadViewerIsGuest());
   const viewer = resolveLaunchpadDashboardViewer({
@@ -57,6 +58,7 @@ export default async function LaunchpadPage() {
     <VentureFlow
       live
       guest={viewer === "guest"}
+      levelCap={viewer === "learner" ? entry.levelCap : null}
       parentExplore={viewer === "parent"}
       initialVentureId={null}
       ventureTitles={{ [DOG_WALKING_ID]: title }}

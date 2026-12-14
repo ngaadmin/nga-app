@@ -66,11 +66,16 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let writing = false;
 
-/** Parents, teachers, and guests never write. A child learner does. */
+/**
+ * Parents, teachers, and guests never write. A child learner does.
+ * under_13 stays pending until a parent approves, and nothing is saved until then.
+ */
 export function launchpadLearnerMaySave(session: SessionLike): boolean {
   if (!session) return false;
   if (session.accessMode === "guest" || session.accountStatus === "GUEST") return false;
   if (session.accessMode !== "registered") return false;
+  const status = session.accountStatus?.trim().toLowerCase() ?? "";
+  if (status === "pending_consent" || status === "declined") return false;
   return session.accountRole === "child";
 }
 

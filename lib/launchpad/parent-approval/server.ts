@@ -8,6 +8,8 @@ import { liveVentureIds } from "@/lib/launchpad/venture-test/launchpad-home-data
 import {
   isVentureId,
   launchpadParentStopRequired,
+  launchpadStopNeedsParentEmail,
+  readAgeBucket,
   NO_APPROVAL_GATE,
   parentApprovalStatus,
   withApprovalDecision,
@@ -65,28 +67,28 @@ async function linkedParentId(
 }
 
 /**
- * Stored under-16 flag for an active child.
- * `undefined` when this signed-in user is not an active child.
- * `null` when the column is missing.
- * A profile read error throws so the caller fails closed instead of treating
- * a broken read as "not a learner".
+ * Stored age bucket for an active child. `null` profile when this user is
+ * not an active child. A missing bucket is null on the returned object and
+ * still fails closed at Level 4. A profile read error throws.
+ * Birth year is not selected.
  */
-async function loadActiveChildApprovalFlag(
+async function loadActiveChildAgeBucket(
   admin: ReturnType<typeof createAdminClient>,
   userId: string,
-): Promise<boolean | null | undefined> {
+): Promise<{ bucket: ReturnType<typeof readAgeBucket> } | null> {
   const { data, error } = await admin
     .from("profiles")
-    .select("account_role, account_status, parent_approval_required")
+    .select("account_role, account_status, age_bucket")
     .eq("id", userId)
     .maybeSingle();
   if (error) throw new Error("approval-gate-unavailable");
-  if (data?.account_role !== "child" || data?.account_status !== "active") {
-    return undefined;
-  }
-  const flag = data.parent_approval_required;
-  if (flag === true || flag === false) return flag;
-  return null;
+  if (data?.account_role !== "child") return null;
+  const status = typeof data.account_status === "string" ? data.account_status : "";
+  const bucket = readAgeBucket(data.age_bucket);
+  const active = status === "active";
+  const pendingUnder13 = status === "pending_consent" && bucket === "under_13";
+  if (!active && !pendingUnder13) return null;
+  return { bucket };
 }
 
 async function writeMilestones(
@@ -114,12 +116,11 @@ async function writeMilestones(
 
 /**
  * The learner's view of the stop for one venture.
- * `parent_approval_required` true (under 16) enforces the stop. False (16+)
- * skips it and sends no parent request. Null or missing (beta save, legacy
- * rows) fails closed and enforces the stop. Birth year is not stored and is
- * not read here.
- * A learner with no linked parent still fails closed: the waiting screen
- * shows and nothing is sent. A profile read error throws so the screen
+ * profiles.age_bucket drives the stop. under_13 and teen_13_17 enforce it.
+ * adult_18_plus skips it and sends no parent request. A missing bucket fails
+ * closed and enforces the stop. Birth year is not read.
+ * A teen with no linked parent is asked for a parent email. Under 13 waits
+ * on the parent they already have. A profile read error throws so the screen
  * retries instead of opening the task.
  */
 export async function loadLaunchpadApprovalGate(
@@ -131,10 +132,21 @@ export async function loadLaunchpadApprovalGate(
   if (!userId) return NO_APPROVAL_GATE;
   try {
     const admin = createAdminClient();
-    const flag = await loadActiveChildApprovalFlag(admin, userId);
-    if (flag === undefined || !launchpadParentStopRequired(flag)) return NO_APPROVAL_GATE;
+    const loaded = await loadActiveChildAgeBucket(admin, userId);
+    if (!loaded || !launchpadParentStopRequired(loaded.bucket)) {
+      return NO_APPROVAL_GATE;
+    }
     const hasParent = (await linkedParentId(admin, userId)) !== null;
-    const row = hasParent ? await readVentureRow(admin, userId, ventureId) : null;
+    const needsParentEmail = launchpadStopNeedsParentEmail(loaded.bucket, hasParent);
+    const row = await readVentureRow(admin, userId, ventureId);
+    if (needsParentEmail) {
+      const status = parentApprovalStatus(row?.wrap_up_confirmed_at);
+      return {
+        applies: true,
+        status,
+        needsParentEmail: status !== "approved",
+      };
+    }
     return learnerApprovalGate(hasParent, row?.wrap_up_confirmed_at).view;
   } catch {
     // A signed-in learner fails closed: the screen shows a retry, never the task.
@@ -146,7 +158,8 @@ export async function loadLaunchpadApprovalGate(
  * The learner reached the stop. Sends the request to the parent once: the
  * parent sees it in the Parent Hub and the unread dot and count follow.
  * Calling again never re-sends and never resets an answer.
- * A learner flagged 16+ (`parent_approval_required` false) gets no request.
+ * An adult gets no request. A teen with no parent yet gets no Parent Hub
+ * row until a parent email has been sent.
  */
 export async function requestLaunchpadParentApproval(
   ventureId: string,
@@ -157,9 +170,14 @@ export async function requestLaunchpadParentApproval(
   const userId = await signedInUserId();
   if (!userId) return NO_APPROVAL_GATE;
   const admin = createAdminClient();
-  const flag = await loadActiveChildApprovalFlag(admin, userId);
-  if (flag === undefined || !launchpadParentStopRequired(flag)) return NO_APPROVAL_GATE;
+  const loaded = await loadActiveChildAgeBucket(admin, userId);
+  if (!loaded || !launchpadParentStopRequired(loaded.bucket)) {
+    return NO_APPROVAL_GATE;
+  }
   const hasParent = (await linkedParentId(admin, userId)) !== null;
+  if (launchpadStopNeedsParentEmail(loaded.bucket, hasParent)) {
+    return { applies: true, status: "none", needsParentEmail: true };
+  }
   const row = hasParent ? await readVentureRow(admin, userId, ventureId) : null;
   const { view, needsRequest } = learnerApprovalGate(hasParent, row?.wrap_up_confirmed_at);
   if (!needsRequest) return view;
@@ -171,7 +189,7 @@ export async function requestLaunchpadParentApproval(
     withApprovalRequested(row?.wrap_up_confirmed_at, new Date().toISOString()),
   );
   if (!saved) throw new Error("approval-request-failed");
-  return { applies: true, status: "pending" };
+  return { applies: true, status: "pending", needsParentEmail: false };
 }
 
 /**

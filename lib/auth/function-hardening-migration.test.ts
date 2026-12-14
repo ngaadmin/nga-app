@@ -7,10 +7,15 @@ const file = "20261210100000_function_hardening.sql";
 const sql = readFileSync(path.join(dir, file), "utf8");
 
 describe("function hardening migration (not applied)", () => {
-  it("sorts after every migration except the later feedback capture", () => {
+  it("sorts before the later feedback, age bucket, and parent email migrations", () => {
     const all = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
     const later = all.filter((name) => name > file);
-    expect(later).toEqual(["20261210120000_beta_feedback.sql"]);
+    expect(later).toEqual([
+      "20261210120000_beta_feedback.sql",
+      "20261214150000_parent_email_verification.sql",
+      "20261214170000_age_bucket.sql",
+      "20261214171000_parent_email_format_check.sql",
+    ]);
   });
 
   it("revokes handle_new_user from public, anon and authenticated", () => {

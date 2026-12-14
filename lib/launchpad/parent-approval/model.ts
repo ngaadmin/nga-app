@@ -3,6 +3,12 @@ import {
   APPROVAL_KEY_REQUESTED,
   APPROVAL_KEY_YES,
 } from "@/lib/launchpad/parent-approval/config";
+import {
+  level4NeedsParentEmail,
+  level4ParentStopForBucket,
+  parseAgeBucket,
+  type AgeBucket,
+} from "@/lib/onboarding/age-bucket";
 
 /** none: not asked yet. pending: asked, no answer. approved / declined: parent answered. */
 export type ParentApprovalStatus = "none" | "pending" | "approved" | "declined";
@@ -62,42 +68,65 @@ export function isVentureId(value: unknown): value is string {
 /** What the learner's screen needs. */
 export type LearnerApprovalGateView = {
   /**
-   * False for guests, non-learners, and learners aged 16+ (`parent_approval_required`
+   * False for guests, non-learners, and learners aged 18+ (`launchpad_parent_approval_required`
    * false). True when the stop is enforced, including a learner with no linked parent.
    */
   applies: boolean;
   status: ParentApprovalStatus;
+  /**
+   * True for a known 16 or 17 year old with no parent linked yet. The stop asks
+   * for a parent email instead of waiting on a Parent Hub message.
+   */
+  needsParentEmail: boolean;
 };
 
-export const NO_APPROVAL_GATE: LearnerApprovalGateView = { applies: false, status: "none" };
+export const NO_APPROVAL_GATE: LearnerApprovalGateView = {
+  applies: false,
+  status: "none",
+  needsParentEmail: false,
+};
 
 /**
- * Whether the Level 4 stop applies for the stored under-16 flag.
- * Birth year is not an input: only the flag already on the profile.
- *
- * - `true`: under 16, enforce the stop.
- * - `false`: 16 or over, skip the stop and do not send a parent request.
- * - `null` or missing: unknown (beta save, legacy rows). Fail closed and enforce.
+ * Level 4 stop from profiles.age_bucket. Adults skip it.
+ * A missing bucket fails closed and still stops. Birth year is not an input.
  */
-export function launchpadParentStopRequired(
-  parentApprovalRequired: boolean | null | undefined,
+export function launchpadParentStopRequired(bucket: AgeBucket | null | undefined): boolean {
+  return level4ParentStopForBucket(bucket);
+}
+
+/** Teens with no linked parent are asked for a parent email on this stop. */
+export function launchpadStopNeedsParentEmail(
+  bucket: AgeBucket | null | undefined,
+  hasLinkedParent: boolean,
 ): boolean {
-  return parentApprovalRequired !== false;
+  return level4NeedsParentEmail(bucket, hasLinkedParent);
+}
+
+export function readAgeBucket(value: unknown): AgeBucket | null {
+  return parseAgeBucket(value);
 }
 
 /**
- * The gate for a signed-in active learner who is under 16, or whose flag is
- * missing. Age is decided by {@link launchpadParentStopRequired} before this
- * runs. The stop is a hard stop, so a learner with no linked parent does NOT
- * skip it: they see the waiting screen (fail closed) and nothing is written,
- * because there is no parent to receive a request.
+ * The gate for a signed-in active learner who is under 18, or whose under-18
+ * flag is missing. Age is decided by {@link launchpadParentStopRequired} before
+ * this runs. The stop is a hard stop, so a learner with no linked parent does
+ * NOT skip it: they see the waiting screen (fail closed) and nothing is written,
+ * unless {@link launchpadStopNeedsParentEmail} is asking for a parent email.
  * `needsRequest` is true only when a linked parent should be sent the request now.
  */
 export function learnerApprovalGate(
   hasLinkedParent: boolean,
   map: ParentApprovalMilestones,
 ): { view: LearnerApprovalGateView; needsRequest: boolean } {
-  if (!hasLinkedParent) return { view: { applies: true, status: "pending" }, needsRequest: false };
+  if (!hasLinkedParent) {
+    return {
+      view: { applies: true, status: "pending", needsParentEmail: false },
+      needsRequest: false,
+    };
+  }
   const status = parentApprovalStatus(map);
-  return { view: { applies: true, status }, needsRequest: status === "none" };
+  return {
+    view: { applies: true, status, needsParentEmail: false },
+    needsRequest: status === "none",
+  };
 }

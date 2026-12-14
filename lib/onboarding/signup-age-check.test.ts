@@ -5,7 +5,6 @@ import type { createTeacherAccount } from "@/lib/school/create-teacher-account";
 import { GUEST_SAVE_SIGN_UP_HREF } from "@/lib/onboarding/guest-save-prompt";
 import {
   LEARNER_MARKETING_CHECKBOX_VISIBLE,
-  PARENT_APPROVAL_MIN_AGE,
   ageTrackFitMessage,
   collectsBirthYear,
   decideLearnerAge,
@@ -23,19 +22,24 @@ function yearForAge(age: number): number {
 }
 
 describe("learner age boundaries", () => {
-  it("uses one under-16 cutoff", () => {
-    expect(PARENT_APPROVAL_MIN_AGE).toBe(16);
-  });
-
-  it.each([13, 14, 15])("requires parent approval at age %s", (age) => {
+  it.each([10, 11, 12])("puts age %s in under_13 and requires a parent at sign-up", (age) => {
     const decision = decideLearnerAge(yearForAge(age), REFERENCE_YEAR);
     expect(decision?.age).toBe(age);
+    expect(decision?.ageBucket).toBe("under_13");
     expect(decision?.parentApprovalRequired).toBe(true);
   });
 
-  it.each([16, 17, 18])("skips parent approval at age %s", (age) => {
+  it.each([13, 14, 15, 16, 17])("puts age %s in teen_13_17 with no sign-up parent step", (age) => {
     const decision = decideLearnerAge(yearForAge(age), REFERENCE_YEAR);
     expect(decision?.age).toBe(age);
+    expect(decision?.ageBucket).toBe("teen_13_17");
+    expect(decision?.parentApprovalRequired).toBe(false);
+  });
+
+  it("puts age 18 in adult_18_plus", () => {
+    const decision = decideLearnerAge(yearForAge(18), REFERENCE_YEAR);
+    expect(decision?.age).toBe(18);
+    expect(decision?.ageBucket).toBe("adult_18_plus");
     expect(decision?.parentApprovalRequired).toBe(false);
   });
 
@@ -59,8 +63,8 @@ describe("learner age boundaries", () => {
 });
 
 describe("track choice does not decide consent", () => {
-  it("keeps a 15-year-old on Maverick and requires parent approval", () => {
-    const birthYear = yearForAge(15);
+  it("keeps a 12-year-old on Maverick and requires parent approval", () => {
+    const birthYear = yearForAge(12);
     const plan = planLearnerSignup({
       pickedCohort: "maverick",
       birthYear,
@@ -76,15 +80,17 @@ describe("track choice does not decide consent", () => {
 
     expect(plan).toEqual({
       cohort: "maverick",
+      ageBucket: "under_13",
       parentApprovalRequired: true,
       accountStatus: "PENDING_CONSENT",
-      requiresLearnerEmail: true,
+      requiresLearnerEmail: false,
       requiresParentEmail: true,
       sendParentConsentEmail: true,
       sendLearnerWelcomeEmail: false,
       marketingOptIn: false,
     });
     expect(columns).toEqual({
+      age_bucket: "under_13",
       parent_approval_required: true,
       age_checked_at: "2026-10-21T12:00:00.000Z",
     });
@@ -93,12 +99,12 @@ describe("track choice does not decide consent", () => {
     expect(JSON.stringify({ plan, columns })).not.toContain(String(birthYear));
   });
 
-  it("keeps parent approval after the under-16 path, even if the year changes to 16+", () => {
-    const under16 = yearForAge(15);
+  it("keeps parent approval after the under-13 path, even if the year changes", () => {
+    const under13 = yearForAge(12);
     const sixteen = yearForAge(16);
     expect(
       signupRequiresParentApproval({
-        birthYear: under16,
+        birthYear: under13,
         under16PathReached: false,
         referenceYear: REFERENCE_YEAR,
       }),
@@ -127,7 +133,7 @@ describe("track choice does not decide consent", () => {
       sendLearnerWelcomeEmail: false,
     });
     expect(JSON.stringify(plan)).not.toContain(String(sixteen));
-    expect(JSON.stringify(plan)).not.toContain(String(under16));
+    expect(JSON.stringify(plan)).not.toContain(String(under13));
   });
 
   it("lets a 16-year-old Pathfinder skip every parent step", () => {
@@ -141,6 +147,7 @@ describe("track choice does not decide consent", () => {
 
     expect(plan).toEqual({
       cohort: "pathfinder",
+      ageBucket: "teen_13_17",
       parentApprovalRequired: false,
       accountStatus: "ACTIVE",
       requiresLearnerEmail: true,
@@ -190,8 +197,8 @@ describe("16 and over have no parent step", () => {
   });
 });
 
-describe("16+ Explorer email is for password resets only", () => {
-  it.each([16, 17, 18])("requires an email at age %s and sends nothing at sign-up", (age) => {
+describe("Explorer email follows the age bucket, not the track", () => {
+  it.each([16, 17, 18])("requires an email at age %s and sends a welcome", (age) => {
     const plan = planLearnerSignup({
       pickedCohort: "explorer",
       birthYear: yearForAge(age),
@@ -205,15 +212,15 @@ describe("16+ Explorer email is for password resets only", () => {
       requiresLearnerEmail: true,
       requiresParentEmail: false,
       sendParentConsentEmail: false,
-      sendLearnerWelcomeEmail: false,
+      sendLearnerWelcomeEmail: true,
       marketingOptIn: false,
     });
   });
 
-  it("does not ask an under-16 Explorer for their own email", () => {
+  it("does not ask an under-13 Explorer for their own email", () => {
     const plan = planLearnerSignup({
       pickedCohort: "explorer",
-      birthYear: yearForAge(15),
+      birthYear: yearForAge(12),
       referenceYear: REFERENCE_YEAR,
     });
     expect(plan?.requiresLearnerEmail).toBe(false);
@@ -312,11 +319,23 @@ describe("birth year is not a persisted field", () => {
       referenceYear: REFERENCE_YEAR,
     });
     expect(columns).toEqual({
+      age_bucket: "teen_13_17",
       parent_approval_required: false,
       age_checked_at: "2026-10-21T12:00:00.000Z",
     });
     expect(Object.keys(columns ?? {})).not.toContain("birth_year");
     expect(Object.keys(columns ?? {})).not.toContain("birthYear");
+    const adult = profileColumnsForAudience({
+      audience: "learner",
+      birthYear: yearForAge(18),
+      checkedAt: "2026-10-21T12:00:00.000Z",
+      referenceYear: REFERENCE_YEAR,
+    });
+    expect(adult).toMatchObject({
+      age_bucket: "adult_18_plus",
+      parent_approval_required: false,
+    });
+    expect(payloadStoresBirthYear(adult)).toBe(false);
     expect(Object.keys(columns ?? {})).not.toContain("curriculum_cohort");
     expect(payloadStoresBirthYear(columns)).toBe(false);
     expect(JSON.stringify(columns)).not.toContain(String(birthYear));

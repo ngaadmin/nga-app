@@ -629,6 +629,21 @@ async function completeConsentApproval(input: {
     };
   }
 
+  try {
+    await admin
+      .from("parent_email_reach")
+      .update({
+        status: "verified",
+        verified_at: approvedAt,
+        bounced_at: null,
+        updated_at: approvedAt,
+      })
+      .eq("child_id", input.childId)
+      .eq("email", input.parentEmail);
+  } catch {
+    // Linking already succeeded. Inbox state is recorded best-effort.
+  }
+
   return {
     success: true,
     kind: input.kind,

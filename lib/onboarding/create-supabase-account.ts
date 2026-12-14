@@ -10,10 +10,12 @@ import {
   type RegisteredAccountStatus,
 } from "@/lib/dashboard/mastery-cohort";
 import { issueGuardianSignupEmail } from "@/lib/onboarding/issue-guardian-signup-email";
+import { issueSignupParentEmailVerification } from "@/lib/parent-email/actions";
 import {
   isReservedGuestUsername,
   RESERVED_GUEST_USERNAME_ERROR,
 } from "@/lib/onboarding/reserved-guest-username";
+import type { AgeBucket } from "@/lib/onboarding/age-bucket";
 import { planLearnerSignup } from "@/lib/onboarding/signup-age-check";
 import { recordTermsAcceptance } from "@/lib/legal/record-terms-acceptance";
 import {
@@ -233,8 +235,8 @@ export async function createSupabaseAccount(
     }
   }
 
-  // Under 16: the Explorer approval email (VPC), whatever track they picked.
-  // 16 and over: no parent email and no parent-dashboard invite.
+  // under_13: the existing parent approval email, whatever track they picked.
+  // Teens and adults: no parent email at sign-up.
   if (!parentInitiated && sendParentConsentEmail && parentEmail) {
     try {
       const emailResult = await issueGuardianSignupEmail({
@@ -252,6 +254,7 @@ export async function createSupabaseAccount(
           error: emailResult.error,
         };
       }
+      void issueSignupParentEmailVerification(created.userId, parentEmail);
     } catch (error) {
       await admin.auth.admin.deleteUser(created.userId);
       return {
@@ -319,7 +322,11 @@ type ParsedSignup = {
   sendParentConsentEmail: boolean;
   sendLearnerWelcomeEmail: boolean;
   /** Present only after a learner age check. The birth year is not kept. */
-  ageCheck: { parentApprovalRequired: boolean; checkedAt: string } | null;
+  ageCheck: {
+    parentApprovalRequired: boolean;
+    ageBucket: AgeBucket;
+    checkedAt: string;
+  } | null;
 };
 
 function parseSignupInput(
@@ -373,6 +380,7 @@ function parseSignupInput(
     requiresParentEmail = plan.requiresParentEmail;
     ageCheck = {
       parentApprovalRequired: plan.parentApprovalRequired,
+      ageBucket: plan.ageBucket,
       checkedAt: new Date().toISOString(),
     };
   }
@@ -479,7 +487,11 @@ async function saveLearnerProfile(
     accountStatus: SupabaseAccountStatus;
     marketingOptIn: boolean;
     consentApprovedAt?: string | null;
-    ageCheck?: { parentApprovalRequired: boolean; checkedAt: string } | null;
+    ageCheck?: {
+      parentApprovalRequired: boolean;
+      ageBucket: AgeBucket;
+      checkedAt: string;
+    } | null;
   },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const payload = {
@@ -494,6 +506,7 @@ async function saveLearnerProfile(
     ...(input.ageCheck
       ? {
           parent_approval_required: input.ageCheck.parentApprovalRequired,
+          age_bucket: input.ageCheck.ageBucket,
           age_checked_at: input.ageCheck.checkedAt,
         }
       : {}),

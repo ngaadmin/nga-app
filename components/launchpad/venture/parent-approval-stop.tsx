@@ -1,9 +1,15 @@
 "use client";
 
 import { copyMatrix } from "@/constants/copyMatrix";
+import { ParentEmailReach } from "@/components/parent-email/parent-email-reach";
 import { BTN_PRIMARY, Heading, SubLine } from "@/components/launchpad/venture-test/venture-test-ui";
 
-export type ParentApprovalStopState = "checking" | "pending" | "declined" | "error";
+export type ParentApprovalStopState =
+  | "checking"
+  | "pending"
+  | "declined"
+  | "error"
+  | "need-email";
 
 /**
  * The Launchpad parent approval stop. Shown in place of the bronze "Tell people
@@ -26,9 +32,12 @@ export function ParentApprovalStop({
       ? copy.checking
       : state === "error"
         ? copy.errorBody
-        : state === "declined"
-          ? copy.notNowBody
-          : copy.waitingBody;
+        : state === "need-email"
+          ? copy.needEmailBody
+          : state === "declined"
+            ? copy.notNowBody
+            : copy.waitingBody;
+  const title = state === "need-email" ? copy.needEmailTitle : copy.title;
   return (
     <section
       className="flex flex-1 flex-col bg-white"
@@ -36,7 +45,7 @@ export function ParentApprovalStop({
       aria-live="polite"
     >
       <div className="flex flex-1 flex-col justify-center pb-10">
-        <Heading>{copy.title}</Heading>
+        <Heading>{title}</Heading>
         {state === "pending" ? (
           <p
             data-launchpad-parent-approval-chip
@@ -46,6 +55,9 @@ export function ParentApprovalStop({
           </p>
         ) : null}
         <SubLine className="!leading-[22px] !text-[15px]">{body}</SubLine>
+        {state === "pending" || state === "declined" || state === "need-email" ? (
+          <ParentEmailReach placement="approval" />
+        ) : null}
         <div className="mt-6 flex flex-col items-center gap-3">
           {state === "error" ? (
             <button type="button" className={BTN_PRIMARY} onClick={onRetry}>

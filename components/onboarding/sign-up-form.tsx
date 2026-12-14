@@ -168,10 +168,7 @@ export function SignUpForm() {
     under16PathReached,
   });
   const signupFailureContext = { isExplorer, needsParentApproval };
-  const needsLearnerEmail =
-    isPathfinder ||
-    isMaverick ||
-    (isExplorer && birthYear != null && !needsParentApproval);
+  const needsLearnerEmail = birthYear != null && !needsParentApproval;
 
   const [username, setUsername] = useState("");
   const [learnerEmail, setLearnerEmail] = useState("");

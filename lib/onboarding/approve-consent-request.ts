@@ -229,6 +229,15 @@ export async function createParentMasterAndApprove(
     };
   }
 
+  const { data: childFlag } = await admin
+    .from("profiles")
+    .select("beta_tester")
+    .eq("id", lookup.request.childId)
+    .maybeSingle();
+  if (childFlag?.beta_tester === true) {
+    await admin.from("profiles").update({ beta_tester: true }).eq("id", parentId);
+  }
+
   const approved = await completeConsentApproval({
     requestId: lookup.request.id,
     kind: lookup.request.kind,

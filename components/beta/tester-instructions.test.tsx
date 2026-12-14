@@ -122,8 +122,10 @@ describe("tester instructions page", () => {
     expect(privacy.getAttribute("target")).toBe("_blank");
     expect(privacy.getAttribute("rel")).toContain("noopener");
     const start = screen.getByRole("link", { name: "Start here" });
-    expect(start.getAttribute("href")).toBe("/onboarding/start#email=parent%40example.com");
-    expect(start.getAttribute("href")?.includes("?")).toBe(false);
+    expect(start.getAttribute("href")).toBe("/onboarding/start?beta=1#email=parent%40example.com");
+    const startUrl = new URL(start.getAttribute("href") ?? "", "http://localhost");
+    expect(startUrl.searchParams.get("beta")).toBe("1");
+    expect(startUrl.searchParams.get("email")).toBeNull();
     expect(start.className).toContain("rounded-full");
     expect(start.className).toContain("bg-[#FFA503]");
     expect(start.className).not.toMatch(/\bborder\b/);
@@ -139,7 +141,7 @@ describe("tester instructions page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Skip to Start here" }));
     expect(screen.getByRole("heading", { name: "What to try" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Start here" }).getAttribute("href")).toBe(
-      "/onboarding/start#email=parent%2Bbeta%40example.com",
+      "/onboarding/start?beta=1#email=parent%2Bbeta%40example.com",
     );
     expectHash("#email=parent+beta%40example.com");
 
@@ -172,7 +174,7 @@ describe("tester instructions page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Skip to Start here" }));
     expect(screen.getByRole("link", { name: "Start here" }).getAttribute("href")).toBe(
-      "/onboarding/start",
+      "/onboarding/start?beta=1",
     );
   });
 });

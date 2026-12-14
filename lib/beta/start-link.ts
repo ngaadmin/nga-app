@@ -15,10 +15,12 @@ export const BETA_ONBOARDING_START_PATH = "/onboarding/start" as const;
  * Uses the same hash parser as parent registration (PR #113): percent escapes
  * are decoded, a literal `+` stays a plus, and anything that is not a single
  * valid email is ignored. The address is written back only as a hash fragment,
- * never as a `?` query param, so it is not sent to the server or written to logs.
+ * never as a query param, so it is not sent to the server or written to logs.
+ * `?beta=1` is only a marker that this start came from the beta page.
  */
 export function onboardingStartHrefFromHash(hash: string): string {
   const email = parseEmailFromHash(hash);
-  if (!email) return BETA_ONBOARDING_START_PATH;
-  return `${BETA_ONBOARDING_START_PATH}#email=${encodeURIComponent(email)}`;
+  const path = `${BETA_ONBOARDING_START_PATH}?beta=1`;
+  if (!email) return path;
+  return `${path}#email=${encodeURIComponent(email)}`;
 }

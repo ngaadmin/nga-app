@@ -300,6 +300,19 @@ describe("saveBetaHousehold", () => {
       expect.objectContaining({ type: "PARENT_WELCOME", recipientEmail: PARENT_EMAIL }),
     ]);
     expect(state.deleted).toEqual([]);
+    const flagged = state.calls.filter(
+      (call) =>
+        call.table === "profiles" &&
+        call.ops.some(
+          (op) =>
+            op.method === "update" &&
+            (op.args[0] as { beta_tester?: boolean }).beta_tester === true,
+        ),
+    );
+    const flaggedIds = flagged.map(
+      (call) => call.ops.find((op) => op.method === "eq" && op.args[0] === "id")?.args[1],
+    );
+    expect(flaggedIds).toEqual(expect.arrayContaining([PARENT_ID, CHILD_ID]));
   });
 
   it("rolls the new parent back when the learner cannot be created", async () => {

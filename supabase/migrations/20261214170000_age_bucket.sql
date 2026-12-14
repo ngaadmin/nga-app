@@ -21,6 +21,15 @@ comment on column public.profiles.age_bucket is
 
 grant select (age_bucket) on table public.profiles to authenticated;
 
+-- age_band already exists on the live databases. It was never added by a
+-- migration in git, and the trigger below reads it. This is a no-op where
+-- the column is already there.
+alter table public.profiles
+  add column if not exists age_band text;
+
+comment on column public.profiles.age_band is
+  'Age band from learner self sign-up: under_16, 16_to_17 or 18_plus. Worked out on the server from the birth year, which is then discarded. Birth year is never stored. Null when no banded age check ran; the app applies under-18 rules to null.';
+
 create table if not exists public.age_bucket_changes (
   id uuid primary key default gen_random_uuid(),
   child_id uuid not null references public.profiles (id) on delete cascade,
@@ -73,6 +82,7 @@ begin
      or new.parent_pin_reset_expires_at is distinct from old.parent_pin_reset_expires_at
      or new.inactivity_warning_sent_at is distinct from old.inactivity_warning_sent_at
      or new.curriculum_cohort is distinct from old.curriculum_cohort
+     or new.age_band is distinct from old.age_band
   then
     raise exception 'Cannot change protected profile fields from the client';
   end if;

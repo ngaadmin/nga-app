@@ -38,6 +38,7 @@ export async function createLinkedChildForParent(
   admin: Admin,
   input: {
     parentId: string;
+    betaTester?: boolean;
     username: string;
     password: string;
     cohort: MasteryCohort;
@@ -104,6 +105,7 @@ export async function createLinkedChildForParent(
     userId,
     username,
     cohort,
+    betaTester: input.betaTester,
   });
   if (!profileSaved.ok) {
     await admin.auth.admin.deleteUser(userId);
@@ -131,7 +133,12 @@ async function isUsernameTaken(admin: Admin, username: string): Promise<boolean>
 
 async function saveLinkedChildProfile(
   admin: Admin,
-  input: { userId: string; username: string; cohort: MasteryCohort },
+  input: {
+    userId: string;
+    username: string;
+    cohort: MasteryCohort;
+    betaTester?: boolean;
+  },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const payload = {
     username: input.username,
@@ -140,6 +147,7 @@ async function saveLinkedChildProfile(
     account_status: "active",
     marketing_opt_in: false,
     consent_approved_at: new Date().toISOString(),
+    ...(input.betaTester ? { beta_tester: true } : {}),
   };
 
   const { data: updated, error: updateError } = await admin

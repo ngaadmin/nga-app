@@ -110,6 +110,7 @@ export async function saveBetaHousehold(
         password: value.parentPassword,
         termsAccepted: true,
         marketingOptIn: false,
+        betaTester: true,
       });
       if (!created.ok) {
         return await fail(created.error);
@@ -148,6 +149,7 @@ export async function saveBetaHousehold(
         username: value.childUsername,
         password: value.childPassword,
         cohort: value.cohort,
+        betaTester: true,
       });
       if (!createdChild.ok) {
         if (rollbackParent && createdParentId) {
@@ -187,6 +189,9 @@ export async function saveBetaHousehold(
     if (!signedIn) {
       return await fail(learnerReadySignInError(childUsername));
     }
+
+    await admin.from("profiles").update({ beta_tester: true }).eq("id", parentId);
+    await admin.from("profiles").update({ beta_tester: true }).eq("id", childUserId);
 
     const progressSaved = await writeChildProgress(childUserId, input.progress);
 

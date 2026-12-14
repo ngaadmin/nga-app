@@ -167,7 +167,9 @@ describe("beta start instructions", () => {
     expect(window.location.hash).toBe("#email=parent%40example.com");
 
     const start = screen.getByRole("link", { name: "Start here" });
-    expect(start.getAttribute("href")).toBe("/onboarding/start#email=parent%40example.com");
+    expect(start.getAttribute("href")).toBe(
+      "/onboarding/start?beta=1#email=parent%40example.com",
+    );
     expect(replace).not.toHaveBeenCalled();
 
     window.history.replaceState(null, "", start.getAttribute("href") ?? "/onboarding/start");
@@ -175,6 +177,6 @@ describe("beta start instructions", () => {
     expect(readStoredBetaParentEmail()).toBe("parent@example.com");
     expect(readStoredInviteEmail()).toBe("parent@example.com");
     expect(window.location.hash).toBe("");
-    expect(window.location.search).toBe("");
+    expect(window.location.search).toBe("?beta=1");
   });
 });

@@ -12,30 +12,30 @@ describe("onboardingStartHrefFromHash", () => {
     expect(BETA_START_PATH).toBe("/beta/start");
   });
 
-  it("appends a decoded #email= fragment and nothing else", () => {
+  it("appends a decoded #email= fragment and the beta marker", () => {
     expect(onboardingStartHrefFromHash("#email=parent%40example.com")).toBe(
-      "/onboarding/start#email=parent%40example.com",
+      "/onboarding/start?beta=1#email=parent%40example.com",
     );
   });
 
   it("keeps plus addressing and encodes it for the next hash", () => {
     expect(onboardingStartHrefFromHash("#email=parent+beta@example.com")).toBe(
-      "/onboarding/start#email=parent%2Bbeta%40example.com",
+      "/onboarding/start?beta=1#email=parent%2Bbeta%40example.com",
     );
     expect(onboardingStartHrefFromHash("#email=parent%2Bbeta%40example.com")).toBe(
-      "/onboarding/start#email=parent%2Bbeta%40example.com",
+      "/onboarding/start?beta=1#email=parent%2Bbeta%40example.com",
     );
   });
 
   it("trims and lowercases before forwarding", () => {
     expect(onboardingStartHrefFromHash("#email=%20Parent%40Example.COM%20")).toBe(
-      "/onboarding/start#email=parent%40example.com",
+      "/onboarding/start?beta=1#email=parent%40example.com",
     );
   });
 
   it("forwards email when other hash keys are present", () => {
     expect(onboardingStartHrefFromHash("#utm=x&email=p%40example.com")).toBe(
-      "/onboarding/start#email=p%40example.com",
+      "/onboarding/start?beta=1#email=p%40example.com",
     );
   });
 
@@ -51,13 +51,15 @@ describe("onboardingStartHrefFromHash", () => {
       "#email=%3Cscript%3Ealert(1)%3C%2Fscript%3E%40x.com",
       "#other=parent%40example.com",
     ]) {
-      expect(onboardingStartHrefFromHash(hash), hash).toBe("/onboarding/start");
+      expect(onboardingStartHrefFromHash(hash), hash).toBe("/onboarding/start?beta=1");
     }
   });
 
   it("never places the email in a query string", () => {
     const href = onboardingStartHrefFromHash("#email=parent%40example.com");
-    expect(href.includes("?")).toBe(false);
-    expect(href.startsWith("/onboarding/start#email=")).toBe(true);
+    const url = new URL(href, "https://app.invalid");
+    expect(url.searchParams.get("email")).toBeNull();
+    expect(url.searchParams.get("beta")).toBe("1");
+    expect(url.hash.startsWith("#email=")).toBe(true);
   });
 });

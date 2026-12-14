@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BetaTesterEntryMarker } from "@/components/beta/beta-tester-entry-marker";
 import { TesterInstructions } from "@/components/beta/tester-instructions";
 import {
   TESTER_PAGE_DESCRIPTION,
@@ -12,5 +13,10 @@ export const metadata: Metadata = {
 };
 
 export default function BetaStartPage() {
-  return <TesterInstructions />;
+  return (
+    <>
+      <BetaTesterEntryMarker />
+      <TesterInstructions />
+    </>
+  );
 }

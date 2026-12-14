@@ -81,6 +81,11 @@ export type CreateSupabaseAccountInput = {
    * up. Must be left out for an under-16 learner and a parent-added child.
    */
   termsAccepted?: boolean;
+  /**
+   * True when this browser came from /beta/start (?beta=1).
+   * Written on the new profile. Omitted means leave the default false.
+   */
+  betaTester?: boolean;
 };
 
 export type CreateSupabaseAccountResult =
@@ -211,6 +216,7 @@ export async function createSupabaseAccount(
     accountRole,
     accountStatus,
     marketingOptIn,
+    betaTester: input.betaTester === true,
     consentApprovedAt: approvedAt,
     ageCheck,
   });
@@ -486,6 +492,7 @@ async function saveLearnerProfile(
     accountRole: "child";
     accountStatus: SupabaseAccountStatus;
     marketingOptIn: boolean;
+    betaTester?: boolean;
     consentApprovedAt?: string | null;
     ageCheck?: {
       parentApprovalRequired: boolean;
@@ -500,6 +507,7 @@ async function saveLearnerProfile(
     account_role: input.accountRole,
     account_status: input.accountStatus,
     marketing_opt_in: input.marketingOptIn,
+    ...(input.betaTester ? { beta_tester: true } : {}),
     ...(input.consentApprovedAt
       ? { consent_approved_at: input.consentApprovedAt }
       : {}),

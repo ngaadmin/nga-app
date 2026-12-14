@@ -19,6 +19,8 @@ export type ProvisionParentMasterInput = {
   marketingOptIn?: boolean;
   /** Terms tick box. Must be `true`. */
   termsAccepted?: boolean;
+  /** Beta entry (/onboarding/save). */
+  betaTester?: boolean;
 };
 
 export type ProvisionParentMasterResult =
@@ -95,6 +97,7 @@ export async function provisionParentMaster(
       account_role: "parent_master",
       account_status: "active",
       marketing_opt_in: Boolean(input.marketingOptIn),
+      ...(input.betaTester ? { beta_tester: true } : {}),
     })
     .eq("id", parentId)
     .select("id, username, account_role, account_status")

@@ -1030,10 +1030,30 @@ jobs:
                   raise SystemExit("could not create the restore database")
               restore_db = dict(local)
               restore_db["PGDATABASE"] = "restore_test"
-              # Empty Postgres still has a public schema. Drop it only on this
-              # throwaway database so the archive can recreate it.
+              # Throwaway database only. Recreate public and install citext there
+              # before pg_restore. The archive's CREATE SCHEMA public would fail
+              # once public exists, so that TOC entry is commented out. Columns
+              # are typed public.citext, and the stock image can create citext.
               psql_exec(restore_db, "DROP SCHEMA IF EXISTS public CASCADE")
+              psql_exec(restore_db, "CREATE SCHEMA public")
+              psql_exec(restore_db, "CREATE EXTENSION IF NOT EXISTS citext WITH SCHEMA public")
+              psql_exec(restore_db, "CREATE SCHEMA IF NOT EXISTS extensions")
+              psql_exec(restore_db, "CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions")
+              psql_exec(
+                  restore_db,
+                  'CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions',
+              )
               create_stub_roles(restore_db, roles)
+              listing = run([pg("pg_restore"), "--list", str(dump_path)], restore_db).stdout
+              toc_lines = []
+              for line in listing.splitlines():
+                  if " SCHEMA - public " in line and not line.lstrip().startswith(";"):
+                      toc_lines.append(";" + line)
+                  else:
+                      toc_lines.append(line)
+              toc_path = directory / "restore.list"
+              toc_path.write_text("\n".join(toc_lines) + "\n")
+              toc_path.chmod(0o600)
               run(
                   [
                       pg("pg_restore"),
@@ -1041,6 +1061,8 @@ jobs:
                       "--exit-on-error",
                       "--single-transaction",
                       "--no-password",
+                      "--use-list",
+                      str(toc_path),
                       "--dbname",
                       "restore_test",
                       str(dump_path),

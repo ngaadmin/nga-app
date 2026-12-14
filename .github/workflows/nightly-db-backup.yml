@@ -1,0 +1,1164 @@
+name: Nightly production database backup
+
+# Public repository. Logs and artifacts are world-readable.
+# Dump production read-only, prove the archive restores, encrypt with
+# AES-256, and upload only the .gpg file. Never print row data, row
+# counts, or the connection string.
+on:
+  schedule:
+    # 16:00 UTC is 02:00 Australia/Brisbane (AEST, no daylight saving).
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - cursor/nightly-db-backup
+
+# contents stays read so this job cannot change the repository.
+# actions: write is required for the artifact API once a permissions
+# block is set. Without it the encrypted backup cannot be uploaded.
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: nightly-db-backup
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backup:
+    name: Dump, restore-test, and encrypt
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: restore-test-not-prod
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Require backup secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          set +x
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "::error::SUPABASE_DB_URL is not set. Add the production session-pooler URL (port 5432) as an Actions secret named SUPABASE_DB_URL."
+            exit 1
+          fi
+          if [ -z "${BACKUP_PASSPHRASE:-}" ]; then
+            echo "::error::BACKUP_PASSPHRASE is not set. Add it as an Actions secret named BACKUP_PASSPHRASE."
+            exit 1
+          fi
+          echo "::add-mask::${SUPABASE_DB_URL}"
+          echo "::add-mask::${BACKUP_PASSPHRASE}"
+          echo "Secrets are present."
+
+      - name: Install PostgreSQL 17 client
+        run: |
+          set -euo pipefail
+          set +x
+          export DEBIAN_FRONTEND=noninteractive
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ca-certificates curl gnupg
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          . /etc/os-release
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+          PG_BIN=/usr/lib/postgresql/17/bin
+          if [ ! -x "$PG_BIN/pg_dump" ] || [ ! -x "$PG_BIN/pg_restore" ] || [ ! -x "$PG_BIN/psql" ]; then
+            echo "::error::PostgreSQL 17 client binaries were not installed from PGDG"
+            exit 1
+          fi
+          "$PG_BIN/pg_dump" --version
+          echo "PG_BIN=$PG_BIN" >> "$GITHUB_ENV"
+
+      - name: Stamp UTC date
+        id: stamp
+        run: |
+          set -euo pipefail
+          echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          echo "stamp=$(date -u +%Y%m%dT%H%M%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Dump, restore, and encrypt
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_STAMP: ${{ steps.stamp.outputs.stamp }}
+          RESTORE_HOST: 127.0.0.1
+          RESTORE_PORT: "5432"
+          RESTORE_USER: postgres
+          RESTORE_PASSWORD: restore-test-not-prod
+        run: |
+          set -euo pipefail
+          set +x
+          mkdir -p "$RUNNER_TEMP"
+          cat > "$RUNNER_TEMP/run_backup.py" <<'ENDPY'
+          """Read-only production dump, restore proof, and AES-256 encryption.
+
+          Secrets arrive in the environment. This process removes them before it
+          starts pg_dump, and it never prints the URL, password, passphrase, SQL
+          row contents, or row counts.
+          """
+
+          from __future__ import annotations
+
+          import hashlib
+          import os
+          import re
+          import shutil
+          import socket
+          import subprocess
+          import sys
+          import tempfile
+          import time
+          from pathlib import Path
+          from urllib.parse import parse_qs, unquote
+
+          IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*$")
+          SNAPSHOT_ID = re.compile(r"[0-9A-F]+-[0-9A-F]+-[0-9]+")
+          COUNT_LINE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\t[A-Za-z_][A-Za-z0-9_]*\t\d+$")
+
+          # Platform schemas. pg_dump as the hosted postgres role fails on these, or
+          # they are Supabase internals rather than application data. auth, storage,
+          # public, private, extensions, and supabase_migrations stay in the dump.
+          EXCLUDED_SCHEMAS = (
+              "vault",
+              "pgsodium",
+              "pgsodium_masks",
+              "graphql",
+              "graphql_public",
+              "realtime",
+              "_realtime",
+              "supabase_functions",
+              "net",
+              "cron",
+              "_analytics",
+              "_supavisor",
+              "pgbouncer",
+              "pgmq",
+              "dbdev",
+              "pgtle",
+              "repack",
+              "tiger",
+              "tiger_data",
+              "topology",
+              "information_schema",
+          )
+          EXCLUDED_EXTENSIONS = ("supabase_vault", "pg_stat_statements")
+          REQUIRED_SCHEMAS = (
+              "public",
+              "private",
+              "auth",
+              "storage",
+              "extensions",
+              "supabase_migrations",
+          )
+          REQUIRED_ROLES = ("anon", "authenticated", "service_role", "supabase_admin")
+
+          SECRETS: list[str] = []
+          WROTE_SUMMARY = False
+          COMPARE_LINES: list[str] = []
+
+
+          def remember(value: str | None) -> None:
+              if value and len(value) >= 4 and value not in SECRETS:
+                  SECRETS.append(value)
+
+
+          def mask(value: str | None) -> None:
+              if not value:
+                  return
+              remember(value)
+              escaped = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::add-mask::{escaped}", flush=True)
+
+
+          def sanitize(text: str) -> str:
+              redacted = text
+              for secret in sorted(SECRETS, key=len, reverse=True):
+                  redacted = redacted.replace(secret, "***")
+              return redacted
+
+
+          def filter_output(text: str) -> str:
+              kept: list[str] = []
+              for raw in sanitize(text).splitlines():
+                  line = raw.strip()
+                  if not line:
+                      continue
+                  if (
+                      "Failing row contains" in line
+                      or COUNT_LINE.match(line)
+                      or re.fullmatch(r"\d+", line)
+                      or "@" in line
+                      or "postgresql://" in line
+                      or "postgres://" in line
+                      or "eyJ" in line
+                  ):
+                      kept.append("[redacted]")
+                      continue
+                  if len(raw) > 400:
+                      kept.append(raw[:180] + " [truncated]")
+                      continue
+                  kept.append(raw)
+              return "\n".join(kept)
+
+
+          def log(message: str) -> None:
+              print(sanitize(message), flush=True)
+
+
+          def work_dir() -> Path:
+              base = os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()
+              path = Path(base) / "nga-backup"
+              return path
+
+
+          def secure_delete(path: Path) -> None:
+              if not path.is_file():
+                  return
+              shred = shutil.which("shred")
+              if shred:
+                  subprocess.run([shred, "-u", str(path)], check=False, capture_output=True)
+              if path.exists():
+                  path.unlink()
+
+
+          def wipe() -> None:
+              directory = work_dir()
+              if not directory.exists():
+                  return
+              for path in directory.rglob("*"):
+                  if path.is_file():
+                      secure_delete(path)
+              shutil.rmtree(directory, ignore_errors=True)
+
+
+          def pg(name: str) -> str:
+              base = os.environ.get("PG_BIN", "")
+              if base:
+                  path = Path(base) / name
+                  if path.is_file():
+                      return str(path)
+              return name
+
+
+          def tool_env(**updates: str) -> dict[str, str]:
+              skipped = {"SUPABASE_DB_URL", "BACKUP_PASSPHRASE"}
+              env = {key: value for key, value in os.environ.items() if key not in skipped}
+              env.update(updates)
+              return env
+
+
+          def run(cmd: list[str], env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+              proc = subprocess.run(
+                  cmd,
+                  env=env,
+                  capture_output=True,
+                  text=True,
+                  errors="replace",
+                  check=False,
+              )
+              filtered = filter_output(proc.stderr)
+              if filtered:
+                  print(filtered, file=sys.stderr, flush=True)
+              if proc.returncode != 0:
+                  raise SystemExit(f"{cmd[0]} failed ({proc.returncode})")
+              return proc
+
+
+          def parse_db_url(raw: str) -> dict[str, str]:
+              """Split a postgres URL without urllib.
+
+              Python 3.14 urlparse rejects passwords that contain brackets, and the
+              exception text includes the host. Keep that text out of the log.
+              """
+              if not raw or "\n" in raw or "\r" in raw:
+                  raise SystemExit("SUPABASE_DB_URL must be a single line")
+              if "://" not in raw:
+                  raise SystemExit("SUPABASE_DB_URL must be a postgres URL")
+              scheme, rest = raw.split("://", 1)
+              if scheme not in {"postgres", "postgresql"} or "@" not in rest:
+                  raise SystemExit("SUPABASE_DB_URL must be a postgres URL")
+              userinfo, hostpart = rest.rsplit("@", 1)
+              if "#" in hostpart:
+                  hostpart = hostpart.split("#", 1)[0]
+              if "?" in hostpart:
+                  hostpart, query = hostpart.split("?", 1)
+              else:
+                  query = ""
+              if ":" not in userinfo:
+                  raise SystemExit("SUPABASE_DB_URL must include a host, user, and password")
+              user, password = userinfo.split(":", 1)
+              user = unquote(user)
+              password = unquote(password)
+              if not user or not password:
+                  raise SystemExit("SUPABASE_DB_URL must include a host, user, and password")
+              if "\n" in password or "\r" in password or "\n" in user or "\r" in user:
+                  raise SystemExit("SUPABASE_DB_URL user and password must be a single line")
+              if "/" in hostpart:
+                  hostport, database = hostpart.split("/", 1)
+                  database = database or "postgres"
+              else:
+                  hostport, database = hostpart, "postgres"
+              if hostport.startswith("[") and "]" in hostport:
+                  bracket = hostport.index("]")
+                  host = hostport[1:bracket]
+                  tail = hostport[bracket + 1 :]
+                  if tail == "":
+                      port_text = "5432"
+                  elif tail.startswith(":"):
+                      port_text = tail[1:]
+                  else:
+                      raise SystemExit("SUPABASE_DB_URL host could not be parsed")
+              elif hostport.count(":") == 1:
+                  host, port_text = hostport.split(":", 1)
+              elif ":" not in hostport:
+                  host, port_text = hostport, "5432"
+              else:
+                  raise SystemExit("SUPABASE_DB_URL host could not be parsed")
+              if not host or host in {"localhost", "127.0.0.1", "::1"}:
+                  raise SystemExit("SUPABASE_DB_URL must point at the hosted database")
+              if not port_text.isdigit():
+                  raise SystemExit("SUPABASE_DB_URL port is invalid")
+              port = int(port_text)
+              if port != 5432:
+                  raise SystemExit(
+                      "SUPABASE_DB_URL must use port 5432. "
+                      "Port 6543 is transaction mode and cannot run pg_dump."
+                  )
+              if not IDENT.match(database):
+                  raise SystemExit("SUPABASE_DB_URL database name is not a plain identifier")
+              sslmode = (parse_qs(query).get("sslmode") or ["require"])[0]
+              if sslmode in {"disable", "allow", "prefer"}:
+                  raise SystemExit("SUPABASE_DB_URL must require TLS (sslmode=require or stricter)")
+              return {
+                  "host": host,
+                  "port": str(port),
+                  "user": user,
+                  "password": password,
+                  "database": database,
+                  "sslmode": sslmode,
+              }
+
+
+          def prod_env_from(url: dict[str, str]) -> dict[str, str]:
+              env = tool_env(
+                  PGHOST=url["host"],
+                  PGPORT=url["port"],
+                  PGUSER=url["user"],
+                  PGPASSWORD=url["password"],
+                  PGDATABASE=url["database"],
+                  PGSSLMODE=url["sslmode"],
+                  PGCHANNELBINDING="disable",
+                  PGGSSENCMODE="disable",
+                  PGCONNECT_TIMEOUT="20",
+                  PGKEEPALIVES="1",
+                  PGKEEPALIVES_IDLE="30",
+                  PGAPPNAME="nga-nightly-backup",
+                  PGOPTIONS="-c default_transaction_read_only=on -c client_min_messages=warning",
+              )
+              if url.get("hostaddr"):
+                  env["PGHOSTADDR"] = url["hostaddr"]
+              return env
+
+
+          def ipv4_addresses(host: str) -> list[str]:
+              try:
+                  infos = socket.getaddrinfo(host, 5432, socket.AF_INET, socket.SOCK_STREAM)
+              except socket.gaierror:
+                  return []
+              found: list[str] = []
+              for info in infos:
+                  address = info[4][0]
+                  if address not in found:
+                      found.append(address)
+              return found
+
+
+          def use_ipv4_endpoint(url: dict[str, str]) -> dict[str, str]:
+              """Use an IPv4 address when the host has one.
+
+              GitHub-hosted runners have no IPv6 route. A direct Supabase host with
+              only an AAAA record cannot be reached from this job.
+              """
+              addresses = ipv4_addresses(url["host"])
+              if addresses:
+                  chosen = dict(url)
+                  chosen["hostaddr"] = addresses[0]
+                  mask(chosen["hostaddr"])
+                  log("prod_connect ipv4")
+                  return chosen
+              match = re.fullmatch(r"db\.([a-z0-9]+)\.supabase\.co", url["host"])
+              if not match:
+                  raise SystemExit(
+                      "production host has no IPv4 address. Use the session pooler URI on port 5432."
+                  )
+              raise SystemExit(
+                  "production host has no IPv4 address. GitHub-hosted runners cannot open "
+                  "the IPv6 direct connection. Set SUPABASE_DB_URL to the Session pooler "
+                  "URI from the Supabase Connect dialog (port 5432, user postgres.<project-ref>). "
+                  "The pooler host cannot be derived from the region."
+              )
+
+
+          def restore_env() -> dict[str, str]:
+              host = os.environ.get("RESTORE_HOST", "")
+              port = os.environ.get("RESTORE_PORT", "")
+              user = os.environ.get("RESTORE_USER", "")
+              password = os.environ.get("RESTORE_PASSWORD", "")
+              if not host or not port or not user or not password:
+                  raise SystemExit("restore database settings are missing")
+              if host in {"localhost"}:
+                  host = "127.0.0.1"
+              if not re.fullmatch(r"\d+", port):
+                  raise SystemExit("restore port is invalid")
+              return tool_env(
+                  PGHOST=host,
+                  PGPORT=port,
+                  PGUSER=user,
+                  PGPASSWORD=password,
+                  PGDATABASE="postgres",
+                  PGSSLMODE="disable",
+                  PGCHANNELBINDING="disable",
+                  PGGSSENCMODE="disable",
+                  PGCONNECT_TIMEOUT="30",
+                  PGAPPNAME="nga-backup-restore",
+                  PGOPTIONS="-c client_min_messages=warning",
+              )
+
+
+          def psql_text(env: dict[str, str], sql: str, *, read_only: bool = False) -> str:
+              if read_only:
+                  # Supavisor drops PGOPTIONS. SET and BEGIN run after connect.
+                  # psql -c does not wrap the string in one transaction when BEGIN
+                  # is present, so the SELECT runs inside the read-only transaction.
+                  statement = sql.strip().rstrip(";")
+                  sql = (
+                      "SET default_transaction_read_only = on; "
+                      "BEGIN READ ONLY; "
+                      f"{statement}; "
+                      "COMMIT;"
+                  )
+              proc = run(
+                  [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-tA", "-c", sql],
+                  env,
+              )
+              return proc.stdout
+
+
+          def psql_exec(env: dict[str, str], sql: str) -> None:
+              run(
+                  [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-c", sql],
+                  env,
+              )
+
+
+          def require_ident(value: str, label: str) -> str:
+              if not IDENT.match(value):
+                  raise SystemExit(f"unexpected {label}")
+              return value
+
+
+          def quote_ident(value: str) -> str:
+              require_ident(value, "identifier")
+              return '"' + value.replace('"', '""') + '"'
+
+
+          def read_only_proof(env: dict[str, str]) -> None:
+              # One session: set the default, then prove this transaction is read-only.
+              # PGOPTIONS is still set on the connection and is not sufficient alone.
+              value = psql_text(
+                  env,
+                  "SET default_transaction_read_only = on; "
+                  "BEGIN READ ONLY; "
+                  "SHOW transaction_read_only; "
+                  "COMMIT;",
+              ).strip()
+              if value != "on":
+                  raise SystemExit("production session is not read-only")
+              log("prod_default_transaction_read_only on")
+
+
+          def discover_schemas(env: dict[str, str]) -> list[str]:
+              excluded = ", ".join(f"'{name}'" for name in EXCLUDED_SCHEMAS)
+              sql = f"""
+                  SELECT nspname
+                  FROM pg_namespace
+                  WHERE nspname !~ '^pg_'
+                    AND nspname !~ '^timescaledb_'
+                    AND nspname !~ '^_timescaledb_'
+                    AND nspname <> ALL (ARRAY[{excluded}]::name[])
+                  ORDER BY 1
+              """
+              names = []
+              for line in psql_text(env, sql, read_only=True).splitlines():
+                  item = line.strip()
+                  if not item:
+                      continue
+                  names.append(require_ident(item, "schema"))
+              missing = [name for name in REQUIRED_SCHEMAS if name not in names]
+              if missing:
+                  raise SystemExit("required schema missing from dump set: " + ", ".join(missing))
+              overlap = sorted(set(names) & set(EXCLUDED_SCHEMAS))
+              if overlap:
+                  raise SystemExit("excluded schema was selected")
+              log("schemas " + ",".join(names))
+              return names
+
+
+          def discover_public_tables(env: dict[str, str]) -> list[str]:
+              sql = """
+                  SELECT c.relname
+                  FROM pg_class c
+                  JOIN pg_namespace n ON n.oid = c.relnamespace
+                  WHERE n.nspname = 'public'
+                    AND c.relkind IN ('r', 'p')
+                    AND NOT c.relispartition
+                  ORDER BY 1
+              """
+              tables = []
+              for line in psql_text(env, sql, read_only=True).splitlines():
+                  item = line.strip()
+                  if not item:
+                      continue
+                  tables.append(require_ident(item, "table"))
+              if not tables:
+                  raise SystemExit("public schema has no tables to compare")
+              return tables
+
+
+          def discover_roles(env: dict[str, str]) -> list[str]:
+              sql = """
+                  SELECT rolname
+                  FROM pg_roles
+                  WHERE rolname !~ '^pg_'
+                    AND rolname <> 'postgres'
+                  ORDER BY 1
+              """
+              roles = []
+              for line in psql_text(env, sql, read_only=True).splitlines():
+                  item = line.strip()
+                  if not item:
+                      continue
+                  roles.append(require_ident(item, "role"))
+              missing = [name for name in REQUIRED_ROLES if name not in roles]
+              if missing:
+                  raise SystemExit("production role list is incomplete")
+              log(f"stub_roles {len(roles)}")
+              return roles
+
+
+          def sql_path(path: Path) -> str:
+              text = str(path)
+              if re.search(r"[\s'\"]", text):
+                  raise SystemExit("workdir path cannot be embedded in the SQL script")
+              return text
+
+
+          def write_hold_sql(
+              path: Path,
+              snap_path: Path,
+              counts_path: Path,
+              tables: list[str],
+              script_path: Path,
+          ) -> None:
+              count_lines = [
+                  f"SELECT 'public', '{table}', count(*)::text FROM {quote_ident('public')}.{quote_ident(table)};"
+                  for table in tables
+              ]
+              count_lines.append(
+                  "SELECT 'auth', 'users', count(*)::text FROM "
+                  f"{quote_ident('auth')}.{quote_ident('users')};"
+              )
+              body = "\n".join(
+                  [
+                      "\\set ON_ERROR_STOP on",
+                      "\\pset pager off",
+                      "\\pset tuples_only on",
+                      "\\pset format unaligned",
+                      "\\pset fieldsep '\\t'",
+                      "\\pset footer off",
+                      "SET default_transaction_read_only = on;",
+                      "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;",
+                      "SET idle_in_transaction_session_timeout = 0;",
+                      "SET lock_timeout = '30s';",
+                      "SET statement_timeout = '120s';",
+                      f"\\o {sql_path(snap_path)}",
+                      "SELECT pg_export_snapshot();",
+                      "\\o",
+                      f"\\o {sql_path(counts_path)}",
+                      *count_lines,
+                      "\\o",
+                      "SET statement_timeout = 0;",
+                      f"\\! python3 {sql_path(script_path)} --dump-under-snapshot",
+                      "COMMIT;",
+                      "",
+                  ]
+              )
+              path.write_text(body)
+              path.chmod(0o600)
+
+
+          def dump_under_snapshot() -> int:
+              snap_text = Path(os.environ["SNAP_PATH"]).read_text()
+              found = SNAPSHOT_ID.findall(snap_text)
+              if len(found) != 1:
+                  Path(os.environ["DUMP_STATUS"]).write_text("1")
+                  return 1
+              schemas = []
+              for name in os.environ["SCHEMAS_CSV"].split(","):
+                  if not IDENT.match(name) or name in EXCLUDED_SCHEMAS:
+                      Path(os.environ["DUMP_STATUS"]).write_text("1")
+                      return 1
+                  schemas.append(name)
+              # pg_dump opens its own connection. Supavisor ignores PGOPTIONS, and
+              # pg_dump has no hook for a preceding SET. It starts a REPEATABLE
+              # READ, READ ONLY transaction itself and only issues reads
+              # (ACCESS SHARE locks and COPY/SELECT).
+              cmd = [
+                  pg("pg_dump"),
+                  "--format=custom",
+                  "--file",
+                  os.environ["DUMP_PATH"],
+                  "--no-password",
+                  "--lock-wait-timeout=120000",
+                  "--no-publications",
+                  "--no-subscriptions",
+                  "--snapshot",
+                  found[0],
+              ]
+              for schema in schemas:
+                  cmd.extend(["--schema", schema])
+              for extension in EXCLUDED_EXTENSIONS:
+                  cmd.extend(["--exclude-extension", extension])
+              proc = subprocess.run(
+                  cmd,
+                  env=os.environ,
+                  capture_output=True,
+                  text=True,
+                  errors="replace",
+                  check=False,
+              )
+              Path(os.environ["DUMP_ERR"]).write_text(proc.stderr)
+              Path(os.environ["DUMP_STATUS"]).write_text(str(proc.returncode))
+              return proc.returncode
+
+
+          def read_counts(path: Path) -> list[tuple[str, str, str]]:
+              rows: list[tuple[str, str, str]] = []
+              seen: set[tuple[str, str]] = set()
+              for line in path.read_text().splitlines():
+                  if not line.strip():
+                      continue
+                  parts = line.split("\t")
+                  if len(parts) != 3:
+                      raise SystemExit("count snapshot could not be read")
+                  schema, table, count = parts
+                  require_ident(schema, "schema")
+                  require_ident(table, "table")
+                  if not re.fullmatch(r"\d+", count):
+                      raise SystemExit("count snapshot could not be read")
+                  key = (schema, table)
+                  if key in seen:
+                      raise SystemExit("count snapshot has a duplicate table")
+                  seen.add(key)
+                  rows.append(key + (count,))
+              public = [row for row in rows if row[0] == "public"]
+              auth_users = [row for row in rows if row[0] == "auth" and row[1] == "users"]
+              if not public or len(auth_users) != 1 or len(rows) != len(public) + 1:
+                  raise SystemExit("count snapshot is missing public tables or auth.users")
+              return rows
+
+
+          def create_stub_roles(env: dict[str, str], roles: list[str]) -> None:
+              literals = ", ".join("'" + role + "'" for role in roles)
+              sql = f"""
+              DO $body$
+              DECLARE role_name text;
+              BEGIN
+                FOREACH role_name IN ARRAY ARRAY[{literals}]::text[]
+                LOOP
+                  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
+                    EXECUTE format(
+                      'CREATE ROLE %I NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS INHERIT',
+                      role_name
+                    );
+                  END IF;
+                  EXECUTE format('GRANT %I TO postgres', role_name);
+                END LOOP;
+              END
+              $body$;
+              """
+              psql_exec(env, sql)
+
+
+          def local_count(env: dict[str, str], schema: str, table: str) -> str:
+              sql = f"SELECT count(*)::text FROM {quote_ident(schema)}.{quote_ident(table)}"
+              value = psql_text(env, sql).strip()
+              if not re.fullmatch(r"\d+", value):
+                  raise SystemExit(f"count failed for {schema}.{table}")
+              return value
+
+
+          def restored_public_tables(env: dict[str, str]) -> list[str]:
+              sql = """
+                  SELECT c.relname
+                  FROM pg_class c
+                  JOIN pg_namespace n ON n.oid = c.relnamespace
+                  WHERE n.nspname = 'public'
+                    AND c.relkind IN ('r', 'p')
+                    AND NOT c.relispartition
+                  ORDER BY 1
+              """
+              tables = []
+              for line in psql_text(env, sql).splitlines():
+                  item = line.strip()
+                  if item:
+                      tables.append(require_ident(item, "table"))
+              return tables
+
+
+          def compare_counts(
+              local: dict[str, str], rows: list[tuple[str, str, str]]
+          ) -> list[str]:
+              expected = [row[1] for row in rows if row[0] == "public"]
+              actual = restored_public_tables(local)
+              if actual != expected:
+                  missing = ", ".join(sorted(set(expected) - set(actual)))
+                  extra = ", ".join(sorted(set(actual) - set(expected)))
+                  detail = "restored public tables do not match the snapshot"
+                  if missing:
+                      detail += f" missing {missing}"
+                  if extra:
+                      detail += f" extra {extra}"
+                  raise SystemExit(detail)
+              present = psql_text(local, "SELECT to_regclass('auth.users') IS NOT NULL").strip()
+              if present != "t":
+                  raise SystemExit("restored database is missing auth.users")
+              results: list[str] = []
+              mismatches = 0
+              for schema, table, prod_count in rows:
+                  restored = local_count(local, schema, table)
+                  status = "pass" if restored == prod_count else "fail"
+                  if status == "fail":
+                      mismatches += 1
+                  line = f"{schema}.{table} {status}"
+                  results.append(line)
+                  COMPARE_LINES.append(line)
+                  log(f"count-compare {line}")
+              if mismatches:
+                  raise SystemExit(f"count mismatch on {mismatches} tables")
+              log(f"tables_compared {len(results)}")
+              log("compare pass")
+              return results
+
+
+          def gpg_command(passphrase_file: Path, output: Path, source: Path) -> list[str]:
+              return [
+                  "gpg",
+                  "--symmetric",
+                  "--cipher-algo",
+                  "AES256",
+                  "--batch",
+                  "--pinentry-mode",
+                  "loopback",
+                  "--passphrase-file",
+                  str(passphrase_file),
+                  "--no-symkey-cache",
+                  "--s2k-mode",
+                  "3",
+                  "--s2k-digest-algo",
+                  "SHA512",
+                  "--s2k-count",
+                  "65011712",
+                  "--compress-algo",
+                  "none",
+                  "--output",
+                  str(output),
+                  str(source),
+              ]
+
+
+          def sha256_file(path: Path) -> str:
+              digest = hashlib.sha256()
+              with path.open("rb") as handle:
+                  for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                      digest.update(chunk)
+              return digest.hexdigest()
+
+
+          def encrypt_dump(dump: Path, passphrase: str, stamp: str) -> tuple[Path, str, int]:
+              with dump.open("rb") as handle:
+                  if handle.read(5) != b"PGDMP":
+                      raise SystemExit("dump is not a PostgreSQL custom archive")
+              size = dump.stat().st_size
+              if size < 8192:
+                  raise SystemExit("dump file is too small")
+              workspace = Path(os.environ["GITHUB_WORKSPACE"])
+              out_dir = workspace / "encrypted-only"
+              if out_dir.exists():
+                  shutil.rmtree(out_dir)
+              out_dir.mkdir(mode=0o700)
+              gpg_path = out_dir / f"nga-prod-{stamp}.dump.gpg"
+              pass_file = work_dir() / "passphrase"
+              pass_file.write_bytes(passphrase.encode("utf-8"))
+              pass_file.chmod(0o600)
+              gnupg_home = work_dir() / "gnupg"
+              gnupg_home.mkdir(mode=0o700)
+              env = tool_env(GNUPGHOME=str(gnupg_home))
+              run(gpg_command(pass_file, gpg_path, dump), env)
+              secure_delete(pass_file)
+              secure_delete(dump)
+              if dump.exists():
+                  raise SystemExit("plaintext dump is still on disk")
+              with gpg_path.open("rb") as handle:
+                  head = handle.read(5)
+              if head.startswith(b"PGDMP") or gpg_path.stat().st_size == 0:
+                  secure_delete(gpg_path)
+                  raise SystemExit("refusing to keep an unencrypted dump")
+              gpg_path.chmod(0o600)
+              files = [path for path in out_dir.iterdir() if path.is_file()]
+              if files != [gpg_path]:
+                  raise SystemExit("output directory is not exactly one .gpg file")
+              for path in workspace.rglob("*"):
+                  if not path.is_file() or path.suffix == ".gpg":
+                      continue
+                  with path.open("rb") as handle:
+                      if handle.read(5).startswith(b"PGDMP"):
+                          secure_delete(path)
+                          raise SystemExit("plaintext dump was left in the workspace")
+              digest = sha256_file(gpg_path)
+              log("encrypt pass")
+              log("plaintext_absent pass")
+              log(f"encrypted_sha256 {digest}")
+              log(f"dump_bytes {size}")
+              log(f"encrypted_file {gpg_path.name}")
+              return gpg_path, digest, size
+
+
+          def summary_path() -> Path | None:
+              configured = os.environ.get("GITHUB_STEP_SUMMARY")
+              if not configured:
+                  return None
+              return Path(configured)
+
+
+          def write_summary(text: str) -> None:
+              global WROTE_SUMMARY
+              target = summary_path()
+              if target:
+                  with target.open("a", encoding="utf-8") as handle:
+                      handle.write(sanitize(text))
+                      if not text.endswith("\n"):
+                          handle.write("\n")
+              WROTE_SUMMARY = True
+
+
+          def render_summary(
+              *,
+              result: str,
+              stamp: str,
+              dump_bytes: int | None,
+              digest: str | None,
+              compared: list[str],
+              detail: str,
+          ) -> None:
+              when = stamp
+              if re.fullmatch(r"\d{8}T\d{6}Z", stamp):
+                  when = (
+                      f"{stamp[0:4]}-{stamp[4:6]}-{stamp[6:8]}"
+                      f"T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}Z"
+                  )
+              lines = [
+                  "### Production database backup",
+                  "",
+                  "| | |",
+                  "| --- | --- |",
+                  f"| Date (UTC) | {when} |",
+                  f"| Dump size (bytes) | {dump_bytes if dump_bytes is not None else ''} |",
+                  f"| Encrypted sha256 | {digest or ''} |",
+                  f"| Tables compared | {len(compared)} |",
+                  f"| Result | {result} |",
+                  "",
+              ]
+              if compared:
+                  lines.extend(["| Table | Count comparison |", "| --- | --- |"])
+                  for item in compared:
+                      table, status = item.rsplit(" ", 1)
+                      lines.append(f"| {table} | {status} |")
+                  lines.append("")
+              if detail:
+                  lines.extend([detail, ""])
+              text = "\n".join(lines)
+              log(text)
+              write_summary(text)
+
+
+          def run_backup() -> None:
+              url_raw = os.environ.pop("SUPABASE_DB_URL", "")
+              passphrase = os.environ.pop("BACKUP_PASSPHRASE", "")
+              if not url_raw:
+                  raise SystemExit(
+                      "SUPABASE_DB_URL is not set. Add the production session-pooler URL "
+                      "(port 5432) as an Actions secret named SUPABASE_DB_URL."
+                  )
+              if not passphrase:
+                  raise SystemExit(
+                      "BACKUP_PASSPHRASE is not set. Add it as an Actions secret named BACKUP_PASSPHRASE."
+                  )
+              mask(url_raw)
+              mask(passphrase)
+              parsed = parse_db_url(url_raw)
+              mask(parsed["password"])
+              # The role name "postgres" is not a secret. Masking it hides the word
+              # inside "postgresql" and the client path.
+              if parsed["user"] != "postgres":
+                  mask(parsed["user"])
+              mask(parsed["host"])
+              parsed = use_ipv4_endpoint(parsed)
+              stamp = os.environ.get("BACKUP_STAMP", "")
+              if not re.fullmatch(r"\d{8}T\d{6}Z", stamp):
+                  raise SystemExit("backup stamp is missing")
+              version_proc = run([pg("pg_dump"), "--version"], tool_env())
+              version_text = f"{version_proc.stdout}\n{version_proc.stderr}"
+              matched = re.search(r"pg_dump \(PostgreSQL\) 17\.\d+", version_text)
+              if not matched:
+                  shown = re.search(r"pg_dump \(PostgreSQL\) \d+\.\d+", version_text)
+                  if shown:
+                      log(shown.group(0))
+                  raise SystemExit("expected pg_dump from PostgreSQL 17")
+              log(matched.group(0))
+
+              prod = prod_env_from(parsed)
+              local = restore_env()
+              if local["PGHOST"] == parsed["host"]:
+                  raise SystemExit("restore target must not be the production host")
+              ready = False
+              for _ in range(30):
+                  probe = subprocess.run(
+                      [pg("pg_isready"), "-h", local["PGHOST"], "-p", local["PGPORT"], "-U", local["PGUSER"]],
+                      env=local,
+                      capture_output=True,
+                      text=True,
+                      check=False,
+                  )
+                  if probe.returncode == 0:
+                      ready = True
+                      break
+                  time.sleep(2)
+              if not ready:
+                  raise SystemExit("restore database did not become ready")
+              read_only_proof(prod)
+              schemas = discover_schemas(prod)
+              tables = discover_public_tables(prod)
+              roles = discover_roles(prod)
+
+              directory = work_dir()
+              if directory.exists():
+                  wipe()
+              directory.mkdir(mode=0o700)
+              dump_path = directory / "prod.dump"
+              snap_path = directory / "snapshot.id"
+              counts_path = directory / "counts.tsv"
+              err_path = directory / "dump.err"
+              status_path = directory / "dump.status"
+              script_path = Path(os.environ["BACKUP_SCRIPT"])
+              hold_path = directory / "hold.sql"
+              write_hold_sql(hold_path, snap_path, counts_path, tables, script_path)
+
+              child_env = prod_env_from(parsed)
+              child_env.update(
+                  {
+                      "DUMP_PATH": str(dump_path),
+                      "SNAP_PATH": str(snap_path),
+                      "DUMP_ERR": str(err_path),
+                      "DUMP_STATUS": str(status_path),
+                      "SCHEMAS_CSV": ",".join(schemas),
+                  }
+              )
+              hold = run(
+                  [pg("psql"), "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-q", "-f", str(hold_path)],
+                  child_env,
+              )
+              del hold
+              if not status_path.exists() or status_path.read_text().strip() != "0":
+                  if err_path.exists():
+                      filtered = filter_output(err_path.read_text())
+                      if filtered:
+                          print(filtered, file=sys.stderr, flush=True)
+                  raise SystemExit("dump step failed")
+              if err_path.exists():
+                  filtered = filter_output(err_path.read_text())
+                  if filtered:
+                      print(filtered, file=sys.stderr, flush=True)
+              log("pg_dump pass")
+              counts = read_counts(counts_path)
+              secure_delete(snap_path)
+
+              created = False
+              for locale in ("en_US.UTF-8", "en_US.utf8"):
+                  try:
+                      psql_exec(
+                          local,
+                          "CREATE DATABASE restore_test TEMPLATE template0 "
+                          f"ENCODING 'UTF8' LOCALE '{locale}'",
+                      )
+                      created = True
+                      break
+                  except SystemExit:
+                      continue
+              if not created:
+                  raise SystemExit("could not create the restore database")
+              restore_db = dict(local)
+              restore_db["PGDATABASE"] = "restore_test"
+              # Throwaway database only. Recreate public and install citext there
+              # before pg_restore. The archive's CREATE SCHEMA public would fail
+              # once public exists, so that TOC entry is commented out. Columns
+              # are typed public.citext, and the stock image can create citext.
+              psql_exec(restore_db, "DROP SCHEMA IF EXISTS public CASCADE")
+              psql_exec(restore_db, "CREATE SCHEMA public")
+              psql_exec(restore_db, "CREATE EXTENSION IF NOT EXISTS citext WITH SCHEMA public")
+              psql_exec(restore_db, "CREATE SCHEMA IF NOT EXISTS extensions")
+              psql_exec(restore_db, "CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions")
+              psql_exec(
+                  restore_db,
+                  'CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions',
+              )
+              create_stub_roles(restore_db, roles)
+              listing = run([pg("pg_restore"), "--list", str(dump_path)], restore_db).stdout
+              toc_lines = []
+              preexisting = (" SCHEMA - public ", " SCHEMA - extensions ")
+              for line in listing.splitlines():
+                  if any(token in line for token in preexisting) and not line.lstrip().startswith(";"):
+                      toc_lines.append(";" + line)
+                  else:
+                      toc_lines.append(line)
+              toc_path = directory / "restore.list"
+              toc_path.write_text("\n".join(toc_lines) + "\n")
+              toc_path.chmod(0o600)
+              run(
+                  [
+                      pg("pg_restore"),
+                      "--no-owner",
+                      "--exit-on-error",
+                      "--single-transaction",
+                      "--no-password",
+                      "--use-list",
+                      str(toc_path),
+                      "--dbname",
+                      "restore_test",
+                      str(dump_path),
+                  ],
+                  restore_db,
+              )
+              log("pg_restore pass")
+              compared = compare_counts(restore_db, counts)
+              secure_delete(counts_path)
+
+              _gpg_path, digest, size = encrypt_dump(dump_path, passphrase, stamp)
+              render_summary(
+                  result="pass",
+                  stamp=stamp,
+                  dump_bytes=size,
+                  digest=digest,
+                  compared=compared,
+                  detail="Plaintext was deleted before upload. The artifact is the .gpg file only.",
+              )
+              log("result pass")
+
+
+          def main() -> None:
+              try:
+                  sys.stdout.reconfigure(line_buffering=True)
+              except Exception:
+                  pass
+              os.umask(0o077)
+              if len(sys.argv) > 1 and sys.argv[1] == "--dump-under-snapshot":
+                  raise SystemExit(dump_under_snapshot())
+              try:
+                  run_backup()
+              except SystemExit as exc:
+                  if not WROTE_SUMMARY:
+                      message = exc.code if isinstance(exc.code, str) else "backup failed"
+                      render_summary(
+                          result="fail",
+                          stamp=os.environ.get("BACKUP_STAMP", ""),
+                          dump_bytes=None,
+                          digest=None,
+                          compared=list(COMPARE_LINES),
+                          detail=str(message),
+                      )
+                  raise
+              except Exception as exc:
+                  if not WROTE_SUMMARY:
+                      render_summary(
+                          result="fail",
+                          stamp=os.environ.get("BACKUP_STAMP", ""),
+                          dump_bytes=None,
+                          digest=None,
+                          compared=list(COMPARE_LINES),
+                          detail="backup failed",
+                      )
+                  log(f"backup failed: {type(exc).__name__}")
+                  raise SystemExit(1) from None
+              finally:
+                  if not (len(sys.argv) > 1 and sys.argv[1] == "--dump-under-snapshot"):
+                      wipe()
+
+
+          if __name__ == "__main__":
+              main()
+          ENDPY
+          chmod 700 "$RUNNER_TEMP/run_backup.py"
+          BACKUP_SCRIPT="$RUNNER_TEMP/run_backup.py" python3 "$RUNNER_TEMP/run_backup.py"
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nga-prod-db-${{ steps.stamp.outputs.date }}
+          path: encrypted-only/*.gpg
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+      - name: Confirm plaintext is gone
+        if: always()
+        run: |
+          set -euo pipefail
+          dir="${RUNNER_TEMP}/nga-backup"
+          if [ -d "$dir" ]; then
+            find "$dir" -type f -exec rm -f {} +
+            rm -rf "$dir"
+          fi
+          found=0
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              *.gpg) continue ;;
+            esac
+            sig=$(od -An -t x1 -N 5 "$file" | tr -d '[:space:]')
+            if [ "$sig" = "5047444d50" ]; then
+              rm -f "$file"
+              echo "::error::plaintext dump was still in the workspace"
+              found=1
+            fi
+          done < <(find "$GITHUB_WORKSPACE" -type f -print0)
+          exit "$found"

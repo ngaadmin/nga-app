@@ -82,6 +82,7 @@ describe("master workbook reader", () => {
 
   it("accepts the workbook and resolves every named picture and clip", () => {
     expect(master.issues).toEqual([]);
+    expect(master.unmapped).toEqual([]);
     expect(master.contentHash).toMatch(/^[0-9a-f]{64}$/);
     expect(master.missing.filter((item) => item.kind === "audio")).toEqual([]);
     expect(master.missing.filter((item) => item.kind === "image")).toEqual([]);

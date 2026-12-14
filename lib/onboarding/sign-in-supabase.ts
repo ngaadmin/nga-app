@@ -7,6 +7,7 @@ import { findAuthUserIdByEmail } from "@/lib/onboarding/parent-master-lookup";
 import type { LearnerAccountSnapshot } from "@/lib/onboarding/learner-account";
 import { readLearnerProgressRow } from "@/lib/onboarding/learner-progress-store";
 import { parseMasteryCohort } from "@/lib/dashboard/mastery-cohort";
+import { recordParentBetaVisit } from "@/lib/beta/record-parent-visit";
 import { storedClassPasswordCanSignIn } from "@/lib/school/class-password";
 
 export const SIGN_IN_MISMATCH_ERROR =
@@ -94,6 +95,12 @@ export async function signInSupabaseAccount(input: {
       success: false,
       error: "We could not open your profile. Try again.",
     };
+  }
+
+  try {
+    await recordParentBetaVisit({ actorId: account.userId, source: "parent_sign_in" });
+  } catch {
+    console.error("[beta-visit] parent sign-in was not recorded");
   }
 
   return { success: true, account };

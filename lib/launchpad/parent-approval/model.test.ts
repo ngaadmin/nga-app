@@ -125,6 +125,28 @@ describe("launchpadParentStopRequired (age bucket)", () => {
     expect(launchpadParentStopRequired(null)).toBe(true);
     expect(launchpadParentStopRequired(undefined)).toBe(true);
   });
+
+  it("skips a 16-17 learner when parent_approval_required is false", () => {
+    expect(launchpadParentStopRequired("teen_13_17", false)).toBe(false);
+  });
+
+  it("still stops a 16-17 learner when the flag is true or missing", () => {
+    expect(launchpadParentStopRequired("teen_13_17", true)).toBe(true);
+    expect(launchpadParentStopRequired("teen_13_17", null)).toBe(true);
+    expect(launchpadParentStopRequired("teen_13_17")).toBe(true);
+  });
+
+  it("still stops under 16 and a missing bucket when the flag is false", () => {
+    expect(launchpadParentStopRequired("under_13", false)).toBe(true);
+    expect(launchpadParentStopRequired(null, false)).toBe(true);
+    expect(launchpadParentStopRequired(undefined, false)).toBe(true);
+  });
+
+  it("still skips an adult whatever the flag says", () => {
+    expect(launchpadParentStopRequired("adult_18_plus", false)).toBe(false);
+    expect(launchpadParentStopRequired("adult_18_plus", true)).toBe(false);
+    expect(launchpadParentStopRequired("adult_18_plus", null)).toBe(false);
+  });
 });
 
 describe("launchpadStopNeedsParentEmail", () => {

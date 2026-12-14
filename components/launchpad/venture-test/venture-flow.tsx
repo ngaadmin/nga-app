@@ -495,12 +495,12 @@ export function VentureFlow({
   /**
    * Parent approval stop (the signed-in Launchpad and the preview test route).
    * Opening the gated door asks the server whether this learner needs a parent's OK.
-   * Guests, parents exploring, and learners flagged 18+ go straight to the task,
-   * and no parent request is sent.
- * Under 18, and unknown flags (null or missing, including beta save accounts),
- * see the stop. A linked parent gets a Parent Hub message. No linked parent
- * is asked for a parent email. After that email is sent, the stop says so.
- * Anything unclear fails closed (retry), never open.
+   * Guests, parents exploring, adults, and 16-17 learners with
+   * parent_approval_required false go straight to the task, and no parent
+   * request is sent. Under 16, and a missing flag (null, including beta save
+   * accounts), see the stop. A linked parent gets a Parent Hub message. No
+   * linked parent is asked for a parent email. After that email is sent, the
+   * stop says so. Anything unclear fails closed (retry), never open.
    */
   const stopActive = view.screen === "workbook" && view.bronzeId === PARENT_APPROVAL_GATED_BRONZE_ID && ventureId !== null;
   const [stopState, setStopState] = useState<ParentApprovalStopState | "open">("checking");

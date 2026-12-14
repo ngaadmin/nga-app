@@ -1,6 +1,7 @@
 /**
- * Level 4 reads profiles.age_bucket.
- * Adults skip. Everyone else, including a missing bucket, is stopped.
+ * Level 4 reads profiles.age_bucket and parent_approval_required.
+ * Adults skip. A 16-17 learner also skips when the flag is false.
+ * Under 16, a missing flag, and a missing bucket are stopped.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -59,12 +60,19 @@ import {
   requestLaunchpadParentApproval,
 } from "@/lib/launchpad/parent-approval/server";
 
-function child(bucket: string | null, status = "active"): Row {
+function child(
+  bucket: string | null,
+  status = "active",
+  parentApprovalRequired?: boolean | null,
+): Row {
   return {
     id: "kid-1",
     account_role: "child",
     account_status: status,
     age_bucket: bucket,
+    ...(parentApprovalRequired === undefined
+      ? {}
+      : { parent_approval_required: parentApprovalRequired }),
   };
 }
 
@@ -101,6 +109,27 @@ describe("loadLaunchpadApprovalGate age bucket", () => {
       needsParentEmail: true,
     });
     expect(db.inserts).toEqual([]);
+  });
+
+  it("lets a 16-17 learner with parent_approval_required false through and sends nothing", async () => {
+    db.profile = child("teen_13_17", "active", false);
+    db.parentId = null;
+    const open = { applies: false, status: "none", needsParentEmail: false };
+    expect(await loadLaunchpadApprovalGate("dog-walking")).toEqual(open);
+    expect(await requestLaunchpadParentApproval("dog-walking")).toEqual(open);
+    db.parentId = "parent-1";
+    expect(await loadLaunchpadApprovalGate("dog-walking")).toEqual(open);
+    expect(await requestLaunchpadParentApproval("dog-walking")).toEqual(open);
+    expect(db.inserts).toEqual([]);
+  });
+
+  it("still stops a 16-17 learner when the flag is true", async () => {
+    db.profile = child("teen_13_17", "active", true);
+    expect(await loadLaunchpadApprovalGate("dog-walking")).toEqual({
+      applies: true,
+      status: "none",
+      needsParentEmail: false,
+    });
   });
 
   it("skips an adult, including after a parent flips the bucket", async () => {

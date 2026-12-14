@@ -68,8 +68,9 @@ export function isVentureId(value: unknown): value is string {
 /** What the learner's screen needs. */
 export type LearnerApprovalGateView = {
   /**
-   * False for guests, non-learners, and learners aged 18+ (`launchpad_parent_approval_required`
-   * false). True when the stop is enforced, including a learner with no linked parent.
+   * False for guests, non-learners, adults, and 16-17 learners whose
+   * `parent_approval_required` flag is false. True when the stop is enforced,
+   * including a learner with no linked parent.
    */
   applies: boolean;
   status: ParentApprovalStatus;
@@ -87,11 +88,20 @@ export const NO_APPROVAL_GATE: LearnerApprovalGateView = {
 };
 
 /**
- * Level 4 stop from profiles.age_bucket. Adults skip it.
- * A missing bucket fails closed and still stops. Birth year is not an input.
+ * Level 4 stop from profiles.age_bucket, plus the stored approval flag.
+ * Adults skip it. A 16-17 learner (`teen_13_17`) also skips when
+ * `parent_approval_required` is false, and no parent request is sent.
+ * Under 16 and a missing flag still stop. A missing bucket still stops,
+ * even when the flag is false. Birth year is not an input.
+ * The age-bucket rules in `level4ParentStopForBucket` stay as they are.
  */
-export function launchpadParentStopRequired(bucket: AgeBucket | null | undefined): boolean {
-  return level4ParentStopForBucket(bucket);
+export function launchpadParentStopRequired(
+  bucket: AgeBucket | null | undefined,
+  parentApprovalRequired?: boolean | null,
+): boolean {
+  if (!level4ParentStopForBucket(bucket)) return false;
+  if (bucket === "teen_13_17" && parentApprovalRequired === false) return false;
+  return true;
 }
 
 /** A learner with no linked parent is asked for a parent email on this stop. */
@@ -107,8 +117,8 @@ export function readAgeBucket(value: unknown): AgeBucket | null {
 }
 
 /**
- * The gate for a signed-in active learner who is under 18, or whose under-18
- * flag is missing. Age is decided by {@link launchpadParentStopRequired} before
+ * The gate for a signed-in active learner who still needs the stop.
+ * Age and the stored flag are decided by {@link launchpadParentStopRequired} before
  * this runs. The stop is a hard stop, so a learner with no linked parent does
  * NOT skip it: they see the waiting screen (fail closed) and nothing is written,
  * unless {@link launchpadStopNeedsParentEmail} is asking for a parent email.

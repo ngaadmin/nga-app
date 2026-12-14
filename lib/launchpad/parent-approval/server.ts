@@ -67,18 +67,26 @@ async function linkedParentId(
 }
 
 /**
- * Stored age bucket for an active child. `null` profile when this user is
- * not an active child. A missing bucket is null on the returned object and
- * still fails closed at Level 4. A profile read error throws.
- * Birth year is not selected.
+ * Stored age bucket and parent_approval_required flag for an active child.
+ * `null` profile when this user is not an active child. A missing bucket is
+ * null on the returned object and still fails closed at Level 4. A missing
+ * flag is null and still enforces the stop for anyone who is not an adult.
+ * A profile read error throws. Birth year is not selected.
  */
+function readParentApprovalRequired(value: unknown): boolean | null {
+  return value === true || value === false ? value : null;
+}
+
 async function loadActiveChildAgeBucket(
   admin: ReturnType<typeof createAdminClient>,
   userId: string,
-): Promise<{ bucket: ReturnType<typeof readAgeBucket> } | null> {
+): Promise<{
+  bucket: ReturnType<typeof readAgeBucket>;
+  parentApprovalRequired: boolean | null;
+} | null> {
   const { data, error } = await admin
     .from("profiles")
-    .select("account_role, account_status, age_bucket")
+    .select("account_role, account_status, age_bucket, parent_approval_required")
     .eq("id", userId)
     .maybeSingle();
   if (error) throw new Error("approval-gate-unavailable");
@@ -88,7 +96,10 @@ async function loadActiveChildAgeBucket(
   const active = status === "active";
   const pendingUnder13 = status === "pending_consent" && bucket === "under_13";
   if (!active && !pendingUnder13) return null;
-  return { bucket };
+  return {
+    bucket,
+    parentApprovalRequired: readParentApprovalRequired(data.parent_approval_required),
+  };
 }
 
 /** True once a parent email has actually been sent for this learner. */
@@ -130,9 +141,11 @@ async function writeMilestones(
 
 /**
  * The learner's view of the stop for one venture.
- * profiles.age_bucket drives the stop. under_13 and teen_13_17 enforce it.
- * adult_18_plus skips it and sends no parent request. A missing bucket fails
- * closed and enforces the stop. Birth year is not read.
+ * profiles.age_bucket drives the stop. under_13 enforces it. adult_18_plus
+ * skips it and sends no parent request. A 16-17 learner (teen_13_17) also
+ * skips when parent_approval_required is false. Under 16 and a missing flag
+ * still wait. A missing bucket fails closed and enforces the stop.
+ * Birth year is not read.
  * A learner with no linked parent is asked for a parent email. A linked
  * parent waits on the Parent Hub. A profile read error throws so the screen
  * retries instead of opening the task.
@@ -147,7 +160,7 @@ export async function loadLaunchpadApprovalGate(
   try {
     const admin = createAdminClient();
     const loaded = await loadActiveChildAgeBucket(admin, userId);
-    if (!loaded || !launchpadParentStopRequired(loaded.bucket)) {
+    if (!loaded || !launchpadParentStopRequired(loaded.bucket, loaded.parentApprovalRequired)) {
       return NO_APPROVAL_GATE;
     }
     const hasParent = (await linkedParentId(admin, userId)) !== null;
@@ -176,7 +189,8 @@ export async function loadLaunchpadApprovalGate(
  * The learner reached the stop. Sends the request to the parent once: the
  * parent sees it in the Parent Hub and the unread dot and count follow.
  * Calling again never re-sends and never resets an answer.
- * An adult gets no request. A learner with no parent yet gets no Parent Hub
+ * An adult gets no request. A 16-17 learner with parent_approval_required
+ * false gets no request. A learner with no parent yet gets no Parent Hub
  * row. The email form sends the invite.
  */
 export async function requestLaunchpadParentApproval(
@@ -189,7 +203,7 @@ export async function requestLaunchpadParentApproval(
   if (!userId) return NO_APPROVAL_GATE;
   const admin = createAdminClient();
   const loaded = await loadActiveChildAgeBucket(admin, userId);
-  if (!loaded || !launchpadParentStopRequired(loaded.bucket)) {
+  if (!loaded || !launchpadParentStopRequired(loaded.bucket, loaded.parentApprovalRequired)) {
     return NO_APPROVAL_GATE;
   }
   const hasParent = (await linkedParentId(admin, userId)) !== null;

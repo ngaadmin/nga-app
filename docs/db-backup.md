@@ -20,7 +20,7 @@ Both are repository Actions secrets. The workflow file does not contain placehol
 
 | Secret | What to store |
 | --- | --- |
-| `SUPABASE_DB_URL` | Session-pooler URI for the production database, port **5432**. The transaction pooler on port 6543 cannot run `pg_dump`. |
+| `SUPABASE_DB_URL` | Production database URI on port **5432** (direct host or session pooler). The transaction pooler on port 6543 cannot run `pg_dump`. |
 | `BACKUP_PASSPHRASE` | Passphrase for the AES-256 file. Use a long random value from a password manager. Keep it out of git, tickets, and shell history. |
 
 If either secret is missing, the job stops before it connects.

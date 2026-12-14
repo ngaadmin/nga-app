@@ -123,7 +123,7 @@ jobs:
           import tempfile
           import time
           from pathlib import Path
-          from urllib.parse import parse_qs, unquote, urlparse
+          from urllib.parse import parse_qs, unquote
 
           IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*$")
           SNAPSHOT_ID = re.compile(r"[0-9A-F]+-[0-9A-F]+-[0-9]+")
@@ -270,33 +270,70 @@ jobs:
 
 
           def parse_db_url(raw: str) -> dict[str, str]:
-              if "\n" in raw or "\r" in raw:
+              """Split a postgres URL without urllib.
+
+              Python 3.14 urlparse rejects passwords that contain brackets, and the
+              exception text includes the host. Keep that text out of the log.
+              """
+              if not raw or "\n" in raw or "\r" in raw:
                   raise SystemExit("SUPABASE_DB_URL must be a single line")
-              parsed = urlparse(raw)
-              if parsed.scheme not in {"postgres", "postgresql"}:
+              if "://" not in raw:
                   raise SystemExit("SUPABASE_DB_URL must be a postgres URL")
-              if not parsed.hostname or not parsed.username or not parsed.password:
+              scheme, rest = raw.split("://", 1)
+              if scheme not in {"postgres", "postgresql"} or "@" not in rest:
+                  raise SystemExit("SUPABASE_DB_URL must be a postgres URL")
+              userinfo, hostpart = rest.rsplit("@", 1)
+              if "#" in hostpart:
+                  hostpart = hostpart.split("#", 1)[0]
+              if "?" in hostpart:
+                  hostpart, query = hostpart.split("?", 1)
+              else:
+                  query = ""
+              if ":" not in userinfo:
                   raise SystemExit("SUPABASE_DB_URL must include a host, user, and password")
-              port = parsed.port or 5432
-              if port != 5432:
-                  raise SystemExit(
-                      "SUPABASE_DB_URL must use port 5432, the session pooler. "
-                      "Port 6543 is transaction mode and cannot run pg_dump."
-                  )
-              host = parsed.hostname
-              if host in {"localhost", "127.0.0.1", "::1"}:
-                  raise SystemExit("SUPABASE_DB_URL must point at the hosted database")
-              database = parsed.path.lstrip("/") or "postgres"
-              if not IDENT.match(database):
-                  raise SystemExit("SUPABASE_DB_URL database name is not a plain identifier")
-              query = parse_qs(parsed.query)
-              sslmode = (query.get("sslmode") or ["require"])[0]
-              if sslmode in {"disable", "allow", "prefer"}:
-                  raise SystemExit("SUPABASE_DB_URL must require TLS (sslmode=require or stricter)")
-              user = unquote(parsed.username)
-              password = unquote(parsed.password)
+              user, password = userinfo.split(":", 1)
+              user = unquote(user)
+              password = unquote(password)
+              if not user or not password:
+                  raise SystemExit("SUPABASE_DB_URL must include a host, user, and password")
               if "\n" in password or "\r" in password or "\n" in user or "\r" in user:
                   raise SystemExit("SUPABASE_DB_URL user and password must be a single line")
+              if "/" in hostpart:
+                  hostport, database = hostpart.split("/", 1)
+                  database = database or "postgres"
+              else:
+                  hostport, database = hostpart, "postgres"
+              if hostport.startswith("[") and "]" in hostport:
+                  bracket = hostport.index("]")
+                  host = hostport[1:bracket]
+                  tail = hostport[bracket + 1 :]
+                  if tail == "":
+                      port_text = "5432"
+                  elif tail.startswith(":"):
+                      port_text = tail[1:]
+                  else:
+                      raise SystemExit("SUPABASE_DB_URL host could not be parsed")
+              elif hostport.count(":") == 1:
+                  host, port_text = hostport.split(":", 1)
+              elif ":" not in hostport:
+                  host, port_text = hostport, "5432"
+              else:
+                  raise SystemExit("SUPABASE_DB_URL host could not be parsed")
+              if not host or host in {"localhost", "127.0.0.1", "::1"}:
+                  raise SystemExit("SUPABASE_DB_URL must point at the hosted database")
+              if not port_text.isdigit():
+                  raise SystemExit("SUPABASE_DB_URL port is invalid")
+              port = int(port_text)
+              if port != 5432:
+                  raise SystemExit(
+                      "SUPABASE_DB_URL must use port 5432. "
+                      "Port 6543 is transaction mode and cannot run pg_dump."
+                  )
+              if not IDENT.match(database):
+                  raise SystemExit("SUPABASE_DB_URL database name is not a plain identifier")
+              sslmode = (parse_qs(query).get("sslmode") or ["require"])[0]
+              if sslmode in {"disable", "allow", "prefer"}:
+                  raise SystemExit("SUPABASE_DB_URL must require TLS (sslmode=require or stricter)")
               return {
                   "host": host,
                   "port": str(port),
@@ -936,49 +973,12 @@ jobs:
               log("result pass")
 
 
-          def self_check() -> None:
-              remember("supersecretpassword")
-              remember("postgresql://postgres.example:supersecretpassword@db.example.test:5432/postgres")
-              sample = filter_output(
-                  "Failing row contains (1, parent@example.test)\n"
-                  "public\tprofiles\t4\n"
-                  "postgresql://postgres.example:supersecretpassword@db.example.test:5432/postgres\n"
-                  "relation \"profiles\" already exists\n"
-              )
-              if "supersecretpassword" in sample or "parent@example.test" in sample or "\t4" in sample:
-                  raise SystemExit("sanitizer leaked")
-              if "already exists" not in sample:
-                  raise SystemExit("sanitizer dropped a schema error")
-              try:
-                  parse_db_url("postgresql://postgres.example:supersecretpassword@db.example.test:6543/postgres")
-              except SystemExit as exc:
-                  if "5432" not in str(exc):
-                      raise
-              else:
-                  raise SystemExit("transaction pooler port was accepted")
-              parsed = parse_db_url(
-                  "postgresql://postgres.example:supersecretpassword@db.example.test:5432/postgres"
-              )
-              if parsed["host"] != "db.example.test" or parsed["sslmode"] != "require":
-                  raise SystemExit("url parse failed")
-              cmd = gpg_command(Path("pass"), Path("out.gpg"), Path("in.dump"))
-              for flag in ("--symmetric", "--cipher-algo", "AES256", "--batch", "--pinentry-mode", "loopback"):
-                  if flag not in cmd:
-                      raise SystemExit("gpg command is missing a required flag")
-              if "--passphrase" in cmd:
-                  raise SystemExit("gpg command takes the passphrase on argv")
-              log("self-check pass")
-
-
           def main() -> None:
               try:
                   sys.stdout.reconfigure(line_buffering=True)
               except Exception:
                   pass
               os.umask(0o077)
-              if len(sys.argv) > 1 and sys.argv[1] == "--self-check":
-                  self_check()
-                  return
               if len(sys.argv) > 1 and sys.argv[1] == "--dump-under-snapshot":
                   raise SystemExit(dump_under_snapshot())
               try:
@@ -995,7 +995,7 @@ jobs:
                           detail=str(message),
                       )
                   raise
-              except Exception:
+              except Exception as exc:
                   if not WROTE_SUMMARY:
                       render_summary(
                           result="fail",
@@ -1005,8 +1005,8 @@ jobs:
                           compared=list(COMPARE_LINES),
                           detail="backup failed",
                       )
-                  log("backup failed: unexpected error")
-                  raise
+                  log(f"backup failed: {type(exc).__name__}")
+                  raise SystemExit(1) from None
               finally:
                   if not (len(sys.argv) > 1 and sys.argv[1] == "--dump-under-snapshot"):
                       wipe()

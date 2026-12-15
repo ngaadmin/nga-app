@@ -12,16 +12,21 @@ import {
   TERMS_REQUIRED_ERROR,
   TERMS_URL,
   TERMS_VERSION,
+  termsAcceptanceDetail,
   termsAcceptanceHistoryRow,
 } from "@/lib/legal/terms-consent";
+import { BETA_TERMS_VERSION } from "@/lib/legal/beta-terms";
 
-function checkbox(props: { checked?: boolean; error?: string | null } = {}) {
+function checkbox(
+  props: { checked?: boolean; error?: string | null; includeBetaTerms?: boolean } = {},
+) {
   return renderToStaticMarkup(
     createElement(TermsConsentCheckbox, {
       id: "t",
       checked: props.checked ?? false,
       onChange: () => undefined,
       error: props.error,
+      includeBetaTerms: props.includeBetaTerms,
     }),
   );
 }
@@ -87,6 +92,24 @@ describe("terms acceptance record", () => {
     expect(isTermsAcceptanceEntry({ title: row.title })).toBe(true);
     expect(isTermsAcceptanceEntry({ title: "Leaderboard kept off" })).toBe(false);
   });
+
+  it("adds the Beta Terms version to the same row without a new column", () => {
+    const detail = termsAcceptanceDetail({ betaTermsVersion: BETA_TERMS_VERSION });
+    const row = termsAcceptanceHistoryRow({
+      profileId: "parent-1",
+      acceptedAt: "2026-12-15T00:00:00.000Z",
+      betaTermsVersion: BETA_TERMS_VERSION,
+    });
+    expect(detail).toBe("Terms version 2026-10-30. Beta Terms version 2026-12-15");
+    expect(detail.length).toBeLessThanOrEqual(240);
+    expect(row).toEqual({
+      profile_id: "parent-1",
+      occurred_at: "2026-12-15T00:00:00.000Z",
+      title: TERMS_ACCEPTANCE_TITLE,
+      detail,
+    });
+    expect(isTermsAcceptanceEntry({ title: row.title })).toBe(true);
+  });
 });
 
 describe("TermsConsentCheckbox", () => {
@@ -108,6 +131,21 @@ describe("TermsConsentCheckbox", () => {
 
   it("shows a ticked state", () => {
     expect(checkbox({ checked: true })).toMatch(/checked=""/);
+  });
+
+  it("asks the parent to agree to the Beta Terms in a new tab", () => {
+    const html = checkbox({ includeBetaTerms: true });
+    const text = html.replace(/<[^>]+>/g, "");
+    expect(text).toContain(
+      "The parent agrees to the Beta Terms, the Terms and Conditions and the Privacy Policy.",
+    );
+    expect(html).toContain('href="/beta/terms"');
+    expect(html).toContain('href="/terms"');
+    expect(html).toContain('href="/privacy"');
+    expect(html).not.toContain("https://nextgenachievers.com/terms");
+    expect(html.match(/target="_blank"/g)).toHaveLength(3);
+    expect(html.match(/rel="noopener noreferrer"/g)).toHaveLength(3);
+    expect(html).not.toContain("I agree to the");
   });
 
   it("links an error to the checkbox", () => {

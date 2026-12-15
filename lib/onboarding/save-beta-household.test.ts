@@ -3,6 +3,8 @@
  * Nothing here reaches Supabase.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { BETA_TERMS_VERSION } from "@/lib/legal/beta-terms";
+import { termsAcceptanceDetail } from "@/lib/legal/terms-consent";
 import {
   BETA_PARENT_ALREADY_HAS_LEARNER_ERROR,
   BETA_PARENT_EMAIL_TAKEN_ERROR,
@@ -212,6 +214,16 @@ const progress = {
   vaultSession: null,
 };
 
+function historyInserts(): Record<string, unknown>[] {
+  return state.calls
+    .filter((call) => call.table === "account_history")
+    .flatMap((call) =>
+      call.ops
+        .filter((op) => op.method === "insert")
+        .map((op) => op.args[0] as Record<string, unknown>),
+    );
+}
+
 function input(overrides: Record<string, unknown> = {}) {
   return {
     parentEmail: PARENT_EMAIL,
@@ -251,6 +263,13 @@ describe("saveBetaHousehold", () => {
     expect(result.account.userId).toBe(CHILD_ID);
     expect(result.account.userId).not.toBe(PARENT_ID);
     expect(result.progressSaved).toBe(true);
+    expect(historyInserts()).toEqual([
+      expect.objectContaining({
+        profile_id: PARENT_ID,
+        title: "Agreed to the Terms and Privacy Policy",
+        detail: termsAcceptanceDetail({ betaTermsVersion: BETA_TERMS_VERSION }),
+      }),
+    ]);
 
     expect(state.created).toHaveLength(2);
     expect(state.created[0]).toMatchObject({
@@ -354,6 +373,12 @@ describe("saveBetaHousehold", () => {
     expect(state.session?.id).toBe(CHILD_ID);
     expect(state.progress[0]).toMatchObject({ userId: CHILD_ID, sessionId: CHILD_ID });
     expect(state.emails).toEqual([]);
+    expect(historyInserts()).toEqual([
+      expect.objectContaining({
+        profile_id: PARENT_ID,
+        detail: termsAcceptanceDetail({ betaTermsVersion: BETA_TERMS_VERSION }),
+      }),
+    ]);
   });
 
   it("signs into the existing learner on a retry instead of creating another", async () => {
@@ -397,6 +422,7 @@ describe("saveBetaHousehold", () => {
     expect(state.created).toEqual([]);
     expect(state.session).toBeNull();
     expect(state.progress).toEqual([]);
+    expect(historyInserts()).toEqual([]);
   });
 
   it("refuses a wrong password for an existing email", async () => {

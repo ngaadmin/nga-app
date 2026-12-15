@@ -183,6 +183,12 @@ function BlockView({
     );
   }
 
+  if (block.kind === "hr") {
+    return (
+      <hr className="mt-8 border-0 border-t border-[#DCE6F5]" />
+    );
+  }
+
   if (block.kind === "table") {
     return (
       <TableView

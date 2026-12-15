@@ -97,6 +97,21 @@ describe("SaveBetaProgressForm", () => {
     const email = (await screen.findByLabelText("Parent email")) as HTMLInputElement;
     expect(email.value).toBe("parent+beta@example.com");
     expect(email.readOnly).toBe(false);
+    expect(screen.getByRole("link", { name: "Beta Terms" }).getAttribute("href")).toBe(
+      "/beta/terms",
+    );
+    expect(screen.getByRole("link", { name: "Beta Terms" }).getAttribute("target")).toBe(
+      "_blank",
+    );
+    expect(
+      screen.getByRole("link", { name: "Terms and Conditions" }).getAttribute("href"),
+    ).toBe("/terms");
+    expect(screen.getByRole("link", { name: "Privacy Policy" }).getAttribute("href")).toBe(
+      "/privacy",
+    );
+    expect(screen.getByRole("checkbox").closest("[data-terms-consent]")?.textContent).toBe(
+      "The parent agrees to the Beta Terms, the Terms and Conditions and the Privacy Policy.",
+    );
     expect(screen.getByText("Explorer")).toBeTruthy();
     expect(screen.getByText("Ages 10 to 13")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Pathfinder/ })).toBeNull();

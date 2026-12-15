@@ -1,9 +1,23 @@
 import { useId } from "react";
+import { BETA_TERMS_PATH, TERMS_APP_PATH } from "@/lib/legal/paths";
 import { TERMS_PRIVACY_PATH, TERMS_URL } from "@/lib/legal/terms-consent";
 import { cn } from "@/lib/utils/cn";
 
 const linkClass =
   "font-semibold text-[#031F82] underline decoration-[#031F82]/40 underline-offset-2 hover:decoration-[#031F82]";
+
+function ConsentLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={linkClass}
+    >
+      {children}
+    </a>
+  );
+}
 
 /**
  * Shared Terms consent tick box. Starts unticked. Show it only to people
@@ -17,6 +31,7 @@ export function TermsConsentCheckbox({
   disabled,
   id,
   className,
+  includeBetaTerms = false,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -24,6 +39,8 @@ export function TermsConsentCheckbox({
   disabled?: boolean;
   id?: string;
   className?: string;
+  /** Parent save on the beta. Adds the Beta Terms to the agreement. */
+  includeBetaTerms?: boolean;
 }) {
   const autoId = useId();
   const inputId = id ?? `terms-consent-${autoId}`;
@@ -48,25 +65,16 @@ export function TermsConsentCheckbox({
           htmlFor={inputId}
           className="cursor-pointer font-sans text-sm leading-relaxed text-nga-slate"
         >
-          I agree to the{" "}
-          <a
-            href={TERMS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClass}
-          >
-            Terms and Conditions
-          </a>{" "}
-          and{" "}
-          <a
-            href={TERMS_PRIVACY_PATH}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClass}
-          >
-            Privacy Policy
-          </a>
-          .
+          {includeBetaTerms ? (
+            <>
+              The parent agrees to the <ConsentLink href={BETA_TERMS_PATH}>Beta Terms</ConsentLink>, the <ConsentLink href={TERMS_APP_PATH}>Terms and Conditions</ConsentLink> and the <ConsentLink href={TERMS_PRIVACY_PATH}>Privacy Policy</ConsentLink>.
+            </>
+          ) : (
+            <>
+              I agree to the <ConsentLink href={TERMS_URL}>Terms and Conditions</ConsentLink> and{" "}
+              <ConsentLink href={TERMS_PRIVACY_PATH}>Privacy Policy</ConsentLink>.
+            </>
+          )}
         </label>
       </div>
       {error ? (

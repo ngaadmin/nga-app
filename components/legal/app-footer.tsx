@@ -1,3 +1,4 @@
+import { BetaTermsLink } from "@/components/legal/beta-terms-link";
 import { PrivacyPolicyLink } from "@/components/legal/privacy-policy-link";
 import { WEBSITE_LEGAL_LINKS } from "@/lib/legal/paths";
 import { cn } from "@/lib/utils/cn";
@@ -40,6 +41,9 @@ export function AppFooter({
         >
           <li className="whitespace-nowrap">
             <PrivacyPolicyLink />
+          </li>
+          <li className="whitespace-nowrap">
+            <BetaTermsLink />
           </li>
           {WEBSITE_LEGAL_LINKS.map((link) => (
             <li key={link.href} className="whitespace-nowrap">

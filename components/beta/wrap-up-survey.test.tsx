@@ -38,7 +38,7 @@ function answerArea(area: string, choice: string) {
 
 function praiseGroup() {
   return screen.getByRole("radiogroup", {
-    name: "Can we share your comments (first name only) as praise for NextGenAchiever$?",
+    name: "Can we quote your comments on our website and social media, using your first name only?",
   });
 }
 

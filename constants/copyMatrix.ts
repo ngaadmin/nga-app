@@ -804,7 +804,7 @@ export const copyMatrix = {
     childQuestion: "How did your child react to NextGenAchiever$?",
     otherQuestion: "What else would you like to share with us before launch?",
     praiseQuestion:
-      "Can we share your comments (first name only) as praise for NextGenAchiever$?",
+      "Can we quote your comments on our website and social media, using your first name only?",
     praiseOptions: {
       yes: "Yes",
       no: "No",

@@ -116,7 +116,12 @@ export async function provisionParentMaster(
     };
   }
 
-  const recorded = await recordTermsAcceptance(admin, parentId);
+  const recorded = await recordTermsAcceptance(
+    admin,
+    parentId,
+    new Date().toISOString(),
+    { includeBetaTerms: input.betaTester === true },
+  );
   if (!recorded.ok) {
     await admin.auth.admin.deleteUser(parentId);
     return { ok: false, error: recorded.error };

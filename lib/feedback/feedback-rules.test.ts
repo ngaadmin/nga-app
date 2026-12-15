@@ -24,6 +24,7 @@ const screens = [
   "/onboarding/sign-up",
   "/onboarding/save",
   "/privacy",
+  "/beta/terms",
   "/school",
   "/dashboard/academy",
   "/dashboard/academy/lesson/101",

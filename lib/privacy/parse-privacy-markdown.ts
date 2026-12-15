@@ -9,26 +9,36 @@ export type PrivacyBlock =
   | { kind: "h2"; children: InlineNode[] }
   | { kind: "p"; children: InlineNode[] }
   | { kind: "ul"; items: InlineNode[][] }
+  | { kind: "hr" }
   | {
       kind: "table";
       headers: InlineNode[][];
       rows: InlineNode[][][];
     };
 
+function isHorizontalRule(line: string): boolean {
+  return /^(?:-{3,}|\*{3,})$/.test(line.trim());
+}
+
 function isBlockStart(line: string): boolean {
   return (
     line.startsWith("# ") ||
     line.startsWith("## ") ||
     line.startsWith("|") ||
-    line.startsWith("- ")
+    line.startsWith("- ") ||
+    isHorizontalRule(line)
   );
 }
 
-/** Allow only the link kinds this policy uses. */
+/**
+ * Allow the link kinds legal pages use: mail, http(s), and a root-relative
+ * in-app path such as /privacy. Protocol-relative URLs stay blocked.
+ */
 export function safePolicyHref(href: string): string | null {
   const value = href.trim();
   if (/^mailto:[^\s]+$/i.test(value)) return value;
   if (/^https?:\/\/[^\s]+$/i.test(value)) return value;
+  if (/^\/(?!\/)[^\s]*$/.test(value)) return value;
   return null;
 }
 
@@ -145,6 +155,12 @@ export function parsePrivacyMarkdown(source: string): PrivacyBlock[] {
       continue;
     }
 
+    if (isHorizontalRule(line)) {
+      blocks.push({ kind: "hr" });
+      index += 1;
+      continue;
+    }
+
     if (line.startsWith("|")) {
       const tableLines: string[] = [];
       while (index < lines.length && (lines[index] ?? "").startsWith("|")) {
@@ -214,7 +230,7 @@ export function collectLinks(
     } else if (block.kind === "table") {
       block.headers.forEach(walk);
       block.rows.forEach((row) => row.forEach(walk));
-    } else {
+    } else if (block.kind !== "hr") {
       walk(block.children);
     }
   }

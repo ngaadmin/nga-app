@@ -6,6 +6,7 @@ import {
   isEmptyAccountProgress,
   parseAccountProgressPayload,
 } from "@/lib/dashboard/account-progress";
+import { recordTermsAcceptance } from "@/lib/legal/record-terms-acceptance";
 import { sendOnboardingEmail } from "@/lib/email/resend-client";
 import {
   BETA_PARENT_ALREADY_HAS_LEARNER_ERROR,
@@ -167,6 +168,18 @@ export async function saveBetaHousehold(
       childUsername = createdChild.username;
       childCohort = createdChild.cohort;
       childAuthEmail = createdChild.authEmail;
+    }
+
+    if (!createdParentId) {
+      const recorded = await recordTermsAcceptance(
+        admin,
+        parentId,
+        new Date().toISOString(),
+        { includeBetaTerms: true },
+      );
+      if (!recorded.ok) {
+        return await fail(recorded.error);
+      }
     }
 
     if (createdParentId) {

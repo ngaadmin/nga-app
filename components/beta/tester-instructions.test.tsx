@@ -38,6 +38,19 @@ function expectHash(hash: string) {
   expect(window.location.search).toBe("");
 }
 
+function expectBetaTermsLink() {
+  const link = screen.getByRole("link", { name: "Beta Terms" });
+  expect(link.getAttribute("href")).toBe("/beta/terms");
+  expect(link.getAttribute("target")).toBe("_blank");
+  expect(link.getAttribute("rel")).toContain("noopener");
+  expect(link.closest("p")?.className).toContain("text-base");
+}
+
+function expectInstructionCopyOmitsBeta() {
+  const text = (document.body.textContent ?? "").replaceAll("Beta Terms", "");
+  expect(text).not.toMatch(/beta/i);
+}
+
 describe("tester instructions page", () => {
   it("sets the tab title and asks search engines not to index", () => {
     expect(metadata.robots).toEqual({ index: false, follow: false });
@@ -66,7 +79,8 @@ describe("tester instructions page", () => {
     expect(screen.getByRole("button", { name: "Skip to Start here" }).className).toContain("whitespace-nowrap");
     expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Start here" })).toBeNull();
-    expect(document.body.textContent).not.toMatch(/beta/i);
+    expectBetaTermsLink();
+    expectInstructionCopyOmitsBeta();
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByRole("heading", { name: "How to get started" })).toBeTruthy();
@@ -78,7 +92,8 @@ describe("tester instructions page", () => {
     expect(screen.getByRole("progressbar", { name: "Step 2 of 4" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
     expectHash("#email=parent%40example.com");
-    expect(document.body.textContent).not.toMatch(/beta/i);
+    expectBetaTermsLink();
+    expectInstructionCopyOmitsBeta();
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByRole("heading", { name: "How to share feedback" })).toBeTruthy();
@@ -90,7 +105,8 @@ describe("tester instructions page", () => {
     const submitted = screen.getByText('"Your feedback has been submitted."');
     expect(submitted.className).toContain("bg-[#E8F6FC]");
     expectHash("#email=parent%40example.com");
-    expect(document.body.textContent).not.toMatch(/beta/i);
+    expectBetaTermsLink();
+    expectInstructionCopyOmitsBeta();
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByRole("heading", { name: "What to try" })).toBeTruthy();
@@ -131,7 +147,8 @@ describe("tester instructions page", () => {
     expect(start.className).not.toMatch(/\bborder\b/);
     expectHash("#email=parent%40example.com");
     expect(document.body.textContent).not.toContain("parent@example.com");
-    expect(document.body.textContent).not.toMatch(/beta/i);
+    expectBetaTermsLink();
+    expectInstructionCopyOmitsBeta();
   });
 
   it("jumps Skip to screen 4 and browser Back returns without touching the hash", async () => {

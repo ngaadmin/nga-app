@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   TESTER_ACTIONS,
+  TESTER_BETA_TERMS_HREF,
+  TESTER_BETA_TERMS_LINK,
   TESTER_HELP_EMAIL,
   TESTER_HELP_SENTENCE,
   TESTER_PAGE_TITLE,
@@ -70,9 +72,11 @@ describe("locked tester instructions copy", () => {
     );
     expect(TESTER_PRIVACY_LINK).toBe("Privacy Policy");
     expect(TESTER_PRIVACY_HREF).toBe("https://nextgenachievers.com/privacy");
+    expect(TESTER_BETA_TERMS_LINK).toBe("Beta Terms");
+    expect(TESTER_BETA_TERMS_HREF).toBe("/beta/terms");
   });
 
-  it("keeps the word Beta off the page title and every visible string", () => {
+  it("keeps the word Beta off the page title and the instruction copy", () => {
     expect(TESTER_PAGE_TITLE).toBe("Tester instructions | NextGenAchiever$");
     expect(TESTER_ACTIONS).toEqual({
       skip: "Skip to Start here",
@@ -80,7 +84,9 @@ describe("locked tester instructions copy", () => {
       next: "Next",
       start: "Start here",
     });
+    expect(visibleTesterCopy()).toContain(TESTER_BETA_TERMS_LINK);
     for (const line of visibleTesterCopy()) {
+      if (line === TESTER_BETA_TERMS_LINK) continue;
       expect(line, line).not.toMatch(/beta/i);
     }
   });

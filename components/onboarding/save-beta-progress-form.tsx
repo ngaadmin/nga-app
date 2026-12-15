@@ -263,6 +263,7 @@ export function SaveBetaProgressForm() {
 
         <TermsConsentCheckbox
           id="beta-save-terms"
+          includeBetaTerms
           checked={termsAccepted}
           onChange={(checked) => {
             setTermsAccepted(checked);

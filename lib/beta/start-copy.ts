@@ -30,6 +30,10 @@ export const TESTER_PRIVACY_LINK = "Privacy Policy";
 
 export const TESTER_PRIVACY_HREF = "https://nextgenachievers.com/privacy";
 
+export const TESTER_BETA_TERMS_LINK = "Beta Terms";
+
+export const TESTER_BETA_TERMS_HREF = "/beta/terms";
+
 export type TextPart = {
   text: string;
   strong?: boolean;
@@ -186,6 +190,7 @@ export function visibleTesterCopy(): string[] {
     TESTER_HELP_SENTENCE,
     TESTER_PRIVACY_SENTENCE,
     TESTER_PRIVACY_LINK,
+    TESTER_BETA_TERMS_LINK,
     ...Object.values(TESTER_ACTIONS),
     TESTER_PAGE_TITLE,
     TESTER_PAGE_DESCRIPTION,

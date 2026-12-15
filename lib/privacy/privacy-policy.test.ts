@@ -13,6 +13,7 @@ describe("privacy policy source", () => {
     const blocks = parsePrivacyMarkdown(markdown);
     const text = blocks
       .map((block) => {
+        if (block.kind === "hr") return "";
         if (block.kind === "ul") return block.items.map(inlineText).join("\n");
         if (block.kind === "table") {
           return [

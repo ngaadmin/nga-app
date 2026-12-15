@@ -1,6 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { stripCredentialQueryParams } from "@/lib/auth/credential-query-guard";
+import { TERMS_APP_PATH } from "@/lib/legal/paths";
+import { TERMS_URL } from "@/lib/legal/terms-consent";
 import { updateSession } from "@/lib/supabase/middleware";
+
+/**
+ * /terms is the in-app path used by Beta Terms. The published Terms and
+ * Conditions live on the website, so this path sends people there.
+ */
+function publishedTermsRedirect(request: NextRequest): NextResponse | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const pathname = request.nextUrl.pathname;
+  const normalized =
+    pathname.length > 1 && pathname.endsWith("/")
+      ? pathname.slice(0, -1)
+      : pathname;
+  if (normalized !== TERMS_APP_PATH) return null;
+  const response = NextResponse.redirect(TERMS_URL, 307);
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
 
 export async function middleware(request: NextRequest) {
   // Credentials never belong in a URL. If a form was submitted natively before
@@ -15,6 +34,10 @@ export async function middleware(request: NextRequest) {
       return response;
     }
   }
+
+  const terms = publishedTermsRedirect(request);
+  if (terms) return terms;
+
   return await updateSession(request);
 }
 

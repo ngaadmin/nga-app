@@ -11,7 +11,7 @@ import {
   isReservedGuestUsername,
   RESERVED_GUEST_USERNAME_ERROR,
 } from "@/lib/onboarding/reserved-guest-username";
-import { TERMS_REQUIRED_ERROR } from "@/lib/legal/terms-consent";
+import { BETA_TERMS_REQUIRED_ERROR } from "@/lib/legal/beta-terms";
 import { normalizeEmailAddress } from "@/lib/validation/email";
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_-]{2,20}$/;
@@ -74,7 +74,7 @@ export function betaHouseholdFieldErrors(input: {
   }
 
   if (input.termsAccepted !== true) {
-    errors.terms = TERMS_REQUIRED_ERROR;
+    errors.terms = BETA_TERMS_REQUIRED_ERROR;
   }
 
   const username = input.childUsername?.trim() ?? "";

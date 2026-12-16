@@ -6,7 +6,7 @@ const complete = {
   academy: "great",
   launchpad: "okay",
   vault: "didnt_try",
-  praiseConsent: true,
+  quoteConsent: true,
 };
 
 describe("parseSurveyBody", () => {
@@ -32,18 +32,56 @@ describe("parseSurveyBody", () => {
     expect(kept.value.launchpadFollowUp).toBeNull();
   });
 
-  it("requires a boolean praise answer and accepts No", () => {
-    expect(parseSurveyBody({ ...complete, praiseConsent: undefined }).ok).toBe(false);
-    expect(parseSurveyBody({ ...complete, praiseConsent: "no" }).ok).toBe(false);
-    expect(parseSurveyBody({ ...complete, praiseConsent: null }).ok).toBe(false);
-    const no = parseSurveyBody({ ...complete, praiseConsent: false });
+  it("requires a boolean quote answer and accepts No", () => {
+    expect(parseSurveyBody({ ...complete, quoteConsent: undefined }).ok).toBe(false);
+    expect(parseSurveyBody({ ...complete, quoteConsent: "no" }).ok).toBe(false);
+    expect(parseSurveyBody({ ...complete, quoteConsent: null }).ok).toBe(false);
+    const no = parseSurveyBody({ ...complete, quoteConsent: false });
     expect(no.ok).toBe(true);
     if (!no.ok) return;
-    expect(no.value.praiseConsent).toBe(false);
+    expect(no.value.quoteConsent).toBe(false);
     const yes = parseSurveyBody(complete);
     expect(yes.ok).toBe(true);
     if (!yes.ok) return;
-    expect(yes.value.praiseConsent).toBe(true);
+    expect(yes.value.quoteConsent).toBe(true);
+  });
+
+  it("accepts the previous field name and prefers quoteConsent when both are sent", () => {
+    const legacy = parseSurveyBody({
+      returnLikelihood: "very_likely",
+      academy: "great",
+      launchpad: "okay",
+      vault: "didnt_try",
+      praiseConsent: false,
+    });
+    expect(legacy.ok).toBe(true);
+    if (!legacy.ok) return;
+    expect(legacy.value.quoteConsent).toBe(false);
+
+    const preferred = parseSurveyBody({ ...complete, quoteConsent: false, praiseConsent: true });
+    expect(preferred.ok).toBe(true);
+    if (!preferred.ok) return;
+    expect(preferred.value.quoteConsent).toBe(false);
+
+    expect(
+      parseSurveyBody({
+        returnLikelihood: "very_likely",
+        academy: "great",
+        launchpad: "okay",
+        vault: "didnt_try",
+        praiseConsent: "no",
+      }).ok,
+    ).toBe(false);
+    expect(
+      parseSurveyBody({
+        returnLikelihood: "very_likely",
+        academy: "great",
+        launchpad: "okay",
+        vault: "didnt_try",
+        quoteConsent: "yes",
+        praiseConsent: true,
+      }).ok,
+    ).toBe(false);
   });
 
   it("drops a follow up when the choice does not ask for one", () => {

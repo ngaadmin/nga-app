@@ -1,3 +1,5 @@
+-- Superseded by 20261216010000_beta_survey_quote_consent.sql.
+-- This file's SQL is already applied. Do not edit it.
 -- Needs Cath's direct yes before applying to production.
 -- Nullable so survey rows saved before this column stay valid.
 -- Do not apply this file to production until Cath says yes.

@@ -108,7 +108,7 @@ export function CohortTrackPicker() {
             unoptimized
           />
           <h1 className="mt-3 font-heading text-[30px] font-bold leading-[1.15] tracking-[-0.01em] text-[#031F82] min-[721px]:text-[40px]">
-            Pick the path that matches your age.
+            {"Pick the path that matches your child's age."}
           </h1>
         </div>
 

@@ -33,10 +33,10 @@ export function householdChildCount(
 }
 
 /**
- * Switching between profiles is not built yet. Parent and child are separate
- * Supabase Auth users with their own passwords, so a real no-PIN switch needs
- * a new session for the other user (see the switcher report). Until that is
- * decided, other rows show as "coming soon" and do nothing.
+ * Switching between profiles is not built. Parent and child are separate
+ * Auth users. Until a real switch exists, no switch list is shown: a child
+ * is not offered their parent as a greyed row, and a parent is never offered
+ * a child (COPPA).
  */
 export const PROFILE_SWITCHING_AVAILABLE = false;
 
@@ -55,15 +55,15 @@ function asCohort(value: string | null): MasteryCohort | null {
 }
 
 /**
- * The signed-in profile first (marked current), then the parent, then active
- * linked children by name. A signed-in child sees only themselves
- * and their parent, never their siblings. Returns null unless there is at
- * least one other profile to show, so single-profile accounts keep the plain
- * avatar.
+ * Who the switcher may list.
  *
  * A signed-in parent never gets child rows (COPPA: no parent-to-child
- * switching, so parent-targeted content can never reach a child profile).
- * They get only their own row plus `linkedChildCount`.
+ * switching). They get only their own row plus `linkedChildCount`, and only
+ * when at least one active child is linked.
+ *
+ * A signed-in child gets no switch list. Their parent is not sent as a row,
+ * and siblings are never included. Single-profile accounts keep the plain
+ * avatar.
  */
 export function buildHouseholdProfiles(input: {
   currentUserId: string;
@@ -130,10 +130,7 @@ export function buildHouseholdProfiles(input: {
       linkedChildCount: profiles.filter((profile) => profile.role === "child").length,
     };
   }
-  // Current profile on top in every switcher and menu.
-  const ordered = [
-    ...profiles.filter((profile) => profile.isCurrent),
-    ...profiles.filter((profile) => !profile.isCurrent),
-  ];
-  return { currentUserId, profiles: ordered };
+  // A child is not given a switch list. Their parent is not a row, and
+  // siblings were already excluded above.
+  return null;
 }

@@ -10,6 +10,7 @@ import { VAULT_ADD_MONEY_INTRO_SEEN_KEY } from "@/lib/dashboard/vault/add-money-
 import { HUB_INTRO_SEEN_STORAGE_KEY } from "@/lib/dashboard/hub-intro/storage";
 import { VAULT_PROFILE_STORAGE_KEY, VAULT_SESSION_STORAGE_KEY } from "@/lib/dashboard/vault/vault-profile-storage";
 import { GUEST_DEVICE_META_KEY, wipeGuestDeviceProgress } from "@/lib/dev/guest-device-store";
+import { BETA_PARENT_EMAIL_STORAGE_KEY } from "@/lib/onboarding/beta-parent-email";
 import { GUEST_SESSION_STORAGE_KEY, readUserSession } from "@/lib/onboarding/guest-session";
 import { GENERIC_PROFILE_POOL_STORAGE_KEY } from "@/lib/onboarding/generic-profile-id";
 import { GUEST_PROGRESS_SNAPSHOT_KEY } from "@/lib/onboarding/guest-progress-snapshot";
@@ -56,6 +57,7 @@ export const APP_SESSION_STORAGE_KEYS = [
 
 /** Keys that must survive logout so returning users can log back in. */
 const PRESERVED_ON_LOGOUT_KEYS = [
+  BETA_PARENT_EMAIL_STORAGE_KEY,
   REGISTERED_ACCOUNTS_STORAGE_KEY,
   ACCOUNT_PROGRESS_CACHE_KEY,
   PARENT_FIRST_WELCOME_KEY,

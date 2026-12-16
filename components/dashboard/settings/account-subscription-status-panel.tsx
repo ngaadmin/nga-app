@@ -38,6 +38,7 @@ import {
 import { USER_SESSION_UPDATED_EVENT } from "@/lib/onboarding/user-session-events";
 import { useSettingsParentView } from "@/lib/dashboard/use-settings-parent-view";
 import { AccountRowTrack } from "@/components/dashboard/settings/account-row-track";
+import { RemoveParentalOversight } from "@/components/dashboard/settings/remove-parental-oversight";
 import { LearnerFamilyAccount } from "@/components/dashboard/settings/learner-family-account";
 import { displayAccountLearningTrack } from "@/lib/onboarding/change-learning-track";
 import { PRIVACY_POLICY_PATH } from "@/lib/legal/paths";
@@ -602,6 +603,9 @@ export function AccountSubscriptionStatusPanel() {
                       account={child}
                       canChange={isMasterViewer || isParentSettingsView}
                     />
+                    {isParentSettingsView && child.supabaseUserId ? (
+                      <RemoveParentalOversight childId={child.supabaseUserId} />
+                    ) : null}
                   </div>
                 </li>
               );

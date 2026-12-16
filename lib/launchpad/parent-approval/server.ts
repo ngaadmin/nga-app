@@ -7,6 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 import { liveVentureIds } from "@/lib/launchpad/venture-test/launchpad-home-data";
 import {
   isVentureId,
+  launchpadParentStopRequired,
+  launchpadStopNeedsParentEmail,
+  readAgeBucket,
   NO_APPROVAL_GATE,
   parentApprovalStatus,
   withApprovalDecision,
@@ -63,16 +66,43 @@ async function linkedParentId(
   return (data?.parent_id as string | undefined) ?? null;
 }
 
-async function isActiveLearner(
+/**
+ * Stored age bucket for an active child. `null` profile when this user is
+ * not an active child. A missing bucket is null on the returned object and
+ * still fails closed at Level 4. A profile read error throws.
+ * Birth year is not selected.
+ */
+async function loadActiveChildAgeBucket(
   admin: ReturnType<typeof createAdminClient>,
   userId: string,
-): Promise<boolean> {
-  const { data } = await admin
+): Promise<{ bucket: ReturnType<typeof readAgeBucket> } | null> {
+  const { data, error } = await admin
     .from("profiles")
-    .select("account_role, account_status")
+    .select("account_role, account_status, age_bucket")
     .eq("id", userId)
     .maybeSingle();
-  return data?.account_role === "child" && data?.account_status === "active";
+  if (error) throw new Error("approval-gate-unavailable");
+  if (data?.account_role !== "child") return null;
+  const status = typeof data.account_status === "string" ? data.account_status : "";
+  const bucket = readAgeBucket(data.age_bucket);
+  const active = status === "active";
+  const pendingUnder13 = status === "pending_consent" && bucket === "under_13";
+  if (!active && !pendingUnder13) return null;
+  return { bucket };
+}
+
+/** True once a parent email has actually been sent for this learner. */
+async function parentInviteAlreadySent(
+  admin: ReturnType<typeof createAdminClient>,
+  childId: string,
+): Promise<boolean> {
+  const { data, error } = await admin
+    .from("parent_email_reach")
+    .select("last_sent_at")
+    .eq("child_id", childId)
+    .maybeSingle();
+  if (error) return false;
+  return typeof data?.last_sent_at === "string" && data.last_sent_at.length > 0;
 }
 
 async function writeMilestones(
@@ -99,11 +129,13 @@ async function writeMilestones(
 }
 
 /**
- * The learner's view of the stop for one venture. `applies` is true for a
- * signed-in active learner, with or without a linked parent. A learner with no
- * linked parent fails closed: the waiting screen shows and nothing is sent.
- * Learners at 16 or over are not skipped yet: no birth year is stored, so this
- * over-gates (open question (a) in decisions.md).
+ * The learner's view of the stop for one venture.
+ * profiles.age_bucket drives the stop. under_13 and teen_13_17 enforce it.
+ * adult_18_plus skips it and sends no parent request. A missing bucket fails
+ * closed and enforces the stop. Birth year is not read.
+ * A learner with no linked parent is asked for a parent email. A linked
+ * parent waits on the Parent Hub. A profile read error throws so the screen
+ * retries instead of opening the task.
  */
 export async function loadLaunchpadApprovalGate(
   ventureId: string,
@@ -114,9 +146,25 @@ export async function loadLaunchpadApprovalGate(
   if (!userId) return NO_APPROVAL_GATE;
   try {
     const admin = createAdminClient();
-    if (!(await isActiveLearner(admin, userId))) return NO_APPROVAL_GATE;
+    const loaded = await loadActiveChildAgeBucket(admin, userId);
+    if (!loaded || !launchpadParentStopRequired(loaded.bucket)) {
+      return NO_APPROVAL_GATE;
+    }
     const hasParent = (await linkedParentId(admin, userId)) !== null;
-    const row = hasParent ? await readVentureRow(admin, userId, ventureId) : null;
+    const needsParentEmail = launchpadStopNeedsParentEmail(loaded.bucket, hasParent);
+    const row = await readVentureRow(admin, userId, ventureId);
+    if (needsParentEmail) {
+      const status = parentApprovalStatus(row?.wrap_up_confirmed_at);
+      if (status === "approved") {
+        return { applies: true, status: "approved", needsParentEmail: false };
+      }
+      const invited = await parentInviteAlreadySent(admin, userId);
+      return {
+        applies: true,
+        status: invited ? "pending" : "none",
+        needsParentEmail: true,
+      };
+    }
     return learnerApprovalGate(hasParent, row?.wrap_up_confirmed_at).view;
   } catch {
     // A signed-in learner fails closed: the screen shows a retry, never the task.
@@ -128,6 +176,8 @@ export async function loadLaunchpadApprovalGate(
  * The learner reached the stop. Sends the request to the parent once: the
  * parent sees it in the Parent Hub and the unread dot and count follow.
  * Calling again never re-sends and never resets an answer.
+ * An adult gets no request. A learner with no parent yet gets no Parent Hub
+ * row. The email form sends the invite.
  */
 export async function requestLaunchpadParentApproval(
   ventureId: string,
@@ -138,8 +188,14 @@ export async function requestLaunchpadParentApproval(
   const userId = await signedInUserId();
   if (!userId) return NO_APPROVAL_GATE;
   const admin = createAdminClient();
-  if (!(await isActiveLearner(admin, userId))) return NO_APPROVAL_GATE;
+  const loaded = await loadActiveChildAgeBucket(admin, userId);
+  if (!loaded || !launchpadParentStopRequired(loaded.bucket)) {
+    return NO_APPROVAL_GATE;
+  }
   const hasParent = (await linkedParentId(admin, userId)) !== null;
+  if (launchpadStopNeedsParentEmail(loaded.bucket, hasParent)) {
+    return { applies: true, status: "none", needsParentEmail: true };
+  }
   const row = hasParent ? await readVentureRow(admin, userId, ventureId) : null;
   const { view, needsRequest } = learnerApprovalGate(hasParent, row?.wrap_up_confirmed_at);
   if (!needsRequest) return view;
@@ -151,7 +207,7 @@ export async function requestLaunchpadParentApproval(
     withApprovalRequested(row?.wrap_up_confirmed_at, new Date().toISOString()),
   );
   if (!saved) throw new Error("approval-request-failed");
-  return { applies: true, status: "pending" };
+  return { applies: true, status: "pending", needsParentEmail: false };
 }
 
 /**

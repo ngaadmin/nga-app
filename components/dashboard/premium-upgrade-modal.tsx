@@ -1,6 +1,7 @@
 "use client";
 
 import { ModalShell } from "@/components/ui/modal-shell";
+import { COMING_SOON_LINE } from "@/constants/coming-soon";
 import { copyMatrix } from "@/constants/copyMatrix";
 import { cn } from "@/lib/utils/cn";
 
@@ -36,9 +37,8 @@ export function PremiumUpgradeModal({
         id={titleId}
         className="font-heading text-lg font-extrabold text-[#031F82]"
       >
-        {copy.premiumComingSoonTitle}
+        {COMING_SOON_LINE}
       </h2>
-      <p className="mt-2 text-sm text-[#1E3A5F]">{copy.premiumComingSoonBody}</p>
       <button
         type="button"
         onClick={onClose}

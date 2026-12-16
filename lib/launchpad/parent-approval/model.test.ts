@@ -8,6 +8,8 @@ import {
 } from "@/lib/launchpad/parent-approval/config";
 import {
   isVentureId,
+  launchpadParentStopRequired,
+  launchpadStopNeedsParentEmail,
   learnerApprovalGate,
   NO_APPROVAL_GATE,
   parentApprovalRequestedAt,
@@ -109,10 +111,46 @@ describe("approval copy rules", () => {
   });
 });
 
+describe("launchpadParentStopRequired (age bucket)", () => {
+  it("enforces the stop for under 13 and teens", () => {
+    expect(launchpadParentStopRequired("under_13")).toBe(true);
+    expect(launchpadParentStopRequired("teen_13_17")).toBe(true);
+  });
+
+  it("skips the stop for an adult", () => {
+    expect(launchpadParentStopRequired("adult_18_plus")).toBe(false);
+  });
+
+  it("fails closed when the bucket is null or missing", () => {
+    expect(launchpadParentStopRequired(null)).toBe(true);
+    expect(launchpadParentStopRequired(undefined)).toBe(true);
+  });
+});
+
+describe("launchpadStopNeedsParentEmail", () => {
+  it("asks a teen with no parent for an email", () => {
+    expect(launchpadStopNeedsParentEmail("teen_13_17", false)).toBe(true);
+  });
+
+  it("asks for an email when under 13 has no linked parent", () => {
+    expect(launchpadStopNeedsParentEmail("under_13", false)).toBe(true);
+  });
+
+  it("waits on the parent hub once a parent is linked", () => {
+    expect(launchpadStopNeedsParentEmail("teen_13_17", true)).toBe(false);
+    expect(launchpadStopNeedsParentEmail("under_13", true)).toBe(false);
+    expect(launchpadStopNeedsParentEmail(null, true)).toBe(false);
+  });
+
+  it("asks for an email when the bucket is missing and no parent is linked", () => {
+    expect(launchpadStopNeedsParentEmail(null, false)).toBe(true);
+  });
+});
+
 describe("learnerApprovalGate (hard stop)", () => {
   it("does not let a learner with no linked parent skip the stop, and sends nothing", () => {
     const gate = learnerApprovalGate(false, null);
-    expect(gate.view).toEqual({ applies: true, status: "pending" });
+    expect(gate.view).toEqual({ applies: true, status: "pending", needsParentEmail: false });
     expect(gate.needsRequest).toBe(false);
     // Even a stored yes does not open the door when no parent is linked.
     expect(learnerApprovalGate(false, { [APPROVAL_KEY_REQUESTED]: T1, [APPROVAL_KEY_YES]: T2 }).view.status).toBe("pending");
@@ -120,9 +158,12 @@ describe("learnerApprovalGate (hard stop)", () => {
   });
 
   it("asks a linked parent once, then follows their answer", () => {
-    expect(learnerApprovalGate(true, null)).toEqual({ view: { applies: true, status: "none" }, needsRequest: true });
+    expect(learnerApprovalGate(true, null)).toEqual({
+      view: { applies: true, status: "none", needsParentEmail: false },
+      needsRequest: true,
+    });
     expect(learnerApprovalGate(true, { [APPROVAL_KEY_REQUESTED]: T1 })).toEqual({
-      view: { applies: true, status: "pending" },
+      view: { applies: true, status: "pending", needsParentEmail: false },
       needsRequest: false,
     });
     expect(learnerApprovalGate(true, { [APPROVAL_KEY_REQUESTED]: T1, [APPROVAL_KEY_YES]: T2 }).view.status).toBe("approved");

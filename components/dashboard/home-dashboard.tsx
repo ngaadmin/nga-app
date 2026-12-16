@@ -7,6 +7,7 @@ import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { ParentHubSection } from "@/components/dashboard/settings/parent-hub-section";
+import { ParentEmailReach } from "@/components/parent-email/parent-email-reach";
 import { SelfManagedRatePanel } from "@/components/dashboard/settings/self-managed-rate-panel";
 import { copyMatrix } from "@/constants/copyMatrix";
 import { useCurrency } from "@/lib/dashboard/currency-context";
@@ -632,6 +633,8 @@ export function HomeDashboard() {
         <h1 className="font-heading text-xl font-extrabold text-[#031F82] sm:text-2xl">
           {copy.title}
         </h1>
+
+        {isChildAccount ? <ParentEmailReach placement="settings" /> : null}
 
         {waitingForApproval ? (
           <p className="rounded-2xl bg-[#FFF7ED] px-4 py-3 font-sans text-sm font-semibold text-[#031F82]" role="status">

@@ -5,19 +5,18 @@ import {
   type MasteryCohort,
   type RegisteredAccountStatus,
 } from "@/lib/dashboard/mastery-cohort";
+import {
+  accessForAgeBucket,
+  ageBucketForBirthYear,
+  ageBucketFromConservativeAge,
+  type AgeBucket,
+} from "@/lib/onboarding/age-bucket";
 
 /**
  * Learner self sign-up only. Guest play, teachers, class seats, and
  * parent-added profiles do not ask for a birth year.
  */
 export type AgeCheckAudience = "learner" | "guest" | "teacher" | "class-seat";
-
-/**
- * Conservative age at or above this value skips parent approval.
- * Younger than this requires the existing parent-approval flow.
- * One cutoff for the whole app.
- */
-export const PARENT_APPROVAL_MIN_AGE = 16;
 
 export const BIRTH_YEAR_PROMPT = "What year were you born?";
 export const BIRTH_YEAR_HELPER =
@@ -42,7 +41,9 @@ export type LearnerAgeDecision = {
   age: number;
   /** Age-band suggestion. Never overwrite the track the learner picked. */
   suggestedCohort: MasteryCohort;
-  /** True when conservative age is under PARENT_APPROVAL_MIN_AGE. */
+  /** The stored rule. Cohort is not part of it. */
+  ageBucket: AgeBucket;
+  /** True only for under_13. Derived from the bucket, not a second cutoff. */
   parentApprovalRequired: boolean;
 };
 
@@ -57,10 +58,12 @@ export function decideLearnerAge(
     return null;
   }
   const age = getConservativeAgeFromBirthYear(birthYear, referenceYear);
+  const ageBucket = ageBucketFromConservativeAge(age);
   return {
     age,
     suggestedCohort: getMasteryCohortFromAge(age),
-    parentApprovalRequired: age < PARENT_APPROVAL_MIN_AGE,
+    ageBucket,
+    parentApprovalRequired: accessForAgeBucket(ageBucket).requiresParentAtSignup,
   };
 }
 
@@ -70,13 +73,15 @@ export function learnerAgeColumns(input: {
   checkedAt: string;
   referenceYear?: number;
 }): {
+  age_bucket: AgeBucket;
   parent_approval_required: boolean;
   age_checked_at: string;
 } | null {
-  const decision = decideLearnerAge(input.birthYear, input.referenceYear);
-  if (!decision) return null;
+  const bucket = ageBucketForBirthYear(input.birthYear, input.referenceYear);
+  if (!bucket) return null;
   return {
-    parent_approval_required: decision.parentApprovalRequired,
+    age_bucket: bucket,
+    parent_approval_required: accessForAgeBucket(bucket).requiresParentAtSignup,
     age_checked_at: input.checkedAt,
   };
 }
@@ -113,27 +118,26 @@ export function learnerMarketingOptIn(requested?: boolean): false {
 
 export type LearnerSignupPlan = {
   cohort: MasteryCohort;
+  ageBucket: AgeBucket;
   parentApprovalRequired: boolean;
   accountStatus: RegisteredAccountStatus;
   requiresLearnerEmail: boolean;
   requiresParentEmail: boolean;
   /** VPC approval email. Never a parent-dashboard invite. */
   sendParentConsentEmail: boolean;
-  /** Welcome mail. Never sent to a 16+ Explorer. Their address is for resets only. */
+  /** Welcome mail for an account that starts active. The track does not decide this. */
   sendLearnerWelcomeEmail: boolean;
   marketingOptIn: false;
 };
 
 /**
- * Age flag decides consent. The picked track is kept.
- * Under 16: pending parent approval, whatever track they picked.
- * 16 and over: active, no parent email, no parent invite.
- * 16+ Explorer must give an email. It is stored for password resets and
- * nothing is sent at sign-up.
+ * The age bucket decides consent at sign-up. The picked track is only a label.
+ * under_13: pending parent approval, whatever track they picked.
+ * teen_13_17 and adult_18_plus: active, no parent email at sign-up.
  */
 /**
- * Once this sign-up session has taken the under-16 path, a later birth year
- * cannot switch it onto the 16+ path.
+ * Once this sign-up session has taken the under-13 path, a later birth year
+ * cannot switch it off parent approval.
  */
 export function signupRequiresParentApproval(input: {
   birthYear: number | null;
@@ -156,21 +160,19 @@ export function planLearnerSignup(input: {
   /** Sticky for this sign-up session after the under-16 path was reached. */
   under16PathReached?: boolean;
 }): LearnerSignupPlan | null {
-  const decision = decideLearnerAge(input.birthYear, input.referenceYear);
-  if (!decision) return null;
-  const parentApprovalRequired =
-    decision.parentApprovalRequired || input.under16PathReached === true;
-  const sixteenPlusExplorer =
-    input.pickedCohort === "explorer" && !parentApprovalRequired;
+  const fromYear = ageBucketForBirthYear(input.birthYear, input.referenceYear);
+  if (!fromYear) return null;
+  const ageBucket = input.under16PathReached === true ? "under_13" : fromYear;
+  const access = accessForAgeBucket(ageBucket);
   return {
     cohort: input.pickedCohort,
-    parentApprovalRequired,
-    accountStatus: parentApprovalRequired ? "PENDING_CONSENT" : "ACTIVE",
-    requiresLearnerEmail: input.pickedCohort !== "explorer" || sixteenPlusExplorer,
-    requiresParentEmail: parentApprovalRequired,
-    sendParentConsentEmail: parentApprovalRequired,
-    sendLearnerWelcomeEmail:
-      !parentApprovalRequired && input.pickedCohort !== "explorer",
+    ageBucket,
+    parentApprovalRequired: access.requiresParentAtSignup,
+    accountStatus: access.accountStartsPending ? "PENDING_CONSENT" : "ACTIVE",
+    requiresLearnerEmail: access.requiresLearnerEmail,
+    requiresParentEmail: access.requiresParentAtSignup,
+    sendParentConsentEmail: access.requiresParentAtSignup,
+    sendLearnerWelcomeEmail: !access.accountStartsPending,
     marketingOptIn: learnerMarketingOptIn(input.requestedMarketingOptIn),
   };
 }

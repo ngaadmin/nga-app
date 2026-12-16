@@ -77,8 +77,10 @@ export function ProfilePanel({
 }: ProfilePanelProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
   // Parents never get a profile list: no parent-to-child switching (COPPA).
-  const profiles = isParent ? [] : (household?.profiles ?? []);
-  const hasOthers = profiles.some((profile) => !profile.isCurrent);
+  // While switching is off, a child does not get a greyed parent row or a
+  // "coming soon" note on this screen either.
+  const profiles =
+    isParent || !PROFILE_SWITCHING_AVAILABLE ? [] : (household?.profiles ?? []);
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6">
       <div
@@ -183,11 +185,6 @@ export function ProfilePanel({
               />
             ))}
           </ul>
-          {hasOthers && !PROFILE_SWITCHING_AVAILABLE ? (
-            <p className="mt-1.5 font-sans text-[11px] text-[#8FA3B0]">
-              {PROFILE_SWITCHER_COPY.soonNote}
-            </p>
-          ) : null}
         </section>
       ) : null}
 

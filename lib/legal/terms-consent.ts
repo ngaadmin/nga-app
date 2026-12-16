@@ -1,3 +1,7 @@
+import {
+  ACCOUNT_HISTORY_DETAIL_MAX,
+  BETA_TERMS_TITLE,
+} from "@/lib/legal/beta-terms";
 import { PRIVACY_POLICY_PATH } from "@/lib/legal/paths";
 
 /**
@@ -51,17 +55,36 @@ export function checkTermsAcceptance(input: {
   return { ok: true, record: true };
 }
 
+/** Detail text for an account_history acceptance row. Fits the existing column. */
+export function termsAcceptanceDetail(input?: {
+  version?: string;
+  betaTermsVersion?: string | null;
+}): string {
+  const terms = `Terms version ${input?.version ?? TERMS_VERSION}`;
+  if (!input?.betaTermsVersion) return terms;
+  return `${terms}. ${BETA_TERMS_TITLE} version ${input.betaTermsVersion}`;
+}
+
 /** Row written to account_history when someone ticks the box. */
 export function termsAcceptanceHistoryRow(input: {
   profileId: string;
   acceptedAt: string;
   version?: string;
+  /** Set when this tick also accepted the Beta Terms. */
+  betaTermsVersion?: string | null;
 }): { profile_id: string; occurred_at: string; title: string; detail: string } {
+  const detail = termsAcceptanceDetail({
+    version: input.version,
+    betaTermsVersion: input.betaTermsVersion,
+  });
+  if (detail.length > ACCOUNT_HISTORY_DETAIL_MAX) {
+    throw new Error("Terms acceptance detail exceeds account_history length.");
+  }
   return {
     profile_id: input.profileId,
     occurred_at: input.acceptedAt,
     title: TERMS_ACCEPTANCE_TITLE,
-    detail: `Terms version ${input.version ?? TERMS_VERSION}`,
+    detail,
   };
 }
 

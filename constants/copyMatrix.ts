@@ -220,7 +220,7 @@ export const copyMatrix = {
         title: "Subscription",
         description: "Manage your NextGenAchievers plan.",
         backLabel: "Back to Settings",
-        placeholder: "Subscription management coming soon.",
+        placeholder: "Coming soon. No need to test this right now.",
       },
       profile: {
         joinDateLabel: "Joined",
@@ -258,9 +258,21 @@ export const copyMatrix = {
         pointsConversionSummaryLocked: "Set what 100 coins are worth in the app",
         pointsConversionNotSet: "Not set yet",
         learningTrack: "Change learning track",
+        removeOversight: "Parental oversight",
+        removeOversightSummary: "Mark a learner as 18 or over",
         learningTrackSummaryLocked: "View and update the learner age track",
         currency: "Display currency",
         currencySummaryLocked: "Choose currency shown in Vault",
+      },
+      removeParentalOversight: {
+        tick: "My child is now over 18, remove parental oversight",
+        pinHint: "Enter your Parent PIN to confirm.",
+        confirm: "Confirm",
+        confirming: "Saving...",
+        done: "Parental oversight is removed for this learner.",
+        wrongChild: "That learner can't be updated.",
+        notLinked: "That learner isn't linked to your account.",
+        refused: "Only a parent can do that.",
       },
       learningTrack: {
         intro:
@@ -366,7 +378,7 @@ export const copyMatrix = {
         checkingAccount: "Checking your account…",
         guestCashInBody:
           "Save your progress to cash in your coins. Sign up, and it stays with you.",
-        guestCashInAction: "Save my progress",
+        guestCashInAction: "Save progress",
         askParentTitle: "Agree a rate first",
         askParentWhat:
           "Chat with your account manager and agree a rate, like 100 coins = $2.",
@@ -441,13 +453,20 @@ export const copyMatrix = {
       description:
         "Launch your own business, step by step. Start with the Dog Walking business!",
       /**
-       * PLACEHOLDER wording for Storybird to replace. Shown to a guest at the
-       * end of Level 1 or when they try to enter Level 2. The button goes to
-       * the existing learner sign-up.
+       * PLACEHOLDER wording for Storybird to replace.
+       * Shown to an under-13 learner before a parent has approved the account.
+       */
+      under13LevelStop: {
+        title: "A parent still needs to say OK",
+        body: "You can play Level 1 and Level 2. The next levels open after a parent approves your account.",
+        back: "Go back",
+      },
+      /**
+       * Launchpad guests only, after Level 2. Cath's sentence. Not the Academy
+       * save-your-progress line. The button still opens learner sign-up.
        */
       guestExplore: {
-        heading: "Like what you're building?",
-        body: "Create a free account to keep going and save your progress.",
+        heading: "If you want to continue playing, create an account.",
         cta: "Create my account",
         notNow: "Not now",
       },
@@ -520,8 +539,7 @@ export const copyMatrix = {
         premiumUnlock: "Unlock Premium Tier",
         premiumLater: "Maybe later",
         premiumComingSoonTitle: "Coming soon",
-        premiumComingSoonBody:
-          "This is a premium feature still in development. You don’t need to test it in this round.",
+        premiumComingSoonBody: "Coming soon. No need to test this right now.",
         premiumComingSoonDismiss: "Keep exploring",
         moveTitle: "Move Money",
         markSpentTitle: "Mark as Spent",
@@ -697,6 +715,15 @@ export const copyMatrix = {
       notNowBody:
         "Your parent said not right now. You can keep building the rest of your business while you wait.",
       checking: "Checking in with your parent...",
+      /**
+       * PLACEHOLDER wording for Storybird to replace.
+       * Shown when a 16 or 17 year old has no parent linked yet.
+       */
+      needEmailTitle: "Ask a parent first",
+      needEmailBody:
+        "Before you tell people about your business, a parent needs to know. Type their email and we will send them a link.",
+      inviteWaitingBody:
+        "We've emailed your parent. Ask them to check their inbox.",
       errorBody: "We couldn't check on that just now. Try again in a moment.",
       retry: "Try again",
       back: "Go back",
@@ -723,6 +750,120 @@ export const copyMatrix = {
       saving: "Saving...",
       saveError: "Could not save that. Try again.",
     },
+  },
+  /** In-app feedback panel. Locked neutral labels. */
+  feedback: {
+    button: "Feedback",
+    title: "Share your feedback",
+    intro: "Share your thoughts on this screen.",
+    categoryLabel: "Category",
+    loveIt: "Love it",
+    idea: "Idea",
+    issue: "Issue",
+    placeholder: "What are your thoughts on this screen?",
+    send: "Submit this feedback",
+    sending: "Sending...",
+    cancel: "Cancel",
+    close: "Close",
+    finished: "Finished testing?",
+    surveyLink: "Take the wrap-up survey",
+    sent: "Your feedback has been submitted.",
+    sentDetail:
+      "Thanks for sharing. Every note helps us shape NextGenAchiever$ before launch.",
+    keepTesting: "Keep testing",
+    another: "Send another note",
+    sendError: "Could not send. Try again.",
+  },
+  survey: {
+    title: "Quick wrap-up survey",
+    intro:
+      "Four quick questions. Complete this survey to lock in your free year when NextGenAchiever$ launches. Your honest perspective helps us make the app right for families before launch.",
+    emailLabel: "Your parent email (so we can match your free year)",
+    returnQuestion:
+      "How likely are you and your child to come back and use NextGenAchiever$ once it launches?",
+    returnOptions: {
+      very_likely: "Very likely",
+      somewhat_likely: "Somewhat likely",
+      not_sure: "Not sure",
+      somewhat_unlikely: "Somewhat unlikely",
+      very_unlikely: "Very unlikely",
+    },
+    areaQuestion: "How was each area for you and your child?",
+    areas: {
+      academy: "Academy",
+      launchpad: "Business Launchpad",
+      vault: "Vault",
+    },
+    areaOptions: {
+      great: "Great",
+      okay: "Okay",
+      needs_work: "Needs work",
+      didnt_try: "Didn't try it",
+    },
+    followUp: "What made you pick that? (optional)",
+    childQuestion: "How did your child react to NextGenAchiever$?",
+    otherQuestion: "What else would you like to share with us before launch?",
+    quoteQuestion:
+      "Can we quote your comments on our website and social media, using your first name only?",
+    quoteOptions: {
+      yes: "Yes",
+      no: "No",
+    },
+    quoteHint: "Pick Yes or No to submit.",
+    send: "Submit survey",
+    sending: "Sending...",
+    sent: "Your survey has been submitted.",
+    sentDetail:
+      "Thank you for testing NextGenAchiever$ with your child. You are all set for your free year when we launch.",
+    chooseAnswer: "Choose an answer to continue.",
+    invalidEmail: "Enter a valid email address.",
+    sendError: "Could not send. Try again.",
+  },
+  /**
+   * PLACEHOLDER wording for Storybird to replace.
+   * Parent email check on the Level 4 stop, Academy home, and Settings.
+   * The stored address is never shown.
+   */
+  parentEmailReach: {
+    academyTitle: "Check the parent email",
+    academyBody: "We sent your parent an email. Ask them to open it and tap the link.",
+    bouncedTitle: "That email didn't arrive",
+    bouncedBody:
+      "We couldn't reach that email. Type the full parent email below so we can try a new one.",
+    settingsTitle: "Parent email",
+    settingsUnverifiedBody: "We still need your parent to open the email and tap the link.",
+    settingsVerifiedBody:
+      "Need a different parent email? Type the new one. Your parent enters their password.",
+    approvalHint:
+      "Wrong email? Type the full one below. Your parent enters their password.",
+    resend: "Send again",
+    resendSending: "Sending...",
+    resendWait: "Send again in {seconds}s.",
+    resendSent: "Sent. Ask your parent to check their inbox.",
+    resendFailed: "We couldn't send that just now. Try again in a moment.",
+    emailLabel: "Parent email",
+    passwordLabel: "Parent password",
+    passwordHint: "Your parent types this, so the email can't be changed without them.",
+    submit: "Update email",
+    submitting: "Updating...",
+    sendLink: "Send the link",
+    typoSuggest: "Did you mean {suggestion}?",
+    typoUse: "Yes, use that",
+    typoKeep: "No, keep mine",
+    formatError: "Type a full email, like name@email.com.",
+    passwordError: "That parent password isn't right.",
+    lockedError: "Too many tries. Wait a few minutes, then try again.",
+    takenError: "That email is already used. Try a different one.",
+    ownEmailError: "Use your parent's email, not your own.",
+    saved: "Updated. We sent a new email.",
+    savedSendFailed: "Updated, but the email didn't send. Tap Send again.",
+    sameVerified: "That email is already confirmed.",
+    verifyTitle: "Email confirmed",
+    verifyBody: "Thanks. This parent email is confirmed. You can close this page.",
+    verifyInvalidTitle: "That link didn't work",
+    verifyInvalidBody: "Ask for a new email from the app, then open the latest one.",
+    verifyExpiredTitle: "That link has expired",
+    verifyExpiredBody: "Ask for a new email from the app. Your progress is still there.",
   },
 } as const;
 

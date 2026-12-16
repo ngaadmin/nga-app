@@ -35,6 +35,15 @@ describe("ParentApprovalStop", () => {
     expect(screen.getByRole("button", { name: copy.retry })).toBeTruthy();
   });
 
+  it("shows the sent line after the parent email goes out, not the ask line", () => {
+    renderStop("invited");
+    expect(screen.getByText(copy.inviteWaitingBody)).toBeTruthy();
+    expect(screen.queryByText(copy.needEmailTitle)).toBeNull();
+    expect(screen.queryByText(copy.needEmailBody)).toBeNull();
+    expect(screen.queryByText(copy.waitingBody)).toBeNull();
+    expect(screen.getByText(copy.waitingChip)).toBeTruthy();
+  });
+
   it("shows no buttons while checking", () => {
     renderStop("checking");
     expect(screen.queryAllByRole("button")).toHaveLength(0);

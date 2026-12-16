@@ -229,6 +229,15 @@ export async function createParentMasterAndApprove(
     };
   }
 
+  const { data: childFlag } = await admin
+    .from("profiles")
+    .select("beta_tester")
+    .eq("id", lookup.request.childId)
+    .maybeSingle();
+  if (childFlag?.beta_tester === true) {
+    await admin.from("profiles").update({ beta_tester: true }).eq("id", parentId);
+  }
+
   const approved = await completeConsentApproval({
     requestId: lookup.request.id,
     kind: lookup.request.kind,
@@ -627,6 +636,21 @@ async function completeConsentApproval(input: {
       success: false,
       error: "Could not mark this approval as complete.",
     };
+  }
+
+  try {
+    await admin
+      .from("parent_email_reach")
+      .update({
+        status: "verified",
+        verified_at: approvedAt,
+        bounced_at: null,
+        updated_at: approvedAt,
+      })
+      .eq("child_id", input.childId)
+      .eq("email", input.parentEmail);
+  } catch {
+    // Linking already succeeded. Inbox state is recorded best-effort.
   }
 
   return {

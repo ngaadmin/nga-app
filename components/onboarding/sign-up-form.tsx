@@ -19,6 +19,7 @@ import {
 } from "@/components/onboarding/parent-decline-dialogs";
 import { CreateParentProfilePanel } from "@/components/dashboard/settings/create-parent-profile-panel";
 import { copyMatrix } from "@/constants/copyMatrix";
+import { readBetaTesterEntry } from "@/lib/beta/beta-tester-entry";
 import {
   createParentMasterAndApprove,
   approveConsentRequest,
@@ -168,10 +169,7 @@ export function SignUpForm() {
     under16PathReached,
   });
   const signupFailureContext = { isExplorer, needsParentApproval };
-  const needsLearnerEmail =
-    isPathfinder ||
-    isMaverick ||
-    (isExplorer && birthYear != null && !needsParentApproval);
+  const needsLearnerEmail = birthYear != null && !needsParentApproval;
 
   const [username, setUsername] = useState("");
   const [learnerEmail, setLearnerEmail] = useState("");
@@ -721,6 +719,8 @@ export function SignUpForm() {
         marketingOptIn: false,
         // Under 16: no Terms value at all. The parent agrees when approving.
         ...(needsParentApproval ? {} : { termsAccepted: true }),
+        betaTester:
+          searchParams.get("beta") === "1" || readBetaTesterEntry(),
       });
 
       if (!result.success) {

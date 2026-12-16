@@ -29,10 +29,7 @@ vi.mock("@/lib/auth/rate-limit", () => ({
 import { POST } from "@/app/api/auth/consent-token/route";
 import { notifyAccountDeletedChild } from "@/lib/onboarding/issue-account-deleted-email";
 import { resolveSelfDeleteNoticeRecipient } from "@/lib/onboarding/self-delete-notice-recipient";
-import {
-  PARENT_APPROVAL_MIN_AGE,
-  planLearnerSignup,
-} from "@/lib/onboarding/signup-age-check";
+import { planLearnerSignup } from "@/lib/onboarding/signup-age-check";
 import { resolveSignupFailureMessage } from "@/lib/onboarding/signup-failure-message";
 
 beforeEach(() => {
@@ -254,11 +251,7 @@ describe("item 18: resend approval for every under-16 track", () => {
   });
 });
 
-describe("16-year-old Pathfinder needs no parent approval (unchanged)", () => {
-  it("uses PARENT_APPROVAL_MIN_AGE = 16", () => {
-    expect(PARENT_APPROVAL_MIN_AGE).toBe(16);
-  });
-
+describe("age bucket decides parent approval, not the track", () => {
   it("a 16-year-old Pathfinder is active with no parent email", () => {
     // Conservative age: 2026 - 2009 - 1 = 16.
     const plan = planLearnerSignup({
@@ -274,12 +267,23 @@ describe("16-year-old Pathfinder needs no parent approval (unchanged)", () => {
     });
   });
 
-  it("a 15-year-old Pathfinder still needs approval", () => {
+  it("a 15-year-old Pathfinder is a teen and does not need a parent at sign-up", () => {
     const plan = planLearnerSignup({
       pickedCohort: "pathfinder",
       birthYear: 2010,
       referenceYear: 2026,
     });
+    expect(plan?.ageBucket).toBe("teen_13_17");
+    expect(plan?.parentApprovalRequired).toBe(false);
+  });
+
+  it("a 12-year-old still needs a parent at sign-up", () => {
+    const plan = planLearnerSignup({
+      pickedCohort: "explorer",
+      birthYear: 2013,
+      referenceYear: 2026,
+    });
+    expect(plan?.ageBucket).toBe("under_13");
     expect(plan?.parentApprovalRequired).toBe(true);
   });
 });

@@ -20,8 +20,21 @@ import {
 
 const KEY_PREFIX = "lp-venture-test:v1:";
 
-export function ventureTestStorageKey(ventureId: string): string {
-  return `${KEY_PREFIX}${ventureId}`;
+/**
+ * Parents explore on their own device copy. That copy never shares the
+ * learner or guest key, so a parent's play cannot be merged into a learner save.
+ */
+export type VentureTestStorageScope = "device" | "parent";
+
+function storagePrefix(scope: VentureTestStorageScope = "device"): string {
+  return scope === "parent" ? `${KEY_PREFIX}parent:` : KEY_PREFIX;
+}
+
+export function ventureTestStorageKey(
+  ventureId: string,
+  scope: VentureTestStorageScope = "device",
+): string {
+  return `${storagePrefix(scope)}${ventureId}`;
 }
 
 /**
@@ -79,48 +92,67 @@ export function parseVentureTestProgress(raw: string | null): VentureTestProgres
   return EMPTY_VENTURE_TEST_PROGRESS;
 }
 
-export function loadVentureTestProgress(ventureId: string): VentureTestProgress {
+export function loadVentureTestProgress(
+  ventureId: string,
+  scope: VentureTestStorageScope = "device",
+): VentureTestProgress {
   try {
-    return parseVentureTestProgress(window.localStorage.getItem(ventureTestStorageKey(ventureId)));
+    return parseVentureTestProgress(window.localStorage.getItem(ventureTestStorageKey(ventureId, scope)));
   } catch {
     return EMPTY_VENTURE_TEST_PROGRESS;
   }
 }
 
-export function saveVentureTestProgress(ventureId: string, progress: VentureTestProgress): void {
+export function saveVentureTestProgress(
+  ventureId: string,
+  progress: VentureTestProgress,
+  scope: VentureTestStorageScope = "device",
+): void {
   try {
-    window.localStorage.setItem(ventureTestStorageKey(ventureId), JSON.stringify(progress));
+    window.localStorage.setItem(ventureTestStorageKey(ventureId, scope), JSON.stringify(progress));
   } catch {
     // Private mode or storage full: progress lives in memory for this visit.
   }
 }
 
-export function ventureTestOnboardingKey(ventureId: string): string {
-  return `${KEY_PREFIX}${ventureId}:onboarding-seen`;
+export function ventureTestOnboardingKey(
+  ventureId: string,
+  scope: VentureTestStorageScope = "device",
+): string {
+  return `${storagePrefix(scope)}${ventureId}:onboarding-seen`;
 }
 
 /** True once the building intro has been shown for this venture in this browser. */
-export function hasSeenVentureTestOnboarding(ventureId: string): boolean {
+export function hasSeenVentureTestOnboarding(
+  ventureId: string,
+  scope: VentureTestStorageScope = "device",
+): boolean {
   try {
-    return window.localStorage.getItem(ventureTestOnboardingKey(ventureId)) === "1";
+    return window.localStorage.getItem(ventureTestOnboardingKey(ventureId, scope)) === "1";
   } catch {
     return false;
   }
 }
 
-export function markVentureTestOnboardingSeen(ventureId: string): void {
+export function markVentureTestOnboardingSeen(
+  ventureId: string,
+  scope: VentureTestStorageScope = "device",
+): void {
   try {
-    window.localStorage.setItem(ventureTestOnboardingKey(ventureId), "1");
+    window.localStorage.setItem(ventureTestOnboardingKey(ventureId, scope), "1");
   } catch {
     // Private mode: the intro may show again next visit.
   }
 }
 
 /** Clears progress and the intro "seen" flag (used by ?reset=1). */
-export function clearVentureTestProgress(ventureId: string): void {
+export function clearVentureTestProgress(
+  ventureId: string,
+  scope: VentureTestStorageScope = "device",
+): void {
   try {
-    window.localStorage.removeItem(ventureTestStorageKey(ventureId));
-    window.localStorage.removeItem(ventureTestOnboardingKey(ventureId));
+    window.localStorage.removeItem(ventureTestStorageKey(ventureId, scope));
+    window.localStorage.removeItem(ventureTestOnboardingKey(ventureId, scope));
   } catch {
     // Ignore.
   }

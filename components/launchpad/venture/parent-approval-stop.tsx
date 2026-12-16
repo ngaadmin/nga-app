@@ -1,9 +1,16 @@
 "use client";
 
 import { copyMatrix } from "@/constants/copyMatrix";
+import { ParentEmailReach } from "@/components/parent-email/parent-email-reach";
 import { BTN_PRIMARY, Heading, SubLine } from "@/components/launchpad/venture-test/venture-test-ui";
 
-export type ParentApprovalStopState = "checking" | "pending" | "declined" | "error";
+export type ParentApprovalStopState =
+  | "checking"
+  | "pending"
+  | "declined"
+  | "error"
+  | "need-email"
+  | "invited";
 
 /**
  * The Launchpad parent approval stop. Shown in place of the bronze "Tell people
@@ -15,10 +22,12 @@ export function ParentApprovalStop({
   state,
   onBack,
   onRetry,
+  onInvited,
 }: {
   state: ParentApprovalStopState;
   onBack: () => void;
   onRetry: () => void;
+  onInvited?: () => void;
 }) {
   const copy = copyMatrix.launchpadParentApproval.learner;
   const body =
@@ -26,9 +35,14 @@ export function ParentApprovalStop({
       ? copy.checking
       : state === "error"
         ? copy.errorBody
-        : state === "declined"
-          ? copy.notNowBody
-          : copy.waitingBody;
+        : state === "need-email"
+          ? copy.needEmailBody
+          : state === "invited"
+            ? copy.inviteWaitingBody
+            : state === "declined"
+              ? copy.notNowBody
+              : copy.waitingBody;
+  const title = state === "need-email" ? copy.needEmailTitle : copy.title;
   return (
     <section
       className="flex flex-1 flex-col bg-white"
@@ -36,8 +50,8 @@ export function ParentApprovalStop({
       aria-live="polite"
     >
       <div className="flex flex-1 flex-col justify-center pb-10">
-        <Heading>{copy.title}</Heading>
-        {state === "pending" ? (
+        <Heading>{title}</Heading>
+        {state === "pending" || state === "invited" ? (
           <p
             data-launchpad-parent-approval-chip
             className="mx-5 mb-2 mt-2 inline-flex w-fit rounded-full bg-[#FFF3D6] px-3 py-1 font-heading text-[13px] font-bold text-[#8A5300]"
@@ -46,6 +60,9 @@ export function ParentApprovalStop({
           </p>
         ) : null}
         <SubLine className="!leading-[22px] !text-[15px]">{body}</SubLine>
+        {state === "pending" || state === "declined" || state === "need-email" || state === "invited" ? (
+          <ParentEmailReach placement="approval" onInvited={onInvited} />
+        ) : null}
         <div className="mt-6 flex flex-col items-center gap-3">
           {state === "error" ? (
             <button type="button" className={BTN_PRIMARY} onClick={onRetry}>

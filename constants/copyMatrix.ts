@@ -803,13 +803,13 @@ export const copyMatrix = {
     followUp: "What made you pick that? (optional)",
     childQuestion: "How did your child react to NextGenAchiever$?",
     otherQuestion: "What else would you like to share with us before launch?",
-    praiseQuestion:
+    quoteQuestion:
       "Can we quote your comments on our website and social media, using your first name only?",
-    praiseOptions: {
+    quoteOptions: {
       yes: "Yes",
       no: "No",
     },
-    praiseHint: "Pick Yes or No to submit.",
+    quoteHint: "Pick Yes or No to submit.",
     send: "Submit survey",
     sending: "Sending...",
     sent: "Your survey has been submitted.",

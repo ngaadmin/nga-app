@@ -8,8 +8,12 @@ const sql = readFileSync(
 );
 
 describe("beta survey praise consent migration", () => {
-  it("asks for Cath's yes before anyone applies it", () => {
-    expect(sql.startsWith("-- Needs Cath's direct yes before applying to production.")).toBe(true);
+  it("keeps the applied SQL and notes the rename that supersedes it", () => {
+    expect(sql.startsWith("-- Superseded by 20261216010000_beta_survey_quote_consent.sql.")).toBe(
+      true,
+    );
+    expect(sql).toContain("-- Needs Cath's direct yes before applying to production.");
+    expect(sql).toContain("This file's SQL is already applied. Do not edit it.");
   });
 
   it("adds a nullable praise_consent boolean and leaves older rows valid", () => {

@@ -37,8 +37,8 @@ const AREAS = [
 
 type AreaKey = (typeof AREAS)[number][0];
 
-const PRAISE_OPTIONS = ["yes", "no"] as const;
-type PraiseChoice = (typeof PRAISE_OPTIONS)[number];
+const QUOTE_OPTIONS = ["yes", "no"] as const;
+type QuoteChoice = (typeof QUOTE_OPTIONS)[number];
 
 function nextRadioIndex(current: number, count: number, key: string): number | null {
   if (key === "ArrowRight" || key === "ArrowDown") return (current + 1) % count;
@@ -183,9 +183,9 @@ export function WrapUpSurvey() {
   const [otherShare, setOtherShare] = useState("");
   const [email, setEmail] = useState("");
   const [showEmail, setShowEmail] = useState(false);
-  const [praiseConsent, setPraiseConsent] = useState<PraiseChoice | null>(null);
-  const [praiseHint, setPraiseHint] = useState(false);
-  const praiseGroupRef = useRef<HTMLDivElement>(null);
+  const [quoteConsent, setQuoteConsent] = useState<QuoteChoice | null>(null);
+  const [quoteHint, setQuoteHint] = useState(false);
+  const quoteGroupRef = useRef<HTMLDivElement>(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -201,26 +201,26 @@ export function WrapUpSurvey() {
   const unlikely =
     returnLikelihood === "somewhat_unlikely" || returnLikelihood === "very_unlikely";
 
-  function remindPraiseChoice() {
-    flushSync(() => setPraiseHint(true));
-    praiseGroupRef.current?.querySelector<HTMLButtonElement>('[role="radio"]')?.focus();
+  function remindQuoteChoice() {
+    flushSync(() => setQuoteHint(true));
+    quoteGroupRef.current?.querySelector<HTMLButtonElement>('[role="radio"]')?.focus();
   }
 
   function onSubmitKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (sending || praiseConsent !== null) return;
+    if (sending || quoteConsent !== null) return;
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
-    remindPraiseChoice();
+    remindQuoteChoice();
   }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (sending) return;
-    if (praiseConsent === null) {
-      remindPraiseChoice();
+    if (quoteConsent === null) {
+      remindQuoteChoice();
       return;
     }
-    setPraiseHint(false);
+    setQuoteHint(false);
     if (!returnLikelihood || !areas.academy || !areas.launchpad || !areas.vault) {
       setError(copy.chooseAnswer);
       return;
@@ -249,7 +249,7 @@ export function WrapUpSurvey() {
           vaultFollowUp: areas.vault === "needs_work" ? (areaNotes.vault ?? "").trim() : "",
           childReaction: childReaction.trim(),
           otherShare: otherShare.trim(),
-          praiseConsent: praiseConsent === "yes",
+          quoteConsent: quoteConsent === "yes",
           email: showEmail ? trimmedEmail : (saved ?? ""),
           viewport: `${window.innerWidth}x${window.innerHeight}`,
         }),
@@ -414,33 +414,33 @@ export function WrapUpSurvey() {
 
               <div className="mt-8">
                 <p
-                  id="praise-label"
+                  id="quote-label"
                   className="font-heading text-[17px] font-semibold leading-[1.35] text-[#031F82] md:text-[18px]"
                 >
-                  {copy.praiseQuestion}
+                  {copy.quoteQuestion}
                 </p>
                 <RadioSet
-                  groupRef={praiseGroupRef}
-                  labelledBy="praise-label"
-                  describedBy={praiseHint ? "praise-hint" : undefined}
-                  invalid={praiseHint}
-                  options={PRAISE_OPTIONS}
-                  value={praiseConsent}
+                  groupRef={quoteGroupRef}
+                  labelledBy="quote-label"
+                  describedBy={quoteHint ? "quote-hint" : undefined}
+                  invalid={quoteHint}
+                  options={QUOTE_OPTIONS}
+                  value={quoteConsent}
                   onChange={(next) => {
-                    setPraiseConsent(next);
-                    setPraiseHint(false);
+                    setQuoteConsent(next);
+                    setQuoteHint(false);
                   }}
                   groupClassName="mt-3.5 grid h-[38px] w-full grid-cols-2 gap-0.5 rounded-[12px] bg-[#F1F5F9] p-[3px] md:h-10 md:w-[200px]"
                   optionClassName={segmentClass}
-                  optionLabel={(option) => copy.praiseOptions[option]}
+                  optionLabel={(option) => copy.quoteOptions[option]}
                 />
-                {praiseHint ? (
+                {quoteHint ? (
                   <p
-                    id="praise-hint"
+                    id="quote-hint"
                     role="alert"
                     className="mt-2 font-sans text-sm font-medium text-[#031F82]"
                   >
-                    {copy.praiseHint}
+                    {copy.quoteHint}
                   </p>
                 ) : null}
                 {error ? (
@@ -452,7 +452,7 @@ export function WrapUpSurvey() {
                   <button
                     type="submit"
                     disabled={sending}
-                    aria-disabled={praiseConsent === null || undefined}
+                    aria-disabled={quoteConsent === null || undefined}
                     onKeyDown={onSubmitKeyDown}
                     className="inline-flex h-12 w-full items-center justify-center rounded-full border-0 bg-[#FFA503] px-9 font-heading text-base font-bold text-[#031F82] shadow-[0_6px_16px_-6px_rgba(200,130,2,0.55)] outline-none focus-visible:ring-2 focus-visible:ring-[#0CC1E0] focus-visible:ring-offset-2 disabled:opacity-40 md:w-auto md:min-w-[200px]"
                   >

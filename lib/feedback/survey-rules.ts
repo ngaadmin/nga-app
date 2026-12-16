@@ -27,7 +27,7 @@ export type ParsedSurvey = {
   vaultFollowUp: string | null;
   childReaction: string | null;
   otherShare: string | null;
-  praiseConsent: boolean;
+  quoteConsent: boolean;
   email: string | null;
   viewport: string | null;
 };
@@ -82,8 +82,10 @@ export function parseSurveyBody(body: unknown): SurveyParseResult {
     return { ok: false, error: "Choose an answer to continue." };
   }
 
-  const praiseConsent = record.praiseConsent;
-  if (typeof praiseConsent !== "boolean") {
+  // Prefer quoteConsent. A cached survey page may still send praiseConsent.
+  const quoteConsent =
+    "quoteConsent" in record ? record.quoteConsent : record.praiseConsent;
+  if (typeof quoteConsent !== "boolean") {
     return { ok: false, error: "Choose an answer to continue." };
   }
 
@@ -123,7 +125,7 @@ export function parseSurveyBody(body: unknown): SurveyParseResult {
       vaultFollowUp: areaFollowUpAllowed(vault) ? (vaultFollowUp as string | null) : null,
       childReaction: childReaction as string | null,
       otherShare: otherShare as string | null,
-      praiseConsent,
+      quoteConsent,
       email: normalizeEmailAddress(rawEmail) ?? null,
       viewport: optionalViewport(record.viewport),
     },

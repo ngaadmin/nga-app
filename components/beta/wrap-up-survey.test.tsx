@@ -36,14 +36,14 @@ function answerArea(area: string, choice: string) {
   fireEvent.click(within(group).getByRole("radio", { name: choice }));
 }
 
-function praiseGroup() {
+function quoteGroup() {
   return screen.getByRole("radiogroup", {
     name: "Can we quote your comments on our website and social media, using your first name only?",
   });
 }
 
-function answerPraise(choice: "Yes" | "No") {
-  fireEvent.click(within(praiseGroup()).getByRole("radio", { name: choice }));
+function answerQuote(choice: "Yes" | "No") {
+  fireEvent.click(within(quoteGroup()).getByRole("radio", { name: choice }));
 }
 
 describe("WrapUpSurvey", () => {
@@ -82,7 +82,7 @@ describe("WrapUpSurvey", () => {
     expect(screen.getAllByLabelText("What made you pick that? (optional)")).toHaveLength(2);
     answerArea("Business Launchpad", "Okay");
     answerArea("Vault", "Didn't try it");
-    answerPraise("No");
+    answerQuote("No");
 
     fireEvent.click(screen.getByRole("button", { name: "Submit survey" }));
     expect(await screen.findByTestId("survey-sent")).toBeTruthy();
@@ -100,19 +100,20 @@ describe("WrapUpSurvey", () => {
       returnFollowUp: string;
       academy: string;
       email: string;
-      praiseConsent: boolean;
+      quoteConsent: boolean;
     };
     expect(body.returnLikelihood).toBe("very_unlikely");
     expect(body.returnFollowUp).toBe("The coins were confusing");
     expect(body.academy).toBe("needs_work");
     expect(body.email).toBe("parent@example.com");
-    expect(body.praiseConsent).toBe(false);
+    expect(body.quoteConsent).toBe(false);
+    expect(body).not.toHaveProperty("praiseConsent");
   });
 
   it("asks for the required answers before sending", async () => {
     render(<WrapUpSurvey />);
     await screen.findByText("Quick wrap-up survey");
-    answerPraise("Yes");
+    answerQuote("Yes");
     fireEvent.click(screen.getByRole("button", { name: "Submit survey" }));
     expect(screen.getByRole("alert").textContent).toBe("Choose an answer to continue.");
     expect(fetchMock).not.toHaveBeenCalled();
@@ -121,7 +122,7 @@ describe("WrapUpSurvey", () => {
   it("keeps submit from posting until Yes or No, and a keyboard try shows the hint", async () => {
     render(<WrapUpSurvey />);
     await screen.findByText("Quick wrap-up survey");
-    const group = praiseGroup();
+    const group = quoteGroup();
     const yes = within(group).getByRole("radio", { name: "Yes" });
     const no = within(group).getByRole("radio", { name: "No" });
     expect(yes.getAttribute("aria-checked")).toBe("false");
@@ -132,28 +133,28 @@ describe("WrapUpSurvey", () => {
     expect(submit.hasAttribute("disabled")).toBe(false);
     expect(submit.getAttribute("aria-disabled")).toBe("true");
 
-    function expectPraiseReminder() {
+    function expectQuoteReminder() {
       const hint = screen.getByRole("alert");
       expect(hint.textContent).toBe("Pick Yes or No to submit.");
-      expect(hint.id).toBe("praise-hint");
+      expect(hint.id).toBe("quote-hint");
       expect(group.getAttribute("aria-invalid")).toBe("true");
-      expect(group.getAttribute("aria-describedby")).toBe("praise-hint");
+      expect(group.getAttribute("aria-describedby")).toBe("quote-hint");
       expect(document.activeElement).toBe(yes);
       expect(fetchMock).not.toHaveBeenCalled();
     }
 
     fireEvent.click(submit);
-    expectPraiseReminder();
+    expectQuoteReminder();
 
     submit.focus();
     fireEvent.keyDown(submit, { key: "Enter" });
-    expectPraiseReminder();
+    expectQuoteReminder();
 
     submit.focus();
     fireEvent.keyDown(submit, { key: " " });
-    expectPraiseReminder();
+    expectQuoteReminder();
 
-    answerPraise("No");
+    answerQuote("No");
     expect(no.getAttribute("aria-checked")).toBe("true");
     expect(screen.queryByRole("alert")).toBeNull();
     expect(group.hasAttribute("aria-invalid")).toBe(false);

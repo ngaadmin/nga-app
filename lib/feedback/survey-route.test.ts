@@ -45,7 +45,7 @@ const answers = {
   launchpad: "okay",
   vault: "needs_work",
   vaultFollowUp: "Jars were unclear",
-  praiseConsent: true,
+  quoteConsent: true,
 };
 
 function post(body: unknown) {
@@ -101,7 +101,7 @@ describe("POST /api/beta-survey", () => {
         return_likelihood: "somewhat_likely",
         area_vault: "needs_work",
         area_vault_follow_up: "Jars were unclear",
-        praise_consent: true,
+        quote_consent: true,
       }),
     );
     expect(mocks.adminInsert).not.toHaveBeenCalled();
@@ -128,7 +128,7 @@ describe("POST /api/beta-survey", () => {
       expect.objectContaining({
         user_id: "parent-9",
         email: "parent@home.com",
-        praise_consent: true,
+        quote_consent: true,
       }),
     );
     const stored = JSON.stringify(mocks.adminInsert.mock.calls);
@@ -143,14 +143,37 @@ describe("POST /api/beta-survey", () => {
   });
 
   it("stores No as false and rejects anything that is not a boolean", async () => {
-    const no = await post({ ...answers, praiseConsent: false });
+    const no = await post({ ...answers, quoteConsent: false });
     expect(no.status).toBe(200);
-    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ praise_consent: false }));
+    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ quote_consent: false }));
+    expect(mocks.insert.mock.calls[0]?.[0]).not.toHaveProperty("praise_consent");
 
-    const missing = await post({ ...answers, praiseConsent: undefined });
-    const text = await post({ ...answers, praiseConsent: "no" });
+    const missing = await post({ ...answers, quoteConsent: undefined });
+    const text = await post({ ...answers, quoteConsent: "no" });
     expect(missing.status).toBe(400);
     expect(text.status).toBe(400);
+    expect(await missing.json()).toEqual({
+      accepted: false,
+      error: "Choose an answer to continue.",
+    });
     expect(mocks.insert).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts the previous field name and writes only quote_consent", async () => {
+    const legacy = await post({
+      returnLikelihood: "somewhat_likely",
+      academy: "great",
+      launchpad: "okay",
+      vault: "needs_work",
+      vaultFollowUp: "Jars were unclear",
+      praiseConsent: false,
+    });
+    expect(legacy.status).toBe(200);
+    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ quote_consent: false }));
+    expect(mocks.insert.mock.calls[0]?.[0]).not.toHaveProperty("praise_consent");
+
+    const preferred = await post({ ...answers, quoteConsent: true, praiseConsent: false });
+    expect(preferred.status).toBe(200);
+    expect(mocks.insert).toHaveBeenLastCalledWith(expect.objectContaining({ quote_consent: true }));
   });
 });

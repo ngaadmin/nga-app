@@ -46,7 +46,7 @@ export function WhatWentWellSheet({ content, title }: { content: LaunchpadLevelU
       })}
       <div className="relative mt-4 min-h-[88px]">
         <img src={SCRIBBLE_SRC.heart} alt="" width={18} height={18} draggable={false} data-heart-doodle="" className="pointer-events-none absolute bottom-1 left-0 size-[18px] -rotate-12 mix-blend-multiply" />
-        <LargeScribble name="beagle" />
+        <LargeScribble name="mascot" />
       </div>
     </div>
   );

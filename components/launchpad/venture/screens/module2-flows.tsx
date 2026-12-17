@@ -526,7 +526,7 @@ export function CompetitorFlow({
   const ready = extras ? ideaReady && walkersReady : priceReady(row) && (page === 0 ? walkersReady : true);
   return (
     <section className="relative flex min-h-0 flex-1 flex-col bg-white" data-task-screen="competitor-check" data-competitor-step={extras ? "extras" : service?.serviceId}>
-      {extras ? <AnchorDoodle name="paw" size={128} /> : null}
+      {extras ? <AnchorDoodle name="motif" size={128} /> : null}
       <LessonTopBar
         title={s.competitor.title}
         onBack={() => (page === 0 ? onExit() : setPage(page - 1))}

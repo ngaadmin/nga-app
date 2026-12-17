@@ -307,7 +307,7 @@ export function SellingCustomersPage() {
           {playedBackTimes(customer.times ?? [], customer.timesExtra, s.list.comma, s.list.and, true) ? <> {s.sheets.wantedWalks} <ChosenValue>{playedBackTimes(customer.times ?? [], customer.timesExtra, s.list.comma, s.list.and, true)}</ChosenValue>.</> : null}
         </p>
       )}
-      <LargeScribble name="pawtrail" />
+      <LargeScribble name="trail" />
     </div>
   );
 }

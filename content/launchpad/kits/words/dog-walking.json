@@ -19,5 +19,9 @@
   "pet",
   "kennel",
   "vet"
- ]
+ ],
+ "allow": [
+  "walk-through"
+ ],
+ "allowNote": "walk-through is a shared English phrase (a first walk-through of a job), not dog walking."
 }

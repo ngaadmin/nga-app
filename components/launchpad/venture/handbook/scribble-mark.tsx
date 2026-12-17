@@ -5,13 +5,7 @@ import { activeArtName } from "@/lib/launchpad/content/venture-labels";
  * The image is letterboxed inside its footprint so the drawing is not cropped.
  */
 export const SCRIBBLE_SRC = {
-  beagle: "/launchpad/scribbles/beagle.png",
-  kit: "/launchpad/scribbles/kit.png",
-  treats: "/launchpad/scribbles/treats.png",
   calendar: "/launchpad/scribbles/calendar.png",
-  pawtrail: "/launchpad/scribbles/pawtrail.png",
-  paw: "/launchpad/scribbles/paw.png",
-  bone: "/launchpad/scribbles/bone.png",
   heart: "/launchpad/scribbles/heart.png",
   bulb: "/launchpad/scribbles/bulb.png",
   star: "/launchpad/scribbles/star.png",
@@ -26,23 +20,36 @@ export const SCRIBBLE_SRC = {
   "art-tbc": "/launchpad/scribbles/art-tbc.svg",
 } as const;
 
-export type ScribbleName = keyof typeof SCRIBBLE_SRC;
+/**
+ * TEST COPY: business art roles. The shared screens name a role; each kit's
+ * payload art says which file draws it. A kit without one shows the placeholder.
+ */
+export const BUSINESS_ART_ROLES = ["motif", "motif-long", "motif-pack", "mascot", "trail", "kit"] as const;
+export type BusinessArtRole = (typeof BUSINESS_ART_ROLES)[number];
 
-/** Image for a scribble, after the active venture's art swap (a placeholder for undrawn art). */
-export function scribbleSrc(name: ScribbleName): string {
-  const swapped = activeArtName(name);
-  return (SCRIBBLE_SRC as Record<string, string>)[swapped] ?? SCRIBBLE_SRC[name];
+export type ScribbleName = keyof typeof SCRIBBLE_SRC | BusinessArtRole;
+
+export function isScribbleName(name: string | undefined): name is ScribbleName {
+  return !!name && (name in SCRIBBLE_SRC || (BUSINESS_ART_ROLES as readonly string[]).includes(name));
 }
 
-const RHYTHM = ["paw", "bone", "heart", "star", "sparkle", "treats"] as const;
+/** Image for a scribble: the active kit's art for a role, else the shared scribble, else the placeholder. */
+export function scribbleSrc(name: ScribbleName | string): string {
+  const shared = SCRIBBLE_SRC as Record<string, string>;
+  const own = activeArtName(name);
+  if (own !== name) return own.startsWith("/") || own.startsWith("http") ? own : (shared[own] ?? SCRIBBLE_SRC["art-tbc"]);
+  return shared[name] ?? SCRIBBLE_SRC["art-tbc"];
+}
+
+const RHYTHM = ["motif", "motif-long", "heart", "star", "sparkle", "motif-pack"] as const;
 const RHYTHM_ROT = [-8, 6, -4, 9];
 
 type Pin = { name: ScribbleName; x: number; y: number; size?: number; /** Keep the gutter copy of this art. The pin is an extra placement, not a replacement. */ keepRhythm?: boolean };
 
 /** Longer side in, native pixels out. A square box stretches the wide bone. */
 const ART_RATIO: Partial<Record<ScribbleName, { w: number; h: number }>> = {
-  bone: { w: 185, h: 108 },
-  treats: { w: 165, h: 162 },
+  "motif-long": { w: 185, h: 108 },
+  "motif-pack": { w: 165, h: 162 },
 };
 
 function artSize(name: ScribbleName, longSide: number): { width: number; height: number } {
@@ -57,26 +64,26 @@ function artSize(name: ScribbleName, longSide: number): { width: number; height:
 /** Phone-pixel pins for the pages Jasper marked. The paper card maps them onto the 390×844 frame. */
 const FRAME_PINS: Record<string, readonly Pin[]> = {
   week: [
-    { name: "paw", x: 326, y: 232 },
-    { name: "bone", x: 308, y: 370 },
+    { name: "motif", x: 326, y: 232 },
+    { name: "motif-long", x: 308, y: 370 },
     { name: "heart", x: 326, y: 412 },
     { name: "star", x: 250, y: 560 },
     { name: "sparkle", x: 310, y: 600, size: 28 },
   ],
   "ready-c": [
-    { name: "paw", x: 350, y: 248 },
-    { name: "bone", x: 326, y: 456 },
-    { name: "treats", x: 326, y: 640 },
+    { name: "motif", x: 350, y: 248 },
+    { name: "motif-long", x: 326, y: 456 },
+    { name: "motif-pack", x: 326, y: 640 },
   ],
   "sales-tell": [
     { name: "star", x: 330, y: 206 },
     { name: "sparkle", x: 330, y: 308, size: 28 },
   ],
   // 255,620 clears the packing list. 255,600 still covered its last line.
-  "ready-before": [{ name: "treats", x: 255, y: 620, size: 70, keepRhythm: true }],
+  "ready-before": [{ name: "motif-pack", x: 255, y: 620, size: 70, keepRhythm: true }],
   "ready-after": [
-    { name: "bone", x: 344, y: 368 },
-    { name: "bone", x: 250, y: 630, size: 80 },
+    { name: "motif-long", x: 344, y: 368 },
+    { name: "motif-long", x: 250, y: 630, size: 80 },
   ],
 };
 
@@ -107,7 +114,7 @@ export function layoutWorkbookDoodles(scroll: HTMLElement, pageNumber: number, s
   const flyer = (scroll.textContent ?? "").includes("What my flyer will say");
   const online = (scroll.textContent ?? "").includes("What my online post");
   const pins: Pin[] = [...(FRAME_PINS[sheet] ?? [])];
-  if (flyer) pins.push({ name: "paw", x: 326, y: 662 });
+  if (flyer) pins.push({ name: "motif", x: 326, y: 662 });
   const pinned = new Set(pins.filter((pin) => !pin.keepRhythm).map((pin) => pin.name));
   const punch = pins.length > 0 || sheet === "pricing" || online;
   if (!punch || sheet !== "week") {
@@ -212,7 +219,7 @@ function parkGrowthPlanDoodles(card: HTMLElement, scroll: HTMLElement) {
   for (const img of imgs) {
     const word = words.find((item) => doodleHitsText(img, plan, item));
     if (!word) continue;
-    const name = (img.dataset.rhythmDoodle || "paw") as ScribbleName;
+    const name = (img.dataset.rhythmDoodle || "motif") as ScribbleName;
     const size = artSize(name, 32);
     const hostBox = textBox(plan, word) ?? plan.getBoundingClientRect();
     img.className = "pointer-events-none absolute z-raised mix-blend-multiply";

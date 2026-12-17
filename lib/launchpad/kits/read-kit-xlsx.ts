@@ -301,7 +301,7 @@ export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; na
     ...dogPage,
     fields: fields1.map((label, i) => ({ id: camel(label), label, ...(dogFields1[i]?.wide ? { wide: true } : {}) })),
     lead: pick("lead:", 0),
-    scribble: "beagle",
+    scribble: "mascot",
     subhead: pick("subhead:", 0),
   };
   slots["workbook.taking-order.page-2-fields"] = fields2.map((label, i) => ({ id: camel(label), label, ...(dogPage2[i]?.wide ? { wide: true } : {}) }));

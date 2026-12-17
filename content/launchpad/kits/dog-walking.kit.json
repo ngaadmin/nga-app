@@ -17,7 +17,7 @@
   "competitor_heading": "Walkers checked",
   "pet_noun": "pet",
   "finish_business_line": "Your dog walking business is ready.",
-  "workbook_scribble": "beagle"
+  "workbook_scribble": "mascot"
  },
  "slots": {
   "l1-offer": [
@@ -764,7 +764,7 @@
   "workbook.taking-order.page-1": {
    "id": "taking-order-1",
    "title": "Taking a customer order",
-   "scribble": "beagle",
+   "scribble": "mascot",
    "lead": "What you need to look after the dog, and how to reach the owner:",
    "subhead": "Information you'll collect from the owner",
    "fields": [
@@ -823,5 +823,19 @@
    "Dog sitting",
    "Dog training"
   ]
+ },
+ "art": {
+  "motif": "/launchpad/kits/dog-walking/scribbles/paw.png",
+  "motif-long": "/launchpad/kits/dog-walking/scribbles/bone.png",
+  "motif-pack": "/launchpad/kits/dog-walking/scribbles/treats.png",
+  "mascot": "/launchpad/kits/dog-walking/scribbles/beagle.png",
+  "trail": "/launchpad/kits/dog-walking/scribbles/pawtrail.png",
+  "kit": "/launchpad/kits/dog-walking/scribbles/kit.png",
+  "poster-draft": "/launchpad/kits/dog-walking/posters/draft-poster.png",
+  "poster-a4": "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-A4.pdf",
+  "poster-letter": "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-Letter.pdf",
+  "tracker-example": "/launchpad/kits/dog-walking/order-tracker/filled-tracker-example.png",
+  "tracker-a4": "/launchpad/kits/dog-walking/order-tracker/blank-tracker-A4.pdf",
+  "tracker-letter": "/launchpad/kits/dog-walking/order-tracker/blank-tracker-Letter.pdf"
  }
 }

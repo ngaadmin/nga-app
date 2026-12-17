@@ -26,8 +26,8 @@ function labelOf(options: readonly { id: string; label: string }[] | undefined, 
 }
 
 function scribbleName(name: string | undefined): ScribbleName {
-  if (name === "paw" || name === "star" || name === "treats" || name === "sparkle" || name === "heart" || name === "bone" || name === "coins" || name === "growth") return name;
-  return "paw";
+  if (name === "motif" || name === "star" || name === "motif-pack" || name === "sparkle" || name === "heart" || name === "motif-long" || name === "coins" || name === "growth") return name;
+  return "motif";
 }
 
 function screenOf(silver: LaunchpadSilver, step: "ready" | "wrap" | "record") {

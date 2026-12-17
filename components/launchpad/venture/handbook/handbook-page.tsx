@@ -258,7 +258,7 @@ const TEMPLATE_HINT = "font-sans text-[16px] font-normal leading-[26px] text-[#4
 const TEMPLATE_LINE = "border-b-[1.5px] border-[#8390AF] bg-transparent font-sans text-[16px] leading-[26px] text-[#19347D] outline-none";
 
 function templateScribble(name?: string): ScribbleName | undefined {
-  if (name === "beagle" || name === "wallet" || name === "calendar" || name === "growth" || name === "star" || name === "sparkle") return name;
+  if (name === "mascot" || name === "wallet" || name === "calendar" || name === "growth" || name === "star" || name === "sparkle") return name;
   return undefined;
 }
 

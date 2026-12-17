@@ -90,12 +90,12 @@ export const SHARED_ROWS = [
 /** Dropped rows (Cath, 17 Dec 2026). */
 export const DROPPED_ROWS = [{ row: "2", id: "l1-goal-help-others.benefit", why: "Help Others benefits dropped. The screen no longer has the dropdown." }] as const;
 
-/** Dog walking art with no business-agnostic stand-in. A kit swaps each one (art-tbc is the placeholder). */
-export const BUSINESS_ART = ["paw", "bone", "treats", "beagle", "pawtrail", "kit"] as const;
+/** Business art roles (scribbles). Each kit's art map gives the file; art-tbc is the placeholder. */
+export const BUSINESS_ART = ["motif", "motif-long", "motif-pack", "mascot", "trail", "kit"] as const;
 
 /**
  * TEST COPY: business-specific image files outside the scribble set (Storybird, 17 Dec 2026).
- * A kit that is not dog walking points each one at a local placeholder. Nothing is uploaded anywhere.
+ * A kit without its own file points each one at a local placeholder. Nothing is uploaded anywhere.
  */
 export const BUSINESS_FILE_ART: Readonly<Record<string, string>> = {
   "poster-draft": "/launchpad/placeholders/poster-art-tbc.png",

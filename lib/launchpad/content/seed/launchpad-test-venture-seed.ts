@@ -5,6 +5,7 @@
  * titles. Know your cost, Set the price, and jobs are test builds.
  * Rows 15-17 are chip screens. L3-6 stay structure placeholders.
  */
+import { REFERENCE_KIT_ART } from "@/lib/launchpad/kits/own/dog-walking/art";
 import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 import dogWalkingLoadJson from "@/content/launchpad/dog-walking.load.json";
 import {
@@ -188,7 +189,7 @@ export function launchpadTestVentureSeed(ventureId: string = LAUNCHPAD_SEED_VENT
   if (kit) return kit;
   const base = launchpadSeedBase(ventureId);
   if (ventureId !== DOG_WALKING_LOAD.ventureId) return base;
-  return withPricingBuilds(overlayLoad(base, DOG_WALKING_LOAD));
+  return { ...withPricingBuilds(overlayLoad(base, DOG_WALKING_LOAD)), art: { ...REFERENCE_KIT_ART } };
 }
 
 export function launchpadSeedBase(ventureId: string = LAUNCHPAD_SEED_VENTURE_ID): LaunchpadVenturePayload {

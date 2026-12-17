@@ -1,3 +1,5 @@
+import { REFERENCE_KIT_LEGACY_ART } from "@/lib/launchpad/kits/own/dog-walking/art";
+
 /**
  * TEST COPY (cursor/launchpad-payload-test-yard). The kit registry: the one
  * shared place that names kits. Shared code asks here for a venture id instead
@@ -25,3 +27,6 @@ export const LOGO_ICON_IDS = ["paw", "bone", "dog-face", "bead-strand", "knot", 
 
 /** Icons not drawn yet. They draw as a lettered placeholder. */
 export const PLACEHOLDER_LOGO_ICON_IDS: readonly (typeof LOGO_ICON_IDS)[number][] = ["grass", "leaf", "flower"];
+
+/** Art for a payload saved before kit art existed (every such payload is dog walking). */
+export const LEGACY_PAYLOAD_ART: Readonly<Record<string, string>> = REFERENCE_KIT_LEGACY_ART;

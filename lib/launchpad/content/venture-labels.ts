@@ -1,3 +1,4 @@
+import { LEGACY_PAYLOAD_ART } from "@/lib/launchpad/kits/registry";
 /**
  * TEST COPY (cursor/launchpad-payload-test-yard). Labels and catalogs read
  * from the loaded venture payload, so screens and workbook sheets that look up
@@ -52,7 +53,7 @@ function build(payload: LaunchpadVenturePayload): VentureLabels {
     catalogs: [],
     hooks: new Map(),
     proofs: new Map(),
-    art: { ...(payload.art ?? {}) },
+    art: { ...(payload.art ?? LEGACY_PAYLOAD_ART) },
     agreeTitles: new Map(),
     deliverBefore: null,
     feedbackLead: null,
@@ -150,8 +151,8 @@ export function activeHookLabel(id: string): string | undefined {
 }
 
 /**
- * TEST COPY: a business-specific image file (poster, tracker) for the active venture.
- * Dog walking has no swap and keeps its own files. A download link keeps its ?download= part.
+ * TEST COPY: a business-specific image file (poster, tracker) for the active venture,
+ * from its payload art. A download link keeps its ?download= part.
  */
 export function activeArtFile(key: string, original: string): string {
   const swap = active?.art[key];
@@ -160,7 +161,7 @@ export function activeArtFile(key: string, original: string): string {
   return query >= 0 ? swap + original.slice(query) : swap;
 }
 
-/** Art name to draw for a dog walking art name. Unswapped names come back as they are. */
+/** The active kit's art for an art role (a file path or a shared scribble name). Unknown names come back as they are. */
 export function activeArtName(name: string): string {
   return active?.art[name] ?? name;
 }

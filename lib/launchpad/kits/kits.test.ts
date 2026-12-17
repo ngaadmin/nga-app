@@ -1,3 +1,4 @@
+import { kitWordSets } from "@/lib/launchpad/kits/business-word-check";
 import { describe, expect, it } from "vitest";
 import dogKitJson from "@/content/launchpad/kits/dog-walking.kit.json";
 import { canonicalJson } from "@/lib/launchpad/content/content-hash";
@@ -22,7 +23,7 @@ describe("service kit template (test copy)", () => {
 
   it("builds a Yard Maintenance payload that passes the payload check and the validator", () => {
     const kit = BUNDLED_KITS["lawn-mowing"]!;
-    const result = validateKit(SERVICE_TEMPLATE, kit);
+    const result = validateKit(SERVICE_TEMPLATE, kit, undefined, kitWordSets(process.cwd()));
     expect(result.findings.filter((row) => row.level === "error")).toEqual([]);
     expect(result.dogWords).toEqual([]);
     expect(checkLaunchpadVenturePayload(kitSeedPayload("lawn-mowing"), "lawn-mowing").ok).toBe(true);
@@ -65,7 +66,7 @@ describe("service kit template (test copy)", () => {
     const kit = structuredClone(BUNDLED_KITS["lawn-mowing"]!);
     delete kit.slots["marketing_materials.hooks"];
     (kit.slots["l2-competitors.ideas"] as { id: string; label: string }[])[0]!.label = "Walk the dog";
-    const result = validateKit(SERVICE_TEMPLATE, kit);
+    const result = validateKit(SERVICE_TEMPLATE, kit, undefined, kitWordSets(process.cwd()));
     expect(result.findings.some((row) => row.check === "missing slot")).toBe(true);
     expect(result.dogWords.some((row) => row.text === "Walk the dog")).toBe(true);
   });

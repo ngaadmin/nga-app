@@ -79,7 +79,7 @@ export function ProductHandbook() {
           </p>
         </>
       )}
-      <LargeScribble name="pawtrail" />
+      <LargeScribble name="trail" />
     </div>
   );
 }

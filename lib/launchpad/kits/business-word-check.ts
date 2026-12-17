@@ -16,7 +16,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 
-export type KitWordSet = { ventureId: string; words: string[] };
+export type KitWordSet = { ventureId: string; words: string[]; /** Phrases that contain a word but are shared (for example walk-through). */ allow?: string[] };
+
+/** Text with every kit's allowed phrases taken out. */
+export function withoutAllowed(text: string, kits: readonly KitWordSet[]): string {
+  let out = text;
+  for (const kit of kits) for (const phrase of kit.allow ?? []) out = out.replace(new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+  return out;
+}
 export type BusinessWordHit = { file: string; line: number; word: string; ventureId: string; text: string };
 
 /** Words that show up in kit tokens but are not business-specific. */
@@ -64,13 +71,13 @@ export function kitWordSets(root: string): KitWordSet[] {
       .split(/[^a-z]+/)
       .filter((w) => w.length >= 3 && !GENERIC.has(w));
     const curatedFile = path.join(dir, "words", kit.ventureId + ".json");
-    const curated = existsSync(curatedFile) ? (JSON.parse(readFileSync(curatedFile, "utf8")) as { words: string[] }).words : [];
-    return { ventureId: kit.ventureId, words: [...new Set([...fromTokens, ...curated.map((w) => w.toLowerCase())])] };
+    const own = existsSync(curatedFile) ? (JSON.parse(readFileSync(curatedFile, "utf8")) as { words: string[]; allow?: string[] }) : { words: [] };
+    return { ventureId: kit.ventureId, words: [...new Set([...fromTokens, ...own.words.map((w) => w.toLowerCase())])], allow: own.allow ?? [] };
   });
   // A word that two kits share is not business-specific.
   const count = new Map<string, number>();
   for (const k of raw) for (const w of k.words) count.set(w, (count.get(w) ?? 0) + 1);
-  return raw.map((k) => ({ ventureId: k.ventureId, words: k.words.filter((w) => (count.get(w) ?? 0) < 2).sort() }));
+  return raw.map((k) => ({ ...k, words: k.words.filter((w) => (count.get(w) ?? 0) < 2).sort() }));
 }
 
 /** "walk" also catches walks, walked, walking, walker, walkers; "groom*" is a prefix. */
@@ -132,9 +139,10 @@ export function scanBusinessWords(root: string): { hits: BusinessWordHit[]; file
       !KIT_OWNED.some((re) => re.test(f)),
   );
   const hits: BusinessWordHit[] = [];
-  const check = (file: string, line: number, text: string) => {
+  const check = (file: string, line: number, raw: string) => {
+    const text = withoutAllowed(raw, kits);
     for (const p of patterns) {
-      if (p.re.test(text) && !isException(file, text, p.word)) hits.push({ file, line, word: p.word, ventureId: p.ventureId, text: text.trim().slice(0, 140) });
+      if (p.re.test(text) && !isException(file, raw, p.word)) hits.push({ file, line, word: p.word, ventureId: p.ventureId, text: raw.trim().slice(0, 140) });
     }
   };
   for (const f of shared) for (const l of literalsOf(f, readFileSync(path.join(root, f), "utf8"))) check(f, l.line, l.text);

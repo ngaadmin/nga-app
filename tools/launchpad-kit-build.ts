@@ -22,6 +22,7 @@ import { canonicalJson, launchpadContentHash } from "@/lib/launchpad/content/con
 import { launchpadTestVentureSeed } from "@/lib/launchpad/content/seed/launchpad-test-venture-seed";
 import { readKitXlsx } from "@/lib/launchpad/kits/read-kit-xlsx";
 import { buildServiceTemplate, extractKitSlots, fillServiceTemplate, type LaunchpadKit } from "@/lib/launchpad/kits/template";
+import { kitWordSets } from "@/lib/launchpad/kits/business-word-check";
 import { kitReportMarkdown, validateKit } from "@/lib/launchpad/kits/validate";
 
 const root = process.cwd();
@@ -51,7 +52,7 @@ export const DOG_WALKING_TOKENS: Record<string, string> = {
   competitor_heading: "Walkers checked",
   pet_noun: "pet",
   finish_business_line: "Your dog walking business is ready.",
-  workbook_scribble: "beagle",
+  workbook_scribble: "mascot",
 };
 
 const dog = launchpadTestVentureSeed("dog-walking");
@@ -65,6 +66,7 @@ const dogKit: LaunchpadKit = {
   source: "Code-built dog walking payload (cursor/launchpad-payload-test-yard), with the 17 Dec 2026 test-copy knock-ons",
   tokens: DOG_WALKING_TOKENS,
   slots: extractKitSlots(dog),
+  art: { ...(dog.art ?? {}) },
 };
 out("content/launchpad/kits/dog-walking.kit.json", `${JSON.stringify(dogKit, null, 1)}\n`);
 const again = fillServiceTemplate(template, dogKit);
@@ -84,8 +86,9 @@ const read = readKitXlsx(new Uint8Array(readFileSync(path.join(root, sheet))), {
 });
 out("content/launchpad/kits/lawn-mowing.kit.json", `${JSON.stringify(read.kit, null, 1)}\n`);
 
-const dogResult = validateKit(template, dogKit);
-const lawnResult = validateKit(template, read.kit, read);
+const words = kitWordSets(root);
+const dogResult = validateKit(template, dogKit, undefined, words);
+const lawnResult = validateKit(template, read.kit, read, words);
 out("content/launchpad/kits/reports/dog-walking.validator.md", kitReportMarkdown(dogKit, dogResult));
 out("content/launchpad/kits/reports/lawn-mowing.validator.md", kitReportMarkdown(read.kit, lawnResult));
 out("content/launchpad/kits/reports/lawn-mowing.payload.json", `${JSON.stringify(lawnResult.payload, null, 1)}\n`);

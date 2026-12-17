@@ -250,7 +250,7 @@ export function salesWorkbookSheets(
           { kind: "section", text: "Where I'll use my channels" },
           ...lines.map((line): ScriptedBlock => ({ kind: "paragraph", parts: splitWhere(line) })),
         ],
-        largeScribble: "pawtrail",
+        largeScribble: "trail",
       });
     }
   }

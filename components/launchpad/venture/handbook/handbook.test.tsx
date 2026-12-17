@@ -720,9 +720,9 @@ describe("L7 weekly focus and the Templates tab", () => {
     fireEvent.click(screen.getByRole("button", { name: poster.viewerClose }));
     expect(document.querySelector("[data-poster-viewer]")).toBeNull();
     expect(screen.getByRole("heading", { name: "Your poster draft" })).toBeTruthy();
-    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.a4Url).toBe("https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-A4.pdf");
-    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.letterUrl).toBe("https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-Letter.pdf");
-    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.a4Download).toBe("https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-A4.pdf?download=blank-poster-A4.pdf");
+    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.a4Url).toBe("/launchpad/placeholders/blank-poster-A4-art-tbc.pdf");
+    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.letterUrl).toBe("/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf");
+    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.a4Download).toBe("/launchpad/placeholders/blank-poster-A4-art-tbc.pdf?download=blank-poster-A4.pdf");
     cleanup();
     const edited = "/launchpad/posters/payload-edit.png";
     render(<PosterTemplatePage poster={{ ...poster, draftSrc: edited }} />);

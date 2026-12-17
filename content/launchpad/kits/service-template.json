@@ -411,7 +411,7 @@
      {
       "id": "business-card",
       "title": "Business card",
-      "scribble": "paw",
+      "scribble": "motif",
       "fields": [
        {
         "id": "cardName",
@@ -502,11 +502,11 @@
      "downloadLetter": "Download Letter",
      "viewerClose": "Close",
      "viewerPrint": "Print",
-     "draftSrc": "/launchpad/posters/draft-poster.png",
-     "a4Url": "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-A4.pdf",
-     "letterUrl": "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-Letter.pdf",
-     "a4Download": "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-A4.pdf?download=blank-poster-A4.pdf",
-     "letterDownload": "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-Letter.pdf?download=blank-poster-Letter.pdf"
+     "draftSrc": "/launchpad/placeholders/poster-art-tbc.png",
+     "a4Url": "/launchpad/placeholders/blank-poster-A4-art-tbc.pdf",
+     "letterUrl": "/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf",
+     "a4Download": "/launchpad/placeholders/blank-poster-A4-art-tbc.pdf?download=blank-poster-A4.pdf",
+     "letterDownload": "/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf?download=blank-poster-Letter.pdf"
     },
     "orderTracker": {
      "blankLink": "Here's a blank tracker you can print. Add a row for every order.",
@@ -516,12 +516,12 @@
      "downloadLetter": "Download Letter",
      "viewerClose": "Close",
      "viewerPrint": "Print",
-     "draftSrc": "/launchpad/workbook/order-tracker/filled-tracker-example.png",
+     "draftSrc": "/launchpad/placeholders/order-tracker-art-tbc.png",
      "previewAlt": "Filled example of the order tracker",
-     "a4Url": "/launchpad/workbook/order-tracker/blank-tracker-A4.pdf",
-     "letterUrl": "/launchpad/workbook/order-tracker/blank-tracker-Letter.pdf",
-     "a4Download": "/launchpad/workbook/order-tracker/blank-tracker-A4.pdf?download=blank-tracker-A4.pdf",
-     "letterDownload": "/launchpad/workbook/order-tracker/blank-tracker-Letter.pdf?download=blank-tracker-Letter.pdf"
+     "a4Url": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
+     "letterUrl": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf",
+     "a4Download": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf?download=blank-tracker-A4.pdf",
+     "letterDownload": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf?download=blank-tracker-Letter.pdf"
     }
    },
    "buildComplete": {
@@ -2622,9 +2622,9 @@
             "context": "A job goes well when it starts well. A quick reminder the day before and a little planning mean you arrive on time, with everything you need, and the [[customer_noun]] knows what to expect.",
             "guidance": "Your reminder plan is already filled in from Deliver the job. Pick what you will remind the [[customer_noun]] about, then plan how you will get there, when you will leave, and when you will pack.",
             "doodles": [
-             "paw",
+             "motif",
              "star",
-             "treats"
+             "motif-pack"
             ],
             "playbackTitle": "My plan before the job",
             "deliverFrom": "deliver_the_job",
@@ -2737,7 +2737,7 @@
             "doodles": [
              "sparkle",
              "heart",
-             "bone"
+             "motif-long"
             ],
             "playbackTitle": "My plan after the job",
             "deliverFrom": "deliver_the_job",
@@ -2857,7 +2857,7 @@
             "context": "Getting paid is great, but some of that money already was spent on supplies. Taking off your job cost shows how much money you really kept, so you know the profit your business is making.",
             "guidance": "Pick a job you did and type what you were paid. Your job cost is filled in from Know your cost. The app works out what you kept.",
             "doodles": [
-             "paw",
+             "motif",
              "coins",
              "growth"
             ],

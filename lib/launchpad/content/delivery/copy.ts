@@ -52,7 +52,7 @@ export const GET_READY = {
   packSep: ": ",
   packEmpty: "What to pack: check you have everything the job needs.",
   note: "Always tell a parent or trusted adult where you're going and when you'll be back.",
-  doodles: ["paw", "star", "treats"],
+  doodles: ["motif", "star", "motif-pack"],
   playbackTitle: "My plan before the job",
 } as const;
 
@@ -96,7 +96,7 @@ export const WRAP_UP_JOB = {
     { id: "same-evening", label: "the same evening" },
     { id: "next-morning", label: "the next morning" },
   ],
-  doodles: ["sparkle", "heart", "bone"],
+  doodles: ["sparkle", "heart", "motif-long"],
   playbackTitle: "My plan after the job",
 } as const;
 
@@ -124,7 +124,7 @@ export const RECORD_JOB = {
   trackerLine: "I will write what I was paid in the Price column and tick the Paid? column in My order tracker.",
   addJob: "+ Record another job",
   note: "This is a record only. No real money is handled in the app.",
-  doodles: ["paw", "coins", "growth"],
+  doodles: ["motif", "coins", "growth"],
   playbackTitle: "My job record",
   serviceSuffix: ": ",
   paidLead: "paid ",

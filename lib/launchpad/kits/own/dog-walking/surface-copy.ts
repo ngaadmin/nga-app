@@ -9,7 +9,7 @@ const WORKBOOK_TEMPLATE_PAGES: readonly WorkbookTemplatePage[] = [
   {
     id: "taking-order-1",
     title: "Taking a customer order",
-    scribble: "beagle",
+    scribble: "mascot",
     lead: "What you need to look after the dog, and how to reach the owner:",
     subhead: "Information you'll collect from the owner",
     fields: [
@@ -46,7 +46,7 @@ const WORKBOOK_TEMPLATE_PAGES: readonly WorkbookTemplatePage[] = [
   {
     id: "business-card",
     title: "Business card",
-    scribble: "paw",
+    scribble: "motif",
     fields: [
       { id: "cardName", label: "Business name" },
       { id: "cardOffer", label: "What I offer", wide: true },
@@ -455,11 +455,11 @@ export const LAUNCHPAD_SURFACE_COPY = {
       downloadLetter: "Download Letter",
       viewerClose: "Close",
       viewerPrint: "Print",
-      draftSrc: "/launchpad/posters/draft-poster.png",
-      a4Url: "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-A4.pdf",
-      letterUrl: "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-Letter.pdf",
-      a4Download: "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-A4.pdf?download=blank-poster-A4.pdf",
-      letterDownload: "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-Letter.pdf?download=blank-poster-Letter.pdf",
+      draftSrc: "/launchpad/placeholders/poster-art-tbc.png",
+      a4Url: "/launchpad/placeholders/blank-poster-A4-art-tbc.pdf",
+      letterUrl: "/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf",
+      a4Download: "/launchpad/placeholders/blank-poster-A4-art-tbc.pdf?download=blank-poster-A4.pdf",
+      letterDownload: "/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf?download=blank-poster-Letter.pdf",
     },
     /** Same preview and viewer as the draft poster. A4 opens first. Letter is the other viewer button. */
     orderTracker: {
@@ -470,12 +470,12 @@ export const LAUNCHPAD_SURFACE_COPY = {
       downloadLetter: "Download Letter",
       viewerClose: "Close",
       viewerPrint: "Print",
-      draftSrc: "/launchpad/workbook/order-tracker/filled-tracker-example.png",
+      draftSrc: "/launchpad/placeholders/order-tracker-art-tbc.png",
       previewAlt: "Filled example of the order tracker",
-      a4Url: "/launchpad/workbook/order-tracker/blank-tracker-A4.pdf",
-      letterUrl: "/launchpad/workbook/order-tracker/blank-tracker-Letter.pdf",
-      a4Download: "/launchpad/workbook/order-tracker/blank-tracker-A4.pdf?download=blank-tracker-A4.pdf",
-      letterDownload: "/launchpad/workbook/order-tracker/blank-tracker-Letter.pdf?download=blank-tracker-Letter.pdf",
+      a4Url: "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
+      letterUrl: "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf",
+      a4Download: "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf?download=blank-tracker-A4.pdf",
+      letterDownload: "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf?download=blank-tracker-Letter.pdf",
     },
   },
   buildComplete: {

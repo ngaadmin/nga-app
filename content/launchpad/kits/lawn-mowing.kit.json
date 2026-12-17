@@ -871,6 +871,10 @@
    {
     "addonId": "flexible-weekend-or-after-school-slots",
     "ideaId": "offer-weekend-slots"
+   },
+   {
+    "addonId": "flexible-weekend-or-after-school-slots",
+    "ideaId": "offer-before-school-or-after-school-times"
    }
   ],
   "l2-competitors.default-idea": "send-photo-updates-after-each-job"

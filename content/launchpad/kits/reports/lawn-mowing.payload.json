@@ -2033,6 +2033,10 @@
             {
              "addonId": "flexible-weekend-or-after-school-slots",
              "ideaId": "offer-weekend-slots"
+            },
+            {
+             "addonId": "flexible-weekend-or-after-school-slots",
+             "ideaId": "offer-before-school-or-after-school-times"
             }
            ],
            "defaultIdea": "send-photo-updates-after-each-job",

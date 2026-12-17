@@ -1,6 +1,6 @@
-import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 "use client";
 
+import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";

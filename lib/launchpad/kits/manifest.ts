@@ -36,6 +36,13 @@ export const KIT_SLOTS: readonly KitSlot[] = [
   { id: "lookup.restock", kind: "restock", paths: ["screen:l2-s2-b1-t1-costs/ongoing"], sheetRows: ["U19-U20"] },
   { id: "l2-competitors.addons", kind: "options", paths: ["screen:l2-s2-b2-t1-competitors/addons"], sheetRows: ["6"] },
   { id: "l2-competitors.ideas", kind: "options", paths: ["screen:l2-s2-b2-t1-competitors/ideas"], sheetRows: ["7"] },
+  {
+    id: "l2-competitors.idea-blocks",
+    kind: "pairs",
+    paths: ["screen:l2-s2-b2-t1-competitors/ideaBlocks"],
+    sheetRows: [],
+    note: "Add-on rules: picking the add-on hides the idea that repeats it. Not on the sheet; each kit keeps its own in content/launchpad/kits/rules/<ventureId>.json. Empty is allowed.",
+  },
   { id: "agree_the_job.sections", kind: "sections", paths: ["screen:l3-s1-b2-t1-s1/agreeSections"], sheetRows: ["9"] },
   { id: "marketing_materials.hooks", kind: "options", paths: ["screen:l4-s1-b2-t1-s1/hooks"], sheetRows: ["11"] },
   { id: "marketing_materials.proofs", kind: "options", paths: ["screen:l4-s1-b2-t1-s1/proofs"], sheetRows: ["12"] },

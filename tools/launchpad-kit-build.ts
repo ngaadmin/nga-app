@@ -25,6 +25,13 @@ import { buildServiceTemplate, extractKitSlots, fillServiceTemplate, type Launch
 import { kitReportMarkdown, validateKit } from "@/lib/launchpad/kits/validate";
 
 const root = process.cwd();
+
+/** The kit's own rules file (content/launchpad/kits/rules/<ventureId>.json). */
+function kitRules(ventureId: string): { ideaBlocks: { addonId: string; ideaId: string }[] } {
+  const file = path.join(root, "content/launchpad/kits/rules", ventureId + ".json");
+  if (!existsSync(file)) return { ideaBlocks: [] };
+  return JSON.parse(readFileSync(file, "utf8"));
+}
 const out = (rel: string, text: string) => {
   writeFileSync(path.join(root, rel), text);
   console.log(`Wrote ${rel}`);
@@ -73,6 +80,7 @@ const read = readKitXlsx(new Uint8Array(readFileSync(path.join(root, sheet))), {
   name: "Yard Maintenance",
   source: `${sheet} (copy of Yard Maintenance WORKING (17 Dec).xlsx, column J)`,
   dogTemplateSlots: dogKit.slots,
+  ideaBlocks: kitRules("lawn-mowing").ideaBlocks,
 });
 out("content/launchpad/kits/lawn-mowing.kit.json", `${JSON.stringify(read.kit, null, 1)}\n`);
 

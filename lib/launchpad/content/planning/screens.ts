@@ -3,7 +3,7 @@
  * Chip menus plus one optional free-text field. No charity line.
  */
 import type { LaunchpadBronze, LaunchpadCompetitorScreen, LaunchpadCustomerScreen, LaunchpadOfferLoopScreen } from "@/lib/launchpad/content/types";
-import { COMPETITOR_ADDONS, DO_DIFFERENTLY, SERVICE_CATALOGS, WHEN_OPTIONS } from "@/lib/launchpad/content/planning/catalog";
+import { COMPETITOR_ADDONS, COMPETITOR_IDEA_BLOCKS, DO_DIFFERENTLY, SERVICE_CATALOGS, WHEN_OPTIONS } from "@/lib/launchpad/content/planning/catalog";
 
 export const OFFER_ANSWER_KEY = "l2-offer";
 export const CUSTOMER_ANSWER_KEY = "l2-customers";
@@ -72,6 +72,7 @@ export function competitorScreen(): LaunchpadCompetitorScreen {
     servicesFrom: "l1-offer",
     addons: COMPETITOR_ADDONS,
     ideas: DO_DIFFERENTLY,
+    ideaBlocks: COMPETITOR_IDEA_BLOCKS,
     copy: {
       pricesIntro: "For each service you offer, choose what competitors include and enter the average price.",
       extrasIntro: "Choose the extras they often include, then pick one way you could stand out.",

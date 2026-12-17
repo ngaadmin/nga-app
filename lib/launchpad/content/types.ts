@@ -403,6 +403,8 @@ export type LaunchpadServiceCatalog = {
   serviceId: string;
   packages: readonly LaunchpadChip[];
   extras: readonly LaunchpadChip[];
+  /** TEST COPY: how the order sheet names one job of this service ("a groom"). Default: "a <first package>". */
+  jobPhrase?: string;
 };
 
 /** Row 15: one page per offered service, then one When page. */
@@ -459,6 +461,8 @@ export type LaunchpadCompetitorScreen = TaskScreenBase & {
   servicesFrom: string;
   addons: readonly LaunchpadChip[];
   ideas: readonly LaunchpadChip[];
+  /** TEST COPY: picking an add-on hides the idea that repeats it. Each kit declares its own; empty is fine. */
+  ideaBlocks?: readonly { addonId: string; ideaId: string }[];
   copy: {
     pricesIntro: string;
     extrasIntro: string;

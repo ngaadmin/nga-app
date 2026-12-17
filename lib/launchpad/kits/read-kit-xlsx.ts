@@ -59,7 +59,7 @@ function camel(label: string): string {
 
 type Row = { n: number; values: string[] };
 
-export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; name: string; source: string; dogTemplateSlots: Record<string, unknown> }): KitReadResult {
+export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; name: string; source: string; dogTemplateSlots: Record<string, unknown>; ideaBlocks?: readonly { addonId: string; ideaId: string }[] }): KitReadResult {
   const sheets: WorkbookSheet[] = readWorkbookSheets(bytes);
   const notes: KitReadNote[] = [];
   const strayCells: { cell: string; text: string }[] = [];
@@ -310,6 +310,9 @@ export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; na
   // Old surface keys, filled with Level 1 names.
   // Every Level 1 service, in order. The template takes the old surface labels from this list by position.
   slots["surface.service-names"] = services.map((row) => row.label);
+
+  // Add-on rules are not on the sheet. The kit keeps its own (content/launchpad/kits/rules/<ventureId>.json).
+  slots["l2-competitors.idea-blocks"] = options_.ideaBlocks ?? [];
 
   // Every business-specific dog art gets the placeholder.
   const art: Record<string, string> = { ...Object.fromEntries(BUSINESS_ART.map((name) => [name, "art-tbc"])), ...BUSINESS_FILE_ART };

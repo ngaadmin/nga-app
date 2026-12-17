@@ -61,6 +61,15 @@ export function validateKit(template: ServiceTemplate, kit: LaunchpadKit, read?:
     if (slot.derivedFrom) add("info", "derived slot", slot.id, `Filled from ${slot.derivedFrom}.`);
   }
 
+  // Add-on rules point at this kit's own add-ons and ideas.
+  const ids = (slot: string) => new Set(((kit.slots[slot] as { id?: string }[] | undefined) ?? []).map((row) => row.id));
+  const addonIds = ids("l2-competitors.addons");
+  const ideaIds = ids("l2-competitors.ideas");
+  for (const pair of (kit.slots["l2-competitors.idea-blocks"] as { addonId: string; ideaId: string }[] | undefined) ?? []) {
+    if (!addonIds.has(pair.addonId)) add("error", "add-on rule", pair.addonId, "Add-on rule names an add-on this kit does not have.");
+    if (!ideaIds.has(pair.ideaId)) add("error", "add-on rule", pair.ideaId, "Add-on rule names an idea this kit does not have.");
+  }
+
   // Fill.
   const { payload, problems } = fillServiceTemplate(template, kit);
   for (const problem of problems) add("error", problem.kind, problem.detail, problem.kind === "unfilled-token" ? `Token ${problem.detail} has no value.` : `Slot ${problem.detail} has no value.`);

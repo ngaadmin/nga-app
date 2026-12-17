@@ -116,6 +116,7 @@
       "label": "Full groom"
      }
     ],
+    "jobPhrase": "a groom",
     "extras": [
      {
       "id": "nail-polish",
@@ -442,6 +443,24 @@
    {
     "id": "something-else",
     "label": "Something else"
+   }
+  ],
+  "l2-competitors.idea-blocks": [
+   {
+    "addonId": "photo-of-the-dog-after-every-walk",
+    "ideaId": "send-photo-updates-after-each-job"
+   },
+   {
+    "addonId": "short-note-of-how-the-walk-went-anything-spotted",
+    "ideaId": "include-a-short-written-update"
+   },
+   {
+    "addonId": "solo-walk-one-dog-only",
+    "ideaId": "walk-one-dog-at-a-time"
+   },
+   {
+    "addonId": "weekend-or-after-school-slots",
+    "ideaId": "offer-weekend-or-after-school-times"
    }
   ],
   "agree_the_job.sections": [

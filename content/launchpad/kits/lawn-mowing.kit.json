@@ -854,6 +854,24 @@
    "Yard tidy-up",
    "Fertilising & Weed Control",
    "Hedging & Pruning"
+  ],
+  "l2-competitors.idea-blocks": [
+   {
+    "addonId": "photo-of-finished-job-after-every-visit",
+    "ideaId": "send-photo-updates-after-each-job"
+   },
+   {
+    "addonId": "short-note-of-what-was-done-anything-spotted",
+    "ideaId": "include-a-written-update"
+   },
+   {
+    "addonId": "bag-and-take-clippings-away",
+    "ideaId": "include-bagging-the-clippings"
+   },
+   {
+    "addonId": "flexible-weekend-or-after-school-slots",
+    "ideaId": "offer-weekend-slots"
+   }
   ]
  },
  "art": {

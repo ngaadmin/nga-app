@@ -26,7 +26,7 @@ const GENERIC = new Set(["business", "businesses", "service", "services", "custo
 export const KIT_OWNED = [
   /^lib\/launchpad\/kits\/own\/[^/]+\//,
   /^lib\/launchpad\/content\/source\/[^/]+\//,
-  /^content\/launchpad\/kits\/(words|reports|source)\//,
+  /^content\/launchpad\/kits\/(words|rules|reports|source)\//,
   /^content\/launchpad\/kits\/[^/]+\.kit\.json$/,
   /^content\/launchpad\/[^/]+\.load\.json$/,
   /^public\/launchpad\/kits\/[^/]+\//,

@@ -13,6 +13,7 @@ export type VentureCatalog = {
   serviceId: string;
   packages: readonly { id: string; label: string }[];
   extras: readonly { id: string; label: string }[];
+  jobPhrase?: string;
 };
 
 type VentureLabels = {
@@ -70,7 +71,12 @@ function build(payload: LaunchpadVenturePayload): VentureLabels {
             if (screen.type === "offer-loop" && Array.isArray(screen.catalogs)) {
               for (const raw of screen.catalogs as Record<string, unknown>[]) {
                 if (typeof raw.serviceId !== "string") continue;
-                const catalog = { serviceId: raw.serviceId, packages: rows(raw.packages), extras: rows(raw.extras) };
+                const catalog = {
+                  serviceId: raw.serviceId,
+                  packages: rows(raw.packages),
+                  extras: rows(raw.extras),
+                  ...(typeof raw.jobPhrase === "string" ? { jobPhrase: raw.jobPhrase } : {}),
+                };
                 out.catalogs.push(catalog);
                 put(catalog.packages);
                 put(catalog.extras);

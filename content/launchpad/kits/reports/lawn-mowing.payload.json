@@ -2017,6 +2017,24 @@
              "label": "Something else"
             }
            ],
+           "ideaBlocks": [
+            {
+             "addonId": "photo-of-finished-job-after-every-visit",
+             "ideaId": "send-photo-updates-after-each-job"
+            },
+            {
+             "addonId": "short-note-of-what-was-done-anything-spotted",
+             "ideaId": "include-a-written-update"
+            },
+            {
+             "addonId": "bag-and-take-clippings-away",
+             "ideaId": "include-bagging-the-clippings"
+            },
+            {
+             "addonId": "flexible-weekend-or-after-school-slots",
+             "ideaId": "offer-weekend-slots"
+            }
+           ],
            "copy": {
             "pricesIntro": "For each service you offer, choose what competitors include and enter the average price.",
             "extrasIntro": "Choose the extras they often include, then pick one way you could stand out.",

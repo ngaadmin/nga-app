@@ -1,7 +1,7 @@
 import type { LaunchpadAnswers } from "@/lib/launchpad/content/answers";
 import { offerOf, priceOf } from "@/lib/launchpad/content/answers";
 import { formatWorkbookMoney } from "@/lib/dashboard/currency/format-money";
-import { availabilityPhrase, chipLabel, lowerFirst } from "@/lib/launchpad/content/planning/catalog";
+import { availabilityPhrase, catalogFor, chipLabel, lowerFirst } from "@/lib/launchpad/content/planning/catalog";
 import { activeHookLabel, activeProofLabel, activeServiceLabel } from "@/lib/launchpad/content/venture-labels";
 import { OFFER_ANSWER_KEY } from "@/lib/launchpad/content/planning/screens";
 import { SET_PRICE_ANSWER_KEY } from "@/lib/launchpad/content/pricing/screens";
@@ -71,7 +71,9 @@ function emphasize(line: string, tokens: readonly string[]): ScriptedPart[] {
 }
 
 function jobPhrase(serviceId: string, packageId?: string): string {
-  if (serviceId === "grooming") return "a groom";
+  // TEST COPY: a kit can name one job of a service itself (catalog jobPhrase).
+  const own = catalogFor(serviceId)?.jobPhrase;
+  if (own) return own;
   const label = packageId ? chipLabel(packageId) : "";
   if (!label || label === packageId) return "a job";
   return `a ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
@@ -93,7 +95,7 @@ export function marketingLines(
     const offering = offer?.offerings.find((item) => item.serviceId === row.serviceId);
     return {
       id: row.serviceId,
-      name: activeServiceLabel(row.serviceId) ?? (row.serviceId === "dog-walking" ? "Dog walking" : row.serviceId === "grooming" ? "Grooming" : row.serviceId),
+      name: activeServiceLabel(row.serviceId) ?? chipLabel(row.serviceId),
       price: formatWorkbookMoney(row.price, currency),
       unit: jobPhrase(row.serviceId, offering?.packages[0]),
     };

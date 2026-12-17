@@ -15,7 +15,6 @@ import {
   catalogFor,
   chipLabel,
   isAvailabilitySlot,
-  ADDON_IDEA_BLOCKS,
   SOMETHING_ELSE_ID,
 } from "@/lib/launchpad/content/planning/catalog";
 import type { LaunchpadChip, LaunchpadCompetitorScreen, LaunchpadCustomerScreen, LaunchpadFloor, LaunchpadOfferLoopScreen } from "@/lib/launchpad/content/types";
@@ -521,7 +520,7 @@ export function CompetitorFlow({
       : [...rows, next];
     write({ ...draft, servicePrices });
   };
-  const blockedIdeas = new Set(ADDON_IDEA_BLOCKS.filter((pair) => draft.addons.includes(pair.addonId)).map((pair) => pair.ideaId));
+  const blockedIdeas = new Set((screen.ideaBlocks ?? []).filter((pair) => draft.addons.includes(pair.addonId)).map((pair) => pair.ideaId));
   const ideaReady = !blockedIdeas.has(draft.doDifferently) && (draft.doDifferently !== SOMETHING_ELSE_ID || !!draft.doDifferentlyExtra?.trim());
   const walkersReady = typeof draft.walkersChecked === "number" && draft.walkersChecked >= 1 && draft.walkersChecked <= 20;
   const ready = extras ? ideaReady && walkersReady : priceReady(row) && (page === 0 ? walkersReady : true);

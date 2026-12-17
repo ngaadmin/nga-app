@@ -11,6 +11,8 @@ export type ServiceCatalog = {
   serviceId: string;
   packages: readonly ChipOption[];
   extras: readonly ChipOption[];
+  /** TEST COPY: the order sheet's name for one job of this service. Default: "a <first package>". */
+  jobPhrase?: string;
 };
 
 function chips(labels: readonly string[]): ChipOption[] {
@@ -122,6 +124,7 @@ export const SERVICE_CATALOGS: readonly ServiceCatalog[] = [
   {
     serviceId: "grooming",
     packages: chips(["Bath", "Nail trim", "Brush-out", "Full groom"]),
+    jobPhrase: "a groom",
     extras: chips(["Nail polish", "Tooth brush", "Extra fluff dry", "Bow or bandana"]),
   },
   {
@@ -163,8 +166,8 @@ export const DO_DIFFERENTLY: readonly ChipOption[] = chips([
 
 export const SOMETHING_ELSE_ID = "something-else";
 
-/** A do-differently idea that repeats an extra the learner already picked. */
-export const ADDON_IDEA_BLOCKS: readonly { addonId: string; ideaId: string }[] = [
+/** TEST COPY: dog walking's add-on rules (a do-differently idea that repeats an extra the learner already picked). The screen reads them from the payload. */
+export const COMPETITOR_IDEA_BLOCKS: readonly { addonId: string; ideaId: string }[] = [
   { addonId: "photo-of-the-dog-after-every-walk", ideaId: "send-photo-updates-after-each-job" },
   { addonId: "short-note-of-how-the-walk-went-anything-spotted", ideaId: "include-a-short-written-update" },
   { addonId: "solo-walk-one-dog-only", ideaId: "walk-one-dog-at-a-time" },

@@ -20,7 +20,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { canonicalJson, launchpadContentHash } from "@/lib/launchpad/content/content-hash";
 import { launchpadTestVentureSeed } from "@/lib/launchpad/content/seed/launchpad-test-venture-seed";
-import { readKitXlsx } from "@/lib/launchpad/kits/read-kit-xlsx";
+import { readKitXlsx, type KitReaderChoices } from "@/lib/launchpad/kits/read-kit-xlsx";
 import { buildServiceTemplate, extractKitSlots, fillServiceTemplate, type LaunchpadKit } from "@/lib/launchpad/kits/template";
 import { kitWordSets } from "@/lib/launchpad/kits/business-word-check";
 import { kitReportMarkdown, validateKit } from "@/lib/launchpad/kits/validate";
@@ -28,7 +28,7 @@ import { kitReportMarkdown, validateKit } from "@/lib/launchpad/kits/validate";
 const root = process.cwd();
 
 /** The kit's own rules file (content/launchpad/kits/rules/<ventureId>.json). */
-function kitRules(ventureId: string): { ideaBlocks: { addonId: string; ideaId: string }[] } {
+function kitRules(ventureId: string): { ideaBlocks: { addonId: string; ideaId: string }[]; reader?: KitReaderChoices } {
   const file = path.join(root, "content/launchpad/kits/rules", ventureId + ".json");
   if (!existsSync(file)) return { ideaBlocks: [] };
   return JSON.parse(readFileSync(file, "utf8"));
@@ -83,6 +83,7 @@ const read = readKitXlsx(new Uint8Array(readFileSync(path.join(root, sheet))), {
   source: `${sheet} (copy of Yard Maintenance WORKING (17 Dec).xlsx, column J)`,
   dogTemplateSlots: dogKit.slots,
   ideaBlocks: kitRules("lawn-mowing").ideaBlocks,
+  reader: kitRules("lawn-mowing").reader,
 });
 out("content/launchpad/kits/lawn-mowing.kit.json", `${JSON.stringify(read.kit, null, 1)}\n`);
 

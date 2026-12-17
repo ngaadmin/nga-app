@@ -48,7 +48,7 @@ export const LAUNCHPAD_TASK_SCREEN_RENDERERS: Renderers = {
   "competitor-check": (screen) => <CompetitorFlow screen={screen} />,
   "funding-start": (screen) => <FundingFlow screen={screen} />,
   "getting-ready": (screen) => (
-    <GettingReadyFlow screen={screen} floors={[]} businessName="Paws & Paths" onExit={() => {}} onFinish={() => {}} />
+    <GettingReadyFlow screen={screen} floors={[]} businessName="My business" onExit={() => {}} onFinish={() => {}} />
   ),
   sales: (screen) => <SalesFlow screen={screen} floors={[]} onExit={() => {}} onFinish={() => {}} />,
   delivery: (screen) => <DeliveryFlow screen={screen} floors={[]} onExit={() => {}} onFinish={() => {}} />,

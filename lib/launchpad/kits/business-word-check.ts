@@ -27,7 +27,9 @@ export function withoutAllowed(text: string, kits: readonly KitWordSet[]): strin
 export type BusinessWordHit = { file: string; line: number; word: string; ventureId: string; text: string };
 
 /** Words that show up in kit tokens but are not business-specific. */
-const GENERIC = new Set(["business", "businesses", "service", "services", "customer", "customers", "ready", "your", "my", "the", "and", "for", "job", "jobs", "checked", "people", "client", "clients", "work", "help", "care"]);
+const GENERIC = new Set(["business", "businesses", "service", "services", "customer", "customers", "ready", "your", "my", "the", "and", "for", "job", "jobs", "checked", "people", "client", "clients", "work", "help", "care",
+  // Art role names: every kit's art map uses them (mascot, motif, trail, ...), so they are shared.
+  "mascot", "motif", "trail", "pack", "long", "kit", "maintenance"]);
 
 /** Paths a kit owns. Anything under them is that kit's own content. */
 export const KIT_OWNED = [
@@ -44,7 +46,90 @@ export const KIT_OWNED = [
  * The exception list. Keep it short; every entry needs a reason.
  * file: repo path; text: the exact literal (or a substring of it); word: the flagged word.
  */
-export const BUSINESS_WORD_EXCEPTIONS: { file: string; text: string; word: string; reason: string }[] = [];
+export const BUSINESS_WORD_EXCEPTIONS: { file: string; text: string; word: string; reason: string }[] = [
+  {
+    file: "lib/launchpad/content/delivery/copy.ts",
+    text: "walking",
+    word: "walk",
+    reason: "p20 travel choice ('How will you get there?': walking, bike, scooter, a lift). Every service kit's learner can walk to a job; it is not the dog-walking service.",
+  },
+  {
+    file: "lib/launchpad/content/delivery/copy.ts",
+    text: "walking",
+    word: "walking",
+    reason: "Same p20 travel choice as above.",
+  },
+  {
+    file: "content/launchpad/kits/service-template.json",
+    text: "walking",
+    word: "walk",
+    reason: "The p20 travel choice in the shared template (lifted from delivery/copy.ts).",
+  },
+  {
+    file: "content/launchpad/kits/service-template.json",
+    text: "walking",
+    word: "walking",
+    reason: "Same p20 travel choice as above.",
+  },
+];
+
+/**
+ * Registry files: shared places that exist to list every business, so they must say the names.
+ * Each needs a reason. Business copy, logic or art still never lives here.
+ */
+export const REGISTRY_FILES: { path: RegExp; reason: string }[] = [
+  { path: /^lib\/launchpad\/kits\/registry\.ts$/, reason: "The kit registry: venture ids, logo icon ids and legacy-payload mapping." },
+  { path: /^lib\/launchpad\/venture-blueprints\.ts$/, reason: "The shopfront catalogue: one card (id, name, tagline) per business, built and planned." },
+  { path: /^lib\/launchpad\/venture-test\/launchpad-home-data\.ts$/, reason: "The Launchpad home tiles: one tile per business id." },
+  { path: /^components\/launchpad\/venture\/identity\/logo-icons\.tsx$/, reason: "The shared logo icon library: each icon is named for what it draws (paw, grass); kits pick ids from it." },
+  { path: /^components\/launchpad\/venture-test\/launchpad-home-art\.tsx$/, reason: "The shopfront icon library: one icon key per business card." },
+  { path: /^public\/launchpad\/shopfront\//, reason: "Shopfront tile pictures, one per business, named by venture id." },
+];
+
+/**
+ * Shared modules allowed to import a kit's own folder (lib/launchpad/kits/own/<id>/) at runtime.
+ * They build the reference kit's payload or name it. Everything else reads the active payload,
+ * so a missing value fails the validator instead of falling back to dog text. Type-only imports are fine.
+ */
+export const REFERENCE_BUILDERS: { file: string; reason: string }[] = [
+  { file: "lib/launchpad/kits/registry.ts", reason: "Names the reference kit and its legacy art and surface." },
+  { file: "lib/launchpad/content/seed/launchpad-test-venture-seed.ts", reason: "Builds the reference payload." },
+  { file: "lib/launchpad/content/seed/identity-silver.ts", reason: "Builds the reference payload's identity screens." },
+  { file: "lib/launchpad/content/planning/screens.ts", reason: "Builds the reference payload's planning screens." },
+  { file: "lib/launchpad/content/pricing/screens.ts", reason: "Builds the reference payload's pricing screens." },
+  { file: "lib/launchpad/content/level-up/screens.ts", reason: "Builds the reference payload's Level Up screens." },
+  { file: "lib/launchpad/content/getting-ready/screens.ts", reason: "Builds the reference payload's Getting Ready screens." },
+  { file: "lib/launchpad/content/delivery/copy.ts", reason: "Screen-builder copy; only delivery/screens.ts (a builder) imports it." },
+  { file: "lib/launchpad/content/sales/screens.ts", reason: "Builds the reference payload's sales screens." },
+  { file: "lib/launchpad/load/paths.ts", reason: "The load pipeline reads the reference kit's source sheets." },
+  { file: "lib/launchpad/venture-test/handbook.ts", reason: "Test shortcut only: fills the reference kit's sample answers when that kit is open; other kits get neutral samples." },
+];
+
+export type ReferenceImportHit = { file: string; line: number; text: string; why: string };
+
+/** Shared code that imports a kit's own folder without being a listed builder, or re-exports it. */
+export function scanReferenceImports(root: string): ReferenceImportHit[] {
+  const files: string[] = [];
+  for (const r of SCAN_ROOTS) walk(root, r, files);
+  const hits: ReferenceImportHit[] = [];
+  for (const f of files) {
+    if (!/\.(ts|tsx)$/.test(f) || SKIP.some((re) => re.test(f)) || KIT_OWNED.some((re) => re.test(f))) continue;
+    const source = readFileSync(path.join(root, f), "utf8");
+    if (!source.includes("/kits/own/")) continue;
+    const sf = ts.createSourceFile(f, source, ts.ScriptTarget.Latest, true, f.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const builder = REFERENCE_BUILDERS.some((b) => b.file === f);
+    sf.statements.forEach((st) => {
+      const spec = (ts.isImportDeclaration(st) || ts.isExportDeclaration(st)) && st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier) ? st.moduleSpecifier.text : "";
+      if (!spec.includes("/kits/own/")) return;
+      const line = sf.getLineAndCharacterOfPosition(st.getStart(sf)).line + 1;
+      const text = st.getText(sf).slice(0, 140);
+      if (ts.isImportDeclaration(st) && st.importClause?.isTypeOnly) return;
+      if (ts.isExportDeclaration(st) && !builder) hits.push({ file: f, line, text, why: "re-exports a kit's own content into shared code" });
+      else if (ts.isImportDeclaration(st) && !builder) hits.push({ file: f, line, text, why: "imports a kit's own content outside the reference builders (a dog fallback)" });
+    });
+  }
+  return hits;
+}
 
 const SCAN_ROOTS = ["lib/launchpad", "components/launchpad", "app"];
 const SKIP = [/\.test\.tsx?$/, /\/__fixtures__\//, /\/fixtures\//, /^lib\/launchpad\/kits\/business-word-check\.ts$/];
@@ -123,6 +208,7 @@ function templateStrings(value: unknown, out: string[]) {
 }
 
 function isException(file: string, text: string, word: string) {
+  if (REGISTRY_FILES.some((r) => r.path.test(file))) return true;
   return BUSINESS_WORD_EXCEPTIONS.some((e) => e.file === file && e.word === word && text.includes(e.text));
 }
 

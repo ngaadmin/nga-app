@@ -26,6 +26,14 @@ export const DB_VENTURE_IDS: readonly string[] = ["dog-walking", "lawn-mowing"];
  */
 export const LOGO_ICON_IDS = ["paw", "bone", "dog-face", "bead-strand", "knot", "heart-loop", "grass", "leaf", "flower"] as const;
 
+/** Icon names saved by the first logo screen (before ids were fixed), mapped to today's ids. */
+export const LEGACY_LOGO_ICONS: Readonly<Record<string, (typeof LOGO_ICON_IDS)[number]>> = {
+  leash: "dog-face",
+  bead: "bead-strand",
+  heart: "heart-loop",
+  braid: "knot",
+};
+
 /** Icons not drawn yet. They draw as a lettered placeholder. */
 export const PLACEHOLDER_LOGO_ICON_IDS: readonly (typeof LOGO_ICON_IDS)[number][] = ["grass", "leaf", "flower"];
 

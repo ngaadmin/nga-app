@@ -1,4 +1,4 @@
-import { LOGO_ICON_IDS } from "@/lib/launchpad/kits/registry";
+import { LEGACY_LOGO_ICONS as LEGACY_ICONS, LOGO_ICON_IDS } from "@/lib/launchpad/kits/registry";
 /**
  * "Build your identity" (Planning, L2 silver 2): the logo and business name
  * the learner builds with the picker task screens.
@@ -63,12 +63,6 @@ const LEGACY_COLORS: Readonly<Record<string, string>> = {
   "#E5484D": "#FFA503", // Coral red to Orange
   "#2E9E5B": "#BAC593", // Green to Pale olive
   "#7B4FD6": "#1D3F9A", // Purple to Navy
-};
-const LEGACY_ICONS: Readonly<Record<string, LogoIconId>> = {
-  leash: "dog-face",
-  bead: "bead-strand",
-  heart: "heart-loop",
-  braid: "knot",
 };
 
 /** Fonts the business name can be set in (loaded with next/font/google in identity-fonts.ts). */

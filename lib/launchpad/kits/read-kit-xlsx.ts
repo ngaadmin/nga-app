@@ -12,6 +12,14 @@ import type { LaunchpadKit } from "@/lib/launchpad/kits/template";
 
 export type KitReadNote = { level: "error" | "warn" | "info"; where: string; text: string };
 
+/** A kit's own reading choices (content/launchpad/kits/rules/<ventureId>.json, "reader"). */
+export type KitReaderChoices = {
+  /** A sheet name for a service that differs from its label: sheet name (lower case) to a word in the label. */
+  serviceAliases?: Record<string, string>;
+  /** Logo icons picked for the kit (used instead of the sheet's list), and who picked them. */
+  logoIcons?: string[];
+  logoIconsBy?: string;
+};
 export type KitReadResult = { kit: LaunchpadKit; notes: KitReadNote[]; strayCells: { cell: string; text: string }[] };
 
 type Option = { id: string; label: string; sentence?: string; cohorts?: string[] };
@@ -59,7 +67,7 @@ function camel(label: string): string {
 
 type Row = { n: number; values: string[] };
 
-export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; name: string; source: string; dogTemplateSlots: Record<string, unknown>; ideaBlocks?: readonly { addonId: string; ideaId: string }[] }): KitReadResult {
+export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; name: string; source: string; dogTemplateSlots: Record<string, unknown>; ideaBlocks?: readonly { addonId: string; ideaId: string }[]; reader?: KitReaderChoices }): KitReadResult {
   const sheets: WorkbookSheet[] = readWorkbookSheets(bytes);
   const notes: KitReadNote[] = [];
   const strayCells: { cell: string; text: string }[] = [];
@@ -149,19 +157,21 @@ export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; na
   slots["l1-offer"] = services;
   const serviceId = (name: string): string | undefined => {
     const want = name.trim().toLowerCase();
-    if (want === "garden weeding") return services.find((row) => /weed/i.test(row.label))?.id; // Cath, 17 Dec 2026: Garden weeding means Fertilising & Weed Control.
+    const alias = options_.reader?.serviceAliases?.[want];
+    if (alias) return services.find((row) => row.label.toLowerCase().includes(alias.toLowerCase()))?.id;
     return services.find((row) => row.label.toLowerCase() === want)?.id;
   };
 
-  // 3. Logo icons: Cath (17 Dec 2026) picked Grass, Leaf and Flower, with Hedge dropped. Placeholder art until drawn.
+  // 3. Logo icons: the kit's own pick (rules file) when it has one, else the sheet's list. Placeholder art until drawn.
   const icons = lines(value("logo.icons")).map((line) => line.replace(/\s*\(art_key:[^)]*\)\s*$/i, "").trim());
-  const CHOSEN_ICONS = ["Grass", "Leaf", "Flower"];
+  const CHOSEN_ICONS = options_.reader?.logoIcons ?? icons;
+  const pickedBy = options_.reader?.logoIconsBy ?? "the sheet";
   const listed = icons.map((label) => label.toLowerCase());
   for (const label of CHOSEN_ICONS) {
-    if (!listed.includes(label.toLowerCase())) notes.push({ level: "warn", where: "row 7", text: "Icon " + label + " (Cath's pick) is not listed in the sheet. Used anyway." });
+    if (!listed.includes(label.toLowerCase())) notes.push({ level: "warn", where: "row 7", text: "Icon " + label + " (" + pickedBy + ") is not listed in the sheet. Used anyway." });
   }
   const dropped = icons.filter((label) => !CHOSEN_ICONS.some((c) => c.toLowerCase() === label.toLowerCase()));
-  if (dropped.length) notes.push({ level: "info", where: "row 7", text: "Icons used: Grass, Leaf, Flower (Cath, 17 Dec 2026). Dropped: " + dropped.join(", ") + "." });
+  if (dropped.length) notes.push({ level: "info", where: "row 7", text: "Icons used: " + CHOSEN_ICONS.join(", ") + " (" + pickedBy + "). Dropped: " + dropped.join(", ") + "." });
   slots["logo.icons"] = CHOSEN_ICONS.map((label) => ({ id: slug(label), label }));
 
   // 4-5. Packages and extras per service.

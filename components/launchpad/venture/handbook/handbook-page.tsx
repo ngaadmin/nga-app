@@ -50,52 +50,6 @@ import { BlankSlot, useTemplateBlanks } from "@/components/launchpad/venture/han
  */
 const ACCENT = PAPER_ACCENT;
 
-/** The page's one doodle: an outline paw (dog walking) or bead loop (bracelets). */
-export function Doodle({ ventureId }: { ventureId: string }) {
-  // TEST COPY: a business with no paw art of its own shows the art placeholder.
-  if (activeArtName("paw") === "art-tbc")
-    return <img src={SCRIBBLE_SRC["art-tbc"]} alt="" width={22} height={22} draggable={false} className="mb-1.5" data-doodle="art-tbc" />;
-  if (ventureId === "friendship-bracelets")
-    return (
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 100 100"
-        fill="none"
-        stroke={ACCENT}
-        strokeWidth="7"
-        aria-hidden="true"
-        className="mb-1.5 rotate-[14deg]"
-        data-doodle="bead"
-      >
-        <path d="M18 60C18 34 34 18 50 18S82 34 82 60" strokeLinecap="round" />
-        <circle cx="18" cy="70" r="9" />
-        <circle cx="50" cy="80" r="9" />
-        <circle cx="82" cy="70" r="9" />
-      </svg>
-    );
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 100 100"
-      fill="none"
-      stroke={ACCENT}
-      strokeWidth="7"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="mb-1.5 rotate-[14deg]"
-      data-doodle="paw"
-    >
-      <circle cx="27" cy="42" r="9" />
-      <circle cx="41" cy="25" r="9.5" />
-      <circle cx="60" cy="25" r="9.5" />
-      <circle cx="74" cy="42" r="9" />
-      <path d="M50 50C62 50 76 62 76 73C76 82 67 85 59 83C55 82 45 82 41 83C33 85 24 82 24 73C24 62 38 50 50 50Z" />
-    </svg>
-  );
-}
-
 /** Section lines from the saved answers (the same lines the wrap-up shows). */
 export function useSectionLines(sections: readonly LaunchpadSummarySection[]) {
   const ctx = useLaunchpadAnswers();

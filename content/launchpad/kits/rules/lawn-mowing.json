@@ -19,5 +19,17 @@
    "addonId": "flexible-weekend-or-after-school-slots",
    "ideaId": "offer-weekend-slots"
   }
- ]
+ ],
+ "reader": {
+  "serviceAliases": {
+   "garden weeding": "weed"
+  },
+  "serviceAliasesNote": "Cath, 17 Dec 2026: Garden weeding means Fertilising & Weed Control.",
+  "logoIcons": [
+   "Grass",
+   "Leaf",
+   "Flower"
+  ],
+  "logoIconsBy": "Cath, 17 Dec 2026"
+ }
 }

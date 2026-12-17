@@ -10,8 +10,8 @@
   "customer_noun": "owner",
   "care_for_noun": "dog",
   "care_for_plural": "dogs",
-  "job_noun": "walk",
-  "job_noun_plural": "walks",
+  "job_noun": "dog walking",
+  "job_noun_plural": "dog walking",
   "competitor_noun": "dog walkers",
   "competitor_short": "walkers",
   "pet_noun": "pet",
@@ -443,7 +443,6 @@
     "label": "Something else"
    }
   ],
-  "pricing.example": "For example, a 30-minute walk at $15: restock for that walk is $0.30, so you keep $14.70. If what you keep is too small, try a higher price. You can charge more if you offer something extra.",
   "agree_the_job.sections": [
    {
     "id": "collect_info",
@@ -799,8 +798,9 @@
   ],
   "surface.service-names": [
    "Dog walking",
-   "Dog training",
-   "Dog walking"
+   "Grooming",
+   "Dog sitting",
+   "Dog training"
   ]
  }
 }

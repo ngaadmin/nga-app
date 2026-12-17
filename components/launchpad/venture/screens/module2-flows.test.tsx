@@ -277,7 +277,7 @@ describe("Know who your customers are", () => {
     expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(asked, { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByText("When did your customers want walks?")).toBeTruthy();
+    expect(screen.getByText("When did your customers want dog walking?")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("checkbox", { name: "Morning, Weekdays" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));

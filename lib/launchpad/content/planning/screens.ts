@@ -53,7 +53,7 @@ export function customerScreen(): LaunchpadCustomerScreen {
     sentence: "I asked {number} people about {product}. They said {yesNo} to my idea. They were specifically interested in:",
     yesLabel: "Yes",
     noLabel: "No",
-    timesTitle: "When did your customers want walks?",
+    timesTitle: "When did your customers want dog walking?",
     timesHint: "Tick every time someone mentioned, even ones you can't do yet.",
     addTime: "Add another",
     copy: {

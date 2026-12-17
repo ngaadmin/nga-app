@@ -56,6 +56,8 @@ function looksLikeId(value: string): boolean {
  */
 export const TOKEN_RULES: readonly (readonly [RegExp, string])[] = [
   [/\bmy dog walking business\b/g, "[[product_phrase]]"],
+  [/\b30 minutes of dog walking\b/g, "30 minutes of [[job_noun]]"],
+  [/\bwant dog walking\?/g, "want [[job_noun_plural]]?"],
   [/\bdog walking service\b/g, "[[venture_noun]]"],
   [/\bother dog walkers\b/g, "other [[competitor_noun]]"],
   [/\bWalkers checked\b/g, "[[Competitor_short]] checked"],
@@ -134,7 +136,7 @@ export function buildServiceTemplate(payload: LaunchpadVenturePayload): ServiceT
   const out = clone(payload) as unknown as Obj;
   for (const slot of KIT_SLOTS)
     slot.paths.forEach((path, index) =>
-      write(out, path, ventureId, slot.kind === "labels" ? { [SLOT_KEY]: slot.id, $index: index } : { [SLOT_KEY]: slot.id }),
+      write(out, path, ventureId, slot.kind === "labels" ? { [SLOT_KEY]: slot.id, $index: slot.indexes?.[index] ?? index } : { [SLOT_KEY]: slot.id }),
     );
   // The icon set is keyed by venture id. Rename the kit's key and point the fallback at it.
   const icon = findScreen(out, "l1-s3-b2-t1-icon");
@@ -155,7 +157,14 @@ export function extractKitSlots(payload: LaunchpadVenturePayload): Record<string
   for (const slot of KIT_SLOTS) {
     const values = slot.paths.map((path) => read(src, path, payload.ventureId));
     if (slot.kind === "labels") {
-      slots[slot.id] = clone(values);
+      // A labels slot holds the whole list it comes from (e.g. every Level 1 service), not one entry per path.
+      const fromList = slot.derivedFrom ? (slots[slot.derivedFrom] as { label?: unknown }[] | undefined) : undefined;
+      const list = fromList ? fromList.map((row) => row.label) : values;
+      values.forEach((value, i) => {
+        const at = slot.indexes?.[i] ?? i;
+        if (JSON.stringify(list[at]) !== JSON.stringify(value)) throw new Error("Slot " + slot.id + " path " + slot.paths[i] + " is not item " + (at + 1) + " of its list.");
+      });
+      slots[slot.id] = clone(list);
       continue;
     }
     const first = JSON.stringify(values[0]);

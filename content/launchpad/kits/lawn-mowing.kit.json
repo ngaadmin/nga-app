@@ -482,7 +482,6 @@
     "label": "Something else"
    }
   ],
-  "pricing.example": "For example, 30 minutes of landscaping at $15: restock for that visit is $0.30, so you keep $14.70. If what you keep is too small, try a higher price.",
   "agree_the_job.sections": [
    {
     "bullets": [
@@ -851,7 +850,9 @@
   "surface.service-names": [
    "Lawn mowing",
    "Edging and trimming",
-   "Lawn mowing"
+   "Yard tidy-up",
+   "Fertilising & Weed Control",
+   "Hedging & Pruning"
   ]
  },
  "art": {

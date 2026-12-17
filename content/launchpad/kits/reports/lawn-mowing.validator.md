@@ -1,7 +1,7 @@
 # Kit validator report: Yard Maintenance (lawn-mowing)
 
 Source: content/launchpad/kits/source/yard-maintenance-working-17-dec.xlsx (copy of Yard Maintenance WORKING (17 Dec).xlsx, column J)
-Result: PASS. 0 errors, 1 warnings, 12 notes.
+Result: PASS. 0 errors, 1 warnings, 10 notes.
 Learner-visible strings with a dog word: 0.
 Business-specific images still placeholders: 18.
 
@@ -9,12 +9,10 @@ Business-specific images still placeholders: 18.
 
 | Level | Check | Where | Detail |
 |---|---|---|---|
-| info | derived slot | pricing.example | Filled from template default with [[job_noun]]. |
 | info | derived slot | marketing_materials.proof-pairs | Filled from proofs that start with a shared flyer extra line. |
 | info | derived slot | l7-grow.new-service.options | Filled from l1-offer (Q5: the Level 1 services only). |
 | info | derived slot | surface.service-names | Filled from l1-offer. |
 | info | unused token | venture_noun | "yard maintenance service" is not used by the template. |
-| info | unused token | job_noun | "landscaping" is not used by the template. |
 | info | unused token | pet_noun | "yard" is not used by the template. |
 | info | unused token | finish_business_line | "Your yard maintenance business is ready." is not used by the template. |
 | info | unused token | workbook_scribble | "hedge" is not used by the template. |

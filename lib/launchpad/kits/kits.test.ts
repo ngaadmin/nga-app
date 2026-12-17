@@ -38,6 +38,29 @@ describe("service kit template (test copy)", () => {
     expect(fresh.map((row) => row.id)).toEqual(offer.map((row) => row.id));
   });
 
+  it("lists the five Level 1 services once each, and repeats no item in any Yard Maintenance list", () => {
+    const kit = BUNDLED_KITS["lawn-mowing"]!;
+    expect(kit.slots["surface.service-names"]).toEqual(["Lawn mowing", "Edging and trimming", "Yard tidy-up", "Fertilising & Weed Control", "Hedging & Pruning"]);
+    const repeats: string[] = [];
+    const walk = (value: unknown, where: string) => {
+      if (Array.isArray(value)) {
+        const keys = value
+          .map((item) => (typeof item === "string" ? item : item && typeof item === "object" ? ((item as Record<string, unknown>).id ?? (item as Record<string, unknown>).channelId ?? (item as Record<string, unknown>).label) : null))
+          .filter((key): key is string => typeof key === "string" && key.trim() !== "");
+        const seen = new Set<string>();
+        for (const key of keys) {
+          if (seen.has(key)) repeats.push(where + ": " + key);
+          seen.add(key);
+        }
+        value.forEach((item, i) => walk(item, where + "[" + i + "]"));
+      } else if (value && typeof value === "object") {
+        for (const [k, v] of Object.entries(value)) walk(v, where + "." + k);
+      }
+    };
+    walk(kitSeedPayload("lawn-mowing"), "$");
+    expect(repeats).toEqual([]);
+  });
+
   it("flags a missing slot and a leftover dog word", () => {
     const kit = structuredClone(BUNDLED_KITS["lawn-mowing"]!);
     delete kit.slots["marketing_materials.hooks"];

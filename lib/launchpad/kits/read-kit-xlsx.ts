@@ -212,8 +212,7 @@ export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; na
   slots["l2-competitors.addons"] = options(lines(value("l2-competitors.addons")));
   slots["l2-competitors.ideas"] = options(lines(value("l2-competitors.ideas")));
 
-  // Shared pricing example (T6 note). The template line uses [[job_noun]].
-  slots["pricing.example"] = `For example, 30 minutes of ${tokens.job_noun ?? ""} at $15: restock for that visit is $0.30, so you keep $14.70. If what you keep is too small, try a higher price.`;
+  // Shared pricing example (Storybird T6, Cath 17 Dec 2026) is template text with [[job_noun]], so no slot here.
 
   // 9. Agree the job sections.
   slots["agree_the_job.sections"] = agreeSections(value("agree_the_job.sections"), notes);
@@ -286,7 +285,8 @@ export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; na
   if (/scribble:\s*tbc/i.test(order.join(" "))) notes.push({ level: "info", where: "row 24", text: "Taking-order scribbles are TBC. The page shows the art placeholder." });
 
   // Old surface keys, filled with Level 1 names.
-  slots["surface.service-names"] = [services[0]?.label ?? "", services[1]?.label ?? "", services[0]?.label ?? ""];
+  // Every Level 1 service, in order. The template takes the old surface labels from this list by position.
+  slots["surface.service-names"] = services.map((row) => row.label);
 
   // Every business-specific dog art gets the placeholder.
   const art = Object.fromEntries(BUSINESS_ART.map((name) => [name, "art-tbc"]));

@@ -19,6 +19,8 @@ export type KitSlot = {
   sheetRows: readonly string[];
   /** Derived by the reader from other slots when the sheet leaves it empty. */
   derivedFrom?: string;
+  /** labels kind: which item of the kit list each path takes (default: the path's own position). */
+  indexes?: readonly number[];
   note?: string;
 };
 
@@ -34,7 +36,6 @@ export const KIT_SLOTS: readonly KitSlot[] = [
   { id: "lookup.restock", kind: "restock", paths: ["screen:l2-s2-b1-t1-costs/ongoing"], sheetRows: ["U19-U20"] },
   { id: "l2-competitors.addons", kind: "options", paths: ["screen:l2-s2-b2-t1-competitors/addons"], sheetRows: ["6"] },
   { id: "l2-competitors.ideas", kind: "options", paths: ["screen:l2-s2-b2-t1-competitors/ideas"], sheetRows: ["7"] },
-  { id: "pricing.example", kind: "text", paths: ["screen:l2-s2-b3-t1-price/copy/howTo"], sheetRows: ["T6"], derivedFrom: "template default with [[job_noun]]", note: "Shared line (Cath, 17 Dec 2026). Dog walking keeps its old line until Cath picks its job_noun." },
   { id: "agree_the_job.sections", kind: "sections", paths: ["screen:l3-s1-b2-t1-s1/agreeSections"], sheetRows: ["9"] },
   { id: "marketing_materials.hooks", kind: "options", paths: ["screen:l4-s1-b2-t1-s1/hooks"], sheetRows: ["11"] },
   { id: "marketing_materials.proofs", kind: "options", paths: ["screen:l4-s1-b2-t1-s1/proofs"], sheetRows: ["12"] },
@@ -46,7 +47,7 @@ export const KIT_SLOTS: readonly KitSlot[] = [
   { id: "l7-reflect.statements", kind: "options", paths: levelUp("statements"), sheetRows: ["21"] },
   { id: "workbook.taking-order.page-1", kind: "page", paths: ["surface/templates/pages/0"], sheetRows: ["20"] },
   { id: "workbook.taking-order.page-2-fields", kind: "fields", paths: ["surface/templates/pages/1/fields"], sheetRows: ["20"] },
-  { id: "surface.service-names", kind: "labels", paths: ["surface/sheets/dogWalking", "surface/sheets/dogTraining", "surface/costs/dogWalking"], sheetRows: ["1"], derivedFrom: "l1-offer", note: "Old surface keys, no longer read by the screens. Filled with Level 1 service names." },
+  { id: "surface.service-names", kind: "labels", paths: ["surface/sheets/dogWalking", "surface/sheets/dogTraining", "surface/costs/dogWalking"], sheetRows: ["1"], derivedFrom: "l1-offer", indexes: [0, 3, 0], note: "Every Level 1 service name, in order, once each. Three old surface keys (not read by the screens) take one item each by position: sheets.dogWalking and costs.dogWalking take service 1 (the main service), sheets.dogTraining takes service 4." },
 ];
 
 /** Per-kit words. [[Token]] (capital first letter) gives the capitalized value. */

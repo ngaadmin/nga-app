@@ -1,3 +1,4 @@
+import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 "use client";
 
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";

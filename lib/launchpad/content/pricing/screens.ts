@@ -6,6 +6,7 @@
  * Competitor research is still a locked door, so a card with no saved
  * range greys "what others charge".
  */
+import { REFERENCE_COPY as REF } from "@/lib/launchpad/kits/own/dog-walking/copy";
 import type { LaunchpadBronze, LaunchpadJobsCoverScreen, LaunchpadSetPriceScreen } from "@/lib/launchpad/content/types";
 
 export const SET_PRICE_ANSWER_KEY = "l2-price";
@@ -37,7 +38,7 @@ export function dogWalkingSetPriceScreen(): LaunchpadSetPriceScreen {
       later:
         "Later on, the tool will also help you calculate how many jobs you need to do at the prices you've set, in order to make back the money you invested to start your business.",
       howTo:
-        "For example, 30 minutes of dog walking at $15: restock for that visit is $0.30, so you keep $14.70. If what you keep is too small, try a higher price. You can charge more if you offer something extra.",
+        REF.pricing_ForExampleMinutesOfDog,
       credit: "Voice created with Grok",
       eyebrow: "Pricing",
       othersMissing: "What others offer isn't in yet.",

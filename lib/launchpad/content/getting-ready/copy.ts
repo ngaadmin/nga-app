@@ -1,3 +1,4 @@
+import { REFERENCE_COPY as REF } from "@/lib/launchpad/kits/own/dog-walking/copy";
 import { joinMid, joinPhrase } from "@/lib/launchpad/content/planning/catalog";
 import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
 
@@ -24,7 +25,7 @@ export const CHANNELS = [
   { id: "community", label: "A community group (check if allowed)" },
 ] as const;
 
-export const AGREE_PROMPT = "What will you agree with the owner before each job?";
+export const AGREE_PROMPT = REF.ready_WhatWillYouAgreeWith;
 export const AGREE_NOTE = "When a booking comes in, write these on the Taking a customer order template in your workbook.";
 
 export type AgreeSectionId = "collect_info" | "confirm_dog" | "when_where" | "cost_payment" | "plans_change";
@@ -42,23 +43,23 @@ export type AgreeSection = {
 export const AGREE_ITEMS: readonly AgreeSection[] = [
   {
     id: "collect_info",
-    title: "What information you'll collect from the owner",
-    lead: "What you need to look after the dog and reach someone:",
-    bullets: ["name,", "address,", "emergency contact,", "pickup and drop-off times,", "the dog's allergies or fears,", "and what a usual job looks like."],
+    title: REF.ready_WhatInformationYouLlCollect,
+    lead: REF.ready_WhatYouNeedToLook,
+    bullets: ["name,", "address,", "emergency contact,", "pickup and drop-off times,", REF.ready_TheDogSAllergiesOr, "and what a usual job looks like."],
   },
   {
     id: "confirm_dog",
-    title: "What you'll confirm about the dog",
-    lead: "Ask the owner if the dog:",
-    bullets: ["is okay with other dogs", "is okay with other people", "knows commands, if so, which ones"],
+    title: REF.ready_WhatYouLlConfirmAbout,
+    lead: REF.ready_AskTheOwnerIfThe,
+    bullets: [REF.ready_IsOkayWithOtherDogs, "is okay with other people", "knows commands, if so, which ones"],
     moreLead: "Suggested additional questions:",
-    moreBullets: ["Is there anything the dog isn't allowed to do?", "Is there anything else we need to know?"],
+    moreBullets: [REF.ready_IsThereAnythingTheDog, "Is there anything else we need to know?"],
   },
   {
     id: "when_where",
     title: "When and where",
     lead: "The practical details:",
-    bullets: ["which days,", "what time of day,", "whether you'll pick up at the owner's home or meet somewhere,", "and where the job will happen."],
+    bullets: ["which days,", "what time of day,", REF.ready_WhetherYouLlPickUp, "and where the job will happen."],
   },
   {
     id: "cost_payment",
@@ -70,7 +71,7 @@ export const AGREE_ITEMS: readonly AgreeSection[] = [
     id: "plans_change",
     title: "What happens if plans change",
     lead: "What you will do if something comes up:",
-    bullets: ["if the owner is running late,", "you cannot make it,", "the weather is too bad,", "the dog seems unwell,", "or you need to cut the walk short."],
+    bullets: [REF.ready_IfTheOwnerIsRunning, "you cannot make it,", "the weather is too bad,", REF.ready_TheDogSeemsUnwell, REF.ready_OrYouNeedToCut],
   },
 ];
 
@@ -187,7 +188,7 @@ export function deliverLines(beforeHow: string, afterHow: string): { title: stri
   return {
     title: DELIVER_PLAYBACK,
     lines: [
-      `I will contact the owner to confirm the agreed details of the job ${before}.`,
+      `${REF.readySheets_IWillContactTheOwner}${before}.`,
       `I will show proof by sending ${after}.`,
     ],
   };

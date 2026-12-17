@@ -1,3 +1,4 @@
+import { REFERENCE_COPY as REF } from "@/lib/launchpad/kits/own/dog-walking/copy";
 import { COMPETITOR_DEFAULT_IDEA } from "@/lib/launchpad/kits/own/dog-walking/planning";
 /**
  * Module 2 task screens for rows 15-17 (framework md5 7da91427).
@@ -15,7 +16,7 @@ export function offerLoopScreen(): LaunchpadOfferLoopScreen {
     id: "l2-s1-b1-t1-offer",
     type: "offer-loop",
     answerKey: OFFER_ANSWER_KEY,
-    context: "People choose a dog service because it fits their day. Decide what you will actually offer.",
+    context: REF.planning_PeopleChooseADogService,
     guidance: "Pick the packages and extras you will use. You can change them later.",
     servicesFrom: "l1-offer",
     times: WHEN_OPTIONS,
@@ -48,17 +49,17 @@ export function customerScreen(): LaunchpadCustomerScreen {
     servicesFrom: "l1-offer",
     times: WHEN_OPTIONS,
     /** {product} has no lookup. r4 uses this phrase. Not a guessed field. */
-    productPhrase: "my dog walking business",
+    productPhrase: REF.planning_MyDogWalkingBusiness,
     title: "Know who your customers are",
     sectionHeading: "From what you offer",
     sentence: "I asked {number} people about {product}. They said {yesNo} to my idea. They were specifically interested in:",
     yesLabel: "Yes",
     noLabel: "No",
-    timesTitle: "When did your customers want dog walking?",
+    timesTitle: REF.planning_WhenDidYourCustomersWant,
     timesHint: "Tick every time someone mentioned, even ones you can't do yet.",
     addTime: "Add another",
     copy: {
-      intro: "Ask three people you know who have dogs. Then pick what they were interested in, and add your own if needed.",
+      intro: REF.planning_AskThreePeopleYouKnow,
       addInterest: "Add another",
     },
   };

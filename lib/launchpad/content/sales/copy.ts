@@ -1,3 +1,4 @@
+import { REFERENCE_COPY as REF } from "@/lib/launchpad/kits/own/dog-walking/copy";
 /**
  * Level 4 Sales copy (framework rows 35-37). Learner strings are the sheet
  * and SPEC.md wording. Bronzes capture choices. The workbook plays them back.
@@ -101,19 +102,19 @@ export const SHARE_TIMES = [
 ] as const;
 
 export const HOOKS = [
-  { id: "too-busy", label: "Too busy to walk your dog?" },
-  { id: "more-walks", label: "Need more walks for your dog?" },
-  { id: "while-out", label: "Want your dog exercised while you're out?" },
+  { id: "too-busy", label: REF.sales_TooBusyToWalkYour },
+  { id: REF.sales_MoreWalks, label: REF.sales_NeedMoreWalksForYour },
+  { id: "while-out", label: REF.sales_WantYourDogExercisedWhile },
 ] as const;
 
 export const PROOFS = [
-  { id: "photo-walk", label: "I send a photo after every walk" },
+  { id: REF.sales_PhotoWalk, label: REF.sales_ISendAPhotoAfter },
   { id: "same-person", label: "Same person every visit, so you always know who's coming" },
-  { id: "routine", label: "Careful with the dog's routine and any special instructions" },
+  { id: "routine", label: REF.sales_CarefulWithTheDogS },
   { id: "reliable", label: "Reliable on the day and time we agree" },
-  { id: "meet-greet", label: "Happy to do a first meet-and-greet so you can show me the dog" },
+  { id: "meet-greet", label: REF.sales_HappyToDoAFirst },
   { id: "clear-price", label: "Clear price before I start, so no surprises" },
-  { id: "local", label: "Local and available for regular or one-off walks" },
+  { id: "local", label: REF.sales_LocalAndAvailableForRegular },
 ] as const;
 
 /** Near-identical proof and flyer-extra pairs. The screen disables one when the other is chosen. */

@@ -1,3 +1,4 @@
+import { REFERENCE_COPY as REF } from "@/lib/launchpad/kits/own/dog-walking/copy";
 import type { LaunchpadAnswers } from "@/lib/launchpad/content/answers";
 import { agreeJobOf, deliverJobOf, findCustomersOf, polishServiceOf, practiceRunOf, wrapJobOf } from "@/lib/launchpad/content/answers";
 import {
@@ -95,14 +96,14 @@ export function gettingReadyWorkbookSheets(
   const deliverBlocks: ScriptedBlock[] = [
     { kind: "section", text: "How I'll deliver the job" },
     { kind: "sub", text: "One day before the job" },
-    { kind: "paragraph", parts: [activeDeliverBefore() ?? "I will contact the owner to confirm the agreed details of the job ", before || templates ? { value: before ?? null } : NOT_YET, "."] },
+    { kind: "paragraph", parts: [activeDeliverBefore() ?? REF.readySheets_IWillContactTheOwner, before || templates ? { value: before ?? null } : NOT_YET, "."] },
     { kind: "sub", text: "Straight after I've delivered the service" },
     { kind: "paragraph", parts: ["I will show proof by sending ", after || templates ? { value: after ?? null } : NOT_YET, "."] },
     { kind: "section", text: "How I'll wrap up a job" },
     { kind: "sub", text: "Taking payment" },
     { kind: "paragraph", parts: ["I will collect payment by ", payment || templates ? { value: payment || null } : NOT_YET, "."] },
     { kind: "sub", text: "Getting feedback" },
-    { kind: "paragraph", parts: [activeFeedbackLead() ?? "I will ask the owner for feedback or a short review ", feedback || templates ? { value: feedback || null } : NOT_YET, "."] },
+    { kind: "paragraph", parts: [activeFeedbackLead() ?? REF.readySheets_IWillAskTheOwner, feedback || templates ? { value: feedback || null } : NOT_YET, "."] },
   ];
 
   const practiceBlocks: ScriptedBlock[] = [

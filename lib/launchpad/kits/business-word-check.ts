@@ -1,0 +1,153 @@
+/**
+ * TEST COPY (cursor/launchpad-payload-test-yard). Business-word check.
+ *
+ * Shared code (lib/launchpad, components/launchpad, app pages under launchpad),
+ * the shared service template and shared art files must not carry words that
+ * belong to one business. The word list is built from every kit's own word set
+ * (its tokens, content/launchpad/kits/*.kit.json) plus that kit's short curated
+ * list (content/launchpad/kits/words/<ventureId>.json), so a new kit adds its
+ * words just by existing.
+ *
+ * What is scanned in code: string literals, template-literal text and JSX text.
+ * Comments and identifiers are not scanned (they never reach a learner).
+ * What is not shared: a kit's own folders (see KIT_OWNED), tests and fixtures.
+ */
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import ts from "typescript";
+
+export type KitWordSet = { ventureId: string; words: string[] };
+export type BusinessWordHit = { file: string; line: number; word: string; ventureId: string; text: string };
+
+/** Words that show up in kit tokens but are not business-specific. */
+const GENERIC = new Set(["business", "businesses", "service", "services", "customer", "customers", "ready", "your", "my", "the", "and", "for", "job", "jobs", "checked", "people", "client", "clients", "work", "help", "care"]);
+
+/** Paths a kit owns. Anything under them is that kit's own content. */
+export const KIT_OWNED = [
+  /^lib\/launchpad\/kits\/own\/[^/]+\//,
+  /^lib\/launchpad\/content\/source\/[^/]+\//,
+  /^content\/launchpad\/kits\/(words|reports|source)\//,
+  /^content\/launchpad\/kits\/[^/]+\.kit\.json$/,
+  /^content\/launchpad\/[^/]+\.load\.json$/,
+  /^public\/launchpad\/kits\/[^/]+\//,
+  /^public\/launchpad\/placeholders\//,
+];
+
+/**
+ * The exception list. Keep it short; every entry needs a reason.
+ * file: repo path; text: the exact literal (or a substring of it); word: the flagged word.
+ */
+export const BUSINESS_WORD_EXCEPTIONS: { file: string; text: string; word: string; reason: string }[] = [];
+
+const SCAN_ROOTS = ["lib/launchpad", "components/launchpad", "app"];
+const SKIP = [/\.test\.tsx?$/, /\/__fixtures__\//, /\/fixtures\//, /^lib\/launchpad\/kits\/business-word-check\.ts$/];
+
+function walk(root: string, dir: string, out: string[]) {
+  const abs = path.join(root, dir);
+  if (!existsSync(abs)) return;
+  for (const name of readdirSync(abs)) {
+    const rel = path.posix.join(dir, name);
+    const st = statSync(path.join(root, rel));
+    if (st.isDirectory()) walk(root, rel, out);
+    else out.push(rel);
+  }
+}
+
+export function kitWordSets(root: string): KitWordSet[] {
+  const dir = path.join(root, "content/launchpad/kits");
+  const kits = readdirSync(dir).filter((f) => f.endsWith(".kit.json"));
+  const raw = kits.map((f) => {
+    const kit = JSON.parse(readFileSync(path.join(dir, f), "utf8")) as { ventureId: string; tokens: Record<string, string> };
+    const fromTokens = Object.values(kit.tokens ?? {})
+      .join(" ")
+      .toLowerCase()
+      .split(/[^a-z]+/)
+      .filter((w) => w.length >= 3 && !GENERIC.has(w));
+    const curatedFile = path.join(dir, "words", kit.ventureId + ".json");
+    const curated = existsSync(curatedFile) ? (JSON.parse(readFileSync(curatedFile, "utf8")) as { words: string[] }).words : [];
+    return { ventureId: kit.ventureId, words: [...new Set([...fromTokens, ...curated.map((w) => w.toLowerCase())])] };
+  });
+  // A word that two kits share is not business-specific.
+  const count = new Map<string, number>();
+  for (const k of raw) for (const w of k.words) count.set(w, (count.get(w) ?? 0) + 1);
+  return raw.map((k) => ({ ventureId: k.ventureId, words: k.words.filter((w) => (count.get(w) ?? 0) < 2).sort() }));
+}
+
+/** "walk" also catches walks, walked, walking, walker, walkers; "groom*" is a prefix. */
+export function wordPattern(word: string): RegExp {
+  if (word.endsWith("*")) return new RegExp("\\b" + word.slice(0, -1) + "[a-z]*\\b", "i");
+  const stem = word.replace(/(s|es)$/, "");
+  return new RegExp("\\b(" + word + "|" + stem + "(s|es|ed|ing|er|ers)?)\\b", "i");
+}
+
+function literalsOf(file: string, source: string): { line: number; text: string }[] {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const out: { line: number; text: string }[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return;
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) return;
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) {
+      const text = ts.isJsxText(node) ? node.getText(sf) : node.text;
+      if (text.trim()) out.push({ line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1, text });
+    }
+    if (ts.isTemplateExpression(node)) {
+      const h = node.head;
+      if (h.text.trim()) out.push({ line: sf.getLineAndCharacterOfPosition(h.getStart(sf)).line + 1, text: h.text });
+      node.templateSpans.forEach((s) => {
+        visit(s.expression);
+        if (s.literal.text.trim()) out.push({ line: sf.getLineAndCharacterOfPosition(s.literal.getStart(sf)).line + 1, text: s.literal.text });
+      });
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return out;
+}
+
+/** Text in the shared template, minus [[tokens]] and {"$slot"} holes (they are filled per kit). */
+function templateStrings(value: unknown, out: string[]) {
+  if (typeof value === "string") out.push(value.replace(/\[\[[^\]]+\]\]/g, " "));
+  else if (Array.isArray(value)) value.forEach((v) => templateStrings(v, out));
+  else if (value && typeof value === "object") {
+    if ("$slot" in (value as object)) return;
+    Object.values(value as object).forEach((v) => templateStrings(v, out));
+  }
+}
+
+function isException(file: string, text: string, word: string) {
+  return BUSINESS_WORD_EXCEPTIONS.some((e) => e.file === file && e.word === word && text.includes(e.text));
+}
+
+export function scanBusinessWords(root: string): { hits: BusinessWordHit[]; filesScanned: number; kits: KitWordSet[] } {
+  const kits = kitWordSets(root);
+  const patterns = kits.flatMap((k) => k.words.map((w) => ({ ventureId: k.ventureId, word: w, re: wordPattern(w) })));
+  const files: string[] = [];
+  for (const r of SCAN_ROOTS) walk(root, r, files);
+  const shared = files.filter(
+    (f) =>
+      /\.(ts|tsx)$/.test(f) &&
+      (f.startsWith("app/") ? f.includes("launchpad") : true) &&
+      !SKIP.some((re) => re.test(f)) &&
+      !KIT_OWNED.some((re) => re.test(f)),
+  );
+  const hits: BusinessWordHit[] = [];
+  const check = (file: string, line: number, text: string) => {
+    for (const p of patterns) {
+      if (p.re.test(text) && !isException(file, text, p.word)) hits.push({ file, line, word: p.word, ventureId: p.ventureId, text: text.trim().slice(0, 140) });
+    }
+  };
+  for (const f of shared) for (const l of literalsOf(f, readFileSync(path.join(root, f), "utf8"))) check(f, l.line, l.text);
+  // The shared template.
+  const tpl = path.join(root, "content/launchpad/kits/service-template.json");
+  if (existsSync(tpl)) {
+    const strings: string[] = [];
+    templateStrings(JSON.parse(readFileSync(tpl, "utf8")), strings);
+    strings.forEach((s) => check("content/launchpad/kits/service-template.json", 0, s));
+  }
+  // Shared art: file names under public/launchpad outside a kit's own folder.
+  const art: string[] = [];
+  walk(root, "public/launchpad", art);
+  for (const f of art) if (!KIT_OWNED.some((re) => re.test(f))) check(f, 0, path.posix.basename(f).replace(/\.[a-z0-9]+$/i, "").replace(/[-_]/g, " "));
+  return { hits, filesScanned: shared.length + art.length + 1, kits };
+}

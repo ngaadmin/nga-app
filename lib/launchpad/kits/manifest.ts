@@ -105,3 +105,33 @@ export const BUSINESS_FILE_ART: Readonly<Record<string, string>> = {
   "tracker-a4": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
   "tracker-letter": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf",
 };
+
+/**
+ * TEST COPY. Template lines that assume a service (a job done at a time and place).
+ * The template holds each as {"$kind": {"service": <today's line>, "product": null}}.
+ * A kit with kind "product" must supply the product line before it can build: an
+ * empty product variant fails the validator. No product wording is written yet.
+ * The full list (including slot values and shared code) is in product-fit-list.md.
+ */
+export const KIND_VARIANTS: readonly { id: string; path: string; why: string }[] = [
+  { id: "offer-when-title", path: "screen:l2-s1-b1-t1-offer/copy/whenTitle", why: "Asks when the learner can work; a product is made ahead, not done at a time." },
+  { id: "sheets-times-asked", path: "surface/sheets/wantedWalks", why: "Customers ask for a product, not a time slot." },
+  { id: "pricing-restock-example", path: "screen:l2-s2-b3-t1-price/copy/howTo", why: "Costs a visit; a product costs per item made (materials per piece)." },
+  { id: "costs-ongoing-card", path: "screen:l2-s2-b1-t1-costs/copy/ongoingCard", why: "Ongoing costs per job; a product has costs per item or per batch." },
+  { id: "costs-ongoing-intro", path: "screen:l2-s2-b1-t1-costs/copy/ongoingIntro", why: "Same: costs repeat per job." },
+  { id: "costs-totals-intro", path: "screen:l2-s2-b1-t1-costs/copy/totalsIntro", why: "Same: costs repeat per job." },
+  { id: "template-customer-booking", path: "surface/templates/pages/1/title", why: "A booking; a product takes an order." },
+  { id: "template-booking-form-title", path: "surface/templates/pages/4/title", why: "A booking form; a product needs an order form." },
+  { id: "template-booking-day-time", path: "surface/templates/pages/4/fields/3/label", why: "Day and time of the job; a product needs a pickup or delivery date." },
+  { id: "order-guidance", path: "screen:l4-s2-b1-t1-s1/order/guidance", why: "Calendar repeats regular jobs; products are one-off or restocked orders." },
+  { id: "order-repeat-screen", path: "screen:l4-s2-b1-t1-s1/order/repeatScreen", why: "Repeat bookings for a regular job." },
+  { id: "order-repeat-line", path: "screen:l4-s2-b1-t1-s1/order/repeatLine", why: "Repeat bookings for a regular job (workbook line)." },
+  { id: "order-reminder-night-before", path: "screen:l4-s2-b1-t1-s1/order/reminderOptions/0/label", why: "A reminder the night before a job." },
+  { id: "checklist-same-every-visit", path: "screen:l4-s1-b2-t1-s1/pieceFields/1/options/2/label", why: "Same person every visit." },
+  { id: "delivery-booking-note", path: "screen:l3-s1-b2-t1-s1/note", why: "When a booking comes in." },
+  { id: "delivery-day-before-heading", path: "screen:l3-s1-b3-t1-s1/deliverBlocks/0/heading", why: "One day before the job." },
+  { id: "practice-polish-times", path: "screen:l3-s3-b2-t1-s1/polishQuestions/2/prompt", why: "Asks whether the available times worked; a product buyer picks a product, not a time." },
+  { id: "ready-travel-before", path: "screen:l5-s2-b1-t1-s1/ready/travelBefore", why: "Travel to the job; a product is handed over or delivered." },
+  { id: "ready-about-day-time", path: "screen:l5-s2-b1-t1-s1/ready/aboutOptions/0/label", why: "Confirm the day and time of the job." },
+  { id: "ready-pack-night-before", path: "screen:l5-s2-b1-t1-s1/ready/packOptions/0/label", why: "Pack the night before the job." },
+];

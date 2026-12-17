@@ -80,7 +80,7 @@ export function validateKit(template: ServiceTemplate, kit: LaunchpadKit, read?:
 
   // Fill.
   const { payload, problems } = fillServiceTemplate(template, kit);
-  for (const problem of problems) add("error", problem.kind, problem.detail, problem.kind === "unfilled-token" ? `Token ${problem.detail} has no value.` : `Slot ${problem.detail} has no value.`);
+  for (const problem of problems) add("error", problem.kind, problem.detail, problem.kind === "unfilled-token" ? `Token ${problem.detail} has no value.` : problem.kind === "missing-variant" ? `Template line ${problem.detail} has no wording for this kind of business yet.` : `Slot ${problem.detail} has no value.`);
   for (const token of KIT_TOKENS) {
     const used = JSON.stringify(template.payload).match(new RegExp(`\\[\\[${token.id}\\]\\]`, "i"));
     if (!kit.tokens[token.id]) add("error", "missing token", token.id, `Token ${token.id} (sheet ${token.sheetRow}) is empty.`);

@@ -326,7 +326,13 @@
     "iAsked": "I asked",
     "peopleSaid": "people. They said",
     "interestedIn": ". They were interested in",
-    "wantedWalks": "Times customers asked for",
+    "wantedWalks": {
+     "$kind": {
+      "service": "Times customers asked for",
+      "product": null
+     },
+     "$variant": "sheets-times-asked"
+    },
     "peopleInterested": "people. They were interested in",
     "howIllCover": "How I'll cover my start-up costs",
     "illCover": "I'll cover my start-up cost of",
@@ -382,7 +388,13 @@
      },
      {
       "id": "taking-order-2",
-      "title": "Customer booking",
+      "title": {
+       "$kind": {
+        "service": "Customer booking",
+        "product": null
+       },
+       "$variant": "template-customer-booking"
+      },
       "scribble": "wallet",
       "wrapTitle": "Wrap-up",
       "fields": {
@@ -431,7 +443,13 @@
      },
      {
       "id": "booking-form",
-      "title": "My order booking form",
+      "title": {
+       "$kind": {
+        "service": "My order booking form",
+        "product": null
+       },
+       "$variant": "template-booking-form-title"
+      },
       "scribble": "calendar",
       "intro": "These are the details to collect for each order.",
       "tip": "Here's a table you can use. Put each order on its own row.",
@@ -451,7 +469,13 @@
        },
        {
         "id": "dayTime",
-        "label": "Day and time"
+        "label": {
+         "$kind": {
+          "service": "Day and time",
+          "product": null
+         },
+         "$variant": "template-booking-day-time"
+        }
        },
        {
         "id": "cadence",
@@ -1391,7 +1415,13 @@
             },
             "copy": {
              "serviceIntro": "Pick what you'll offer for {service}, and any extras. Add your own if something is missing.",
-             "whenTitle": "When can you work?",
+             "whenTitle": {
+              "$kind": {
+               "service": "When can you work?",
+               "product": null
+              },
+              "$variant": "offer-when-title"
+             },
              "whenIntro": "Pick when you can work. This is for your whole business, not each service.",
              "whenNote": "The extra field is for specifics like days and hours.",
              "whenSummary": "I am available {when}.",
@@ -1491,14 +1521,32 @@
             "copy": {
              "hubIntro": "Figure out what you spend once to start, and what each job costs you.",
              "startupCard": "Things you buy once before your first job.",
-             "ongoingCard": "Costs that repeat each job, for every service you offer.",
+             "ongoingCard": {
+              "$kind": {
+               "service": "Costs that repeat each job, for every service you offer.",
+               "product": null
+              },
+              "$variant": "costs-ongoing-card"
+             },
              "startupIntro": "Buy once before your first job. Put 0 if you already have it. Remove any you don't need.",
              "marketingLabel": "Marketing & setup",
              "starterLabel": "Starter gear",
              "starterNote": "Buy once to get started. You will keep using these on jobs.",
-             "ongoingIntro": "These costs repeat each job. Work out the ongoing costs for each service, one at a time. Put 0 for anything you already have.",
+             "ongoingIntro": {
+              "$kind": {
+               "service": "These costs repeat each job. Work out the ongoing costs for each service, one at a time. Put 0 for anything you already have.",
+               "product": null
+              },
+              "$variant": "costs-ongoing-intro"
+             },
              "serviceIntro": "What do you restock each time you do this job? Amounts are small. Change any you need. Put 0 if you already have it, or remove a row you don't need.",
-             "totalsIntro": "Quick check before your handbook. Start-up is what you spend to open; ongoing costs repeat each job.",
+             "totalsIntro": {
+              "$kind": {
+               "service": "Quick check before your handbook. Start-up is what you spend to open; ongoing costs repeat each job.",
+               "product": null
+              },
+              "$variant": "costs-totals-intro"
+             },
              "grandNote": "Start-up only. Ongoing costs stay per job. You'll use them when you set your price.",
              "workbookHint": "You'll use these when you set your price. Totals stay calculated.",
              "hubWait": "Continue stays off until both sections are done."
@@ -1579,7 +1627,13 @@
              "context": "The price you charge must cover your job costs and still leave something for you as profit. A fair price also has to make sense compared to what others charge for the same kind of job.",
              "guidance": "Start with the prices you found other businesses charge for the services you researched and the tool will tell you how much you will have left after you cover the costs to do that job. Then adjust your prices to what you want to charge your customers.",
              "later": "Later on, the tool will also help you calculate how many jobs you need to do at the prices you've set, in order to make back the money you invested to start your business.",
-             "howTo": "For example, 30 minutes of [[job_noun]] at $15: restock for that visit is $0.30, so you keep $14.70. If what you keep is too small, try a higher price. You can charge more if you offer something extra.",
+             "howTo": {
+              "$kind": {
+               "service": "For example, 30 minutes of [[job_noun]] at $15: restock for that visit is $0.30, so you keep $14.70. If what you keep is too small, try a higher price. You can charge more if you offer something extra.",
+               "product": null
+              },
+              "$variant": "pricing-restock-example"
+             },
              "credit": "Voice created with Grok",
              "eyebrow": "Pricing",
              "othersMissing": "What others offer isn't in yet.",
@@ -1824,7 +1878,13 @@
             "title": "Agree the job",
             "question": "What will you agree with the [[customer_noun]] before each job?",
             "readLabel": "I've read this",
-            "note": "When a booking comes in, write these on the {strong} template in your workbook.",
+            "note": {
+             "$kind": {
+              "service": "When a booking comes in, write these on the {strong} template in your workbook.",
+              "product": null
+             },
+             "$variant": "delivery-booking-note"
+            },
             "noteStrong": "Taking a customer order",
             "agreeSections": {
              "$slot": "agree_the_job.sections"
@@ -1879,7 +1939,13 @@
             "hint": "For each statement, pick the option that fits how you will do it. The what and when stay the same. Your two choices become your plan.",
             "deliverBlocks": [
              {
-              "heading": "One day before the job",
+              "heading": {
+               "$kind": {
+                "service": "One day before the job",
+                "product": null
+               },
+               "$variant": "delivery-day-before-heading"
+              },
               "lead": "I will contact the [[customer_noun]] to confirm the agreed details of the job {pick}.",
               "slot": "before"
              },
@@ -2106,7 +2172,13 @@
              },
              {
               "id": "timing",
-              "prompt": "Did the available times work for you?",
+              "prompt": {
+               "$kind": {
+                "service": "Did the available times work for you?",
+                "product": null
+               },
+               "$variant": "practice-polish-times"
+              },
               "topic": "the times"
              },
              {
@@ -2395,7 +2467,13 @@
                },
                {
                 "id": "same-visit",
-                "label": "Same person, every visit"
+                "label": {
+                 "$kind": {
+                  "service": "Same person, every visit",
+                  "product": null
+                 },
+                 "$variant": "checklist-same-every-visit"
+                }
                },
                {
                 "id": "clear-price",
@@ -2520,7 +2598,13 @@
             "order": {
              "question": "How will you keep track of your orders?",
              "context": "Once people know about your business, they will start getting in touch. A simple system means no job or customer gets missed.",
-             "guidance": "Pick where you will keep your orders. A calendar can repeat regular jobs and remind you before each one.",
+             "guidance": {
+              "$kind": {
+               "service": "Pick where you will keep your orders. A calendar can repeat regular jobs and remind you before each one.",
+               "product": null
+              },
+              "$variant": "order-guidance"
+             },
              "trackerLead": "You will keep your orders in",
              "emptyLabel": "choose",
              "trackerOptions": [
@@ -2550,14 +2634,32 @@
              "templateStrong": "Taking a customer order",
              "templateAfter": " template.",
              "templateScreen": "When someone books, you will write down the details using the ",
-             "repeatScreen": "For a regular job, you will add it as a repeat so it never slips.",
-             "repeatLine": "For a regular job, I will add it as a repeat so it never slips.",
+             "repeatScreen": {
+              "$kind": {
+               "service": "For a regular job, you will add it as a repeat so it never slips.",
+               "product": null
+              },
+              "$variant": "order-repeat-screen"
+             },
+             "repeatLine": {
+              "$kind": {
+               "service": "For a regular job, I will add it as a repeat so it never slips.",
+               "product": null
+              },
+              "$variant": "order-repeat-line"
+             },
              "reminderLead": "You will set a reminder",
              "reminderDefault": "night-before",
              "reminderOptions": [
               {
                "id": "night-before",
-               "label": "the night before"
+               "label": {
+                "$kind": {
+                 "service": "the night before",
+                 "product": null
+                },
+                "$variant": "order-reminder-night-before"
+               }
               },
               {
                "id": "morning-of",
@@ -2642,7 +2744,13 @@
              "aboutOptions": [
               {
                "id": "day-time",
-               "label": "the day and time"
+               "label": {
+                "$kind": {
+                 "service": "the day and time",
+                 "product": null
+                },
+                "$variant": "ready-about-day-time"
+               }
               },
               {
                "id": "included",
@@ -2653,7 +2761,13 @@
                "label": "the day, time, what's included and the price"
               }
              ],
-             "travelBefore": "I will get to the job by ",
+             "travelBefore": {
+              "$kind": {
+               "service": "I will get to the job by ",
+               "product": null
+              },
+              "$variant": "ready-travel-before"
+             },
              "travelAfter": ".",
              "travelOptions": [
               {
@@ -2694,7 +2808,13 @@
              "packOptions": [
               {
                "id": "night-before",
-               "label": "the night before"
+               "label": {
+                "$kind": {
+                 "service": "the night before",
+                 "product": null
+                },
+                "$variant": "ready-pack-night-before"
+               }
               },
               {
                "id": "morning-of",

@@ -4,7 +4,7 @@
  * template back in from a kit. Filling the template with the dog walking kit
  * gives the dog walking payload back exactly (kits.test.ts checks this).
  */
-import { KIT_SLOTS, type KitSlot } from "@/lib/launchpad/kits/manifest";
+import { KIND_VARIANTS, KIT_SLOTS, type KitSlot } from "@/lib/launchpad/kits/manifest";
 import type { LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
 
 export type LaunchpadKit = {
@@ -18,7 +18,11 @@ export type LaunchpadKit = {
   slots: Record<string, unknown>;
   /** Dog walking art name to this business's art (art-tbc is the placeholder). */
   art?: Record<string, string>;
+  /** TEST COPY. What the business sells. Missing means "service" (every kit so far). */
+  kind?: KitKind;
 };
+
+export type KitKind = "service" | "product";
 
 export type ServiceTemplate = {
   templateVersion: 1;
@@ -30,6 +34,8 @@ type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = { [key: string]: Json };
 
 export const SLOT_KEY = "$slot";
+/** A template line that differs by kit kind: {"$kind": {"service": ..., "product": ...}, "$variant": id}. */
+export const KIND_KEY = "$kind";
 export const VENTURE_KEY = "{ventureId}";
 const TOKEN_RE = /\[\[([A-Za-z_]+)\]\]/g;
 
@@ -145,6 +151,8 @@ export function buildServiceTemplate(payload: LaunchpadVenturePayload): ServiceT
     icon.iconSets = Object.fromEntries(Object.entries(sets).map(([k, v]) => [k === ventureId ? VENTURE_KEY : k, v]));
     if (icon.fallbackVentureId === ventureId) icon.fallbackVentureId = VENTURE_KEY;
   }
+  for (const variant of KIND_VARIANTS)
+    write(out, variant.path, ventureId, { [KIND_KEY]: { service: read(out, variant.path, ventureId) ?? null, product: null }, $variant: variant.id });
   out.ventureId = VENTURE_KEY;
   delete out.art;
   return { templateVersion: 1, payload: mapStrings(out, tokenize) };
@@ -185,7 +193,7 @@ function tokenValue(kit: LaunchpadKit, name: string): string | undefined {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-export type FillProblem = { kind: "missing-slot" | "unfilled-token"; detail: string };
+export type FillProblem = { kind: "missing-slot" | "unfilled-token" | "missing-variant"; detail: string };
 
 /** The template filled from a kit. Problems are listed, not thrown, so the validator can report them all. */
 export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit): { payload: LaunchpadVenturePayload; problems: FillProblem[] } {
@@ -205,6 +213,16 @@ export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit
     }
     if (Array.isArray(value)) return value.map((item) => fill(item, key));
     if (value && typeof value === "object") {
+      if (KIND_KEY in value && value[KIND_KEY] && typeof value[KIND_KEY] === "object") {
+        const kind: KitKind = kit.kind ?? "service";
+        const variants = value[KIND_KEY] as Obj;
+        const picked = variants[kind];
+        if (picked == null) {
+          problems.push({ kind: "missing-variant", detail: String(value.$variant ?? key) + " (" + kind + ")" });
+          return fill(variants.service ?? "", key);
+        }
+        return fill(picked, key);
+      }
       if (SLOT_KEY in value && typeof value[SLOT_KEY] === "string") {
         const id = value[SLOT_KEY] as string;
         if (!(id in kit.slots)) {

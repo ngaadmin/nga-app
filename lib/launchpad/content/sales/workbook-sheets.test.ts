@@ -83,4 +83,22 @@ describe("Level 4 workbook playback", () => {
     expect(text).toContain("A payload share line ");
     expect(text).not.toContain("I will share the post online ");
   });
+
+  it("plays the noticeboard back in the workbook", () => {
+    const board: LaunchpadAnswers = {
+      ...answers,
+      sales_channels: { kind: "sales-channels", version: 1, selected: ["noticeboard"], where: { noticeboard: ["library"] } },
+      tell_people: { kind: "tell-people", version: 1, counts: { board: 3 } },
+    };
+    const sheets = salesWorkbookSheets(board, "Happy Paws");
+    const where = JSON.stringify(sheets.find((sheet) => sheet.id === "sales-where"));
+    expect(where).toContain("Noticeboard in a public place");
+    expect(where).toContain("a library");
+    const market = sheets.find((sheet) => sheet.blocks.some((block) => block.kind === "sub" && block.underline === "noticeboard"));
+    expect(market?.blocks.some((block) => block.kind === "sub" && block.text === "What my noticeboard will say")).toBe(true);
+    const tell = JSON.stringify(sheets.find((sheet) => sheet.id === "sales-tell"));
+    expect(tell).toContain("I will put up ");
+    expect(tell).toContain("posters on a noticeboard.");
+    expect(tell).toContain("3");
+  });
 });

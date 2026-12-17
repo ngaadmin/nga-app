@@ -202,7 +202,7 @@ function MaterialsStep({
     { id: "card", ids: [] },
   ];
   const sequence = catalog.filter((piece) => {
-    if (piece.id === "flyer") return selected.has("flyers");
+    if (piece.id === "flyer") return selected.has("flyers") || selected.has("noticeboard");
     if (piece.id === "verbal") return selected.has("friends") && friends.includes("see");
     if (piece.id === "message") return selected.has("friends") && friends.includes("message");
     if (piece.id === "online") return selected.has("online");
@@ -326,6 +326,7 @@ function TargetsStep({
     selected.has("friends") && friends.includes("message") ? { id: "message", before: s.sales.sendMessage, after: s.sales.people, choice: false } : null,
     selected.has("online") ? { id: "share", before: s.sales.sharePost, after: "", choice: true } : null,
     selected.has("online") ? { id: "ask", before: s.sales.askFriends, after: s.sales.friendsShare, choice: false } : null,
+    selected.has("noticeboard") ? { id: "board", before: s.sales.putUp, after: s.sales.posters, choice: false } : null,
   ].flatMap((row) => (row ? [row] : []));
   const cards = selected.has("cards");
   const [counts, setCounts] = useState<Record<string, string>>({});

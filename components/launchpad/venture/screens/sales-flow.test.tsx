@@ -27,7 +27,7 @@ describe("Level 4 sales bronzes", () => {
     expect(document.querySelector("[data-channel-art='heart']")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Flyers or posters" })).toBeNull();
     expect(screen.getByText("Flyers or posters").closest("li")?.className).toContain("before:bg-[#0CC1E0]");
-    expect(screen.queryByText(/Noticeboard/)).toBeNull();
+    expect(screen.getByText(/^Noticeboard in a public place/).closest("li")?.className).toContain("before:bg-[#0CC1E0]");
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onFinish).not.toHaveBeenCalled();
     expect(document.querySelector("[data-channel-playback]")).toBeNull();
@@ -47,10 +47,13 @@ describe("Level 4 sales bronzes", () => {
     expect(screen.getByText("Where would you share it?").className).toContain("text-[#19347D]");
     fireEvent.click(screen.getByRole("button", { name: "On an online community page" }));
     fireEvent.click(screen.getByRole("button", { name: "At a local shop or cafe" }));
+    const board = document.querySelector("[data-channel-group='noticeboard']") as HTMLElement;
+    expect(within(board).getByText("Noticeboard in a public place (supermarket, sports club, community center)")).toBeTruthy();
+    fireEvent.click(within(board).getByRole("button", { name: "A library" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({
-      selected: ["flyers", "friends", "online", "cards"],
-      where: expect.objectContaining({ flyers: ["school"], friends: ["see", "message"], online: ["page"], cards: ["cafe"] }),
+      selected: ["flyers", "friends", "online", "cards", "noticeboard"],
+      where: expect.objectContaining({ flyers: ["school"], friends: ["see", "message"], online: ["page"], cards: ["cafe"], noticeboard: ["library"] }),
     }));
   });
 
@@ -69,11 +72,16 @@ describe("Level 4 sales bronzes", () => {
     );
     expect(screen.getByText("Flyers or posters")).toBeTruthy();
     expect(screen.queryByText("Friends and family")).toBeNull();
-    expect(screen.queryByText(/Noticeboard/)).toBeNull();
+    expect(screen.getByText(/^Noticeboard in a public place/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(screen.getByRole("button", { name: "At school (with permission)" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ selected: ["flyers"] }));
+    const board = document.querySelector("[data-channel-group='noticeboard']") as HTMLElement;
+    expect(board).toBeTruthy();
+    expect(document.querySelector("[data-channel-group='online']")).toBeNull();
+    fireEvent.click(within(board).getByRole("button", { name: "A local shop window" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ selected: ["flyers", "noticeboard"], where: { flyers: ["school"], noticeboard: ["shop"] } }));
     expect(screen.queryByText("Friends and family")).toBeNull();
   });
 
@@ -159,5 +167,42 @@ describe("Level 4 sales bronzes", () => {
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({
       pieces: expect.objectContaining({ "flyer-book": "person", "verbal-close": "book" }),
     }));
+  });
+  it("uses the flyer fields for a noticeboard-only learner", () => {
+    const screenSpec = salesDoors()[1]!.tasks[0]!.screens[0]!;
+    if (screenSpec.type !== "sales") throw new Error("expected sales screen");
+    render(
+      <SalesFlow
+        screen={screenSpec}
+        answers={{
+          sales_channels: { kind: "sales-channels", version: 1, selected: ["noticeboard"], where: { noticeboard: ["library"] } },
+          marketing_materials: { kind: "marketing-materials", version: 1, mainService: "dog-walking", hook: "too-busy", proof: "photo-walk", pieces: {} },
+        }}
+        floors={[]}
+        onExit={() => {}}
+        onFinish={() => {}}
+      />,
+    );
+    expect(screen.getByRole("combobox", { name: "Flyer: how to book" })).toBeTruthy();
+  });
+
+  it("asks how many posters go up on a noticeboard", () => {
+    const screenSpec = salesDoors()[2]!.tasks[0]!.screens[0]!;
+    if (screenSpec.type !== "sales") throw new Error("expected sales screen");
+    const onFinish = vi.fn();
+    render(
+      <SalesFlow
+        screen={screenSpec}
+        answers={{ sales_channels: { kind: "sales-channels", version: 1, selected: ["noticeboard"], where: { noticeboard: ["library"] } } }}
+        floors={[]}
+        onExit={() => {}}
+        onFinish={onFinish}
+      />,
+    );
+    expect(screen.getByText(/I will put up/)).toBeTruthy();
+    expect(screen.getByText(/posters on a noticeboard\./)).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "board" }), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ counts: { board: 3 } }));
   });
 });

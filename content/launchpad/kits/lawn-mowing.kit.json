@@ -16,7 +16,8 @@
   "workbook_scribble": "hedge",
   "care_for_plural": "yards",
   "job_noun_plural": "landscaping",
-  "competitor_short": "services"
+  "competitor_short": "services",
+  "competitor_heading": "Services checked"
  },
  "slots": {
   "l1-offer": [
@@ -860,6 +861,13 @@
   "bone": "art-tbc",
   "treats": "art-tbc",
   "beagle": "art-tbc",
-  "pawtrail": "art-tbc"
+  "pawtrail": "art-tbc",
+  "kit": "art-tbc",
+  "poster-draft": "/launchpad/placeholders/poster-art-tbc.png",
+  "poster-a4": "/launchpad/placeholders/blank-poster-A4-art-tbc.pdf",
+  "poster-letter": "/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf",
+  "tracker-example": "/launchpad/placeholders/order-tracker-art-tbc.png",
+  "tracker-a4": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
+  "tracker-letter": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf"
  }
 }

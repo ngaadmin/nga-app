@@ -18,6 +18,7 @@ import { ChosenValue } from "@/components/launchpad/venture/handbook/chosen-valu
 import { SummaryLines } from "@/components/launchpad/venture/summary-lines";
 import { AccentLabel, HandRule, PAPER_ACCENT, WORKBOOK_BODY, WORKBOOK_HINT, WORKBOOK_SUB } from "@/components/launchpad/venture/handbook/paper-art";
 import { LargeScribble, SCRIBBLE_SRC, scribbleSrc, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
+import { activeArtFile } from "@/lib/launchpad/content/venture-labels";
 import { orderSystemOf } from "@/lib/launchpad/content/answers";
 import { DeliveryWorkbook } from "@/components/launchpad/venture/handbook/delivery-workbook";
 import type { OrderSystemCopy } from "@/lib/launchpad/content/types";
@@ -311,7 +312,12 @@ export function PosterTemplatePage({
 }) {
   const [file, setFile] = useState<"a4" | "letter" | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const src = file === "letter" ? poster.letterUrl : poster.a4Url;
+  // TEST COPY: a kit other than dog walking shows local placeholder files for its business-specific poster or tracker.
+  const tracker = embedMarker === "data-order-tracker";
+  const draftSrc = activeArtFile(tracker ? "tracker-example" : "poster-draft", poster.draftSrc);
+  const a4Url = activeArtFile(tracker ? "tracker-a4" : "poster-a4", poster.a4Url);
+  const letterUrl = activeArtFile(tracker ? "tracker-letter" : "poster-letter", poster.letterUrl);
+  const src = file === "letter" ? letterUrl : a4Url;
   const link = "inline-flex items-start gap-1.5 font-sans text-[16px] font-semibold leading-6 text-[#0CC1E0] underline decoration-[#0CC1E0] underline-offset-[3px]";
   const body = (
     <>
@@ -319,7 +325,7 @@ export function PosterTemplatePage({
       <AccentLabel as="h2">{poster.heading}</AccentLabel>
       {intro ? <p className={TEMPLATE_HINT}>{intro}</p> : null}
       {poster.draftSrc?.trim() ? (
-        <img src={poster.draftSrc} alt={poster.previewAlt ?? ""} width={290} data-draft-poster="" className="mx-auto mt-1.5 block h-auto w-[290px] border border-[#19347D] bg-white" />
+        <img src={draftSrc} alt={poster.previewAlt ?? ""} width={290} data-draft-poster="" className="mx-auto mt-1.5 block h-auto w-[290px] border border-[#19347D] bg-white" />
       ) : null}
       <button type="button" className={`mt-3 text-left ${link}`} data-poster-open="" onClick={() => setFile("a4")}>
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" className="mt-1 shrink-0">

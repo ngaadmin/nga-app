@@ -57,11 +57,12 @@ export const KIT_TOKENS = [
   { id: "product_phrase", sheetRow: "T3" },
   { id: "customer_noun", sheetRow: "T4" },
   { id: "care_for_noun", sheetRow: "T5" },
-  { id: "care_for_plural", sheetRow: "T5", derived: true },
+  { id: "care_for_plural", sheetRow: "T11" },
   { id: "job_noun", sheetRow: "T6" },
-  { id: "job_noun_plural", sheetRow: "T6", derived: true },
+  { id: "job_noun_plural", sheetRow: "T12" },
   { id: "competitor_noun", sheetRow: "T7" },
-  { id: "competitor_short", sheetRow: "T7", derived: true },
+  { id: "competitor_short", sheetRow: "T13" },
+  { id: "competitor_heading", sheetRow: "T14" },
   { id: "pet_noun", sheetRow: "T8" },
   { id: "finish_business_line", sheetRow: "T9" },
   { id: "workbook_scribble", sheetRow: "T10" },
@@ -82,4 +83,17 @@ export const SHARED_ROWS = [
 export const DROPPED_ROWS = [{ row: "2", id: "l1-goal-help-others.benefit", why: "Help Others benefits dropped. The screen no longer has the dropdown." }] as const;
 
 /** Dog walking art with no business-agnostic stand-in. A kit swaps each one (art-tbc is the placeholder). */
-export const BUSINESS_ART = ["paw", "bone", "treats", "beagle", "pawtrail"] as const;
+export const BUSINESS_ART = ["paw", "bone", "treats", "beagle", "pawtrail", "kit"] as const;
+
+/**
+ * TEST COPY: business-specific image files outside the scribble set (Storybird, 17 Dec 2026).
+ * A kit that is not dog walking points each one at a local placeholder. Nothing is uploaded anywhere.
+ */
+export const BUSINESS_FILE_ART: Readonly<Record<string, string>> = {
+  "poster-draft": "/launchpad/placeholders/poster-art-tbc.png",
+  "poster-a4": "/launchpad/placeholders/blank-poster-A4-art-tbc.pdf",
+  "poster-letter": "/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf",
+  "tracker-example": "/launchpad/placeholders/order-tracker-art-tbc.png",
+  "tracker-a4": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
+  "tracker-letter": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf",
+};

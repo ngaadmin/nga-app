@@ -227,7 +227,7 @@
    "competitor": {
     "title": "What others offer",
     "iChecked": "I checked",
-    "walkersChecked": "[[Competitor_short]] checked",
+    "walkersChecked": "[[competitor_heading]]",
     "otherWalkersFor": "other [[competitor_noun]]. For a",
     "jobCompared": "Job compared",
     "chooseJob": "Choose a job",

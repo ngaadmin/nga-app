@@ -60,7 +60,7 @@ export const TOKEN_RULES: readonly (readonly [RegExp, string])[] = [
   [/\bwant dog walking\?/g, "want [[job_noun_plural]]?"],
   [/\bdog walking service\b/g, "[[venture_noun]]"],
   [/\bother dog walkers\b/g, "other [[competitor_noun]]"],
-  [/\bWalkers checked\b/g, "[[Competitor_short]] checked"],
+  [/\bWalkers checked\b/g, "[[competitor_heading]]"],
   [/\bdog walking\b/g, "[[business_type]]"],
   [/\bDog walking\b/g, "[[Business_type]]"],
   [/\bwant walks\?/g, "want [[job_noun_plural]]?"],

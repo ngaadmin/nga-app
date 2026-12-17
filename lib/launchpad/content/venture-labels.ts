@@ -24,6 +24,11 @@ type VentureLabels = {
   proofs: Map<string, string>;
   /** Dog walking art name to this business's art name (for example paw to art-tbc). */
   art: Record<string, string>;
+  /** Agree-the-job section titles by section id, from the payload. */
+  agreeTitles: Map<string, string>;
+  /** Workbook line starts, from the payload's deliver and wrap screens (before the blank). */
+  deliverBefore: string | null;
+  feedbackLead: string | null;
 };
 
 const cache = new WeakMap<object, VentureLabels>();
@@ -47,6 +52,9 @@ function build(payload: LaunchpadVenturePayload): VentureLabels {
     hooks: new Map(),
     proofs: new Map(),
     art: { ...(payload.art ?? {}) },
+    agreeTitles: new Map(),
+    deliverBefore: null,
+    feedbackLead: null,
   };
   const put = (list: { id: string; label: string }[]) => {
     for (const row of list) if (!out.labels.has(row.id)) out.labels.set(row.id, row.label);
@@ -73,6 +81,18 @@ function build(payload: LaunchpadVenturePayload): VentureLabels {
               put(rows(screen.addons));
               put(rows(screen.ideas));
             }
+            // TEST COPY: the workbook reads the agree-the-job titles and the deliver/wrap lines from the payload.
+            if (Array.isArray(screen.agreeSections)) {
+              for (const row of screen.agreeSections as { id?: unknown; title?: unknown }[]) {
+                if (row && typeof row.id === "string" && typeof row.title === "string") out.agreeTitles.set(row.id, row.title);
+              }
+            }
+            if (Array.isArray(screen.deliverBlocks)) {
+              const lead = (screen.deliverBlocks as { lead?: unknown }[]).map((b) => b?.lead).find((l): l is string => typeof l === "string" && l.includes("{pick}"));
+              if (lead) out.deliverBefore = lead.slice(0, lead.indexOf("{pick}"));
+            }
+            const feedback = screen.feedback as { lead?: unknown } | undefined;
+            if (feedback && typeof feedback.lead === "string") out.feedbackLead = feedback.lead.replace(/\s*by:\s*$/, " ");
             if (screen.type === "sales" && screen.step === "materials") {
               for (const row of rows(screen.hooks)) out.hooks.set(row.id, row.label);
               for (const row of rows(screen.proofs)) out.proofs.set(row.id, row.label);
@@ -123,9 +143,40 @@ export function activeHookLabel(id: string): string | undefined {
   return active?.hooks.get(id);
 }
 
+/**
+ * TEST COPY: a business-specific image file (poster, tracker) for the active venture.
+ * Dog walking has no swap and keeps its own files. A download link keeps its ?download= part.
+ */
+export function activeArtFile(key: string, original: string): string {
+  const swap = active?.art[key];
+  if (!swap || swap === key) return original;
+  const query = original.indexOf("?");
+  return query >= 0 ? swap + original.slice(query) : swap;
+}
+
 /** Art name to draw for a dog walking art name. Unswapped names come back as they are. */
 export function activeArtName(name: string): string {
   return active?.art[name] ?? name;
+}
+
+/** Agree-the-job section title from the active payload. */
+export function activeAgreeTitle(id: string): string | undefined {
+  return active?.agreeTitles.get(id);
+}
+
+/** "I will contact the customer to confirm the agreed details of the job " from the active payload. */
+export function activeDeliverBefore(): string | undefined {
+  return active?.deliverBefore ?? undefined;
+}
+
+/** "I will ask the customer for feedback or a short review " from the active payload. */
+export function activeFeedbackLead(): string | undefined {
+  return active?.feedbackLead ?? undefined;
+}
+
+/** Level 1 service ids of the active payload, in order. */
+export function activeServiceIds(): readonly string[] {
+  return active ? [...active.services.keys()] : [];
 }
 
 export function activeProofLabel(id: string): string | undefined {

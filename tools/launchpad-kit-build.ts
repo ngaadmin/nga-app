@@ -41,6 +41,7 @@ export const DOG_WALKING_TOKENS: Record<string, string> = {
   job_noun_plural: "dog walking",
   competitor_noun: "dog walkers",
   competitor_short: "walkers",
+  competitor_heading: "Walkers checked",
   pet_noun: "pet",
   finish_business_line: "Your dog walking business is ready.",
   workbook_scribble: "beagle",

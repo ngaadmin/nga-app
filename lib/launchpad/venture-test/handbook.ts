@@ -418,6 +418,12 @@ export function handbookBusinessName(progress: VentureTestProgress, floors: read
 }
 
 /** Service ids from the Level 1 offer screen, so sales samples use payload ids. */
+/** TEST COPY: dog walking, or a venture with no Level 1 services found. */
+function isDogVenture(floors: readonly LaunchpadFloor[]): boolean {
+  const ids = payloadServiceIds(floors);
+  return ids.length === 0 || ids.includes("dog-walking");
+}
+
 function payloadServiceIds(floors: readonly LaunchpadFloor[]): string[] {
   for (const floor of floors)
     for (const silver of floor.silvers)
@@ -453,7 +459,7 @@ export function withShortcutSampleAnswers(
         // Every goal page, whatever the (sample) ranking leaves out, so later edits have values.
         for (const screen of captureScreensOf(t.screens)) {
           if (next.answers?.[screen.answerKey]) continue;
-          const sample = shortcutSampleAnswer(screen);
+          const sample = shortcutSampleAnswer(screen, isDogVenture(floors));
           if (sample) next = setProgressAnswer(next, screen.answerKey, sample);
         }
       for (const b of silver.bronzes)
@@ -488,7 +494,7 @@ export function withShortcutSampleAnswers(
               }
             }
             if (screen.type === "delivery" && !next.answers?.[screen.answerKey]) {
-              const sample = deliverySample(screen);
+              const sample = deliverySample(screen, payloadServiceIds(floors)[0] ?? "dog-walking");
               if (sample) next = setProgressAnswer(next, screen.answerKey, sample);
             }
             if (screen.type === "sales" && screen.step === "order" && screen.order && !next.answers?.[screen.answerKey]) {
@@ -756,12 +762,21 @@ const SAMPLE_TEXT: Record<string, string> = {
   "l2-demand.specificInterest": "after-school walks on weekdays",
 };
 
+/** TEST COPY: the same blanks for a business other than dog walking, with no dog words. */
+const SAMPLE_TEXT_OTHER: Record<string, string> = {
+  "l2-sell.serviceDescription": "A careful, reliable visit that leaves the job tidy, with a photo when it is done",
+  "l2-demand.specificInterest": "after-school visits on weekdays",
+};
+
 const SAMPLE_NUMBER: Record<string, number> = { amount: 500, timeframeNumber: 6, donatePercent: 10, numberAsked: 3, customerCount: 10 };
 
-function sampleFieldValue(answerKey: string, f: LaunchpadTextField): string | number | undefined {
+function sampleFieldValue(answerKey: string, f: LaunchpadTextField, isDog = true): string | number | undefined {
   switch (f.input) {
-    case "text":
-      return SAMPLE_TEXT[`${answerKey}.${f.name}`] ?? `sample ${f.label.toLowerCase()}`;
+    case "text": {
+      const key = `${answerKey}.${f.name}`;
+      const samples = isDog ? SAMPLE_TEXT : { ...SAMPLE_TEXT, ...SAMPLE_TEXT_OTHER };
+      return samples[key] ?? `sample ${f.label.toLowerCase()}`;
+    }
     case "integer": {
       const n = SAMPLE_NUMBER[f.name] ?? f.min ?? 1;
       return Math.min(Math.max(n, f.min ?? 0), f.max ?? n);
@@ -778,13 +793,13 @@ function sampleFieldValue(answerKey: string, f: LaunchpadTextField): string | nu
  * choice (one for single), the authored ranking with nothing struck, and a
  * value in every blank. An optional screen (the extra goal) is left empty.
  */
-export function shortcutSampleAnswer(screen: CaptureScreen): LaunchpadAnswer | null {
+export function shortcutSampleAnswer(screen: CaptureScreen, isDog = true): LaunchpadAnswer | null {
   if (screen.type === "choice-capture") return selectionAnswer(screen.options.slice(0, screen.mode === "multi" ? 2 : 1).map((o) => o.id));
   if (screen.type === "rank-order") return rankingAnswer(screen.items.map((i) => i.id));
   if (screen.optional) return null;
   let values: Record<string, string | number> = {};
   for (const f of screen.fields) {
-    const v = sampleFieldValue(screen.answerKey, f);
+    const v = sampleFieldValue(screen.answerKey, f, isDog);
     if (v !== undefined) values[f.name] = v;
   }
   // A pick that prefills a text field (the skill's success line) fills it as the learner would see it.

@@ -7,7 +7,7 @@
  */
 import { checkLaunchpadVenturePayload } from "@/lib/launchpad/content/check-payload";
 import { PLACEHOLDER_LOGO_ICON_IDS } from "@/lib/launchpad/content/identity";
-import { KIT_SLOTS, KIT_TOKENS } from "@/lib/launchpad/kits/manifest";
+import { BUSINESS_ART, BUSINESS_FILE_ART, KIT_SLOTS, KIT_TOKENS } from "@/lib/launchpad/kits/manifest";
 import type { KitReadResult } from "@/lib/launchpad/kits/read-kit-xlsx";
 import { fillServiceTemplate, findScreen, type LaunchpadKit, type ServiceTemplate } from "@/lib/launchpad/kits/template";
 import type { LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
@@ -103,16 +103,23 @@ export function validateKit(template: ServiceTemplate, kit: LaunchpadKit, read?:
   const catalogs = (kit.slots["l2-offer.catalogs"] ?? []) as { serviceId: string }[];
   for (const row of catalogs) if (!serviceIds.has(row.serviceId)) add("error", "lookup tag", row.serviceId, "Catalog for a service that is not in Level 1.");
 
-  // Placeholder art.
+  // Business-specific image assets (Storybird's list, 17 Dec 2026). One row per asset; files with an A4 and a Letter size count once.
   const placeholders: KitValidation["placeholders"] = [];
   const icons = (kit.slots["logo.icons"] ?? []) as { id: string; label: string }[];
   for (const icon of icons) {
     if ((PLACEHOLDER_LOGO_ICON_IDS as readonly string[]).includes(icon.id)) {
-      placeholders.push({ what: `Logo icon "${icon.label}"`, where: "Level 1 > Build your identity > Design your logo (icon step, l1-s3-b2-t1-icon); also every logo shown in the workbook and on the tile badge", shows: `${icon.label} glyph, white on the logo color (placeholder: dashed ring with the letter ${icon.label.charAt(0)})` });
+      placeholders.push({ what: "Logo icon \"" + icon.label + "\"", where: "Level 1 > Build your identity > Design your logo (icon step, l1-s3-b2-t1-icon); also every logo shown in the workbook and on the tile badge", shows: icon.label + " glyph, white on the logo color (placeholder: dashed ring with the letter " + icon.label.charAt(0) + ")" });
     } else if (!icons.length) add("error", "missing art", icon.id, "No icon.");
   }
-  for (const [name, swap] of Object.entries(kit.art ?? {})) {
-    if (swap === "art-tbc") placeholders.push(...ART_PLACES[name]?.map((place) => ({ what: `${name} art`, where: place.where, shows: place.shows })) ?? [{ what: `${name} art`, where: "unknown", shows: name }]);
+  const art = kit.art ?? {};
+  for (const name of BUSINESS_ART) {
+    if (art[name] === "art-tbc") placeholders.push({ what: name + " doodle (public/launchpad/scribbles/" + name + ".png)", where: ART_PLACES[name] ?? "unknown", shows: ART_SHOWS[name] ?? name });
+  }
+  for (const [key, file] of Object.entries(BUSINESS_FILE_ART)) {
+    if (art[key] === file) placeholders.push({ what: FILE_ART[key]!.what, where: FILE_ART[key]!.where, shows: FILE_ART[key]!.shows + " (placeholder: " + file + ")" });
+  }
+  if (kit.ventureId !== "dog-walking") {
+    placeholders.push({ what: "Shop-front tile (public/launchpad/shopfront/web/lawn-mowing-256.png, locked/lawn-mowing.png)", where: "Launchpad home, the " + kit.name + " business tile", shows: "Existing lawn-mowing tile art (a mower), reused as is. Not a placeholder; Storybird counts it as business-specific." });
   }
   const icon = findScreen(payload as never, "l1-s3-b2-t1-icon") as { iconSets?: Record<string, unknown> } | null;
   if (!icon?.iconSets?.[kit.ventureId]) add("error", "missing art", "logo.icons", "The logo picker has no icon set for this venture.");
@@ -128,33 +135,36 @@ export function validateKit(template: ServiceTemplate, kit: LaunchpadKit, read?:
  * Where each dog walking art appears (5faef6fa). A kit that swaps it to
  * art-tbc shows the placeholder in each place.
  */
-export const ART_PLACES: Record<string, { where: string; shows: string }[]> = {
-  paw: [
-    { where: "Workbook: the small heading doodle on every workbook page (handbook-page Doodle)", shows: "Small outline motif for the business, next to page headings" },
-    { where: "Workbook: margin doodles on long pages (scribble rhythm, 1 of 4 business doodles)", shows: "Business motif, small, in the page margin" },
-    { where: "Workbook: Level 4 marketing sheet, flyer section pin", shows: "Business motif next to the flyer words" },
-    { where: "Level 2 > Decide what to sell: offer summary, beside the extras line (AnchorDoodle)", shows: "Business motif, about 128px" },
-    { where: "Level 5 > Get ready for the job (l5-s2-b1) and Record the job (l5-s3-b1): screen doodles", shows: "Business motif among the star and coins doodles" },
-    { where: "Templates: business card template scribble", shows: "Business motif on the business card" },
-  ],
-  bone: [
-    { where: "Workbook: margin doodles on long pages (scribble rhythm)", shows: "Second business motif (a yard tool or similar)" },
-    { where: "Workbook: pinned doodles on the Level 2 pricing and Level 5 wrap pages", shows: "Second business motif" },
-    { where: "Level 5 > Wrap up the job (l5-s2-b2): screen doodles", shows: "Second business motif with sparkle and heart" },
-  ],
-  treats: [
-    { where: "Workbook: margin doodles (scribble rhythm) and the Level 5 ready page pin", shows: "Third business motif (a small cluster, for example leaves or grass clippings)" },
-    { where: "Level 5 > Get ready for the job (l5-s2-b1): screen doodles", shows: "Third business motif with paw and star" },
-  ],
-  beagle: [
-    { where: "Templates: Taking a customer order, page 1 scribble (surface.templates.pages[0].scribble)", shows: "Large scribble for the business, top of the page (Storybird's T10 says hedge)" },
-    { where: "Workbook: weekly focus sheet large scribble", shows: "Large business scribble" },
-  ],
-  pawtrail: [
-    { where: "Workbook: Level 2 product sheet and planning sheets (LargeScribble pawtrail)", shows: "Large trail or path scribble for the business" },
-    { where: "Workbook: Level 4 marketing sheet large scribble", shows: "Large trail or path scribble for the business" },
-  ],
+/** Where each business doodle shows (Storybird's business-specific image list, 17 Dec 2026). */
+export const ART_PLACES: Record<string, string> = {
+  paw: "Workbook: small heading doodle on workbook pages and margin doodles (rhythm set); Level 4 marketing sheet flyer pin; Level 2 > Decide what to sell extras corner; Level 5 > Get ready for the job (l5-s2-b1) and Record the job (l5-s3-b1); pinned on the Level 2 typical week, Level 3 practice run and Level 4 flyer pages; Level 7 growth plan page",
+  bone: "Workbook: margin doodles (rhythm set); pinned on the Level 2 pricing, Level 3 practice run and Level 5 wrap-up pages; Level 5 > Wrap up the job (l5-s2-b2)",
+  treats: "Workbook: margin doodles (rhythm set); pinned on the Level 3 practice run and Level 5 ready pages; Level 5 > Get ready for the job (l5-s2-b1)",
+  beagle: "Level 4 > Templates > Taking a customer order, page 1 scribble (surface.templates.pages[0].scribble); Level 7 workbook page What went well (weekly focus large scribble)",
+  pawtrail: "Level 2 workbook pages Decide what to sell / Know who your customers are; Level 4 workbook page Where I'll use my channels",
+  kit: "Level 3 Getting Ready workbook page (ready-a: Getting Ready, delivery plan, wrap-up plan)",
 };
+
+/** What each business doodle should show for a new kit. */
+export const ART_SHOWS: Record<string, string> = {
+  paw: "Small decoration that suits the business. Yard: a grass, leaf or hedge doodle",
+  bone: "Second small decoration that suits the business (a yard tool or similar)",
+  treats: "Third small decoration (for example leaves or grass clippings)",
+  beagle: "Large friendly doodle for the business. Yard: T10 says hedge; the sheet says TBC",
+  pawtrail: "Large trail or path scribble for the business (for example small leaves or grass tufts)",
+  kit: "Start-up kit doodle with the business's own motif. Yard: grass or leaf prints instead of paw prints",
+};
+
+/** Business-specific image files outside the scribble set. */
+export const FILE_ART: Record<string, { what: string; where: string; shows: string }> = {
+  "poster-draft": { what: "Draft poster preview (public/launchpad/posters/draft-poster.png)", where: "Level 4 > Templates > Here's your draft poster (workbook preview)", shows: "Draft poster in the pop-art style for the business. Yard: a yard work scene, the five Level 1 services, yard hooks and proofs" },
+  "poster-a4": { what: "Blank poster PDF, A4 (was the public production storage file posters/blank-poster-A4.pdf)", where: "Level 4 > Templates > Here's your draft poster > Open A4", shows: "Blank printable draft poster, A4" },
+  "poster-letter": { what: "Blank poster PDF, Letter (was the public production storage file posters/blank-poster-Letter.pdf)", where: "Level 4 > Templates > Here's your draft poster > Open Letter", shows: "Blank printable draft poster, Letter" },
+  "tracker-example": { what: "Order tracker example (public/launchpad/workbook/order-tracker/filled-tracker-example.png)", where: "Level 4 workbook page My order tracker (preview)", shows: "Filled example tracker with the business's corner doodles and example rows. Yard: for example 'Standard lawn mow', 'Saturday morning'" },
+  "tracker-a4": { what: "Blank order tracker PDF, A4 (public/launchpad/workbook/order-tracker/blank-tracker-A4.pdf)", where: "Level 4 workbook page My order tracker > Open A4", shows: "Blank tracker with the business's corner doodles, A4" },
+  "tracker-letter": { what: "Blank order tracker PDF, Letter (public/launchpad/workbook/order-tracker/blank-tracker-Letter.pdf)", where: "Level 4 workbook page My order tracker > Open Letter", shows: "Blank tracker with the business's corner doodles, Letter" },
+};
+
 
 /** Markdown report for build-report and the validator file. */
 export function kitReportMarkdown(kit: LaunchpadKit, result: KitValidation): string {

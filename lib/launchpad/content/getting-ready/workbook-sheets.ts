@@ -22,6 +22,7 @@ import {
   joinHow,
   type PolishRow,
 } from "@/lib/launchpad/content/getting-ready/copy";
+import { activeAgreeTitle, activeDeliverBefore, activeFeedbackLead } from "@/lib/launchpad/content/venture-labels";
 import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
 import type { ScriptedBlock, ScriptedPart, ScriptedSheet } from "@/lib/launchpad/content/scripted-sheet";
 
@@ -56,7 +57,11 @@ export function gettingReadyWorkbookSheets(
     const label = CHANNELS.find((row) => row.id === id)?.label;
     return label ? [label] : [];
   });
-  const titles = agreeTitles(AGREE_ITEMS.filter((item) => agree?.understood[item.id]).map((item) => item.id));
+  // TEST COPY: titles come from the active payload's agree-the-job sections (dog constants only as the fallback).
+  const titles = agreeTitles(AGREE_ITEMS.filter((item) => agree?.understood[item.id]).map((item) => item.id)).map((title, i) => {
+    const id = AGREE_ITEMS.filter((item) => agree?.understood[item.id])[i]?.id;
+    return (id && activeAgreeTitle(id)) || title;
+  });
   const before = deliver ? howClause([deliver.beforeHow], BEFORE_HOW) : undefined;
   const after = deliver ? AFTER_HOW.find((row) => row.id === deliver.afterHow)?.sentence : undefined;
   const payment = joinHow(wrap?.paymentHow ?? [], PAYMENT_HOW);
@@ -90,14 +95,14 @@ export function gettingReadyWorkbookSheets(
   const deliverBlocks: ScriptedBlock[] = [
     { kind: "section", text: "How I'll deliver the job" },
     { kind: "sub", text: "One day before the job" },
-    { kind: "paragraph", parts: ["I will contact the owner to confirm the agreed details of the job ", before || templates ? { value: before ?? null } : NOT_YET, "."] },
+    { kind: "paragraph", parts: [activeDeliverBefore() ?? "I will contact the owner to confirm the agreed details of the job ", before || templates ? { value: before ?? null } : NOT_YET, "."] },
     { kind: "sub", text: "Straight after I've delivered the service" },
     { kind: "paragraph", parts: ["I will show proof by sending ", after || templates ? { value: after ?? null } : NOT_YET, "."] },
     { kind: "section", text: "How I'll wrap up a job" },
     { kind: "sub", text: "Taking payment" },
     { kind: "paragraph", parts: ["I will collect payment by ", payment || templates ? { value: payment || null } : NOT_YET, "."] },
     { kind: "sub", text: "Getting feedback" },
-    { kind: "paragraph", parts: ["I will ask the owner for feedback or a short review ", feedback || templates ? { value: feedback || null } : NOT_YET, "."] },
+    { kind: "paragraph", parts: [activeFeedbackLead() ?? "I will ask the owner for feedback or a short review ", feedback || templates ? { value: feedback || null } : NOT_YET, "."] },
   ];
 
   const practiceBlocks: ScriptedBlock[] = [

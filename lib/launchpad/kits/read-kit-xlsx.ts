@@ -7,7 +7,7 @@
  * unexpected shows up in the validator report as stray cell text.
  */
 import { readWorkbookSheets, type WorkbookSheet } from "@/lib/academy/lessons/payload/parse-authoring-table";
-import { KIT_SLOTS, KIT_TOKENS, SHARED_ROWS, DROPPED_ROWS, BUSINESS_ART } from "@/lib/launchpad/kits/manifest";
+import { KIT_SLOTS, KIT_TOKENS, SHARED_ROWS, DROPPED_ROWS, BUSINESS_ART, BUSINESS_FILE_ART } from "@/lib/launchpad/kits/manifest";
 import type { LaunchpadKit } from "@/lib/launchpad/kits/template";
 
 export type KitReadNote = { level: "error" | "warn" | "info"; where: string; text: string };
@@ -96,6 +96,7 @@ export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; na
     "l2-offer.extras",
     "workbook.taking-order",
     ...KIT_TOKENS.map((token) => token.id),
+    "care_for_noun_plural",
   ]);
   for (const [slotId, row] of bySlot) {
     if (slotId.startsWith("lookup.")) continue;
@@ -110,16 +111,38 @@ export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; na
   const tokens: Record<string, string> = {};
 
   // Tokens T1-T10.
+  const FROM_PROPOSED = new Set(["care_for_plural", "job_noun_plural", "competitor_short", "competitor_heading"]);
   for (const token of KIT_TOKENS) {
-    if ("derived" in token && token.derived) continue;
+    if (FROM_PROPOSED.has(token.id)) continue;
     const found = value(token.id);
     if (found) tokens[token.id] = found;
     else notes.push({ level: "error", where: token.sheetRow, text: `Token ${token.id} is empty.` });
   }
-  tokens.care_for_plural = tokens.care_for_noun ? `${tokens.care_for_noun}s` : "";
-  tokens.job_noun_plural = tokens.job_noun ?? "";
-  tokens.competitor_short = "services";
-  notes.push({ level: "warn", where: "T5-T7", text: `Derived tokens, not in the sheet: care_for_plural "${tokens.care_for_plural}", job_noun_plural "${tokens.job_noun_plural}", competitor_short "${tokens.competitor_short}" (the "Walkers checked" heading becomes "Services checked").` });
+  // Storybird's proposed rows T11-T14 (17 Dec 2026). Read from the sheet; only a missing row falls back to the old guess.
+  const proposed: [string, string, string, () => string][] = [
+    ["T11", "care_for_noun_plural", "care_for_plural", () => (tokens.care_for_noun ? `${tokens.care_for_noun}s` : "")],
+    ["T12", "job_noun_plural", "job_noun_plural", () => tokens.job_noun ?? ""],
+    ["T13", "competitor_short", "competitor_short", () => "services"],
+    ["T14", "competitor_heading", "competitor_heading", () => `${tokens.competitor_short ?? ""} checked`],
+  ];
+  const fromSheet: string[] = [];
+  for (const [rowId, slotId, tokenId, fallback] of proposed) {
+    const row = byNum.get(rowId);
+    const name = row?.values[COL.slot]?.trim() ?? "";
+    const found = row?.values[COL.value]?.trim() ?? "";
+    if (row && name === slotId && found) {
+      tokens[tokenId] = found;
+      fromSheet.push(`${rowId} ${slotId} "${found}"`);
+    } else {
+      tokens[tokenId] = fallback();
+      const saw = row ? ` + 'slot "' + ` + "name" + ` + '", value "' + ` + "found" + ` + '"' + ` : "no such row";
+      notes.push({ level: "warn", where: rowId, text: `Row ${rowId} (${slotId}) not found or empty (saw ${saw}). Used the old guess "${tokens[tokenId]}".` });
+    }
+  }
+  if (fromSheet.length) notes.push({ level: "info", where: "T11-T14", text: `Read from the sheet: ${fromSheet.join(", ")}.` });
+  if ((tokens.competitor_heading ?? "").toLowerCase() !== `${tokens.competitor_short} checked`.toLowerCase()) {
+    notes.push({ level: "warn", where: "T14", text: `competitor_heading "${tokens.competitor_heading}" is not competitor_short + " checked" ("${tokens.competitor_short} checked").` });
+  }
 
   // 1. Level 1 services.
   const services = options(lines(value("l1-offer")).flatMap((line) => line.split(/\s*\/\/\s*/)).filter(Boolean));
@@ -289,7 +312,7 @@ export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; na
   slots["surface.service-names"] = services.map((row) => row.label);
 
   // Every business-specific dog art gets the placeholder.
-  const art = Object.fromEntries(BUSINESS_ART.map((name) => [name, "art-tbc"]));
+  const art: Record<string, string> = { ...Object.fromEntries(BUSINESS_ART.map((name) => [name, "art-tbc"])), ...BUSINESS_FILE_ART };
 
   return {
     kit: { kitVersion: 1, ventureId: options_.ventureId, name: options_.name, source: options_.source, tokens, slots, art },

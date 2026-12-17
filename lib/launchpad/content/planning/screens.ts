@@ -1,3 +1,4 @@
+import { COMPETITOR_DEFAULT_IDEA } from "@/lib/launchpad/kits/own/dog-walking/planning";
 /**
  * Module 2 task screens for rows 15-17 (framework md5 7da91427).
  * Chip menus plus one optional free-text field. No charity line.
@@ -73,6 +74,7 @@ export function competitorScreen(): LaunchpadCompetitorScreen {
     addons: COMPETITOR_ADDONS,
     ideas: DO_DIFFERENTLY,
     ideaBlocks: COMPETITOR_IDEA_BLOCKS,
+    defaultIdea: COMPETITOR_DEFAULT_IDEA,
     copy: {
       pricesIntro: "For each service you offer, choose what competitors include and enter the average price.",
       extrasIntro: "Choose the extras they often include, then pick one way you could stand out.",

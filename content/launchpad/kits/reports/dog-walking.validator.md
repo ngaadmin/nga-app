@@ -1,7 +1,7 @@
 # Kit validator report: Dog walking (dog-walking)
 
 Source: Code-built dog walking payload (cursor/launchpad-payload-test-yard), with the 17 Dec 2026 test-copy knock-ons
-Result: PASS. 0 errors, 1 warnings, 8 notes.
+Result: PASS. 0 errors, 1 warnings, 9 notes.
 Learner-visible strings with a dog word: (dog walking kit, not checked).
 Business-specific images still placeholders: 0.
 
@@ -9,6 +9,7 @@ Business-specific images still placeholders: 0.
 
 | Level | Check | Where | Detail |
 |---|---|---|---|
+| info | derived slot | l2-competitors.default-idea | Filled from l2-competitors.ideas (the first idea). |
 | info | derived slot | marketing_materials.proof-pairs | Filled from proofs that start with a shared flyer extra line. |
 | info | derived slot | l7-grow.new-service.options | Filled from l1-offer (Q5: the Level 1 services only). |
 | info | derived slot | surface.service-names | Filled from l1-offer. |

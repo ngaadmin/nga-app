@@ -463,6 +463,8 @@ export type LaunchpadCompetitorScreen = TaskScreenBase & {
   ideas: readonly LaunchpadChip[];
   /** TEST COPY: picking an add-on hides the idea that repeats it. Each kit declares its own; empty is fine. */
   ideaBlocks?: readonly { addonId: string; ideaId: string }[];
+  /** TEST COPY: the idea a new answer starts on (default: the first idea). */
+  defaultIdea?: string;
   copy: {
     pricesIntro: string;
     extrasIntro: string;

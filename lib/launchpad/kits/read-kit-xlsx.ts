@@ -313,6 +313,7 @@ export function readKitXlsx(bytes: Uint8Array, options_: { ventureId: string; na
 
   // Add-on rules are not on the sheet. The kit keeps its own (content/launchpad/kits/rules/<ventureId>.json).
   slots["l2-competitors.idea-blocks"] = options_.ideaBlocks ?? [];
+  slots["l2-competitors.default-idea"] = ((slots["l2-competitors.ideas"] as { id: string }[] | undefined) ?? [])[0]?.id ?? "something-else";
 
   // Every business-specific dog art gets the placeholder.
   const art: Record<string, string> = { ...Object.fromEntries(BUSINESS_ART.map((name) => [name, "art-tbc"])), ...BUSINESS_FILE_ART };

@@ -15,9 +15,7 @@ export type ServiceCatalog = {
   jobPhrase?: string;
 };
 
-function chips(labels: readonly string[]): ChipOption[] {
-  return labels.map((label) => ({ id: label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), label }));
-}
+import { chips } from "@/lib/launchpad/content/planning/chips";
 
 /** Customer-interest time chips. Not the When can you work table. */
 export const WHEN_OPTIONS: readonly ChipOption[] = chips(["Weekdays", "Before school", "After school", "Weekend days"]);
@@ -110,69 +108,11 @@ export function playedBackTimes(ids: readonly string[], extra: string | undefine
   return mid ? joinMid(parts, comma, andWord) : joinPhrase(parts, comma, andWord);
 }
 
-export const SERVICE_CATALOGS: readonly ServiceCatalog[] = [
-  {
-    serviceId: "dog-walking",
-    packages: chips(["15-minute walk", "30-minute walk", "45-minute walk", "60-minute walk"]),
-    extras: [
-      ...chips(["Photo updates", "Treats"]),
-      { id: "feeding", label: "Feeding" },
-      { id: "solo-walk-one-dog", label: "Walk one dog only" },
-      { id: "play-session", label: "Extra play time" },
-    ],
-  },
-  {
-    serviceId: "grooming",
-    packages: chips(["Bath", "Nail trim", "Brush-out", "Full groom"]),
-    jobPhrase: "a groom",
-    extras: chips(["Nail polish", "Tooth brush", "Extra fluff dry", "Bow or bandana"]),
-  },
-  {
-    serviceId: "dog-sitting",
-    packages: chips(["Drop-in visit", "Half-day sitting", "Overnight stay"]),
-    extras: chips(["Feeding", "Medication reminder", "Playtime photos"]),
-  },
-  {
-    serviceId: "dog-training",
-    packages: chips(["Basic manners session", "Puppy session", "Walk-and-train"]),
-    extras: chips(["Homework card", "Progress notes", "Extra practice round"]),
-  },
-];
-
-/** Row 17 N-T. One competitor check, written for dog walkers. */
-export const COMPETITOR_ADDONS: readonly ChipOption[] = [
-  ...chips([
-    "Photo of the dog after every walk",
-    "Short note of how the walk went + anything spotted",
-  ]),
-  { id: "solo-walk-one-dog-only", label: "Walk one dog only" },
-  ...chips([
-    "Weekend or after-school slots",
-    "Meet and greet first for new customers",
-    "Same person every visit",
-    "Pickup and drop-off available",
-  ]),
-];
-
-/** Row 17 do-differently ideas (AC17). "Something else" reveals an optional own-words field. */
-export const DO_DIFFERENTLY: readonly ChipOption[] = chips([
-  "Send photo updates after each job",
-  "Offer weekend or after-school times",
-  "Walk one dog at a time",
-  "Include a short written update",
-  "Offer a longer session",
-  "Something else",
-]);
+export { COMPETITOR_ADDONS, COMPETITOR_IDEA_BLOCKS, DO_DIFFERENTLY, SERVICE_CATALOGS } from "@/lib/launchpad/kits/own/dog-walking/planning";
+import { SERVICE_CATALOGS, COMPETITOR_ADDONS, DO_DIFFERENTLY } from "@/lib/launchpad/kits/own/dog-walking/planning";
 
 export const SOMETHING_ELSE_ID = "something-else";
 
-/** TEST COPY: dog walking's add-on rules (a do-differently idea that repeats an extra the learner already picked). The screen reads them from the payload. */
-export const COMPETITOR_IDEA_BLOCKS: readonly { addonId: string; ideaId: string }[] = [
-  { addonId: "photo-of-the-dog-after-every-walk", ideaId: "send-photo-updates-after-each-job" },
-  { addonId: "short-note-of-how-the-walk-went-anything-spotted", ideaId: "include-a-short-written-update" },
-  { addonId: "solo-walk-one-dog-only", ideaId: "walk-one-dog-at-a-time" },
-  { addonId: "weekend-or-after-school-slots", ideaId: "offer-weekend-or-after-school-times" },
-];
 
 export function catalogFor(serviceId: string): ServiceCatalog | undefined {
   const loaded = activeCatalogFor(serviceId);

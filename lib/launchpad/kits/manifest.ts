@@ -36,6 +36,7 @@ export const KIT_SLOTS: readonly KitSlot[] = [
   { id: "lookup.restock", kind: "restock", paths: ["screen:l2-s2-b1-t1-costs/ongoing"], sheetRows: ["U19-U20"] },
   { id: "l2-competitors.addons", kind: "options", paths: ["screen:l2-s2-b2-t1-competitors/addons"], sheetRows: ["6"] },
   { id: "l2-competitors.ideas", kind: "options", paths: ["screen:l2-s2-b2-t1-competitors/ideas"], sheetRows: ["7"] },
+  { id: "l2-competitors.default-idea", kind: "text", paths: ["screen:l2-s2-b2-t1-competitors/defaultIdea"], sheetRows: ["7"], derivedFrom: "l2-competitors.ideas (the first idea)" },
   {
     id: "l2-competitors.idea-blocks",
     kind: "pairs",

@@ -480,8 +480,8 @@ export function CompetitorFlow({
       priceLow: 12,
       priceHigh: 20,
       addons: [],
-      // TEST COPY: dog walking keeps its default idea; another business starts on its own first idea.
-      doDifferently: screen.ideas.some((idea) => idea.id === "walk-one-dog-at-a-time") ? "walk-one-dog-at-a-time" : (screen.ideas[0]?.id ?? "walk-one-dog-at-a-time"),
+      // TEST COPY: each kit names its starting idea in the payload; otherwise its first idea.
+      doDifferently: screen.defaultIdea ?? screen.ideas[0]?.id ?? SOMETHING_ELSE_ID,
       ...(seeded[0]?.offers[0] ? { jobComparedId: seeded[0].offers[0] } : {}),
     };
     return { ...base, servicePrices: base.servicePrices?.length ? base.servicePrices : seeded };

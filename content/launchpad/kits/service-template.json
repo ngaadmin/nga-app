@@ -1542,6 +1542,9 @@
             "ideaBlocks": {
              "$slot": "l2-competitors.idea-blocks"
             },
+            "defaultIdea": {
+             "$slot": "l2-competitors.default-idea"
+            },
             "copy": {
              "pricesIntro": "For each service you offer, choose what competitors include and enter the average price.",
              "extrasIntro": "Choose the extras they often include, then pick one way you could stand out.",

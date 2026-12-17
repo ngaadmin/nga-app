@@ -70,6 +70,9 @@ export function validateKit(template: ServiceTemplate, kit: LaunchpadKit, read?:
     if (!ideaIds.has(pair.ideaId)) add("error", "add-on rule", pair.ideaId, "Add-on rule names an idea this kit does not have.");
   }
 
+  const defaultIdea = kit.slots["l2-competitors.default-idea"];
+  if (typeof defaultIdea === "string" && !ideaIds.has(defaultIdea)) add("error", "add-on rule", defaultIdea, "The starting idea is not one of this kit's ideas.");
+
   // Fill.
   const { payload, problems } = fillServiceTemplate(template, kit);
   for (const problem of problems) add("error", problem.kind, problem.detail, problem.kind === "unfilled-token" ? `Token ${problem.detail} has no value.` : `Slot ${problem.detail} has no value.`);

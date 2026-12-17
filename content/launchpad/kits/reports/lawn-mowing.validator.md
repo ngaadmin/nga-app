@@ -1,7 +1,7 @@
 # Kit validator report: Yard Maintenance (lawn-mowing)
 
 Source: content/launchpad/kits/source/yard-maintenance-working-17-dec.xlsx (copy of Yard Maintenance WORKING (17 Dec).xlsx, column J)
-Result: PASS. 0 errors, 0 warnings, 11 notes.
+Result: PASS. 0 errors, 0 warnings, 12 notes.
 Learner-visible strings with a dog word: 0.
 Business-specific images still placeholders: 16.
 
@@ -9,6 +9,7 @@ Business-specific images still placeholders: 16.
 
 | Level | Check | Where | Detail |
 |---|---|---|---|
+| info | derived slot | l2-competitors.default-idea | Filled from l2-competitors.ideas (the first idea). |
 | info | derived slot | marketing_materials.proof-pairs | Filled from proofs that start with a shared flyer extra line. |
 | info | derived slot | l7-grow.new-service.options | Filled from l1-offer (Q5: the Level 1 services only). |
 | info | derived slot | surface.service-names | Filled from l1-offer. |

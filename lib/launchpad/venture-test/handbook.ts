@@ -575,12 +575,35 @@ export function withShortcutSampleAnswers(
     };
     next = setProgressAnswer(next, key, sample);
   }
-  return fillPlanningSamples(next);
+  return fillPlanningSamples(next, floors);
 }
 
-/** TEST-ONLY. Gives the workbook the Paws & Paths sample when a shortcut skipped the lessons. */
-function fillPlanningSamples(progress: VentureTestProgress): VentureTestProgress {
+/** TEST COPY: the payload screen that saves an answer key, for venture-neutral samples. */
+function screenWithAnswerKey(floors: readonly LaunchpadFloor[], answerKey: string): Record<string, unknown> | null {
+  for (const floor of floors)
+    for (const silver of floor.silvers)
+      for (const bronze of silver.bronzes)
+        for (const task of bronze.tasks)
+          for (const screen of task.screens) if ((screen as { answerKey?: string }).answerKey === answerKey) return screen as unknown as Record<string, unknown>;
+  return null;
+}
+
+type SampleChip = { id: string; label?: string };
+const firstIds = (rows: unknown, count: number): string[] =>
+  Array.isArray(rows) ? (rows as SampleChip[]).slice(0, count).map((row) => row.id).filter(Boolean) : [];
+
+/**
+ * TEST-ONLY. Gives the workbook the Paws & Paths sample when a shortcut skipped the lessons.
+ * TEST COPY: a business other than dog walking gets samples built from its own payload
+ * (first package and extra per service, its own competitor add-ons and ideas), with no dog words.
+ */
+function fillPlanningSamples(progress: VentureTestProgress, floors: readonly LaunchpadFloor[] = []): VentureTestProgress {
   let next = progress;
+  const services = payloadServiceIds(floors);
+  const isDog = services.length === 0 || services.includes("dog-walking");
+  const offerScreen = isDog ? null : screenWithAnswerKey(floors, "l2-offer");
+  const catalogs = (offerScreen?.catalogs ?? []) as { serviceId: string; packages: SampleChip[]; extras: SampleChip[] }[];
+  const catalogOf = (id: string) => catalogs.find((row) => row.serviceId === id);
   const costs = costsOf(next.answers, "l2-costs");
   const view = costs ? workbookView(costs) : null;
   if (view && isTaskDone(next, "l2-s2-b3-t1") && !priceOf(next.answers, SET_PRICE_ANSWER_KEY) && view.ongoing.length) {
@@ -623,16 +646,20 @@ function fillPlanningSamples(progress: VentureTestProgress): VentureTestProgress
     });
   }
   if (isTaskDone(next, "l2-s1-b1-t1") && !next.answers?.["l2-offer"]) {
-    const selected = selectionOf(next.answers, "l1-offer")?.selected ?? ["dog-walking"];
+    const selected = selectionOf(next.answers, "l1-offer")?.selected ?? (isDog ? ["dog-walking"] : services.slice(0, 2));
     next = setProgressAnswer(next, "l2-offer", {
       kind: "offer",
       version: 1,
-      offerings: selected.map((id) => ({
+      offerings: selected.map((id) => isDog ? ({
         serviceId: id,
         packages: id === "grooming" ? ["bath"] : id === "dog-training" ? ["basic-manners-session"] : ["30-minute-walk"],
         packagesExtra: id === "dog-walking" ? "Puppy visits" : undefined,
         addons: id === "dog-walking" ? ["photo-updates"] : [],
         addonsExtra: id === "dog-walking" ? "Rain coat" : undefined,
+      }) : ({
+        serviceId: id,
+        packages: firstIds(catalogOf(id)?.packages, 1),
+        addons: firstIds(catalogOf(id)?.extras, 1),
       })),
       availability: ["weekday_morning", "weekday_afternoon", "weekend_morning"],
     });
@@ -643,12 +670,15 @@ function fillPlanningSamples(progress: VentureTestProgress): VentureTestProgress
       version: 1,
       numberAsked: 3,
       yesNo: "yes",
-      interests: ["30-minute-walk", "photo-updates", "after-school"],
+      interests: isDog
+        ? ["30-minute-walk", "photo-updates", "after-school"]
+        : [...firstIds(catalogOf(services[0] ?? "")?.packages, 1), ...firstIds(catalogOf(services[0] ?? "")?.extras, 1), "after-school"],
       timesExtra: "After dinner",
     });
   }
   if (isTaskDone(next, "l2-s2-b2-t1") && !next.answers?.["l2-competitors"]) {
-    next = setProgressAnswer(next, "l2-competitors", {
+    const competitorScreen = isDog ? null : screenWithAnswerKey(floors, "l2-competitors");
+    next = setProgressAnswer(next, "l2-competitors", isDog ? {
       kind: "competitor",
       version: 1,
       walkersChecked: 3,
@@ -659,6 +689,16 @@ function fillPlanningSamples(progress: VentureTestProgress): VentureTestProgress
       doDifferently: "walk-one-dog-at-a-time",
       addonsExtra: "Water bowl",
       doDifferentlyExtra: "Send a photo after every walk",
+    } : {
+      kind: "competitor",
+      version: 1,
+      walkersChecked: 3,
+      jobComparedId: services[0] ?? "",
+      priceLow: 12,
+      priceHigh: 20,
+      addons: firstIds(competitorScreen?.addons, 2),
+      doDifferently: firstIds(competitorScreen?.ideas, 1)[0] ?? "",
+      doDifferentlyExtra: "Send a photo when the job is done",
     });
   }
   if (isTaskDone(next, "l3-s1-b1-t1") && !next.answers?.[FIND_CUSTOMERS_KEY]) {
@@ -689,7 +729,7 @@ function fillPlanningSamples(progress: VentureTestProgress): VentureTestProgress
         service_explained: { result: "good" },
         cost: { result: "good" },
         timing: { result: "good" },
-        communication: { result: "suggestions", suggestion: "Send a text when you are on your way, so the dog is ready." },
+        communication: { result: "suggestions", suggestion: isDog ? "Send a text when you are on your way, so the dog is ready." : "Send a text when you are on your way." },
         delivery: { result: "good" },
         payment: { result: "good" },
         proof: { result: "good" },

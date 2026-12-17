@@ -28,6 +28,7 @@ export const CHANNELS = [
   { id: "friends", label: "Friends and family", short: "friends" },
   { id: "online", label: "An online post or online community group", short: "online post" },
   { id: "cards", label: "Business cards", short: "business card" },
+  { id: "noticeboard", label: "Noticeboard in a public place (supermarket, sports club, community center)", short: "noticeboard" },
 ] as const;
 
 export type SalesChannelId = (typeof CHANNELS)[number]["id"];
@@ -73,11 +74,22 @@ export const WHERE_GROUPS = [
       { id: "work", label: "At work or school", sentence: "at work or school" },
     ],
   },
+  {
+    channelId: "noticeboard",
+    heading: "Noticeboard in a public place (supermarket, sports club, community center)",
+    label: "Where does it go up?",
+    allowOwn: true,
+    options: [
+      { id: "school", label: "At school (with permission)", sentence: "at school (with permission)" },
+      { id: "library", label: "A library", sentence: "a library" },
+      { id: "shop", label: "A local shop window", sentence: "a local shop window" },
+    ],
+  },
 ] as const;
 
 export const WHERE_PAGES: readonly (readonly SalesChannelId[])[] = [
   ["flyers", "friends"],
-  ["online", "cards"],
+  ["online", "cards", "noticeboard"],
 ];
 
 export const SHARE_TIMES = [

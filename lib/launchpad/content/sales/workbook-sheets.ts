@@ -166,6 +166,9 @@ const PIECE_META = [
 
 export type MarketingPieceId = (typeof PIECE_META)[number]["id"];
 
+/** Workbook subhead for the flyer piece when the learner chose the noticeboard but not flyers. */
+const NOTICEBOARD_HEADING = "What my noticeboard will say";
+
 type PieceHeadings = typeof LAUNCHPAD_SURFACE_COPY.sales.pieceHeadings;
 type SalesSurface = typeof LAUNCHPAD_SURFACE_COPY.sales;
 
@@ -186,6 +189,7 @@ function activePieces(answers: LaunchpadAnswers | undefined): MarketingPieceId[]
   if (selected.has("friends") && friends.includes("message") && marketing?.pieces["message-close"]) out.push("message");
   if (selected.has("online") && marketing?.pieces["online-close"]) out.push("online");
   if (selected.has("cards")) out.push("card");
+  if (selected.has("noticeboard") && !selected.has("flyers") && marketing?.pieces["flyer-book"]) out.push("flyer");
   return out;
 }
 
@@ -252,8 +256,9 @@ export function salesWorkbookSheets(
   const pieces = activePieces(answers).flatMap((id) => {
     const meta = PIECE_META.find((row) => row.id === id);
     if (!meta) return [];
-    const subhead = salesCopy.pieceHeadings[id];
-    const underline = meta.underline;
+    const noticeboardOnly = id === "flyer" && Boolean(sales?.selected.includes("noticeboard")) && !sales?.selected.includes("flyers");
+    const subhead = noticeboardOnly ? NOTICEBOARD_HEADING : salesCopy.pieceHeadings[id];
+    const underline = noticeboardOnly ? "noticeboard" : meta.underline;
     const built = marketingLines(answers, id, businessName);
     return [{ id, subhead, underline, lines: built.lines.map((line) => emphasize(line, built.tokens)) }];
   });
@@ -318,5 +323,6 @@ export function tellLines(
       parts: [`${salesCopy.iWillPrint} `, num("cards"), ` ${salesCopy.businessCards} `, num("stores"), ` ${salesCopy.storesLeave}`],
     });
   }
+  if (on.has("noticeboard")) rows.push({ id: "board", parts: [`${salesCopy.putUp} `, num("board"), ` ${salesCopy.posters}`] });
   return rows.map((row) => row.parts);
 }

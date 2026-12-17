@@ -1,6 +1,6 @@
 "use client";
 
-import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
+import { REFERENCE_KIT_ID, isLegacyPayload } from "@/lib/launchpad/kits/registry";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { LaunchpadFloor, LaunchpadTask } from "@/lib/launchpad/content/types";
 import type { LaunchpadVentureView } from "@/lib/launchpad/content/venture-view";
@@ -630,7 +630,7 @@ export function VentureFlow({
       );
     }
     const homeVenture = dogWalking?.ok ? dogWalking : Object.values(ventures).find((item) => item.ok);
-    const homeSurface = surfaceCopyFrom(homeVenture?.ok ? homeVenture.payload.surface : undefined);
+    const homeSurface = surfaceCopyFrom(homeVenture?.ok ? homeVenture.payload.surface : undefined, homeVenture?.ok ? isLegacyPayload(homeVenture.payload) : false);
     return (
       <SurfaceCopyProvider value={homeSurface}>
       {shell(
@@ -714,7 +714,7 @@ export function VentureFlow({
     return shell(null);
   }
   const floors = content.payload.floors;
-  const surface = surfaceCopyFrom(content.payload.surface);
+  const surface = surfaceCopyFrom(content.payload.surface, isLegacyPayload(content.payload));
 
   const save = (next: VentureTestProgress) => {
     setProgress(next);

@@ -1,11 +1,10 @@
+import { AGREE_ITEMS, AGREE_PROMPT } from "@/lib/launchpad/kits/own/dog-walking/getting-ready";
 import { REFERENCE_COPY as REF } from "@/lib/launchpad/kits/own/dog-walking/copy";
 import type { GettingReadyStep, LaunchpadBronze, LaunchpadGettingReadyScreen, LaunchpadSilver, LaunchpadTask } from "@/lib/launchpad/content/types";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 import {
   AFTER_HOW,
-  AGREE_ITEMS,
   AGREE_NOTE,
-  AGREE_PROMPT,
   BEFORE_HOW,
   CHANNELS,
   DELIVER_HINT,

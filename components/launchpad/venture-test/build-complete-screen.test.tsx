@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BuildCompleteScreen } from "@/components/launchpad/venture-test/build-complete-screen";
 import { checkLaunchpadVenturePayload } from "@/lib/launchpad/content/check-payload";
 import { launchpadTestVentureSeed } from "@/lib/launchpad/content/seed/launchpad-test-venture-seed";
-import { LAUNCHPAD_SURFACE_COPY, surfaceCopyFrom } from "@/lib/launchpad/content/surface-copy";
+import { surfaceCopyFrom } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 
 afterEach(() => {
   cleanup();
@@ -80,7 +81,7 @@ describe("business build complete", () => {
     const surface = payload.surface as { buildComplete?: unknown };
     delete surface.buildComplete;
     expect(checkLaunchpadVenturePayload(payload, "dog-walking").ok).toBe(true);
-    const merged = surfaceCopyFrom(payload.surface);
+    const merged = surfaceCopyFrom(payload.surface, true);
     expect(merged.buildComplete).toEqual(copy);
     expect(merged.chrome.back).toBe(payload.surface?.chrome.back);
   });

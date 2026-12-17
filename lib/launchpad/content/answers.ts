@@ -4,7 +4,7 @@ import {
   type BusinessIdentityAnswer,
 } from "@/lib/launchpad/content/identity";
 import { keptPerJob, weeklyKeep, weeksFromJobs, weeksFromWeeklyKeep, jobsNeeded } from "@/lib/launchpad/content/pricing/calc";
-import { AFTER_HOW, AGREE_ITEMS, BEFORE_HOW, CHANNELS, FEEDBACK_HOW, PAYMENT_HOW, POLISH_QUESTIONS, PRACTICE_WHEN, PRACTICE_WHO, ALSO_MAX } from "@/lib/launchpad/content/getting-ready/copy";
+import { AFTER_HOW, AGREE_SECTION_IDS, BEFORE_HOW, CHANNELS, FEEDBACK_HOW, PAYMENT_HOW, POLISH_QUESTIONS, PRACTICE_WHEN, PRACTICE_WHO, ALSO_MAX } from "@/lib/launchpad/content/getting-ready/copy";
 import { isAvailabilitySlot } from "@/lib/launchpad/content/planning/catalog";
 
 /**
@@ -1070,10 +1070,10 @@ export function parseAgreeJobAnswer(value: unknown): AgreeJobAnswer | null {
     plans_change: false,
   };
   if (isRecord(value.understood)) {
-    for (const item of AGREE_ITEMS) understood[item.id] = value.understood[item.id] === true;
+    for (const id of AGREE_SECTION_IDS) understood[id] = value.understood[id] === true;
   } else {
-    const ticked = new Set(knownIds(value.ticked, AGREE_ITEMS));
-    for (const item of AGREE_ITEMS) if (ticked.has(item.id)) understood[item.id] = true;
+    const ticked = new Set(knownIds(value.ticked, AGREE_SECTION_IDS.map((id) => ({ id }))));
+    for (const id of AGREE_SECTION_IDS) if (ticked.has(id)) understood[id] = true;
   }
   return { kind: "agree-job", version: 1, understood };
 }

@@ -1,3 +1,4 @@
+import { activeSurface } from "@/lib/launchpad/content/venture-labels";
 import type { LaunchpadAnswers } from "@/lib/launchpad/content/answers";
 import { offerOf, priceOf } from "@/lib/launchpad/content/answers";
 import { formatWorkbookMoney } from "@/lib/dashboard/currency/format-money";
@@ -8,13 +9,11 @@ import { SET_PRICE_ANSWER_KEY } from "@/lib/launchpad/content/pricing/screens";
 import { readCurrencyPreference } from "@/lib/dashboard/currency/currency-storage";
 import type { ScriptedBlock, ScriptedSheet } from "@/lib/launchpad/content/scripted-sheet";
 import type { ScriptedPart } from "@/lib/launchpad/content/scripted-sheet";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import type { LaunchpadSurfaceCopy } from "@/lib/launchpad/content/surface-copy";
 import {
   CHANNELS,
-  HOOKS,
   MARKETING_MATERIALS_KEY,
   PIECE_FIELDS,
-  PROOFS,
   SALES_CHANNELS_KEY,
   SHARE_TIMES,
   TELL_PEOPLE_KEY,
@@ -89,8 +88,8 @@ export function marketingLines(
   const offer = offerOf(answers, OFFER_ANSWER_KEY);
   const price = priceOf(answers, SET_PRICE_ANSWER_KEY);
   const currency = readCurrencyPreference();
-  const hookText = (marketing?.hook ? activeHookLabel(marketing.hook) : undefined) ?? HOOKS.find((row) => row.id === marketing?.hook)?.label ?? "";
-  const proofText = (marketing?.proof ? activeProofLabel(marketing.proof) : undefined) ?? PROOFS.find((row) => row.id === marketing?.proof)?.label ?? "";
+  const hookText = (marketing?.hook ? activeHookLabel(marketing.hook) : undefined) ?? "";
+  const proofText = (marketing?.proof ? activeProofLabel(marketing.proof) : undefined) ?? "";
   const services = (price?.prices ?? []).map((row) => {
     const offering = offer?.offerings.find((item) => item.serviceId === row.serviceId);
     return {
@@ -169,11 +168,11 @@ const PIECE_META = [
 
 export type MarketingPieceId = (typeof PIECE_META)[number]["id"];
 
-type PieceHeadings = typeof LAUNCHPAD_SURFACE_COPY.sales.pieceHeadings;
-type SalesSurface = typeof LAUNCHPAD_SURFACE_COPY.sales;
+type PieceHeadings = LaunchpadSurfaceCopy["sales"]["pieceHeadings"];
+type SalesSurface = LaunchpadSurfaceCopy["sales"];
 
 /** Heading on the result screen for one channel. The same line is the workbook subhead. */
-export function marketingPieceHeading(id: MarketingPieceId, headings: PieceHeadings = LAUNCHPAD_SURFACE_COPY.sales.pieceHeadings): string {
+export function marketingPieceHeading(id: MarketingPieceId, headings: PieceHeadings = activeSurface().sales.pieceHeadings): string {
   return headings[id] ?? "";
 }
 
@@ -232,7 +231,7 @@ function blocksFor(piece: Piece): ScriptedBlock[] {
 export function salesWorkbookSheets(
   answers: LaunchpadAnswers | undefined,
   businessName: string,
-  salesCopy: SalesSurface = LAUNCHPAD_SURFACE_COPY.sales,
+  salesCopy: SalesSurface = activeSurface().sales,
 ): ScriptedSheet[] {
   const sales = salesChannelsOf(answers, SALES_CHANNELS_KEY);
   const sheets: ScriptedSheet[] = [];
@@ -304,7 +303,7 @@ export function tellLines(
   friendsWhere: readonly string[],
   counts: Readonly<Record<string, number>>,
   shareWhen?: string,
-  salesCopy: SalesSurface = LAUNCHPAD_SURFACE_COPY.sales,
+  salesCopy: SalesSurface = activeSurface().sales,
 ): (string | { value: string | null })[][] {
   const on = new Set(selected);
   const rows: { id: string; parts: (string | { value: string | null })[] }[] = [];

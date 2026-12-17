@@ -1,4 +1,5 @@
-import { LEGACY_PAYLOAD_ART } from "@/lib/launchpad/kits/registry";
+import { LEGACY_PAYLOAD_ART, NO_PAYLOAD_SURFACE, isLegacyPayload } from "@/lib/launchpad/kits/registry";
+import { surfaceCopyFrom, type LaunchpadSurfaceCopy } from "@/lib/launchpad/content/surface-copy";
 /**
  * TEST COPY (cursor/launchpad-payload-test-yard). Labels and catalogs read
  * from the loaded venture payload, so screens and workbook sheets that look up
@@ -31,6 +32,8 @@ type VentureLabels = {
   /** Workbook line starts, from the payload's deliver and wrap screens (before the blank). */
   deliverBefore: string | null;
   feedbackLead: string | null;
+  surface: LaunchpadSurfaceCopy;
+  legacy: boolean;
 };
 
 const cache = new WeakMap<object, VentureLabels>();
@@ -57,6 +60,8 @@ function build(payload: LaunchpadVenturePayload): VentureLabels {
     agreeTitles: new Map(),
     deliverBefore: null,
     feedbackLead: null,
+    surface: surfaceCopyFrom(payload.surface, isLegacyPayload(payload)),
+    legacy: isLegacyPayload(payload),
   };
   const put = (list: { id: string; label: string }[]) => {
     for (const row of list) if (!out.labels.has(row.id)) out.labels.set(row.id, row.label);
@@ -157,6 +162,8 @@ export function activeHookLabel(id: string): string | undefined {
 export function activeArtFile(key: string, original: string): string {
   const swap = active?.art[key];
   if (!swap || swap === key) return original;
+  // A payload that set its own file keeps it. The kit art fills the shared placeholder (and every file of a legacy payload).
+  if (!active?.legacy && !original.startsWith("/launchpad/placeholders/")) return original;
   const query = original.indexOf("?");
   return query >= 0 ? swap + original.slice(query) : swap;
 }
@@ -188,4 +195,9 @@ export function activeServiceIds(): readonly string[] {
 
 export function activeProofLabel(id: string): string | undefined {
   return active?.proofs.get(id);
+}
+
+/** TEST COPY: the active payload's surface copy (the no-payload surface when nothing is loaded). */
+export function activeSurface(): LaunchpadSurfaceCopy {
+  return active?.surface ?? (NO_PAYLOAD_SURFACE as LaunchpadSurfaceCopy);
 }

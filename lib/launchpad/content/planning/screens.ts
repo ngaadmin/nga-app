@@ -5,7 +5,8 @@ import { COMPETITOR_DEFAULT_IDEA } from "@/lib/launchpad/kits/own/dog-walking/pl
  * Chip menus plus one optional free-text field. No charity line.
  */
 import type { LaunchpadBronze, LaunchpadCompetitorScreen, LaunchpadCustomerScreen, LaunchpadOfferLoopScreen } from "@/lib/launchpad/content/types";
-import { COMPETITOR_ADDONS, COMPETITOR_IDEA_BLOCKS, DO_DIFFERENTLY, SERVICE_CATALOGS, WHEN_OPTIONS } from "@/lib/launchpad/content/planning/catalog";
+import { WHEN_OPTIONS } from "@/lib/launchpad/content/planning/catalog";
+import { COMPETITOR_ADDONS, COMPETITOR_IDEA_BLOCKS, DO_DIFFERENTLY, SERVICE_CATALOGS } from "@/lib/launchpad/kits/own/dog-walking/planning";
 
 export const OFFER_ANSWER_KEY = "l2-offer";
 export const CUSTOMER_ANSWER_KEY = "l2-customers";

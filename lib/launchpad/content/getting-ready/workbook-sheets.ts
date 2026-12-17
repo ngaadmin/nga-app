@@ -1,9 +1,9 @@
-import { REFERENCE_COPY as REF } from "@/lib/launchpad/kits/own/dog-walking/copy";
+import { activeSurface } from "@/lib/launchpad/content/venture-labels";
 import type { LaunchpadAnswers } from "@/lib/launchpad/content/answers";
 import { agreeJobOf, deliverJobOf, findCustomersOf, polishServiceOf, practiceRunOf, wrapJobOf } from "@/lib/launchpad/content/answers";
 import {
   AFTER_HOW,
-  AGREE_ITEMS,
+  AGREE_SECTION_IDS,
   BEFORE_HOW,
   CHANNELS,
   FEEDBACK_HOW,
@@ -24,7 +24,7 @@ import {
   type PolishRow,
 } from "@/lib/launchpad/content/getting-ready/copy";
 import { activeAgreeTitle, activeDeliverBefore, activeFeedbackLead } from "@/lib/launchpad/content/venture-labels";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import type { LaunchpadSurfaceCopy } from "@/lib/launchpad/content/surface-copy";
 import type { ScriptedBlock, ScriptedPart, ScriptedSheet } from "@/lib/launchpad/content/scripted-sheet";
 
 const NOT_YET = "Not answered yet";
@@ -45,7 +45,7 @@ export function gettingReadyWorkbookSheets(
   answers: LaunchpadAnswers | undefined,
   serviceLabel: string,
   templates: boolean,
-  practiceLead: string = LAUNCHPAD_SURFACE_COPY.workbook.practiceServiceLead,
+  practiceLead: string = activeSurface().workbook.practiceServiceLead,
 ): readonly ScriptedSheet[] {
   const find = findCustomersOf(answers, FIND_CUSTOMERS_KEY);
   const agree = agreeJobOf(answers, AGREE_JOB_KEY);
@@ -59,8 +59,8 @@ export function gettingReadyWorkbookSheets(
     return label ? [label] : [];
   });
   // TEST COPY: titles come from the active payload's agree-the-job sections (dog constants only as the fallback).
-  const titles = agreeTitles(AGREE_ITEMS.filter((item) => agree?.understood[item.id]).map((item) => item.id)).map((title, i) => {
-    const id = AGREE_ITEMS.filter((item) => agree?.understood[item.id])[i]?.id;
+  const titles = agreeTitles(AGREE_SECTION_IDS.filter((id) => agree?.understood[id])).map((title, i) => {
+    const id = AGREE_SECTION_IDS.filter((id) => agree?.understood[id])[i];
     return (id && activeAgreeTitle(id)) || title;
   });
   const before = deliver ? howClause([deliver.beforeHow], BEFORE_HOW) : undefined;
@@ -77,8 +77,8 @@ export function gettingReadyWorkbookSheets(
           result: polish.rows[q.id]?.result ?? "good",
           suggestion: polish.rows[q.id]?.suggestion,
         })),
-        LAUNCHPAD_SURFACE_COPY.list.comma,
-        LAUNCHPAD_SURFACE_COPY.list.and,
+        activeSurface().list.comma,
+        activeSurface().list.and,
       )
     : null;
 
@@ -96,14 +96,14 @@ export function gettingReadyWorkbookSheets(
   const deliverBlocks: ScriptedBlock[] = [
     { kind: "section", text: "How I'll deliver the job" },
     { kind: "sub", text: "One day before the job" },
-    { kind: "paragraph", parts: [activeDeliverBefore() ?? REF.readySheets_IWillContactTheOwner, before || templates ? { value: before ?? null } : NOT_YET, "."] },
+    { kind: "paragraph", parts: [activeDeliverBefore() ?? "", before || templates ? { value: before ?? null } : NOT_YET, "."] },
     { kind: "sub", text: "Straight after I've delivered the service" },
     { kind: "paragraph", parts: ["I will show proof by sending ", after || templates ? { value: after ?? null } : NOT_YET, "."] },
     { kind: "section", text: "How I'll wrap up a job" },
     { kind: "sub", text: "Taking payment" },
     { kind: "paragraph", parts: ["I will collect payment by ", payment || templates ? { value: payment || null } : NOT_YET, "."] },
     { kind: "sub", text: "Getting feedback" },
-    { kind: "paragraph", parts: [activeFeedbackLead() ?? REF.readySheets_IWillAskTheOwner, feedback || templates ? { value: feedback || null } : NOT_YET, "."] },
+    { kind: "paragraph", parts: [activeFeedbackLead() ?? "", feedback || templates ? { value: feedback || null } : NOT_YET, "."] },
   ];
 
   const practiceBlocks: ScriptedBlock[] = [

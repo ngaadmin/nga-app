@@ -14,7 +14,7 @@ import {
   identitySilver,
 } from "@/lib/launchpad/content/seed/identity-silver";
 import { LAUNCHPAD_PAYLOAD_SCHEMA_VERSION } from "@/lib/launchpad/content/schema-version";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 import {
   BUDGETING_ROOFTOP_NOTE,
   SERVICE_FLOOR_STRUCTURE,

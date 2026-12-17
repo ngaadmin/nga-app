@@ -1,3 +1,4 @@
+import { LAUNCHPAD_SURFACE_COPY as REFERENCE_SURFACE } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 import { REFERENCE_KIT_LEGACY_ART } from "@/lib/launchpad/kits/own/dog-walking/art";
 
 /**
@@ -30,3 +31,14 @@ export const PLACEHOLDER_LOGO_ICON_IDS: readonly (typeof LOGO_ICON_IDS)[number][
 
 /** Art for a payload saved before kit art existed (every such payload is dog walking). */
 export const LEGACY_PAYLOAD_ART: Readonly<Record<string, string>> = REFERENCE_KIT_LEGACY_ART;
+
+/** Surface copy for a payload saved before kit art existed: its missing sections come from the reference kit. */
+export const LEGACY_PAYLOAD_SURFACE = REFERENCE_SURFACE;
+
+/** Surface copy when no payload is loaded at all (unit tests, the load-error screen). */
+export const NO_PAYLOAD_SURFACE = REFERENCE_SURFACE;
+
+/** A payload saved before kits carried their own art (every such payload is dog walking). */
+export function isLegacyPayload(payload: { art?: unknown } | null | undefined): boolean {
+  return !!payload && !payload.art;
+}

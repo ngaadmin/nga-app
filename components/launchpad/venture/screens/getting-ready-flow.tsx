@@ -10,7 +10,7 @@ import type { LaunchpadGettingReadyScreen } from "@/lib/launchpad/content/types"
 import { chosenServices, offerOptions } from "@/lib/launchpad/content/know-your-cost/logic";
 import {
   AFTER_HOW,
-  AGREE_ITEMS,
+  type AgreeSectionId,
   AGREE_UNDERSTOOD_EMPTY,
   BEFORE_HOW,
   CHANNELS,
@@ -244,7 +244,7 @@ function FindStep({
   );
 }
 
-const AGREE_ICON: Record<(typeof AGREE_ITEMS)[number]["id"], ReactNode> = {
+const AGREE_ICON: Record<AgreeSectionId, ReactNode> = {
   collect_info: (
     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0CC1E0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="5" y="4" width="14" height="17" rx="2" />

@@ -13,7 +13,7 @@ import {
 } from "@/components/launchpad/venture/task-screen-renderer";
 import { VentureBuilding } from "@/components/launchpad/venture-test/venture-building";
 import { buildingFloors } from "@/components/launchpad/venture-test/venture-flow";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 import { SurfaceCopyProvider } from "@/components/launchpad/venture/surface-copy";
 import { OnboardingKit, OnboardingStack } from "@/components/launchpad/venture-test/venture-onboarding-art";
 import { VentureOnboarding } from "@/components/launchpad/venture-test/venture-onboarding";

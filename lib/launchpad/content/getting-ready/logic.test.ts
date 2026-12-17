@@ -1,19 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseCustomerAnswer, parseWrapJobAnswer } from "@/lib/launchpad/content/answers";
-import {
-  AGREE_ITEMS,
-  CHANNELS,
-  agreeTitles,
-  deliverLines,
-  feedbackWrap,
-  howClause,
-  findReady,
-  findSentence,
-  POLISH_QUESTIONS,
-  practiceLines,
-  practiceServiceSentence,
-  wrapJobLines,
-} from "@/lib/launchpad/content/getting-ready/copy";
+import { CHANNELS, agreeTitles, deliverLines, feedbackWrap, howClause, findReady, findSentence, POLISH_QUESTIONS, practiceLines, practiceServiceSentence, wrapJobLines } from "@/lib/launchpad/content/getting-ready/copy";
+import { AGREE_ITEMS } from "@/lib/launchpad/kits/own/dog-walking/getting-ready";
 import { gettingReadyWorkbookSheets } from "@/lib/launchpad/content/getting-ready/workbook-sheets";
 
 describe("getting ready sentences", () => {

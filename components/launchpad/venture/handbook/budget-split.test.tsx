@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { BudgetSplit } from "@/components/launchpad/venture/handbook/budget-split";
 import { SurfaceCopyProvider } from "@/components/launchpad/venture/surface-copy";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 import { writeBudgetMoneyMade, writeBudgetSplit } from "@/lib/launchpad/content/budgeting/split";
 
 afterEach(() => {

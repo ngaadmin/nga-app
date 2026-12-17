@@ -108,22 +108,18 @@ export function playedBackTimes(ids: readonly string[], extra: string | undefine
   return mid ? joinMid(parts, comma, andWord) : joinPhrase(parts, comma, andWord);
 }
 
-export { COMPETITOR_ADDONS, COMPETITOR_IDEA_BLOCKS, DO_DIFFERENTLY, SERVICE_CATALOGS } from "@/lib/launchpad/kits/own/dog-walking/planning";
-import { SERVICE_CATALOGS, COMPETITOR_ADDONS, DO_DIFFERENTLY } from "@/lib/launchpad/kits/own/dog-walking/planning";
 
 export const SOMETHING_ELSE_ID = "something-else";
 
 
 export function catalogFor(serviceId: string): ServiceCatalog | undefined {
   const loaded = activeCatalogFor(serviceId);
-  if (loaded) return loaded;
-  return SERVICE_CATALOGS.find((row) => row.serviceId === serviceId);
+  return loaded;
 }
 
 export function packageServiceId(packageId: string): string | undefined {
   const loaded = activeCatalogs().find((row) => row.packages.some((item) => item.id === packageId))?.serviceId;
-  if (loaded) return loaded;
-  return SERVICE_CATALOGS.find((row) => row.packages.some((item) => item.id === packageId))?.serviceId;
+  return loaded;
 }
 
 export function chipLabel(id: string): string {
@@ -132,9 +128,6 @@ export function chipLabel(id: string): string {
   const all = [
     ...WHEN_OPTIONS,
     ...AVAILABILITY_SLOTS,
-    ...COMPETITOR_ADDONS,
-    ...DO_DIFFERENTLY,
-    ...SERVICE_CATALOGS.flatMap((row) => [...row.packages, ...row.extras]),
   ];
   return all.find((item) => item.id === id)?.label ?? id;
 }

@@ -35,16 +35,20 @@ export type WorkbookTemplatePage = {
   exampleRows?: readonly WorkbookLedgerExample[];
 };
 
-export { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
+import type { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
+import { LEGACY_PAYLOAD_SURFACE, NO_PAYLOAD_SURFACE } from "@/lib/launchpad/kits/registry";
 
 /**
- * Loaded venture surface, with bundled strings filling any section the
- * published row does not have yet. Existing keys on the row win.
+ * TEST COPY: the loaded venture's surface, as the payload has it. A kit payload
+ * is complete (the validator fails a missing slot or token), so nothing falls
+ * back. Only a payload saved before kit art (legacy, always dog walking) gets
+ * its missing sections from the reference kit. No payload at all (load error,
+ * unit tests) gets the registry's no-payload surface.
  */
-export function surfaceCopyFrom(loaded: unknown): LaunchpadSurfaceCopy {
-  const base = LAUNCHPAD_SURFACE_COPY;
-  if (!loaded || typeof loaded !== "object") return base;
+export function surfaceCopyFrom(loaded: unknown, legacy = false): LaunchpadSurfaceCopy {
+  if (!loaded || typeof loaded !== "object") return NO_PAYLOAD_SURFACE as LaunchpadSurfaceCopy;
+  if (!legacy) return loaded as LaunchpadSurfaceCopy;
+  const base = LEGACY_PAYLOAD_SURFACE as LaunchpadSurfaceCopy;
   const source = loaded as Record<string, unknown>;
   const merged: Record<string, unknown> = { ...base };
   for (const key of Object.keys(base)) {

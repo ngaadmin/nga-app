@@ -24,7 +24,6 @@ import {
   type PolishRow,
 } from "@/lib/launchpad/content/getting-ready/copy";
 import { activeAgreeTitle, activeDeliverBefore, activeFeedbackLead } from "@/lib/launchpad/content/venture-labels";
-import type { LaunchpadSurfaceCopy } from "@/lib/launchpad/content/surface-copy";
 import type { ScriptedBlock, ScriptedPart, ScriptedSheet } from "@/lib/launchpad/content/scripted-sheet";
 
 const NOT_YET = "Not answered yet";

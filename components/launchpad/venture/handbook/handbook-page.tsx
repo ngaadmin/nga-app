@@ -16,7 +16,7 @@ import {
 } from "@/components/launchpad/venture/identity/answers-context";
 import { ChosenValue } from "@/components/launchpad/venture/handbook/chosen-value";
 import { SummaryLines } from "@/components/launchpad/venture/summary-lines";
-import { AccentLabel, HandRule, PAPER_ACCENT, WORKBOOK_BODY, WORKBOOK_HINT, WORKBOOK_SUB } from "@/components/launchpad/venture/handbook/paper-art";
+import { AccentLabel, HandRule, WORKBOOK_BODY, WORKBOOK_HINT, WORKBOOK_SUB } from "@/components/launchpad/venture/handbook/paper-art";
 import { LargeScribble, SCRIBBLE_SRC, scribbleSrc, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
 import { activeArtFile } from "@/lib/launchpad/content/venture-labels";
 import { orderSystemOf } from "@/lib/launchpad/content/answers";
@@ -39,7 +39,6 @@ import { salesWorkbookSheets } from "@/lib/launchpad/content/sales/workbook-shee
 import { identityAnswerOf } from "@/lib/launchpad/content/answers";
 import { ScriptedSheetPage } from "@/components/launchpad/venture/handbook/scripted-sheet";
 import { budgetSplitSheet } from "@/lib/launchpad/content/budgeting/workbook";
-import { activeArtName } from "@/lib/launchpad/content/venture-labels";
 import { LevelTemplateSections } from "@/components/launchpad/venture/handbook/level-template";
 import { BlankSlot, useTemplateBlanks } from "@/components/launchpad/venture/handbook/template-blanks";
 
@@ -48,7 +47,6 @@ import { BlankSlot, useTemplateBlanks } from "@/components/launchpad/venture/han
  * card, hand-drawn dividers, accent labels with an underline swash, product
  * tag chips and one doodle. The accent is the logo palette's light blue.
  */
-const ACCENT = PAPER_ACCENT;
 
 /** Section lines from the saved answers (the same lines the wrap-up shows). */
 export function useSectionLines(sections: readonly LaunchpadSummarySection[]) {

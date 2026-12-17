@@ -1,5 +1,5 @@
 import type { LaunchpadLevelUpContent } from "@/lib/launchpad/content/level-up/model";
-import { levelUpContent } from "@/lib/launchpad/content/level-up/content";
+import { levelUpContent } from "@/lib/launchpad/kits/own/dog-walking/level-up";
 import type { LaunchpadBronze, LaunchpadSilver, LaunchpadTask } from "@/lib/launchpad/content/types";
 
 export type LevelUpStep = "reflect" | "improve" | "grow";

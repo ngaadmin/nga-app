@@ -54,7 +54,7 @@ export const KIT_SLOTS: readonly KitSlot[] = [
   { id: "l7-reflect.statements", kind: "options", paths: levelUp("statements"), sheetRows: ["21"] },
   { id: "workbook.taking-order.page-1", kind: "page", paths: ["surface/templates/pages/0"], sheetRows: ["20"] },
   { id: "workbook.taking-order.page-2-fields", kind: "fields", paths: ["surface/templates/pages/1/fields"], sheetRows: ["20"] },
-  { id: "surface.service-names", kind: "labels", paths: ["surface/sheets/dogWalking", "surface/sheets/dogTraining", "surface/costs/dogWalking"], sheetRows: ["1"], derivedFrom: "l1-offer", indexes: [0, 3, 0], note: "Every Level 1 service name, in order, once each. Three old surface keys (not read by the screens) take one item each by position: sheets.dogWalking and costs.dogWalking take service 1 (the main service), sheets.dogTraining takes service 4." },
+  { id: "surface.service-names", kind: "labels", paths: ["surface/sheets/service1", "surface/sheets/service4", "surface/costs/service1"], sheetRows: ["1"], derivedFrom: "l1-offer", indexes: [0, 3, 0], note: "Every Level 1 service name, in order, once each. Three old surface keys (not read by the screens) take one item each by position: sheets.service1 and costs.service1 take service 1 (the main service), sheets.service4 takes service 4." },
 ];
 
 /** Per-kit words. [[Token]] (capital first letter) gives the capitalized value. */

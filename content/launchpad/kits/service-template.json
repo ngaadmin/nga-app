@@ -131,7 +131,7 @@
     "editStartup": "Edit start-up costs",
     "ongoingCostPerJob": "Ongoing · cost per job",
     "ongoingCostLine": "Ongoing cost per job:",
-    "dogWalking": {
+    "service1": {
      "$slot": "surface.service-names",
      "$index": 0
     }
@@ -311,11 +311,11 @@
     "product": "The product and its buyers",
     "selling": "What I am selling",
     "whenWho": "When and who might want it",
-    "dogWalking": {
+    "service1": {
      "$slot": "surface.service-names",
      "$index": 0
     },
-    "dogTraining": {
+    "service4": {
      "$slot": "surface.service-names",
      "$index": 3
     },

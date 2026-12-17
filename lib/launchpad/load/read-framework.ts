@@ -6,6 +6,7 @@
  */
 import path from "node:path";
 import { readWorkbookSheets, type WorkbookSheet } from "@/lib/academy/lessons/payload/parse-authoring-table";
+import { LAUNCHPAD_FRAMEWORK_SOURCE } from "@/lib/launchpad/load/paths";
 import {
   TRACKER_INPUT_TYPES,
   trackerLabel,
@@ -15,10 +16,7 @@ import {
   type TrackerRow,
 } from "@/lib/launchpad/load/read-tracker";
 
-export const LAUNCHPAD_FRAMEWORK_PATH = path.join(
-  process.cwd(),
-  "lib/launchpad/content/source/dog-walking/service-business-framework.xlsx",
-);
+export const LAUNCHPAD_FRAMEWORK_PATH = path.join(process.cwd(), LAUNCHPAD_FRAMEWORK_SOURCE);
 export const LAUNCHPAD_FRAMEWORK_SHEET = "Final Service Business Framewor";
 export const LAUNCHPAD_REVISED_SHEET = "Revised sequence (5 Nov)";
 

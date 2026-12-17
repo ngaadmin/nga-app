@@ -11,9 +11,9 @@ import type { LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
 
 export const SERVICE_TEMPLATE = serviceTemplateJson as unknown as ServiceTemplate;
 
-export const BUNDLED_KITS: Readonly<Record<string, LaunchpadKit>> = {
-  "lawn-mowing": lawnMowingKitJson as unknown as LaunchpadKit,
-};
+export const BUNDLED_KITS: Readonly<Record<string, LaunchpadKit>> = Object.fromEntries(
+  [lawnMowingKitJson as unknown as LaunchpadKit].map((kit) => [kit.ventureId, kit]),
+);
 
 const built = new Map<string, LaunchpadVenturePayload>();
 

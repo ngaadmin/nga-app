@@ -1,5 +1,6 @@
 "use client";
 
+import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { LaunchpadFloor, LaunchpadTask } from "@/lib/launchpad/content/types";
 import type { LaunchpadVentureView } from "@/lib/launchpad/content/venture-view";
@@ -335,8 +336,8 @@ export function VentureFlow({
     [live, parentExplore, levelCap, storageScope, ventures],
   );
   const ventureTitle = ventureId ? (ventureTitles[ventureId] ?? ventureId) : "";
-  // TEST COPY: the fallback venture is the one asked for, then dog walking, then any loaded venture.
-  const primaryId = initialVentureId ?? (ventures["dog-walking"] ? "dog-walking" : (Object.keys(ventures)[0] ?? "dog-walking"));
+  // TEST COPY: the fallback venture is the one asked for, then the reference kit, then any loaded venture.
+  const primaryId = initialVentureId ?? (ventures[REFERENCE_KIT_ID] ? REFERENCE_KIT_ID : (Object.keys(ventures)[0] ?? REFERENCE_KIT_ID));
   const served = (ventureId && ventures[ventureId]) || ventures[primaryId];
   activateVentureLabels(served?.ok ? served.payload : null);
   const contentSource = served?.ok ? (served.source === "seed" ? "seed" : "db") : undefined;

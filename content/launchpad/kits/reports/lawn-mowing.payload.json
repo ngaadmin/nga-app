@@ -129,7 +129,7 @@
    "editStartup": "Edit start-up costs",
    "ongoingCostPerJob": "Ongoing · cost per job",
    "ongoingCostLine": "Ongoing cost per job:",
-   "dogWalking": "Lawn mowing"
+   "service1": "Lawn mowing"
   },
   "jobs": {
    "title": "Jobs to cover your costs",
@@ -306,8 +306,8 @@
    "product": "The product and its buyers",
    "selling": "What I am selling",
    "whenWho": "When and who might want it",
-   "dogWalking": "Lawn mowing",
-   "dogTraining": "Fertilising & Weed Control",
+   "service1": "Lawn mowing",
+   "service4": "Fertilising & Weed Control",
    "addAnother": "+ Add another",
    "editTime": "Edit your own time",
    "ownTime": "Your own time",

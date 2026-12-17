@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import { DASHBOARD_VENTURE_ID } from "@/lib/launchpad/kits/registry";
 import { redirect } from "next/navigation";
 import { VentureFlow } from "@/components/launchpad/venture-test/venture-flow";
 import { copyMatrix } from "@/constants/copyMatrix";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   description: copyMatrix.dashboard.launchpad.description,
 };
 
-const DOG_WALKING_ID = "dog-walking";
+const DOG_WALKING_ID = DASHBOARD_VENTURE_ID;
 
 /**
  * Launchpad route. Query shortcuts (?complete, ?level, ?rooftop, ?reset,

@@ -7,6 +7,7 @@
  * content, so the handbook always reads the same saved answers the lessons
  * write (single source of truth).
  */
+import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 import type { LaunchpadFloor, LaunchpadSilver, LaunchpadSummarySection, LaunchpadTextField } from "@/lib/launchpad/content/types";
 import { applyFieldChange } from "@/lib/launchpad/content/fields";
 import { kebabId } from "@/lib/launchpad/venture-test/handbook-ids";
@@ -494,7 +495,7 @@ export function withShortcutSampleAnswers(
               }
             }
             if (screen.type === "delivery" && !next.answers?.[screen.answerKey]) {
-              const sample = deliverySample(screen, payloadServiceIds(floors)[0] ?? "dog-walking");
+              const sample = deliverySample(screen, payloadServiceIds(floors)[0] ?? REFERENCE_KIT_ID);
               if (sample) next = setProgressAnswer(next, screen.answerKey, sample);
             }
             if (screen.type === "sales" && screen.step === "order" && screen.order && !next.answers?.[screen.answerKey]) {

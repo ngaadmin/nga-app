@@ -171,7 +171,7 @@ export function GettingReadyFlow({
     const chosen = chosenServices(floors, answers, "l1-offer");
     if (chosen.length) return chosen;
     const first = offerOptions(floors, "l1-offer")[0];
-    return first ? [first] : [{ id: "dog-walking", label: s.costs.dogWalking }];
+    return first ? [first] : [{ id: REFERENCE_KIT_ID, label: s.costs.service1 }];
   }, [floors, answers]);
 
   if (screen.step === "find") return <FindStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;

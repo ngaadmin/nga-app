@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { costsOf, selectionAnswer, type CostsAnswer } from "@/lib/launchpad/content/answers";
 import { launchpadTestVentureSeed } from "@/lib/launchpad/content/seed/launchpad-test-venture-seed";
-import { dogWalkingKnowYourCostScreen } from "@/lib/launchpad/content/know-your-cost/dog-walking-fixture";
+import { dogWalkingKnowYourCostScreen } from "@/lib/launchpad/kits/own/dog-walking/know-your-cost";
 import {
   chosenServices,
   costsReady,

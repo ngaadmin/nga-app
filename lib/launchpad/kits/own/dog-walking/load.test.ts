@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildDogWalkingLoad, RETIRED_WHY_ITEM_IDS, TEST_COME_BACK_LATER_TASK_IDS } from "@/lib/launchpad/load/dog-walking-load";
+import { buildDogWalkingLoad, RETIRED_WHY_ITEM_IDS, TEST_COME_BACK_LATER_TASK_IDS } from "@/lib/launchpad/kits/own/dog-walking/load";
 import { DOG_WALKING_LOAD_PATH, LAUNCHPAD_FRAMEWORK_SOURCE, LAUNCHPAD_TRACKER_SOURCE } from "@/lib/launchpad/load/paths";
 import {
   LAUNCHPAD_FRAMEWORK_PATH,

@@ -10,6 +10,7 @@
  * The floors come from the venture's content payload (database or bundled
  * seed), so any number of levels works (the r4 building has six).
  */
+import { SHORTCUT_DEFAULT_VENTURE_ID } from "@/lib/launchpad/kits/registry";
 import type {
   LaunchpadBronze as VentureTestBronze,
   LaunchpadFloor as VentureTestFloor,
@@ -452,7 +453,7 @@ export type VentureTestShortcut =
   | { kind: "through-silver"; silverId: string };
 
 /** The venture opened by a shortcut when `?venture=` is not given. */
-export const VENTURE_TEST_SHORTCUT_DEFAULT_VENTURE = "dog-walking";
+export const VENTURE_TEST_SHORTCUT_DEFAULT_VENTURE = SHORTCUT_DEFAULT_VENTURE_ID;
 
 const SILVER_ID_PARAM_RE = /^l\d{1,2}-s\d{1,2}$/;
 const LEVEL_PARAM_RE = /^[1-9]\d?$/;

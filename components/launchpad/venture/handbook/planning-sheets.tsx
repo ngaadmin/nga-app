@@ -1,5 +1,6 @@
 "use client";
 
+import { activeServiceIds } from "@/lib/launchpad/content/venture-labels";
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
 import { competitorOf, costsOf, customerOf, jobsOf, offerOf, priceOf, fundingOf } from "@/lib/launchpad/content/answers";
 import { JOBS_COVER_ANSWER_KEY, SET_PRICE_ANSWER_KEY } from "@/lib/launchpad/content/pricing/screens";
@@ -85,7 +86,7 @@ export function PriceSheet() {
       <p className={`mt-2 ${WORKBOOK_HINT}`}>{s.price.eachService}</p>
       {price.prices.map((row) => {
         const pkg = offer?.offerings.find((item) => item.serviceId === row.serviceId)?.packages[0];
-        const compared = row.serviceId === "dog-walking" || row.serviceId === competitor?.jobComparedId;
+        const compared = row.serviceId === activeServiceIds()[0] || row.serviceId === competitor?.jobComparedId;
         return (
         <div key={row.serviceId} className="mt-2 border-t border-dashed border-[#E4D3B4] pt-2">
           <div className={WORKBOOK_PRICE_ROW}>

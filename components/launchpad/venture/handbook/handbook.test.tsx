@@ -35,7 +35,7 @@ import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
 import type { LaunchpadLevelUpScreen } from "@/lib/launchpad/content/types";
 import { LaunchpadHome, type InProgressVenture } from "@/components/launchpad/venture-test/launchpad-home";
 import { GrowthPlanSheet } from "@/components/launchpad/venture/handbook/weekly-focus-sheet";
-import { levelUpContent } from "@/lib/launchpad/content/level-up/content";
+import { levelUpContent } from "@/lib/launchpad/kits/own/dog-walking/level-up";
 
 afterEach(cleanup);
 

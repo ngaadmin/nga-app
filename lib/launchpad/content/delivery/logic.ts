@@ -105,8 +105,8 @@ export function deliveryLookups(
 
 export function deliverySample(
   screen: LaunchpadDeliveryScreen,
-  /** TEST COPY: the venture's main Level 1 service for the sample job record (dog walking by default). */
-  mainServiceId = "dog-walking",
+  /** TEST COPY: the venture's main Level 1 service for the sample job record. */
+  mainServiceId: string,
 ): GetReadyAnswer | WrapUpJobAnswer | RecordJobAnswer | null {
   if (screen.step === "ready" && screen.ready) {
     const copy = screen.ready;

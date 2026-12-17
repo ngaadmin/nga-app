@@ -172,7 +172,8 @@ export const VENTURE_BLUEPRINTS: readonly VentureBlueprint[] = [
     title: "Dog Walking",
     emoji: "🐕",
     tier: "freemium",
-    cohorts: ["explorer-supervised", "pathfinder", "maverick"],
+    // TEST COPY (Cath, 17 Dec 2026): open to Explorer, no supervised flag.
+    cohorts: ["explorer", "pathfinder", "maverick"],
     description:
       "Keep neighborhood tails wagging while building a reliable weekly income stream.",
     journeySteps: [
@@ -233,7 +234,8 @@ export const VENTURE_BLUEPRINTS: readonly VentureBlueprint[] = [
   },
   {
     id: "lawn-mowing",
-    title: "Lawn Mowing & Garden Care",
+    // TEST COPY (Cath, 17 Dec 2026): the business is called Yard Maintenance. The id stays lawn-mowing.
+    title: "Yard Maintenance",
     emoji: "🌿",
     tier: "premium",
     cohorts: ["pathfinder", "maverick"],

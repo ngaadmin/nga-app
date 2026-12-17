@@ -33,7 +33,23 @@ const BEADS: readonly (readonly [number, number, number])[] = [
   [31.36, 27.78, 8.6],
 ];
 
+/** TEST COPY placeholder glyph: a dashed ring with a letter, until the real icon is drawn. */
+const placeholderGlyph = (letter: string): Glyph =>
+  function PlaceholderGlyph() {
+    return (
+      <g data-logo-placeholder={letter}>
+        <circle cx="50" cy="50" r="34" fill="none" stroke={W} strokeWidth="6" strokeDasharray="10 7" />
+        <text x="50" y="63" textAnchor="middle" fontFamily="Arial, sans-serif" fontSize="38" fontWeight="700" fill={W}>
+          {letter}
+        </text>
+      </g>
+    );
+  };
+
 export const LOGO_ICON_ART: Record<LogoIconId, Glyph> = {
+  grass: placeholderGlyph("G"),
+  leaf: placeholderGlyph("L"),
+  flower: placeholderGlyph("F"),
   paw: () => (
     <g fill={W}>
       <circle cx="27" cy="42" r="9" />
@@ -132,4 +148,7 @@ export const LOGO_ICON_NAME: Record<LogoIconId, string> = {
   "bead-strand": "bead strand",
   knot: "knot",
   "heart-loop": "heart loop",
+  grass: "grass",
+  leaf: "leaf",
+  flower: "flower",
 };

@@ -275,6 +275,11 @@ export type LaunchpadCostItem = {
   amount: number;
   /** Offer option ids this row belongs to. Marketing rows omit this. */
   serviceIds?: readonly string[];
+  /**
+   * TEST COPY. Optional gear (the customer may already have one). It starts at
+   * $0 so it is left out of the starting total; the label shows the price.
+   */
+  optional?: boolean;
 };
 
 /** Restock presets for one service the learner can offer. */
@@ -959,4 +964,10 @@ export type LaunchpadVenturePayload = {
   /** Shared learner-facing strings. Required on schema 4. */
   surface?: LaunchpadSurfaceCopy;
   floors: readonly LaunchpadFloor[];
+  /**
+   * TEST COPY. Optional art swap for a business that has no art of its own yet:
+   * dog walking art name (paw, bone, treats, beagle, pawtrail, paw-ticket) to
+   * the art to show instead. "art-tbc" is the placeholder.
+   */
+  art?: Readonly<Record<string, string>>;
 };

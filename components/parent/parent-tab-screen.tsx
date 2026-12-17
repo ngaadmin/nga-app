@@ -34,6 +34,9 @@ import {
   type ParentTabData,
   type ParentTabOkItem,
 } from "@/lib/parent/parent-tab-server";
+import type { ParentMessage } from "@/lib/parent/parent-messages-store";
+import { markParentMessagesRead } from "@/lib/parent/parent-messages-actions";
+import { PARENT_HUB_UNREAD_CHANGED_EVENT } from "@/lib/launchpad/parent-approval/config";
 import { cn } from "@/lib/utils/cn";
 import { HUB_CHILD_PARAM } from "@/lib/parent/cash-rate-return";
 import { HubChildPage } from "@/components/parent/hub-child-page";
@@ -232,12 +235,25 @@ function ChevronIcon({ open }: { open: boolean }) {
 }
 
 /**
- * Messages log, collapsed by default. Only rendered once messages exist
- * (no messages table yet, so it stays hidden for now).
+ * Messages log, collapsed by default. TEST COPY: messages come from
+ * parent_messages (for example "Lars picked Dog walking in Launchpad.").
+ * Opening the log marks them read and drops the top-bar count. In-app only.
  */
-function MessagesLog({ messages }: { messages: readonly never[] }) {
+function MessagesLog({ messages }: { messages: readonly ParentMessage[] }) {
   const [open, setOpen] = useState(false);
-  const unread = 0;
+  const [readIds, setReadIds] = useState<ReadonlySet<string>>(() => new Set());
+  const unreadIds = messages.filter((message) => !message.readAt && !readIds.has(message.id)).map((message) => message.id);
+  const unread = unreadIds.length;
+  const toggle = () => {
+    setOpen((value) => !value);
+    if (open || unread === 0) return;
+    const ids = unreadIds;
+    setReadIds((current) => new Set([...current, ...ids]));
+    window.dispatchEvent(new CustomEvent(PARENT_HUB_UNREAD_CHANGED_EVENT, { detail: { pendingDelta: -ids.length } }));
+    void markParentMessagesRead(ids).catch(() => {
+      // The next Hub load shows them unread again.
+    });
+  };
   return (
     <section
       data-parent-tab-messages
@@ -249,7 +265,7 @@ function MessagesLog({ messages }: { messages: readonly never[] }) {
         data-parent-tab-messages-toggle
         aria-expanded={open}
         aria-controls="parent-tab-messages-log"
-        onClick={() => setOpen((value) => !value)}
+        onClick={toggle}
         className="flex w-full items-center gap-2 py-[13px] text-left"
       >
         <h2 className="flex-1 font-heading text-[15px] font-bold text-[#031F82]">
@@ -274,7 +290,23 @@ function MessagesLog({ messages }: { messages: readonly never[] }) {
             <p className="border-t border-[#eef3fa] pt-2.5 font-sans text-[13px] font-semibold text-[#031F82]">
               No messages yet.
             </p>
-          ) : null}
+          ) : (
+            <ul className="border-t border-[#eef3fa] pt-1">
+              {messages.map((message) => (
+                <li
+                  key={message.id}
+                  data-parent-tab-message={message.id}
+                  data-parent-tab-message-read={message.readAt || readIds.has(message.id) ? "" : undefined}
+                  className="border-b border-[#eef3fa] py-2 last:border-b-0"
+                >
+                  <p className="font-sans text-[13px] font-semibold text-[#031F82]">{message.body}</p>
+                  <p className="font-sans text-[11.5px] text-[#64748b]">
+                    {new Date(message.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : null}
     </section>

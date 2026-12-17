@@ -11,7 +11,7 @@ export const LAUNCHPAD_HOME_COPY = {
   featured: "Featured",
   newTag: "New",
   emptyInProgress: "No ventures in progress yet.",
-  lockedNote: (name: string) => `${name} isn't open yet. Dog walking is open now.`,
+  lockedNote: (name: string) => `${name} isn't open yet.`,
 } as const;
 
 /** Awning colors (brand tokens in app/globals.css). */
@@ -72,7 +72,8 @@ export const LAUNCHPAD_CATEGORIES: LaunchpadCategory[] = [
     name: "Services",
     tiles: [
       idea("dog-walking", "Dog walking", "dog-walking", nextAwning(), "dog-walking", true),
-      idea("lawn-mowing", "Lawn mowing", "lawn-mowing", nextAwning()),
+      // TEST COPY: Yard Maintenance opens (venture id lawn-mowing).
+      idea("lawn-mowing", "Yard Maintenance", "lawn-mowing", nextAwning(), "lawn-mowing"),
       idea("babysitting", "Babysitting", "babysitting", nextAwning()),
       idea("bin-cleaning", "Bin cleaning", "bin-cleaning", nextAwning(), null, false, true),
       idea("curb-numbers", "Curb numbers", "curb-numbers", nextAwning(), null, false, true),

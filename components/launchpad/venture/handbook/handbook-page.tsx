@@ -17,7 +17,7 @@ import {
 import { ChosenValue } from "@/components/launchpad/venture/handbook/chosen-value";
 import { SummaryLines } from "@/components/launchpad/venture/summary-lines";
 import { AccentLabel, HandRule, PAPER_ACCENT, WORKBOOK_BODY, WORKBOOK_HINT, WORKBOOK_SUB } from "@/components/launchpad/venture/handbook/paper-art";
-import { LargeScribble, SCRIBBLE_SRC, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
+import { LargeScribble, SCRIBBLE_SRC, scribbleSrc, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
 import { orderSystemOf } from "@/lib/launchpad/content/answers";
 import { DeliveryWorkbook } from "@/components/launchpad/venture/handbook/delivery-workbook";
 import type { OrderSystemCopy } from "@/lib/launchpad/content/types";
@@ -38,6 +38,7 @@ import { salesWorkbookSheets } from "@/lib/launchpad/content/sales/workbook-shee
 import { identityAnswerOf } from "@/lib/launchpad/content/answers";
 import { ScriptedSheetPage } from "@/components/launchpad/venture/handbook/scripted-sheet";
 import { budgetSplitSheet } from "@/lib/launchpad/content/budgeting/workbook";
+import { activeArtName } from "@/lib/launchpad/content/venture-labels";
 import { LevelTemplateSections } from "@/components/launchpad/venture/handbook/level-template";
 import { BlankSlot, useTemplateBlanks } from "@/components/launchpad/venture/handbook/template-blanks";
 
@@ -50,6 +51,9 @@ const ACCENT = PAPER_ACCENT;
 
 /** The page's one doodle: an outline paw (dog walking) or bead loop (bracelets). */
 export function Doodle({ ventureId }: { ventureId: string }) {
+  // TEST COPY: a business with no paw art of its own shows the art placeholder.
+  if (activeArtName("paw") === "art-tbc")
+    return <img src={SCRIBBLE_SRC["art-tbc"]} alt="" width={22} height={22} draggable={false} className="mb-1.5" data-doodle="art-tbc" />;
   if (ventureId === "friendship-bracelets")
     return (
       <svg
@@ -370,7 +374,7 @@ export function WorkbookTemplatePage({ page, identity = true }: { page: Workbook
   const scribble = templateScribble(page.scribble);
   const compact = Boolean(page.ticks?.length);
   const art = scribble ? (
-    <img src={SCRIBBLE_SRC[scribble]} alt="" width={80} height={80} draggable={false} data-scribble-large={scribble} className="h-auto w-20 mix-blend-multiply" />
+    <img src={scribbleSrc(scribble)} alt="" width={80} height={80} draggable={false} data-scribble-large={scribble} className="h-auto w-20 mix-blend-multiply" />
   ) : null;
   return (
     <article data-handbook-page="templates" data-workbook-templates="" data-template-page={page.id} aria-label={page.title}>

@@ -18,4 +18,4 @@ export type LaunchpadReadableSchemaVersion = (typeof LAUNCHPAD_READABLE_SCHEMA_V
  * dog-walking has a published schema 4 version. Every other venture reads the
  * bundled seed.
  */
-export const LAUNCHPAD_DB_VENTURES: readonly string[] = ["dog-walking"];
+export const LAUNCHPAD_DB_VENTURES: readonly string[] = ["dog-walking", "lawn-mowing"];

@@ -6,7 +6,7 @@ import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-
 import type { LaunchpadAnswers } from "@/lib/launchpad/content/answers";
 import type { LaunchpadFloor } from "@/lib/launchpad/content/types";
 import type { LaunchpadGettingReadyScreen } from "@/lib/launchpad/content/types";
-import { chosenServices } from "@/lib/launchpad/content/know-your-cost/logic";
+import { chosenServices, offerOptions } from "@/lib/launchpad/content/know-your-cost/logic";
 import {
   AFTER_HOW,
   AGREE_ITEMS,
@@ -169,7 +169,9 @@ export function GettingReadyFlow({
   const s = useSurfaceCopy();
   const services = useMemo(() => {
     const chosen = chosenServices(floors, answers, "l1-offer");
-    return chosen.length ? chosen : [{ id: "dog-walking", label: s.costs.dogWalking }];
+    if (chosen.length) return chosen;
+    const first = offerOptions(floors, "l1-offer")[0];
+    return first ? [first] : [{ id: "dog-walking", label: s.costs.dogWalking }];
   }, [floors, answers]);
 
   if (screen.step === "find") return <FindStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;

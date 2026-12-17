@@ -1,0 +1,806 @@
+{
+ "kitVersion": 1,
+ "ventureId": "dog-walking",
+ "name": "Dog walking",
+ "source": "Code-built dog walking payload (cursor/launchpad-payload-test-yard), with the 17 Dec 2026 test-copy knock-ons",
+ "tokens": {
+  "business_type": "dog walking",
+  "venture_noun": "dog walking service",
+  "product_phrase": "my dog walking business",
+  "customer_noun": "owner",
+  "care_for_noun": "dog",
+  "care_for_plural": "dogs",
+  "job_noun": "walk",
+  "job_noun_plural": "walks",
+  "competitor_noun": "dog walkers",
+  "competitor_short": "walkers",
+  "pet_noun": "pet",
+  "finish_business_line": "Your dog walking business is ready.",
+  "workbook_scribble": "beagle"
+ },
+ "slots": {
+  "l1-offer": [
+   {
+    "id": "dog-walking",
+    "label": "Dog walking"
+   },
+   {
+    "id": "grooming",
+    "label": "Grooming"
+   },
+   {
+    "id": "dog-sitting",
+    "label": "Dog sitting"
+   },
+   {
+    "id": "dog-training",
+    "label": "Dog training"
+   }
+  ],
+  "logo.icons": [
+   {
+    "id": "paw",
+    "label": "Paw"
+   },
+   {
+    "id": "bone",
+    "label": "Bone"
+   },
+   {
+    "id": "dog-face",
+    "label": "Dog face"
+   }
+  ],
+  "l2-offer.catalogs": [
+   {
+    "serviceId": "dog-walking",
+    "packages": [
+     {
+      "id": "15-minute-walk",
+      "label": "15-minute walk"
+     },
+     {
+      "id": "30-minute-walk",
+      "label": "30-minute walk"
+     },
+     {
+      "id": "45-minute-walk",
+      "label": "45-minute walk"
+     },
+     {
+      "id": "60-minute-walk",
+      "label": "60-minute walk"
+     }
+    ],
+    "extras": [
+     {
+      "id": "photo-updates",
+      "label": "Photo updates"
+     },
+     {
+      "id": "treats",
+      "label": "Treats"
+     },
+     {
+      "id": "feeding",
+      "label": "Feeding"
+     },
+     {
+      "id": "solo-walk-one-dog",
+      "label": "Walk one dog only"
+     },
+     {
+      "id": "play-session",
+      "label": "Extra play time"
+     }
+    ]
+   },
+   {
+    "serviceId": "grooming",
+    "packages": [
+     {
+      "id": "bath",
+      "label": "Bath"
+     },
+     {
+      "id": "nail-trim",
+      "label": "Nail trim"
+     },
+     {
+      "id": "brush-out",
+      "label": "Brush-out"
+     },
+     {
+      "id": "full-groom",
+      "label": "Full groom"
+     }
+    ],
+    "extras": [
+     {
+      "id": "nail-polish",
+      "label": "Nail polish"
+     },
+     {
+      "id": "tooth-brush",
+      "label": "Tooth brush"
+     },
+     {
+      "id": "extra-fluff-dry",
+      "label": "Extra fluff dry"
+     },
+     {
+      "id": "bow-or-bandana",
+      "label": "Bow or bandana"
+     }
+    ]
+   },
+   {
+    "serviceId": "dog-sitting",
+    "packages": [
+     {
+      "id": "drop-in-visit",
+      "label": "Drop-in visit"
+     },
+     {
+      "id": "half-day-sitting",
+      "label": "Half-day sitting"
+     },
+     {
+      "id": "overnight-stay",
+      "label": "Overnight stay"
+     }
+    ],
+    "extras": [
+     {
+      "id": "feeding",
+      "label": "Feeding"
+     },
+     {
+      "id": "medication-reminder",
+      "label": "Medication reminder"
+     },
+     {
+      "id": "playtime-photos",
+      "label": "Playtime photos"
+     }
+    ]
+   },
+   {
+    "serviceId": "dog-training",
+    "packages": [
+     {
+      "id": "basic-manners-session",
+      "label": "Basic manners session"
+     },
+     {
+      "id": "puppy-session",
+      "label": "Puppy session"
+     },
+     {
+      "id": "walk-and-train",
+      "label": "Walk-and-train"
+     }
+    ],
+    "extras": [
+     {
+      "id": "homework-card",
+      "label": "Homework card"
+     },
+     {
+      "id": "progress-notes",
+      "label": "Progress notes"
+     },
+     {
+      "id": "extra-practice-round",
+      "label": "Extra practice round"
+     }
+    ]
+   }
+  ],
+  "lookup.marketing": [
+   {
+    "id": "flyers",
+    "label": "Flyers or business cards",
+    "amount": 15
+   },
+   {
+    "id": "logo-shirt",
+    "label": "T-shirt with your logo",
+    "amount": 22
+   },
+   {
+    "id": "owners-notebook",
+    "label": "Notebook for owners' notes",
+    "amount": 5
+   }
+  ],
+  "lookup.starter_gear": [
+   {
+    "id": "walk-bowl",
+    "label": "Water bottle and fold-up bowl",
+    "amount": 12,
+    "serviceIds": [
+     "dog-walking"
+    ]
+   },
+   {
+    "id": "walk-poop-pack",
+    "label": "Poop bags (big pack)",
+    "amount": 8,
+    "serviceIds": [
+     "dog-walking"
+    ]
+   },
+   {
+    "id": "walk-treat-pouch",
+    "label": "Treat pouch",
+    "amount": 10,
+    "serviceIds": [
+     "dog-walking"
+    ]
+   },
+   {
+    "id": "walk-treats-pack",
+    "label": "Treats (starter pack)",
+    "amount": 10,
+    "serviceIds": [
+     "dog-walking"
+    ]
+   },
+   {
+    "id": "walk-reflective",
+    "label": "Reflective band or clip-on light",
+    "amount": 6,
+    "serviceIds": [
+     "dog-walking"
+    ]
+   },
+   {
+    "id": "groom-shampoo",
+    "label": "Dog shampoo",
+    "amount": 8,
+    "serviceIds": [
+     "grooming"
+    ]
+   },
+   {
+    "id": "groom-towels",
+    "label": "Towels (2-pack)",
+    "amount": 12,
+    "serviceIds": [
+     "grooming"
+    ]
+   },
+   {
+    "id": "groom-brush",
+    "label": "Slicker brush",
+    "amount": 10,
+    "serviceIds": [
+     "grooming"
+    ]
+   },
+   {
+    "id": "groom-clippers",
+    "label": "Nail clippers",
+    "amount": 9,
+    "serviceIds": [
+     "grooming"
+    ]
+   },
+   {
+    "id": "train-treat-pouch",
+    "label": "Treat pouch",
+    "amount": 10,
+    "serviceIds": [
+     "dog-training"
+    ]
+   },
+   {
+    "id": "train-treats-pack",
+    "label": "Treats (starter pack)",
+    "amount": 10,
+    "serviceIds": [
+     "dog-training"
+    ]
+   },
+   {
+    "id": "train-clicker",
+    "label": "Clicker",
+    "amount": 5,
+    "serviceIds": [
+     "dog-training"
+    ]
+   },
+   {
+    "id": "train-lead",
+    "label": "Training lead",
+    "amount": 15,
+    "serviceIds": [
+     "dog-training"
+    ]
+   }
+  ],
+  "lookup.restock": [
+   {
+    "serviceId": "dog-walking",
+    "items": [
+     {
+      "id": "poop-bags",
+      "label": "Poop bags",
+      "amount": 0.05
+     },
+     {
+      "id": "treats",
+      "label": "Treats",
+      "amount": 0.25
+     }
+    ]
+   },
+   {
+    "serviceId": "grooming",
+    "items": [
+     {
+      "id": "shampoo-top-up",
+      "label": "Shampoo top-up",
+      "amount": 0.4
+     },
+     {
+      "id": "towel-wash",
+      "label": "Towel wash share",
+      "amount": 0.25
+     },
+     {
+      "id": "ear-wipe",
+      "label": "Ear wipe",
+      "amount": 0.15
+     }
+    ]
+   },
+   {
+    "serviceId": "dog-sitting",
+    "items": [
+     {
+      "id": "treats",
+      "label": "Treats",
+      "amount": 0.3
+     },
+     {
+      "id": "poop-bags",
+      "label": "Poop bags",
+      "amount": 0.1
+     }
+    ]
+   },
+   {
+    "serviceId": "dog-training",
+    "items": [
+     {
+      "id": "treats",
+      "label": "Treats",
+      "amount": 0.35
+     },
+     {
+      "id": "poop-bags",
+      "label": "Poop bags",
+      "amount": 0.05
+     }
+    ]
+   }
+  ],
+  "l2-competitors.addons": [
+   {
+    "id": "photo-of-the-dog-after-every-walk",
+    "label": "Photo of the dog after every walk"
+   },
+   {
+    "id": "short-note-of-how-the-walk-went-anything-spotted",
+    "label": "Short note of how the walk went + anything spotted"
+   },
+   {
+    "id": "solo-walk-one-dog-only",
+    "label": "Walk one dog only"
+   },
+   {
+    "id": "weekend-or-after-school-slots",
+    "label": "Weekend or after-school slots"
+   },
+   {
+    "id": "meet-and-greet-first-for-new-customers",
+    "label": "Meet and greet first for new customers"
+   },
+   {
+    "id": "same-person-every-visit",
+    "label": "Same person every visit"
+   },
+   {
+    "id": "pickup-and-drop-off-available",
+    "label": "Pickup and drop-off available"
+   }
+  ],
+  "l2-competitors.ideas": [
+   {
+    "id": "send-photo-updates-after-each-job",
+    "label": "Send photo updates after each job"
+   },
+   {
+    "id": "offer-weekend-or-after-school-times",
+    "label": "Offer weekend or after-school times"
+   },
+   {
+    "id": "walk-one-dog-at-a-time",
+    "label": "Walk one dog at a time"
+   },
+   {
+    "id": "include-a-short-written-update",
+    "label": "Include a short written update"
+   },
+   {
+    "id": "offer-a-longer-session",
+    "label": "Offer a longer session"
+   },
+   {
+    "id": "something-else",
+    "label": "Something else"
+   }
+  ],
+  "pricing.example": "For example, a 30-minute walk at $15: restock for that walk is $0.30, so you keep $14.70. If what you keep is too small, try a higher price. You can charge more if you offer something extra.",
+  "agree_the_job.sections": [
+   {
+    "id": "collect_info",
+    "title": "What information you'll collect from the owner",
+    "lead": "What you need to look after the dog and reach someone:",
+    "bullets": [
+     "name,",
+     "address,",
+     "emergency contact,",
+     "pickup and drop-off times,",
+     "the dog's allergies or fears,",
+     "and what a usual job looks like."
+    ]
+   },
+   {
+    "id": "confirm_dog",
+    "title": "What you'll confirm about the dog",
+    "lead": "Ask the owner if the dog:",
+    "bullets": [
+     "is okay with other dogs",
+     "is okay with other people",
+     "knows commands, if so, which ones"
+    ],
+    "moreLead": "Suggested additional questions:",
+    "moreBullets": [
+     "Is there anything the dog isn't allowed to do?",
+     "Is there anything else we need to know?"
+    ]
+   },
+   {
+    "id": "when_where",
+    "title": "When and where",
+    "lead": "The practical details:",
+    "bullets": [
+     "which days,",
+     "what time of day,",
+     "whether you'll pick up at the owner's home or meet somewhere,",
+     "and where the job will happen."
+    ]
+   },
+   {
+    "id": "cost_payment",
+    "title": "Cost and payment",
+    "lead": "What the job costs and how you will be paid:",
+    "bullets": [
+     "cash on the day,",
+     "a bank transfer,",
+     "or an app."
+    ]
+   },
+   {
+    "id": "plans_change",
+    "title": "What happens if plans change",
+    "lead": "What you will do if something comes up:",
+    "bullets": [
+     "if the owner is running late,",
+     "you cannot make it,",
+     "the weather is too bad,",
+     "the dog seems unwell,",
+     "or you need to cut the walk short."
+    ]
+   }
+  ],
+  "marketing_materials.hooks": [
+   {
+    "id": "too-busy",
+    "label": "Too busy to walk your dog?"
+   },
+   {
+    "id": "more-walks",
+    "label": "Need more walks for your dog?"
+   },
+   {
+    "id": "while-out",
+    "label": "Want your dog exercised while you're out?"
+   }
+  ],
+  "marketing_materials.proofs": [
+   {
+    "id": "photo-walk",
+    "label": "I send a photo after every walk"
+   },
+   {
+    "id": "same-person",
+    "label": "Same person every visit, so you always know who's coming"
+   },
+   {
+    "id": "routine",
+    "label": "Careful with the dog's routine and any special instructions"
+   },
+   {
+    "id": "reliable",
+    "label": "Reliable on the day and time we agree"
+   },
+   {
+    "id": "meet-greet",
+    "label": "Happy to do a first meet-and-greet so you can show me the dog"
+   },
+   {
+    "id": "clear-price",
+    "label": "Clear price before I start, so no surprises"
+   },
+   {
+    "id": "local",
+    "label": "Local and available for regular or one-off walks"
+   }
+  ],
+  "marketing_materials.proof-pairs": [
+   {
+    "proofId": "same-person",
+    "flyerExtraId": "same-visit"
+   },
+   {
+    "proofId": "clear-price",
+    "flyerExtraId": "clear-price"
+   }
+  ],
+  "l7-grow.referral.options": [
+   {
+    "id": "free-walk",
+    "label": "Free dog walk",
+    "sentence": "a free dog walk"
+   },
+   {
+    "id": "add-on",
+    "label": "Free add-on of their choice on their next visit",
+    "sentence": "a free add-on of their choice on their next visit"
+   },
+   {
+    "id": "priority",
+    "label": "Priority booking for their preferred time slot",
+    "sentence": "a priority booking for their preferred time slot"
+   }
+  ],
+  "l7-grow.bundle.options": [
+   {
+    "id": "walk-manners",
+    "label": "Walk + basic manners session",
+    "sentence": "a walk and basic manners session"
+   },
+   {
+    "id": "walk-wash",
+    "label": "Walk and wash",
+    "sentence": "a walk-and-wash bundle"
+   },
+   {
+    "id": "walk-play",
+    "label": "Walk + play/photo update package",
+    "sentence": "a walk and play/photo update package"
+   },
+   {
+    "id": "neighbor",
+    "label": "Neighbor bundle",
+    "sentence": "a neighbor bundle"
+   }
+  ],
+  "l7-grow.new-service.options": [
+   {
+    "id": "dog-sitting",
+    "label": "Dog sitting",
+    "sentence": "dog sitting"
+   },
+   {
+    "id": "grooming",
+    "label": "Grooming",
+    "sentence": "grooming"
+   },
+   {
+    "id": "dog-training",
+    "label": "Dog training",
+    "sentence": "dog training"
+   },
+   {
+    "id": "holiday-care",
+    "label": "Holiday care",
+    "sentence": "holiday care"
+   }
+  ],
+  "l7-grow.expand.options": [
+   {
+    "id": "lawn",
+    "label": "Yard maintenance",
+    "sentence": "yard maintenance",
+    "cohorts": [
+     "pathfinder",
+     "maverick"
+    ]
+   },
+   {
+    "id": "bins",
+    "label": "Bin cleaning",
+    "sentence": "bin cleaning",
+    "cohorts": [
+     "pathfinder",
+     "maverick"
+    ]
+   },
+   {
+    "id": "curb",
+    "label": "Curb painting",
+    "sentence": "curb painting",
+    "cohorts": [
+     "explorer",
+     "pathfinder",
+     "maverick"
+    ]
+   },
+   {
+    "id": "grocery",
+    "label": "Grocery delivery",
+    "sentence": "grocery delivery",
+    "cohorts": [
+     "maverick"
+    ]
+   },
+   {
+    "id": "cleaning",
+    "label": "Cleaning",
+    "sentence": "cleaning",
+    "cohorts": [
+     "pathfinder",
+     "maverick"
+    ]
+   }
+  ],
+  "l7-reflect.statements": [
+   {
+    "id": "more-than-one-way",
+    "section": "customers",
+    "label": "Using more than one way to get my name out"
+   },
+   {
+    "id": "followed-up",
+    "section": "customers",
+    "label": "Following up with everyone who shows interest"
+   },
+   {
+    "id": "knew-someone",
+    "section": "customers",
+    "label": "Asking every customer if they know someone who needs my services"
+   },
+   {
+    "id": "book-again",
+    "section": "customers",
+    "label": "Asking every customer if they'd like to book me again"
+   },
+   {
+    "id": "kept-track",
+    "section": "ready",
+    "label": "Keeping track of every job that comes in"
+   },
+   {
+    "id": "confirmed",
+    "section": "ready",
+    "label": "Confirming each job with the customer beforehand"
+   },
+   {
+    "id": "slipped",
+    "section": "ready",
+    "label": "Nobody's appointment slipping my mind"
+   },
+   {
+    "id": "on-time",
+    "section": "job",
+    "label": "Always showing up on time at each job"
+   },
+   {
+    "id": "brought-everything",
+    "section": "job",
+    "label": "Always bringing everything I need"
+   },
+   {
+    "id": "enough-time",
+    "section": "job",
+    "label": "Having enough time to deliver a good service"
+   },
+   {
+    "id": "names",
+    "section": "happy",
+    "label": "Remembering all customer names and their pets' names"
+   },
+   {
+    "id": "feedback",
+    "section": "happy",
+    "label": "Asking every customer for feedback"
+   },
+   {
+    "id": "photo",
+    "section": "happy",
+    "label": "Always sending the owner a photo of their pet when I'm with them"
+   },
+   {
+    "id": "expect",
+    "section": "happy",
+    "label": "The customer always knows what to expect from me"
+   }
+  ],
+  "workbook.taking-order.page-1": {
+   "id": "taking-order-1",
+   "title": "Taking a customer order",
+   "scribble": "beagle",
+   "lead": "What you need to look after the dog, and how to reach the owner:",
+   "subhead": "Information you'll collect from the owner",
+   "fields": [
+    {
+     "id": "name",
+     "label": "Name"
+    },
+    {
+     "id": "address",
+     "label": "Address"
+    },
+    {
+     "id": "emergency",
+     "label": "Emergency contact"
+    },
+    {
+     "id": "pickup",
+     "label": "Pickup and drop-off times",
+     "wide": true
+    },
+    {
+     "id": "allergies",
+     "label": "The dog's allergies or fears",
+     "wide": true
+    },
+    {
+     "id": "usualJob",
+     "label": "What a usual job looks like",
+     "wide": true
+    }
+   ]
+  },
+  "workbook.taking-order.page-2-fields": [
+   {
+    "id": "dog",
+    "label": "Things to know about the dog",
+    "wide": true
+   },
+   {
+    "id": "whenWhere",
+    "label": "When and where"
+   },
+   {
+    "id": "cost",
+    "label": "Cost"
+   },
+   {
+    "id": "plansChange",
+    "label": "What happens if plans change",
+    "wide": true
+   }
+  ],
+  "surface.service-names": [
+   "Dog walking",
+   "Dog training",
+   "Dog walking"
+  ]
+ }
+}

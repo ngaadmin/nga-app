@@ -70,6 +70,7 @@ import { DeliveryFlow } from "@/components/launchpad/venture/screens/delivery-fl
 import { PictureFlow } from "@/components/launchpad/venture/screens/picture-flow";
 import { LevelUpFlow } from "@/components/launchpad/venture/screens/level-up-flow";
 import { SurfaceCopyProvider } from "@/components/launchpad/venture/surface-copy";
+import { activateVentureLabels } from "@/lib/launchpad/content/venture-labels";
 import { surfaceCopyFrom } from "@/lib/launchpad/content/surface-copy";
 import type { LevelCohort } from "@/lib/launchpad/content/level-up/model";
 import { readGuestAccessSession } from "@/lib/onboarding/guest-session";
@@ -334,7 +335,10 @@ export function VentureFlow({
     [live, parentExplore, levelCap, storageScope, ventures],
   );
   const ventureTitle = ventureId ? (ventureTitles[ventureId] ?? ventureId) : "";
-  const served = (ventureId && ventures[ventureId]) || ventures["dog-walking"];
+  // TEST COPY: the fallback venture is the one asked for, then dog walking, then any loaded venture.
+  const primaryId = initialVentureId ?? (ventures["dog-walking"] ? "dog-walking" : (Object.keys(ventures)[0] ?? "dog-walking"));
+  const served = (ventureId && ventures[ventureId]) || ventures[primaryId];
+  activateVentureLabels(served?.ok ? served.payload : null);
   const contentSource = served?.ok ? (served.source === "seed" ? "seed" : "db") : undefined;
   const contentHash = served?.ok ? served.contentHash : undefined;
   const focusOverlay = (children: ReactNode) => (
@@ -537,14 +541,14 @@ export function VentureFlow({
 
   useEffect(() => {
     // A guest is not counted as a learner visit. A parent exploring is.
-    if (!live || guest || visitRecorded.current || view.screen !== "home" || !inProgress || !ventures["dog-walking"]?.ok) return;
+    if (!live || guest || visitRecorded.current || view.screen !== "home" || !inProgress || !ventures[primaryId]?.ok) return;
     visitRecorded.current = true;
     recordUsageEvent("launchpad_visit");
-  }, [live, guest, view.screen, inProgress, ventures]);
+  }, [live, guest, view.screen, inProgress, ventures, primaryId]);
 
   useEffect(() => {
     if (!live || parentExplore) return;
-    const id = ventureId ?? "dog-walking";
+    const id = ventureId ?? primaryId;
     const content = ventures[id];
     if (!content?.ok) return;
     let cancelled = false;
@@ -565,7 +569,7 @@ export function VentureFlow({
     return () => {
       cancelled = true;
     };
-  }, [live, parentExplore, storageScope, ventureId, ventures, ventureTitles]);
+  }, [live, parentExplore, storageScope, ventureId, ventures, ventureTitles, primaryId]);
 
   useEffect(() => {
     if (view.screen !== "lift") return;
@@ -616,7 +620,7 @@ export function VentureFlow({
   ) : null;
 
   if (view.screen === "home") {
-    const dogWalking = ventures["dog-walking"];
+    const dogWalking = ventures[primaryId];
     if (live && !dogWalking?.ok) {
       return (
         <SurfaceCopyProvider value={surfaceCopyFrom(undefined)}>
@@ -633,6 +637,7 @@ export function VentureFlow({
         {inProgress ? (
           <LaunchpadHome
             inProgress={inProgress}
+            openVentureIds={Object.keys(ventures).filter((id) => ventures[id]?.ok)}
             onOpenVenture={openVenture}
             onOpenHandbook={(id) => {
               const content = ventures[id];
@@ -647,6 +652,7 @@ export function VentureFlow({
               const id = handbook.ventureId;
               const c = ventures[id]!;
               if (!c.ok) return null;
+              activateVentureLabels(c.payload);
               const p = loadVentureTestProgress(id, storageScope);
               return (
                 <Handbook
@@ -670,6 +676,7 @@ export function VentureFlow({
             const id = handbook.ventureId;
             const c = ventures[id]!;
             if (!c.ok) return null;
+            activateVentureLabels(c.payload);
             const p = loadVentureTestProgress(id, storageScope);
             return focusOverlay(
               <Handbook

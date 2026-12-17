@@ -51,7 +51,7 @@ export function ProductHandbook() {
         return (
           <div key={row.serviceId} className="mb-3">
             <p className={WORKBOOK_ANSWER}>
-              {label === "dog walking" ? s.sheets.dogWalking : label === "dog training" ? s.sheets.dogTraining : label}
+              {label ? label.charAt(0).toUpperCase() + label.slice(1) : label}
             </p>
             <p className={`mt-1 ${WORKBOOK_BODY}`} data-selling-line="">
               {packages ? <ChosenValue>{packages}</ChosenValue> : null}

@@ -6,10 +6,10 @@ import type { LaunchpadDeliveryScreen, LaunchpadFloor } from "@/lib/launchpad/co
 import { deliveryLookups, keptAmount, moneyText, parsePaid } from "@/lib/launchpad/content/delivery/logic";
 import { getReadyOf, recordJobOf, wrapUpJobOf } from "@/lib/launchpad/content/answers";
 import { BronzeFirstLead, LESSON_BODY, LESSON_HINT, LESSON_PICK, LessonContinue, LessonSurface, ScreenPrompt } from "@/components/launchpad/venture/screens/screen-ui";
-import { SCRIBBLE_SRC, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
+import { SCRIBBLE_SRC, scribbleSrc, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
 
 function scribble(name: string): string | undefined {
-  return name in SCRIBBLE_SRC ? SCRIBBLE_SRC[name as ScribbleName] : undefined;
+  return name in SCRIBBLE_SRC ? scribbleSrc(name as ScribbleName) : undefined;
 }
 
 function Chevron() {

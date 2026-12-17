@@ -1,3 +1,5 @@
+import { activeArtName } from "@/lib/launchpad/content/venture-labels";
+
 /**
  * Approved cuts-r2 scribbles. Placements are phone pixels on a 390×844 frame.
  * The image is letterboxed inside its footprint so the drawing is not cropped.
@@ -20,9 +22,17 @@ export const SCRIBBLE_SRC = {
   growth: "/launchpad/scribbles/growth.png",
   jar: "/launchpad/scribbles/jar.png",
   wallet: "/launchpad/scribbles/wallet.png",
+  /** TEST COPY placeholder for business-specific art not drawn yet. */
+  "art-tbc": "/launchpad/scribbles/art-tbc.svg",
 } as const;
 
 export type ScribbleName = keyof typeof SCRIBBLE_SRC;
+
+/** Image for a scribble, after the active venture's art swap (a placeholder for undrawn art). */
+export function scribbleSrc(name: ScribbleName): string {
+  const swapped = activeArtName(name);
+  return (SCRIBBLE_SRC as Record<string, string>)[swapped] ?? SCRIBBLE_SRC[name];
+}
 
 const RHYTHM = ["paw", "bone", "heart", "star", "sparkle", "treats"] as const;
 const RHYTHM_ROT = [-8, 6, -4, 9];
@@ -111,7 +121,7 @@ export function layoutWorkbookDoodles(scroll: HTMLElement, pageNumber: number, s
       if (sheet === "pricing" && (name === "star" || name === "sparkle")) return;
       if (punch && pinned.has(name)) return;
       const img = document.createElement("img");
-      img.src = SCRIBBLE_SRC[name];
+      img.src = scribbleSrc(name);
       img.alt = "";
       const rhythm = artSize(name, 32);
       img.width = rhythm.width;
@@ -149,7 +159,7 @@ export function layoutWorkbookDoodles(scroll: HTMLElement, pageNumber: number, s
   for (const pin of pins) {
     const size = artSize(pin.name, pin.size ?? 32);
     const img = document.createElement("img");
-    img.src = SCRIBBLE_SRC[pin.name];
+    img.src = scribbleSrc(pin.name);
     img.alt = "";
     img.width = size.width;
     img.height = size.height;
@@ -176,7 +186,7 @@ function placeAnchorDoodle(card: HTMLElement, scroll: HTMLElement, anchor: strin
   const para = el.getBoundingClientRect();
   const box = card.getBoundingClientRect();
   const img = document.createElement("img");
-  img.src = SCRIBBLE_SRC[name];
+  img.src = scribbleSrc(name);
   img.alt = "";
   img.dataset.pinnedDoodle = name;
   img.dataset.doodleKind = "anchor";
@@ -409,7 +419,7 @@ function settleDoodles(card: HTMLElement, scroll: HTMLElement) {
 export function LargeScribble({ name, className = "mt-8" }: { name: ScribbleName; className?: string }) {
   return (
     <div className={`${className} flex justify-end pr-16`} data-scribble-large={name}>
-      <img src={SCRIBBLE_SRC[name]} alt="" width={80} height={80} draggable={false} className="h-auto w-20 mix-blend-multiply" />
+      <img src={scribbleSrc(name)} alt="" width={80} height={80} draggable={false} className="h-auto w-20 mix-blend-multiply" />
     </div>
   );
 }
@@ -445,7 +455,7 @@ export function ScribbleMark({
         transform: angle ? `rotate(${angle}deg)` : undefined,
       }}
     >
-      <img src={SCRIBBLE_SRC[name]} alt="" draggable={false} className="max-h-full max-w-full object-contain" />
+      <img src={scribbleSrc(name)} alt="" draggable={false} className="max-h-full max-w-full object-contain" />
     </span>
   );
 }

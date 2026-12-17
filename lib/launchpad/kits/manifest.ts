@@ -1,0 +1,84 @@
+/**
+ * TEST COPY (cursor/launchpad-payload-test-yard). Slot manifest for a service
+ * business kit. The shared template (content/launchpad/kits/service-template.json)
+ * is the dog walking payload with every slot below lifted out as {"$slot": id}
+ * and the business words in shared copy turned into [[token]] fill-ins.
+ *
+ * A path is "screen:<screen id>/<key>/<index>..." or "surface/<key>/...".
+ * "{ventureId}" in a path is the kit's venture id. A slot with more than one
+ * path writes the same value to each (Level Up keeps its content three times).
+ */
+
+export type KitSlotKind = "options" | "catalogs" | "cost-items" | "restock" | "sections" | "pairs" | "icons" | "page" | "fields" | "text" | "labels";
+
+export type KitSlot = {
+  id: string;
+  kind: KitSlotKind;
+  paths: readonly string[];
+  /** Row in the bespoke-items sheet (column A number). */
+  sheetRows: readonly string[];
+  /** Derived by the reader from other slots when the sheet leaves it empty. */
+  derivedFrom?: string;
+  note?: string;
+};
+
+const LEVEL_UP = ["l7-s1-b1-t1-s1", "l7-s1-b2-t1-s1", "l7-s1-b3-t1-s1"];
+const levelUp = (rest: string) => LEVEL_UP.map((id) => `screen:${id}/content/${rest}`);
+
+export const KIT_SLOTS: readonly KitSlot[] = [
+  { id: "l1-offer", kind: "options", paths: ["screen:l1-s1-b1-t1-s2/options"], sheetRows: ["1"] },
+  { id: "logo.icons", kind: "icons", paths: ["screen:l1-s3-b2-t1-icon/iconSets/{ventureId}"], sheetRows: ["3"], note: "3 icons. Undrawn icons use the lettered placeholder glyph." },
+  { id: "l2-offer.catalogs", kind: "catalogs", paths: ["screen:l2-s1-b1-t1-offer/catalogs"], sheetRows: ["4", "5"], note: "Packages (row 4) and extras (row 5) per Level 1 service." },
+  { id: "lookup.marketing", kind: "cost-items", paths: ["screen:l2-s2-b1-t1-costs/marketing"], sheetRows: ["U1-U3"] },
+  { id: "lookup.starter_gear", kind: "cost-items", paths: ["screen:l2-s2-b1-t1-costs/starterGear"], sheetRows: ["U4-U17"] },
+  { id: "lookup.restock", kind: "restock", paths: ["screen:l2-s2-b1-t1-costs/ongoing"], sheetRows: ["U19-U20"] },
+  { id: "l2-competitors.addons", kind: "options", paths: ["screen:l2-s2-b2-t1-competitors/addons"], sheetRows: ["6"] },
+  { id: "l2-competitors.ideas", kind: "options", paths: ["screen:l2-s2-b2-t1-competitors/ideas"], sheetRows: ["7"] },
+  { id: "pricing.example", kind: "text", paths: ["screen:l2-s2-b3-t1-price/copy/howTo"], sheetRows: ["T6"], derivedFrom: "template default with [[job_noun]]", note: "Shared line (Cath, 17 Dec 2026). Dog walking keeps its old line until Cath picks its job_noun." },
+  { id: "agree_the_job.sections", kind: "sections", paths: ["screen:l3-s1-b2-t1-s1/agreeSections"], sheetRows: ["9"] },
+  { id: "marketing_materials.hooks", kind: "options", paths: ["screen:l4-s1-b2-t1-s1/hooks"], sheetRows: ["11"] },
+  { id: "marketing_materials.proofs", kind: "options", paths: ["screen:l4-s1-b2-t1-s1/proofs"], sheetRows: ["12"] },
+  { id: "marketing_materials.proof-pairs", kind: "pairs", paths: ["screen:l4-s1-b2-t1-s1/proofFlyerPairs"], sheetRows: ["12", "13"], derivedFrom: "proofs that start with a shared flyer extra line" },
+  { id: "l7-grow.referral.options", kind: "options", paths: levelUp("grow/ideas/0/options"), sheetRows: ["15"] },
+  { id: "l7-grow.bundle.options", kind: "options", paths: levelUp("grow/ideas/2/options"), sheetRows: ["17"] },
+  { id: "l7-grow.new-service.options", kind: "options", paths: levelUp("grow/ideas/3/options"), sheetRows: ["18"], derivedFrom: "l1-offer (Q5: the Level 1 services only)" },
+  { id: "l7-grow.expand.options", kind: "options", paths: levelUp("grow/ideas/4/options"), sheetRows: ["19"] },
+  { id: "l7-reflect.statements", kind: "options", paths: levelUp("statements"), sheetRows: ["21"] },
+  { id: "workbook.taking-order.page-1", kind: "page", paths: ["surface/templates/pages/0"], sheetRows: ["20"] },
+  { id: "workbook.taking-order.page-2-fields", kind: "fields", paths: ["surface/templates/pages/1/fields"], sheetRows: ["20"] },
+  { id: "surface.service-names", kind: "labels", paths: ["surface/sheets/dogWalking", "surface/sheets/dogTraining", "surface/costs/dogWalking"], sheetRows: ["1"], derivedFrom: "l1-offer", note: "Old surface keys, no longer read by the screens. Filled with Level 1 service names." },
+];
+
+/** Per-kit words. [[Token]] (capital first letter) gives the capitalized value. */
+export const KIT_TOKENS = [
+  { id: "business_type", sheetRow: "T1" },
+  { id: "venture_noun", sheetRow: "T2" },
+  { id: "product_phrase", sheetRow: "T3" },
+  { id: "customer_noun", sheetRow: "T4" },
+  { id: "care_for_noun", sheetRow: "T5" },
+  { id: "care_for_plural", sheetRow: "T5", derived: true },
+  { id: "job_noun", sheetRow: "T6" },
+  { id: "job_noun_plural", sheetRow: "T6", derived: true },
+  { id: "competitor_noun", sheetRow: "T7" },
+  { id: "competitor_short", sheetRow: "T7", derived: true },
+  { id: "pet_noun", sheetRow: "T8" },
+  { id: "finish_business_line", sheetRow: "T9" },
+  { id: "workbook_scribble", sheetRow: "T10" },
+] as const;
+
+export type KitTokenId = (typeof KIT_TOKENS)[number]["id"];
+
+/** Shared lists Cath marked "nothing business-specific". They live in the template, not in a kit. */
+export const SHARED_ROWS = [
+  { row: "8", id: "find_customers.channels" },
+  { row: "10", id: "sales_channels.channels" },
+  { row: "13", id: "marketing_materials.flyer-extra" },
+  { row: "14", id: "l7-grow.ideas" },
+  { row: "16", id: "l7-grow.prepaid.options" },
+] as const;
+
+/** Dropped rows (Cath, 17 Dec 2026). */
+export const DROPPED_ROWS = [{ row: "2", id: "l1-goal-help-others.benefit", why: "Help Others benefits dropped. The screen no longer has the dropdown." }] as const;
+
+/** Dog walking art with no business-agnostic stand-in. A kit swaps each one (art-tbc is the placeholder). */
+export const BUSINESS_ART = ["paw", "bone", "treats", "beagle", "pawtrail"] as const;

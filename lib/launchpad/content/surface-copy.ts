@@ -418,7 +418,8 @@ export const LAUNCHPAD_SURFACE_COPY = {
     iAsked: "I asked",
     peopleSaid: "people. They said",
     interestedIn: ". They were interested in",
-    wantedWalks: "They wanted walks",
+    // TEST COPY (Cath, 17 Dec 2026): shared line for every kit.
+    wantedWalks: "Times customers asked for",
     peopleInterested: "people. They were interested in",
     howIllCover: "How I'll cover my start-up costs",
     illCover: "I'll cover my start-up cost of",

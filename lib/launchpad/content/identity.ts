@@ -21,7 +21,9 @@ export type LogoShapeId = (typeof LOGO_SHAPES)[number];
  * Glyph ids (r8 logo system, svg-r2 glyphs; dog face is glyph-dogface-r2).
  * components/launchpad/venture/identity/logo-icons.tsx draws each one.
  */
-export const LOGO_ICON_IDS = ["paw", "bone", "dog-face", "bead-strand", "knot", "heart-loop"] as const;
+export const LOGO_ICON_IDS = ["paw", "bone", "dog-face", "bead-strand", "knot", "heart-loop", "grass", "leaf", "flower"] as const;
+/** TEST COPY: yard maintenance icons not drawn yet. They draw as a lettered placeholder. */
+export const PLACEHOLDER_LOGO_ICON_IDS: readonly LogoIconId[] = ["grass", "leaf", "flower"];
 export type LogoIconId = (typeof LOGO_ICON_IDS)[number];
 
 /**

@@ -39,6 +39,8 @@ import { levelUpSilver } from "@/lib/launchpad/content/level-up/screens";
 import { overlayLoad } from "@/lib/launchpad/load/to-payload";
 import type { LaunchpadLoadFile } from "@/lib/launchpad/load/types";
 
+import { kitSeedPayload } from "@/lib/launchpad/kits/kit-seed";
+
 export { IDENTITY_ANSWER_KEY, SEED_LOCKED_IDENTITY_SILVER, identitySilver };
 
 /**
@@ -180,6 +182,9 @@ function withPricingBuilds(payload: LaunchpadVenturePayload): LaunchpadVenturePa
 }
 
 export function launchpadTestVentureSeed(ventureId: string = LAUNCHPAD_SEED_VENTURE_ID): LaunchpadVenturePayload {
+  // TEST COPY: a venture with a bundled kit is the shared template filled from that kit.
+  const kit = ventureId === DOG_WALKING_LOAD.ventureId ? null : kitSeedPayload(ventureId);
+  if (kit) return kit;
   const base = launchpadSeedBase(ventureId);
   if (ventureId !== DOG_WALKING_LOAD.ventureId) return base;
   return withPricingBuilds(overlayLoad(base, DOG_WALKING_LOAD));

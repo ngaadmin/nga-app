@@ -1,3 +1,5 @@
+import { activeCatalogFor, activeCatalogs, activeChipLabel } from "@/lib/launchpad/content/venture-labels";
+
 /**
  * Module 2 chip catalogs from the live framework (md5 7da91427), rows 15 and 17.
  * Option ids are stable slugs. "Add another service" is not given a catalog here.
@@ -170,14 +172,20 @@ export const ADDON_IDEA_BLOCKS: readonly { addonId: string; ideaId: string }[] =
 ];
 
 export function catalogFor(serviceId: string): ServiceCatalog | undefined {
+  const loaded = activeCatalogFor(serviceId);
+  if (loaded) return loaded;
   return SERVICE_CATALOGS.find((row) => row.serviceId === serviceId);
 }
 
 export function packageServiceId(packageId: string): string | undefined {
+  const loaded = activeCatalogs().find((row) => row.packages.some((item) => item.id === packageId))?.serviceId;
+  if (loaded) return loaded;
   return SERVICE_CATALOGS.find((row) => row.packages.some((item) => item.id === packageId))?.serviceId;
 }
 
 export function chipLabel(id: string): string {
+  const loaded = activeChipLabel(id);
+  if (loaded) return loaded;
   const all = [
     ...WHEN_OPTIONS,
     ...AVAILABILITY_SLOTS,

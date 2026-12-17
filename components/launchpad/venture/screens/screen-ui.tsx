@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { StoryCreditSlotContext } from "@/components/academy/lesson/academy-lesson-shell";
 import { MasterMuteButton } from "@/components/academy/lesson/master-mute-button";
 import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";
-import { SCRIBBLE_SRC, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
+import { scribbleSrc, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
 
 /** Navy Inter 400, 18px, line-height 1.44. Body, context, statements, and playback. */
@@ -109,7 +109,7 @@ export function ScreenGuidance({ children, flush = false, className = "", tight 
 export function AnchorDoodle({ name, size }: { name: ScribbleName; size: number }) {
   return (
     <img
-      src={SCRIBBLE_SRC[name]}
+      src={scribbleSrc(name)}
       alt=""
       width={size}
       height={size}

@@ -626,6 +626,7 @@ function checkCostItems(value: unknown, where: string, seen: Set<string>, tiedTo
     seen.add(raw.id);
     text(raw.label, `${iw} label`);
     checkCostAmount(raw.amount, iw, whole);
+    if (raw.optional !== undefined) bool(raw.optional, `${iw} optional`);
     if (tiedTo) {
       list(raw.serviceIds, `${iw} services`).forEach((id) => {
         if (typeof id !== "string" || !tiedTo.includes(id)) fail(`${iw} is tied to an unknown service ${String(id)}.`);

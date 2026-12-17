@@ -1,0 +1,227 @@
+/**
+ * TEST COPY (cursor/launchpad-payload-test-yard). Shared service template:
+ * build it from a full payload, pull a kit's slot values out, and fill the
+ * template back in from a kit. Filling the template with the dog walking kit
+ * gives the dog walking payload back exactly (kits.test.ts checks this).
+ */
+import { KIT_SLOTS, type KitSlot } from "@/lib/launchpad/kits/manifest";
+import type { LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
+
+export type LaunchpadKit = {
+  kitVersion: 1;
+  ventureId: string;
+  /** Name kids see on the tile and in copy. */
+  name: string;
+  /** Where the values came from. */
+  source: string;
+  tokens: Record<string, string>;
+  slots: Record<string, unknown>;
+  /** Dog walking art name to this business's art (art-tbc is the placeholder). */
+  art?: Record<string, string>;
+};
+
+export type ServiceTemplate = {
+  templateVersion: 1;
+  /** The payload with slot markers and [[token]] fill-ins. */
+  payload: unknown;
+};
+
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+type Obj = { [key: string]: Json };
+
+export const SLOT_KEY = "$slot";
+export const VENTURE_KEY = "{ventureId}";
+const TOKEN_RE = /\[\[([A-Za-z_]+)\]\]/g;
+
+/** Keys whose strings are ids or wiring, never learner text. */
+const WIRING_KEYS = new Set([
+  "id", "answerKey", "serviceId", "channelId", "scribble", "doodles", "step", "type", "floorType", "mode", "layout",
+  "fallbackVentureId", "ventureId", "sectionIds", "goalLoopId", "causeKey", "causeGoalKey", "offerKey", "causePercentField",
+  "flyerExtraId", "proofId", "reminderDefault", "orderFrom", "kind", "icon", "largeScribble",
+]);
+
+function isWiringKey(key: string): boolean {
+  return WIRING_KEYS.has(key) || /From$/.test(key) || /(Url|Src|Download|Id|Ids)$/.test(key);
+}
+
+/** Slug-like strings are ids even under a text key. */
+function looksLikeId(value: string): boolean {
+  return /^[a-z0-9]+(?:[-_.][a-z0-9]+)*$/.test(value);
+}
+
+/**
+ * Business words in shared copy, as dog walking writes them, turned into
+ * tokens. Order matters: longer phrases first. Every replacement is the dog
+ * kit's own token value, so the dog kit fills them back word for word.
+ */
+export const TOKEN_RULES: readonly (readonly [RegExp, string])[] = [
+  [/\bmy dog walking business\b/g, "[[product_phrase]]"],
+  [/\bdog walking service\b/g, "[[venture_noun]]"],
+  [/\bother dog walkers\b/g, "other [[competitor_noun]]"],
+  [/\bWalkers checked\b/g, "[[Competitor_short]] checked"],
+  [/\bdog walking\b/g, "[[business_type]]"],
+  [/\bDog walking\b/g, "[[Business_type]]"],
+  [/\bwant walks\?/g, "want [[job_noun_plural]]?"],
+  [/\bowners\b/g, "[[customer_noun]]s"],
+  [/\bowner\b/g, "[[customer_noun]]"],
+  [/\bdogs\b/g, "[[care_for_plural]]"],
+  [/\bdog\b/g, "[[care_for_noun]]"],
+];
+
+type Step = string | number;
+
+function parsePath(path: string, ventureId: string): { root: "surface" | "screen"; screenId?: string; steps: Step[] } {
+  const parts = path.replaceAll(VENTURE_KEY, ventureId).split("/");
+  const head = parts.shift() ?? "";
+  const steps = parts.map((part) => (/^\d+$/.test(part) ? Number(part) : part));
+  if (head === "surface") return { root: "surface", steps };
+  if (head.startsWith("screen:")) return { root: "screen", screenId: head.slice("screen:".length), steps };
+  throw new Error(`Unknown slot path ${path}`);
+}
+
+export function findScreen(payload: Obj, screenId: string): Obj | null {
+  const floors = (payload.floors ?? []) as Obj[];
+  for (const floor of floors)
+    for (const silver of (floor.silvers ?? []) as Obj[])
+      for (const bronze of (silver.bronzes ?? []) as Obj[])
+        for (const task of (bronze.tasks ?? []) as Obj[])
+          for (const screen of (task.screens ?? []) as Obj[]) if (screen.id === screenId) return screen;
+  return null;
+}
+
+function locate(payload: Obj, path: string, ventureId: string): { parent: Obj | Json[]; key: Step } {
+  const parsed = parsePath(path, ventureId);
+  let node: Json = parsed.root === "surface" ? (payload.surface as Json) : findScreen(payload, parsed.screenId!);
+  if (node == null) throw new Error(`Slot path ${path} has no start.`);
+  const steps = parsed.steps;
+  for (let i = 0; i < steps.length - 1; i += 1) {
+    const next: Json | undefined = (node as Record<string | number, Json>)[steps[i] as never];
+    if (next == null || typeof next !== "object") throw new Error(`Slot path ${path} breaks at ${String(steps[i])}.`);
+    node = next;
+  }
+  return { parent: node as Obj | Json[], key: steps[steps.length - 1]! };
+}
+
+function read(payload: Obj, path: string, ventureId: string): Json | undefined {
+  const { parent, key } = locate(payload, path, ventureId);
+  return (parent as Record<string | number, Json>)[key as never];
+}
+
+function write(payload: Obj, path: string, ventureId: string, value: Json): void {
+  const { parent, key } = locate(payload, path, ventureId);
+  (parent as Record<string | number, Json>)[key as never] = value;
+}
+
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+function mapStrings(value: Json, fn: (text: string) => string, key = ""): Json {
+  if (typeof value === "string") return isWiringKey(key) || looksLikeId(value) ? value : fn(value);
+  if (Array.isArray(value)) return value.map((item) => mapStrings(item, fn, key));
+  if (value && typeof value === "object") {
+    if (SLOT_KEY in value) return value;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, mapStrings(v, fn, k)]));
+  }
+  return value;
+}
+
+export function tokenize(text: string): string {
+  return TOKEN_RULES.reduce((out, [re, to]) => out.replace(re, to), text);
+}
+
+/** The template: slots lifted out, venture id and business words tokenized. */
+export function buildServiceTemplate(payload: LaunchpadVenturePayload): ServiceTemplate {
+  const ventureId = payload.ventureId;
+  const out = clone(payload) as unknown as Obj;
+  for (const slot of KIT_SLOTS)
+    slot.paths.forEach((path, index) =>
+      write(out, path, ventureId, slot.kind === "labels" ? { [SLOT_KEY]: slot.id, $index: index } : { [SLOT_KEY]: slot.id }),
+    );
+  // The icon set is keyed by venture id. Rename the kit's key and point the fallback at it.
+  const icon = findScreen(out, "l1-s3-b2-t1-icon");
+  if (icon && icon.iconSets && typeof icon.iconSets === "object") {
+    const sets = icon.iconSets as Obj;
+    icon.iconSets = Object.fromEntries(Object.entries(sets).map(([k, v]) => [k === ventureId ? VENTURE_KEY : k, v]));
+    if (icon.fallbackVentureId === ventureId) icon.fallbackVentureId = VENTURE_KEY;
+  }
+  out.ventureId = VENTURE_KEY;
+  delete out.art;
+  return { templateVersion: 1, payload: mapStrings(out, tokenize) };
+}
+
+/** A kit's slot values, read from a full payload. */
+export function extractKitSlots(payload: LaunchpadVenturePayload): Record<string, unknown> {
+  const src = payload as unknown as Obj;
+  const slots: Record<string, unknown> = {};
+  for (const slot of KIT_SLOTS) {
+    const values = slot.paths.map((path) => read(src, path, payload.ventureId));
+    if (slot.kind === "labels") {
+      slots[slot.id] = clone(values);
+      continue;
+    }
+    const first = JSON.stringify(values[0]);
+    values.forEach((value, i) => {
+      if (JSON.stringify(value) !== first) throw new Error(`Slot ${slot.id} differs at ${slot.paths[i]}.`);
+    });
+    slots[slot.id] = clone(values[0]);
+  }
+  return slots;
+}
+
+function tokenValue(kit: LaunchpadKit, name: string): string | undefined {
+  const exact = kit.tokens[name];
+  if (exact !== undefined) return exact;
+  const lower = name.charAt(0).toLowerCase() + name.slice(1);
+  const value = kit.tokens[lower];
+  if (value === undefined) return undefined;
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+export type FillProblem = { kind: "missing-slot" | "unfilled-token"; detail: string };
+
+/** The template filled from a kit. Problems are listed, not thrown, so the validator can report them all. */
+export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit): { payload: LaunchpadVenturePayload; problems: FillProblem[] } {
+  const problems: FillProblem[] = [];
+  const fill = (value: Json, key = ""): Json => {
+    if (typeof value === "string") {
+      if (value === VENTURE_KEY) return kit.ventureId;
+      if (isWiringKey(key)) return value;
+      return value.replace(TOKEN_RE, (whole, name: string) => {
+        const found = tokenValue(kit, name);
+        if (found === undefined) {
+          problems.push({ kind: "unfilled-token", detail: whole });
+          return whole;
+        }
+        return found;
+      });
+    }
+    if (Array.isArray(value)) return value.map((item) => fill(item, key));
+    if (value && typeof value === "object") {
+      if (SLOT_KEY in value && typeof value[SLOT_KEY] === "string") {
+        const id = value[SLOT_KEY] as string;
+        if (!(id in kit.slots)) {
+          problems.push({ kind: "missing-slot", detail: id });
+          return [];
+        }
+        const found = kit.slots[id] as Json;
+        if (typeof value.$index === "number") {
+          const item = Array.isArray(found) ? found[value.$index] : undefined;
+          if (item === undefined) {
+            problems.push({ kind: "missing-slot", detail: `${id} ${value.$index + 1}` });
+            return "";
+          }
+          return clone(item);
+        }
+        return clone(found);
+      }
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k === VENTURE_KEY ? kit.ventureId : k, fill(v, k)]));
+    }
+    return value;
+  };
+  const payload = fill(clone(template.payload) as Json) as unknown as Obj;
+  if (kit.art && Object.keys(kit.art).length > 0) payload.art = clone(kit.art);
+  return { payload: payload as unknown as LaunchpadVenturePayload, problems };
+}
+
+export function kitSlot(id: string): KitSlot | undefined {
+  return KIT_SLOTS.find((slot) => slot.id === id);
+}

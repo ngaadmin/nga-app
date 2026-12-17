@@ -37,6 +37,7 @@ import { assembleLearnerView } from "@/lib/privacy/data-controls";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { listLaunchpadApprovals } from "@/lib/launchpad/parent-approval/list";
+import { readParentMessages, type ParentMessage } from "@/lib/parent/parent-messages-store";
 
 type ChildProfileRow = {
   id: string;
@@ -449,8 +450,8 @@ export type ParentTabData = {
   parentName: string;
   children: ParentTabChildSummary[];
   needsOk: ParentTabOkItem[];
-  /** No messages table exists yet, so this is always empty for now. */
-  messages: never[];
+  /** TEST COPY: Parent Hub messages (parent_messages, newest first). In-app only, never emailed. */
+  messages: ParentMessage[];
 };
 
 export type ParentHubLoad =
@@ -477,13 +478,14 @@ export async function loadParentTabData(pass: string): Promise<ParentHubLoad> {
   // Progress is read for active children only: a waiting child's parent
   // hasn't consented, so none of their data reaches the Hub.
   const active = shown.filter((row) => row.account_status === "active");
-  const [payloads, lifetimeLessons, pending, launchpadApprovals] = await Promise.all([
+  const [payloads, lifetimeLessons, pending, launchpadApprovals, messages] = await Promise.all([
     readLearnerProgressPayloads(active.map((row) => row.id)),
     readLifetimeLessonCounts(active.map((row) => String(row.username).trim())),
     listPendingConsentRequestsForParent(),
     listLaunchpadApprovals(
       active.map((row) => ({ id: row.id, username: String(row.username).trim() })),
     ),
+    readParentMessages(context.userId, shown.map((row) => row.id)),
   ]);
 
   const linked: ParentTabChildSummary[] = shown.map((row) => {
@@ -553,7 +555,7 @@ export async function loadParentTabData(pass: string): Promise<ParentHubLoad> {
 
   return {
     ok: true,
-    data: { parentName: context.parentName, children, needsOk, messages: [] },
+    data: { parentName: context.parentName, children, needsOk, messages },
   };
 }
 

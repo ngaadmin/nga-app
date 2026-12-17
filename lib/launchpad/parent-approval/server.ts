@@ -3,6 +3,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { countUnreadParentMessages } from "@/lib/parent/parent-messages-store";
 import { createClient } from "@/lib/supabase/server";
 import { liveVentureIds } from "@/lib/launchpad/venture-test/launchpad-home-data";
 import {
@@ -277,13 +278,16 @@ export async function loadParentHubUnreadCount(): Promise<number> {
     if (profile?.account_role !== "parent_master") return 0;
     const childIds = (links ?? []).map((row) => row.child_id as string);
     if (childIds.length === 0) return 0;
-    const { data } = await admin
-      .from("launchpad_learner_ventures")
-      .select("wrap_up_confirmed_at")
-      .in("user_id", childIds);
-    return (data ?? []).filter(
-      (row) => parentApprovalStatus(row.wrap_up_confirmed_at as Record<string, unknown>) === "pending",
-    ).length;
+    const [{ data }, messages] = await Promise.all([
+      admin.from("launchpad_learner_ventures").select("wrap_up_confirmed_at").in("user_id", childIds),
+      // TEST COPY: unread Parent Hub messages count toward the top-bar dot too.
+      countUnreadParentMessages(parentId, childIds),
+    ]);
+    return (
+      (data ?? []).filter(
+        (row) => parentApprovalStatus(row.wrap_up_confirmed_at as Record<string, unknown>) === "pending",
+      ).length + messages
+    );
   } catch {
     return 0;
   }

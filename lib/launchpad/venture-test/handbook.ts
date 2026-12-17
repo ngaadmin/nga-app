@@ -7,6 +7,7 @@
  * content, so the handbook always reads the same saved answers the lessons
  * write (single source of truth).
  */
+import { REFERENCE_SHORTCUT_SAMPLES as REF_SAMPLES } from "@/lib/launchpad/kits/own/dog-walking/shortcut-samples";
 import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 import type { LaunchpadFloor, LaunchpadSilver, LaunchpadSummarySection, LaunchpadTextField } from "@/lib/launchpad/content/types";
 import { applyFieldChange } from "@/lib/launchpad/content/fields";
@@ -422,7 +423,7 @@ export function handbookBusinessName(progress: VentureTestProgress, floors: read
 /** TEST COPY: dog walking, or a venture with no Level 1 services found. */
 function isDogVenture(floors: readonly LaunchpadFloor[]): boolean {
   const ids = payloadServiceIds(floors);
-  return ids.length === 0 || ids.includes("dog-walking");
+  return ids.length === 0 || ids.includes(REF_SAMPLES.mainServiceId);
 }
 
 function payloadServiceIds(floors: readonly LaunchpadFloor[]): string[] {
@@ -540,8 +541,8 @@ export function withShortcutSampleAnswers(
               const services = payloadServiceIds(floors);
               const hook = screen.hooks?.find((item) => item.id === "too-busy")?.id ?? screen.hooks?.[0]?.id;
               const proof = screen.proofs?.[0]?.id;
-              const mainService = services.find((id) => id === "dog-walking") ?? services[0];
-              const secondService = services.find((id) => id === "grooming") ?? services[1];
+              const mainService = services.find((id) => id === REF_SAMPLES.mainServiceId) ?? services[0];
+              const secondService = services.find((id) => id === REF_SAMPLES.secondServiceId) ?? services[1];
               next = setProgressAnswer(next, screen.answerKey, {
                 kind: "marketing-materials",
                 version: 1,
@@ -607,7 +608,7 @@ const firstIds = (rows: unknown, count: number): string[] =>
 function fillPlanningSamples(progress: VentureTestProgress, floors: readonly LaunchpadFloor[] = []): VentureTestProgress {
   let next = progress;
   const services = payloadServiceIds(floors);
-  const isDog = services.length === 0 || services.includes("dog-walking");
+  const isDog = services.length === 0 || services.includes(REF_SAMPLES.mainServiceId);
   const offerScreen = isDog ? null : screenWithAnswerKey(floors, "l2-offer");
   const catalogs = (offerScreen?.catalogs ?? []) as { serviceId: string; packages: SampleChip[]; extras: SampleChip[] }[];
   const catalogOf = (id: string) => catalogs.find((row) => row.serviceId === id);
@@ -653,17 +654,11 @@ function fillPlanningSamples(progress: VentureTestProgress, floors: readonly Lau
     });
   }
   if (isTaskDone(next, "l2-s1-b1-t1") && !next.answers?.["l2-offer"]) {
-    const selected = selectionOf(next.answers, "l1-offer")?.selected ?? (isDog ? ["dog-walking"] : services.slice(0, 2));
+    const selected = selectionOf(next.answers, "l1-offer")?.selected ?? (isDog ? [REF_SAMPLES.mainServiceId] : services.slice(0, 2));
     next = setProgressAnswer(next, "l2-offer", {
       kind: "offer",
       version: 1,
-      offerings: selected.map((id) => isDog ? ({
-        serviceId: id,
-        packages: id === "grooming" ? ["bath"] : id === "dog-training" ? ["basic-manners-session"] : ["30-minute-walk"],
-        packagesExtra: id === "dog-walking" ? "Puppy visits" : undefined,
-        addons: id === "dog-walking" ? ["photo-updates"] : [],
-        addonsExtra: id === "dog-walking" ? "Rain coat" : undefined,
-      }) : ({
+      offerings: selected.map((id) => isDog ? REF_SAMPLES.offering(id) : ({
         serviceId: id,
         packages: firstIds(catalogOf(id)?.packages, 1),
         addons: firstIds(catalogOf(id)?.extras, 1),
@@ -678,25 +673,14 @@ function fillPlanningSamples(progress: VentureTestProgress, floors: readonly Lau
       numberAsked: 3,
       yesNo: "yes",
       interests: isDog
-        ? ["30-minute-walk", "photo-updates", "after-school"]
+        ? [...REF_SAMPLES.customerInterests]
         : [...firstIds(catalogOf(services[0] ?? "")?.packages, 1), ...firstIds(catalogOf(services[0] ?? "")?.extras, 1), "after-school"],
       timesExtra: "After dinner",
     });
   }
   if (isTaskDone(next, "l2-s2-b2-t1") && !next.answers?.["l2-competitors"]) {
     const competitorScreen = isDog ? null : screenWithAnswerKey(floors, "l2-competitors");
-    next = setProgressAnswer(next, "l2-competitors", isDog ? {
-      kind: "competitor",
-      version: 1,
-      walkersChecked: 3,
-      jobComparedId: "dog-walking",
-      priceLow: 12,
-      priceHigh: 20,
-      addons: ["photo-of-the-dog-after-every-walk", "solo-walk-one-dog-only"],
-      doDifferently: "walk-one-dog-at-a-time",
-      addonsExtra: "Water bowl",
-      doDifferentlyExtra: "Send a photo after every walk",
-    } : {
+    next = setProgressAnswer(next, "l2-competitors", isDog ? { ...REF_SAMPLES.competitor, addons: [...REF_SAMPLES.competitor.addons] } : {
       kind: "competitor",
       version: 1,
       walkersChecked: 3,
@@ -725,7 +709,7 @@ function fillPlanningSamples(progress: VentureTestProgress, floors: readonly Lau
     next = setProgressAnswer(next, WRAP_JOB_KEY, { kind: "wrap-job", version: 1, paymentHow: ["cash"], feedbackHow: ["in_person"] });
   }
   if (isTaskDone(next, "l3-s3-b1-t1") && !next.answers?.[PRACTICE_RUN_KEY]) {
-    const practiceServices = (selectionOf(next.answers, "l1-offer")?.selected ?? ["dog-walking"]).slice(0, 2);
+    const practiceServices = (selectionOf(next.answers, "l1-offer")?.selected ?? [REF_SAMPLES.mainServiceId]).slice(0, 2);
     next = setProgressAnswer(next, PRACTICE_RUN_KEY, { kind: "practice-run", version: 1, who: "family", services: practiceServices, when: "weekend" });
   }
   if (isTaskDone(next, "l3-s3-b2-t1") && !next.answers?.[POLISH_SERVICE_KEY]) {
@@ -736,7 +720,7 @@ function fillPlanningSamples(progress: VentureTestProgress, floors: readonly Lau
         service_explained: { result: "good" },
         cost: { result: "good" },
         timing: { result: "good" },
-        communication: { result: "suggestions", suggestion: isDog ? "Send a text when you are on your way, so the dog is ready." : "Send a text when you are on your way." },
+        communication: { result: "suggestions", suggestion: isDog ? REF_SAMPLES.polishSuggestion : "Send a text when you are on your way." },
         delivery: { result: "good" },
         payment: { result: "good" },
         proof: { result: "good" },
@@ -758,9 +742,8 @@ function captureScreensOf(screens: LaunchpadSilver["bronzes"][number]["tasks"][n
 /** TEST-ONLY sample text for short-text blanks, by "answerKey.field" (dog walking reads naturally). */
 const SAMPLE_TEXT: Record<string, string> = {
   "l1-goal-make-money.savingFor": "a new bike",
-  "l2-sell.serviceDescription": "30-minute neighborhood walks for small and medium dogs, with a photo after each walk",
   "l2-sell.availability": "weekday afternoons from 3 to 6 and Saturday mornings",
-  "l2-demand.specificInterest": "after-school walks on weekdays",
+  ...REF_SAMPLES.text,
 };
 
 /** TEST COPY: the same blanks for a business other than dog walking, with no dog words. */

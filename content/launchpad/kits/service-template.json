@@ -405,7 +405,13 @@
      },
      "$variant": "sheets-times-asked"
     },
-    "peopleInterested": "people. They were interested in",
+    "peopleInterested": {
+     "$kind": {
+      "service": "people. They were interested in",
+      "product": "people. Top interest:"
+     },
+     "$variant": "surface-sheets-people-interested"
+    },
     "howIllCover": "How I'll cover my start-up costs",
     "illCover": "I'll cover my start-up cost of",
     "fromOwnCash": "from my own cash or savings.",

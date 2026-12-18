@@ -806,6 +806,8 @@ export function parseLaunchpadAnswer(value: unknown): LaunchpadAnswer | null {
       return parsePriceAnswer(value);
     case "jobs":
       return parseJobsAnswer(value);
+    case "product-vision":
+      return parseProductVisionAnswer(value);
     case "offer":
       return parseOfferAnswer(value);
     case "customer":
@@ -908,6 +910,17 @@ function idGroup(value: unknown): string[] {
   return idList(value).slice(0, 20);
 }
 
+export function parseProductVisionAnswer(value: unknown): ProductVisionAnswer | null {
+  if (!isRecord(value) || value.kind !== "product-vision" || value.version !== 1 || !isRecord(value.descriptions)) return null;
+  const descriptions: Record<string, string> = {};
+  for (const [key, raw] of Object.entries(value.descriptions).slice(0, 12)) {
+    if (!ID_RE.test(key) || typeof raw !== "string") continue;
+    const text = raw.trim().slice(0, 220);
+    if (text) descriptions[key] = text;
+  }
+  return { kind: "product-vision", version: 1, descriptions };
+}
+
 export function parseOfferAnswer(value: unknown): OfferAnswer | null {
   if (!isRecord(value) || value.kind !== "offer" || value.version !== 1 || !Array.isArray(value.offerings)) return null;
   const offerings: ServiceOffering[] = [];
@@ -923,12 +936,20 @@ export function parseOfferAnswer(value: unknown): OfferAnswer | null {
     offerings.push(row);
   }
   const availabilityExtra = optText(value.availabilityExtra, 80) ?? optText(value.availability_extra, 80);
+  const productFormats = Array.isArray(value.productFormats) ? idGroup(value.productFormats) : undefined;
+  const productFormatsExtra = optText(value.productFormatsExtra, 50);
+  const productUpgrades = Array.isArray(value.productUpgrades) ? idGroup(value.productUpgrades) : undefined;
+  const productUpgradesExtra = optText(value.productUpgradesExtra, 50);
   return {
     kind: "offer",
     version: 1,
     offerings,
     availability: idGroup(value.availability),
     ...(availabilityExtra ? { availabilityExtra } : {}),
+    ...(productFormats ? { productFormats } : {}),
+    ...(productFormatsExtra ? { productFormatsExtra } : {}),
+    ...(productUpgrades ? { productUpgrades } : {}),
+    ...(productUpgradesExtra ? { productUpgradesExtra } : {}),
   };
 }
 

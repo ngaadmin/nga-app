@@ -1,0 +1,41 @@
+# Kit validator report: Handmade Jewelry (handmade-jewelry)
+
+Source: /workspace/clay-cath-lookup/cath-triage-mac-251pm-updated.xlsx (Cath review tab, locked 67-word swap list; Row 11 Drop it & Row 67 Retired excluded)
+Result: PASS. 0 errors, 0 warnings, 9 notes.
+Learner-visible strings with another business's words: 0.
+Business-specific images still placeholders: 16.
+
+## Findings
+
+| Level | Check | Where | Detail |
+|---|---|---|---|
+| info | derived slot | l2-competitors.default-idea | Filled from l2-competitors.ideas (the first idea). |
+| info | derived slot | marketing_materials.proof-pairs | Filled from proofs that start with a shared flyer extra line. |
+| info | derived slot | l7-grow.new-service.options | Filled from l1-offer (Q5: the Level 1 services only). |
+| info | derived slot | surface.service-names | Filled from l1-offer. |
+| info | unused token | venture_noun | "handmade jewelry range" is not used by the template. |
+| info | unused token | competitor_short | "sellers" is not used by the template. |
+| info | unused token | pet_noun | "piece" is not used by the template. |
+| info | unused token | finish_business_line | "Your handmade jewelry business is ready." is not used by the template. |
+| info | unused token | workbook_scribble | "mascot" is not used by the template. |
+
+## Image placeholders (for Storybird's count)
+
+| # | Art | Screen and slot | What it should show |
+|---|---|---|---|
+| 1 | Logo icon "Pendant" | Level 1 > Build your identity > Design your logo (icon step, l1-s3-b2-t1-icon); also every logo shown in the workbook and on the tile badge | Pendant glyph, white on the logo color (placeholder: dashed ring with the letter P) |
+| 2 | Logo icon "Ring" | Level 1 > Build your identity > Design your logo (icon step, l1-s3-b2-t1-icon); also every logo shown in the workbook and on the tile badge | Ring glyph, white on the logo color (placeholder: dashed ring with the letter R) |
+| 3 | Logo icon "Keyring" | Level 1 > Build your identity > Design your logo (icon step, l1-s3-b2-t1-icon); also every logo shown in the workbook and on the tile badge | Keyring glyph, white on the logo color (placeholder: dashed ring with the letter K) |
+| 4 | motif doodle (art role motif) | Workbook: small heading doodle on workbook pages and margin doodles (rhythm set); Level 4 marketing sheet flyer pin; Level 2 > Decide what to sell extras corner; Level 5 > Get ready for the job (l5-s2-b1) and Record the job (l5-s3-b1); pinned on the Level 2 typical week, Level 3 practice run and Level 4 flyer pages; Level 7 growth plan page | Small decoration that suits the business (the kit's own motif) |
+| 5 | motif-long doodle (art role motif-long) | Workbook: margin doodles (rhythm set); pinned on the Level 2 pricing, Level 3 practice run and Level 5 wrap-up pages; Level 5 > Wrap up the job (l5-s2-b2) | Second small decoration that suits the business (a tool or similar) |
+| 6 | motif-pack doodle (art role motif-pack) | Workbook: margin doodles (rhythm set); pinned on the Level 3 practice run and Level 5 ready pages; Level 5 > Get ready for the job (l5-s2-b1) | Third small decoration (a small pack or bundle of the business's things) |
+| 7 | mascot doodle (art role mascot) | Level 4 > Templates > Taking a customer order, page 1 scribble (surface.templates.pages[0].scribble); Level 7 workbook page What went well (weekly focus large scribble) | Large friendly doodle for the business (the token workbook_scribble describes it) |
+| 8 | trail doodle (art role trail) | Level 2 workbook pages Decide what to sell / Know who your customers are; Level 4 workbook page Where I'll use my channels | Large trail or path scribble made of the business's motif |
+| 9 | kit doodle (art role kit) | Level 3 Getting Ready workbook page (ready-a: Getting Ready, delivery plan, wrap-up plan) | Start-up kit doodle with the business's own motif |
+| 10 | Draft poster preview | Level 4 > Templates > Here's your draft poster (workbook preview) | Draft poster in the pop-art style for the business: a work scene, the Level 1 services, the kit's hooks and proofs (placeholder: /launchpad/placeholders/poster-art-tbc.png) |
+| 11 | Blank poster PDF, A4 | Level 4 > Templates > Here's your draft poster > Open A4 | Blank printable draft poster, A4 (placeholder: /launchpad/placeholders/blank-poster-A4-art-tbc.pdf) |
+| 12 | Blank poster PDF, Letter | Level 4 > Templates > Here's your draft poster > Open Letter | Blank printable draft poster, Letter (placeholder: /launchpad/placeholders/blank-poster-Letter-art-tbc.pdf) |
+| 13 | Order tracker example | Level 4 workbook page My order tracker (preview) | Filled example tracker with the business's corner doodles and example rows (placeholder: /launchpad/placeholders/order-tracker-art-tbc.png) |
+| 14 | Blank order tracker PDF, A4 | Level 4 workbook page My order tracker > Open A4 | Blank tracker with the business's corner doodles, A4 (placeholder: /launchpad/placeholders/blank-tracker-A4-art-tbc.pdf) |
+| 15 | Blank order tracker PDF, Letter | Level 4 workbook page My order tracker > Open Letter | Blank tracker with the business's corner doodles, Letter (placeholder: /launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf) |
+| 16 | Shop-front tile (public/launchpad/shopfront/web/handmade-jewelry-256.png, locked/handmade-jewelry.png) | Launchpad home, the Handmade Jewelry business tile | Existing tile art, reused as is. Not a placeholder; counted as business-specific. |

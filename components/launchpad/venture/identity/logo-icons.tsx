@@ -50,6 +50,9 @@ export const LOGO_ICON_ART: Record<LogoIconId, Glyph> = {
   grass: placeholderGlyph("G"),
   leaf: placeholderGlyph("L"),
   flower: placeholderGlyph("F"),
+  pendant: placeholderGlyph("P"),
+  ring: placeholderGlyph("R"),
+  keyring: placeholderGlyph("K"),
   paw: () => (
     <g fill={W}>
       <circle cx="27" cy="42" r="9" />
@@ -151,4 +154,7 @@ export const LOGO_ICON_NAME: Record<LogoIconId, string> = {
   grass: "grass",
   leaf: "leaf",
   flower: "flower",
+  pendant: "pendant",
+  ring: "ring",
+  keyring: "keyring",
 };

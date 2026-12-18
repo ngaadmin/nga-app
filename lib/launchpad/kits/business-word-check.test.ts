@@ -21,7 +21,7 @@ describe("business-word build check (TEST COPY)", () => {
   it("finds no kit's business words in shared code, the shared template or shared art", () => {
     const result = scanBusinessWords(root);
     expect(result.filesScanned).toBeGreaterThan(100);
-    expect(result.kits.map((k) => k.ventureId).sort()).toEqual(["dog-walking", "lawn-mowing"]);
+    expect(result.kits.map((k) => k.ventureId).sort()).toEqual(["dog-walking", "handmade-jewelry", "lawn-mowing"]);
     expect(result.hits.map((h) => `${h.file}:${h.line} [${h.ventureId}: ${h.word}] ${h.text}`)).toEqual([]);
   });
 

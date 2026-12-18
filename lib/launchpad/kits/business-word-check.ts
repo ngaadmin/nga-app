@@ -29,7 +29,9 @@ export type BusinessWordHit = { file: string; line: number; word: string; ventur
 /** Words that show up in kit tokens but are not business-specific. */
 const GENERIC = new Set(["business", "businesses", "service", "services", "customer", "customers", "ready", "your", "my", "the", "and", "for", "job", "jobs", "checked", "people", "client", "clients", "work", "help", "care",
   // Art role names: every kit's art map uses them (mascot, motif, trail, ...), so they are shared.
-  "mascot", "motif", "trail", "pack", "long", "kit", "maintenance"]);
+  "mascot", "motif", "trail", "pack", "long", "kit", "maintenance",
+  // Generic commerce words shared across service and product kits.
+  "order", "orders", "piece", "pieces", "range", "seller", "sellers", "handmade", "product"]);
 
 /** Paths a kit owns. Anything under them is that kit's own content. */
 export const KIT_OWNED = [

@@ -90,6 +90,10 @@ out("content/launchpad/kits/lawn-mowing.kit.json", `${JSON.stringify(read.kit, n
 const words = kitWordSets(root);
 const dogResult = validateKit(template, dogKit, undefined, words);
 const lawnResult = validateKit(template, read.kit, read, words);
+const jewelryKit = JSON.parse(readFileSync(path.join(root, "content/launchpad/kits/handmade-jewelry.kit.json"), "utf8")) as LaunchpadKit;
+const jewelryResult = validateKit(template, jewelryKit, undefined, words);
+out("content/launchpad/kits/reports/handmade-jewelry.validator.md", kitReportMarkdown(jewelryKit, jewelryResult));
+out("content/launchpad/kits/reports/handmade-jewelry.payload.json", JSON.stringify(jewelryResult.payload, null, 1) + "\n");
 out("content/launchpad/kits/reports/dog-walking.validator.md", kitReportMarkdown(dogKit, dogResult));
 out("content/launchpad/kits/reports/lawn-mowing.validator.md", kitReportMarkdown(read.kit, lawnResult));
 out("content/launchpad/kits/reports/lawn-mowing.payload.json", `${JSON.stringify(lawnResult.payload, null, 1)}\n`);
@@ -106,6 +110,7 @@ out(
     "-- Never on production. Inserts draft versions; launchpad_venture_current is not touched.",
     "-- View with /test-launchpad-venture?venture=<id>&draft=latest on the preview.",
     sqlRow(lawnResult.payload, "lawn-mowing"),
+    sqlRow(jewelryResult.payload, "handmade-jewelry"),
     sqlRow(dog, "dog-walking"),
   ].join("\n"),
 );
@@ -142,4 +147,5 @@ if (basePath && existsSync(basePath)) {
     ].join("\n"),
   );
 }
+console.log(`Handmade jewelry kit: ${jewelryResult.ok ? "PASS" : "FAIL"}, ${jewelryResult.findings.filter((f) => f.level === "error").length} errors, ${jewelryResult.dogWords.length} other-business strings, ${jewelryResult.placeholders.length} image placeholders.`);
 console.log(`Lawn mowing kit: ${lawnResult.ok ? "PASS" : "FAIL"}, ${lawnResult.findings.filter((f) => f.level === "error").length} errors, ${lawnResult.dogWords.length} dog-word strings, ${lawnResult.placeholders.length} image placeholders.`);

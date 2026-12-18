@@ -18,13 +18,13 @@ export const DASHBOARD_VENTURE_ID = "dog-walking";
 export const SHORTCUT_DEFAULT_VENTURE_ID = "dog-walking";
 
 /** Ventures read from launchpad_venture_versions when the database flag is on. */
-export const DB_VENTURE_IDS: readonly string[] = ["dog-walking", "lawn-mowing"];
+export const DB_VENTURE_IDS: readonly string[] = ["dog-walking", "lawn-mowing", "handmade-jewelry"];
 
 /**
  * Logo icon ids. Learners' saved logos store these ids, so they never change.
  * Each kit's own icon set (iconSets/<ventureId> in its payload) picks from this list.
  */
-export const LOGO_ICON_IDS = ["paw", "bone", "dog-face", "bead-strand", "knot", "heart-loop", "grass", "leaf", "flower"] as const;
+export const LOGO_ICON_IDS = ["paw", "bone", "dog-face", "bead-strand", "knot", "heart-loop", "grass", "leaf", "flower", "pendant", "ring", "keyring"] as const;
 
 /** Icon names saved by the first logo screen (before ids were fixed), mapped to today's ids. */
 export const LEGACY_LOGO_ICONS: Readonly<Record<string, (typeof LOGO_ICON_IDS)[number]>> = {
@@ -35,7 +35,7 @@ export const LEGACY_LOGO_ICONS: Readonly<Record<string, (typeof LOGO_ICON_IDS)[n
 };
 
 /** Icons not drawn yet. They draw as a lettered placeholder. */
-export const PLACEHOLDER_LOGO_ICON_IDS: readonly (typeof LOGO_ICON_IDS)[number][] = ["grass", "leaf", "flower"];
+export const PLACEHOLDER_LOGO_ICON_IDS: readonly (typeof LOGO_ICON_IDS)[number][] = ["grass", "leaf", "flower", "pendant", "ring", "keyring"];
 
 /** Art for a payload saved before kit art existed (every such payload is dog walking). */
 export const LEGACY_PAYLOAD_ART: Readonly<Record<string, string>> = REFERENCE_KIT_LEGACY_ART;

@@ -7,6 +7,7 @@ export type VentureBlueprintId =
   | "dog-walking"
   | "car-wash"
   | "handmade-crafts"
+  | "handmade-jewelry"
   | "pet-sitting"
   | "lawn-mowing"
   | "furniture-flipping"
@@ -199,6 +200,23 @@ export const VENTURE_BLUEPRINTS: readonly VentureBlueprint[] = [
       "Premium Detailer",
     ],
     row: 1,
+  },
+  {
+    id: "handmade-jewelry",
+    // TEST COPY (Cath, 18 Dec 2026): locked 67-word Handmade Jewelry swap-list test kit.
+    title: "Handmade Jewelry",
+    emoji: "✨",
+    tier: "premium",
+    cohorts: ["explorer", "pathfinder", "maverick"],
+    description:
+      "Make and sell polymer clay earrings, necklaces, rings, keychains and bag charms.",
+    journeySteps: [
+      "Pick Your Pieces",
+      "Plan Your Range",
+      "Price Per Piece",
+      "First Batch",
+    ],
+    row: 2,
   },
   {
     id: "handmade-crafts",

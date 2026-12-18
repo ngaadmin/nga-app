@@ -19,7 +19,7 @@ describe("Launchpad home data (r12)", () => {
       [
         "Make and Sell: Physical",
         [
-          "Craft",
+          "Handmade Jewelry",
           "Lemonade stand",
           "Fixed-up secondhand items",
           LAUNCHPAD_HOME_COPY.nursery,
@@ -34,7 +34,7 @@ describe("Launchpad home data (r12)", () => {
   });
 
   it("has Dog walking as the featured tile and Yard Maintenance open too (test copy), both backed by a blueprint", () => {
-    expect(liveVentureIds()).toEqual(["dog-walking", "lawn-mowing"]);
+    expect(liveVentureIds()).toEqual(["dog-walking", "lawn-mowing", "handmade-jewelry"]);
     const featured = LAUNCHPAD_CATEGORIES.flatMap((c) => c.tiles).filter(
       (t) => t.kind === "idea" && t.featured,
     );

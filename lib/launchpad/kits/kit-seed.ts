@@ -6,13 +6,14 @@
  */
 import serviceTemplateJson from "@/content/launchpad/kits/service-template.json";
 import lawnMowingKitJson from "@/content/launchpad/kits/lawn-mowing.kit.json";
+import handmadeJewelryKitJson from "@/content/launchpad/kits/handmade-jewelry.kit.json";
 import { fillServiceTemplate, type LaunchpadKit, type ServiceTemplate } from "@/lib/launchpad/kits/template";
 import type { LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
 
 export const SERVICE_TEMPLATE = serviceTemplateJson as unknown as ServiceTemplate;
 
 export const BUNDLED_KITS: Readonly<Record<string, LaunchpadKit>> = Object.fromEntries(
-  [lawnMowingKitJson as unknown as LaunchpadKit].map((kit) => [kit.ventureId, kit]),
+  [lawnMowingKitJson as unknown as LaunchpadKit, handmadeJewelryKitJson as unknown as LaunchpadKit].map((kit) => [kit.ventureId, kit]),
 );
 
 const built = new Map<string, LaunchpadVenturePayload>();

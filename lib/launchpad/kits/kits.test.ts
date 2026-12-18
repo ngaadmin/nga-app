@@ -70,4 +70,12 @@ describe("service kit template (test copy)", () => {
     expect(result.findings.some((row) => row.check === "missing slot")).toBe(true);
     expect(result.dogWords.some((row) => row.text === "Walk the dog")).toBe(true);
   });
+
+  it("builds and validates the Handmade Jewelry swap-list kit", () => {
+    const kit = BUNDLED_KITS["handmade-jewelry"]!;
+    const result = validateKit(SERVICE_TEMPLATE, kit, undefined, kitWordSets(process.cwd()));
+    expect(result.ok).toBe(true);
+    expect(result.dogWords).toEqual([]);
+    expect(checkLaunchpadVenturePayload(kitSeedPayload("handmade-jewelry"), "handmade-jewelry").ok).toBe(true);
+  });
 });

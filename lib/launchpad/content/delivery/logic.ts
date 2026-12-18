@@ -80,9 +80,9 @@ export function deliveryLookups(
   floors: readonly LaunchpadFloor[],
   answers: LaunchpadAnswers | undefined,
 ): DeliveryLookups {
-  const deliver = readyScreen(floors, screen.deliverFrom);
+  const deliver = screen.deliverFrom ? readyScreen(floors, screen.deliverFrom) : undefined;
   const wrap = readyScreen(floors, screen.wrapFrom);
-  const deliverAnswer = deliverJobOf(answers, screen.deliverFrom);
+  const deliverAnswer = screen.deliverFrom ? deliverJobOf(answers, screen.deliverFrom) : null;
   const wrapAnswer = wrapJobOf(answers, screen.wrapFrom);
   const costs = costsOf(answers, screen.costsFrom);
   const price = priceOf(answers, screen.priceFrom);

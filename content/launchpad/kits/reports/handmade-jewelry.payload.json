@@ -2281,12 +2281,12 @@
       },
       {
        "id": "l3-s1-b2",
-       "title": "Agree the job",
+       "title": "Agree the order",
        "placeholder": false,
        "tasks": [
         {
          "id": "l3-s1-b2-t1",
-         "title": "Agree the job",
+         "title": "Agree the order",
          "placeholder": false,
          "screens": [
           {
@@ -2294,7 +2294,7 @@
            "type": "getting-ready",
            "step": "agree",
            "answerKey": "agree_the_job",
-           "title": "Agree the job",
+           "title": "Agree the order",
            "question": "What will you agree with the customer before each job?",
            "readLabel": "I've read this",
            "note": "When an order comes in, write these on the {strong} template in your workbook.",
@@ -2335,8 +2335,8 @@
              "title": "When and where",
              "lead": "Agree before you start:",
              "bullets": [
-              "Make-by and ready-by dates,",
-              "and Pickup / handover (Stall at a school fair or market, Pop-up table, or Local shop on commission)."
+              "When the order will be ready (for custom orders)",
+              "Where to hand it over (at a school fair, market stall, pop-up table, or local shop)"
              ]
             },
             {
@@ -2344,19 +2344,18 @@
              "title": "Cost and payment",
              "lead": "What the order costs and how you will be paid:",
              "bullets": [
-              "Per piece price,",
-              "Restock for one piece,",
-              "Prepaid multi-buy or Prepaid party pack / team order,",
-              "and Pre-order / custom order."
+              "The price for each item",
+              "Any bundle deal when a buyer picks more than one item",
+              "When payment happens for a custom order (with a parent's help if needed)"
              ]
             },
             {
              "id": "plans_change",
              "title": "What happens if plans change",
-             "lead": "Agree ahead of time:",
+             "lead": "It helps to agree ahead of time so there are no surprises:",
              "bullets": [
-              "changes to Design colors before Bake,",
-              "and changes to Make-by and ready-by dates or Pickup / handover."
+              "How late a buyer can change design colors before you bake the clay",
+              "What happens if a ready-by date or pickup time needs to move"
              ]
             }
            ],
@@ -2391,87 +2390,13 @@
        ]
       },
       {
-       "id": "l3-s1-b3",
-       "title": "How to deliver the job",
-       "placeholder": false,
-       "tasks": [
-        {
-         "id": "l3-s1-b3-t1",
-         "title": "How to deliver the job",
-         "placeholder": false,
-         "screens": [
-          {
-           "id": "l3-s1-b3-t1-s1",
-           "type": "getting-ready",
-           "step": "deliver",
-           "answerKey": "deliver_the_job",
-           "title": "How to deliver the job",
-           "question": "How will you deliver a good job?",
-           "hint": "For each statement, pick the option that fits how you will do it. The what and when stay the same. Your two choices become your plan.",
-           "deliverBlocks": [
-            {
-             "heading": "Before pickup or handover",
-             "lead": "I will contact the customer to confirm the agreed details of the job {pick}.",
-             "slot": "before"
-            },
-            {
-             "heading": "Straight after I've delivered the service",
-             "lead": "I will show proof by sending {pick}.",
-             "slot": "after"
-            }
-           ],
-           "beforeOptions": [
-            {
-             "id": "text",
-             "label": "by text",
-             "sentence": "text"
-            },
-            {
-             "id": "email",
-             "label": "by email",
-             "sentence": "email"
-            },
-            {
-             "id": "phone",
-             "label": "by phone call",
-             "sentence": "phone call"
-            },
-            {
-             "id": "in_person",
-             "label": "in person",
-             "sentence": "in person"
-            }
-           ],
-           "afterOptions": [
-            {
-             "id": "photo",
-             "label": "a photo",
-             "sentence": "a photo"
-            },
-            {
-             "id": "video",
-             "label": "a short video",
-             "sentence": "a short video"
-            },
-            {
-             "id": "summary",
-             "label": "a written summary",
-             "sentence": "a written summary"
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
        "id": "l3-s1-b4",
-       "title": "Finishing up a job",
+       "title": "Finishing up a sale",
        "placeholder": false,
        "tasks": [
         {
          "id": "l3-s1-b4-t1",
-         "title": "Finishing up a job",
+         "title": "Finishing up a sale",
          "placeholder": false,
          "screens": [
           {
@@ -2479,9 +2404,9 @@
            "type": "getting-ready",
            "step": "wrap-job",
            "answerKey": "wrap_up",
-           "title": "Finishing up a job",
-           "question": "How will you wrap up a job?",
-           "hint": "Thinking about wrap-up now means you're ready when the job ends. Select all the ways you'll wrap up a job.",
+           "title": "Finishing up a sale",
+           "question": "How will you wrap up a sale?",
+           "hint": "Thinking about wrap-up now means you're ready when a customer buys. Select all the ways you'll wrap up a sale.",
            "payment": {
             "heading": "Taking payment, select all that apply",
             "options": [
@@ -3443,17 +3368,273 @@
    "silvers": [
     {
      "id": "l5-s2",
-     "title": "Do the job",
+     "title": "Make the sale",
      "placeholder": false,
      "bronzes": [
       {
+       "id": "l5-s2-b0",
+       "title": "Sell at a spot",
+       "placeholder": false,
+       "tasks": [
+        {
+         "id": "l5-s2-b0-t1",
+         "title": "Sell at a spot",
+         "paged": true,
+         "placeholder": false,
+         "screens": [
+          {
+           "id": "l5-s2-b0-t1-s1",
+           "type": "choice-capture",
+           "mode": "multi",
+           "answerKey": "l5-selling-spot",
+           "handbookLabel": "My selling spot",
+           "summaryLabel": "My selling spot",
+           "prompt": "Where will you sell first?",
+           "context": "Pick where you will set up and sell your stock. You can start close to home or grab a spot in your neighborhood.",
+           "options": [
+            {
+             "id": "house-table",
+             "label": "A table outside my house"
+            },
+            {
+             "id": "market-stall",
+             "label": "A local market stall"
+            },
+            {
+             "id": "school-fair",
+             "label": "A school fair or festival"
+            },
+            {
+             "id": "community-event",
+             "label": "A local sports club or community event"
+            },
+            {
+             "id": "local-shop",
+             "label": "A local shop or cafe shelf"
+            },
+            {
+             "id": "friends-family",
+             "label": "Friends, family and neighbors"
+            }
+           ]
+          },
+          {
+           "id": "l5-s2-b0-t1-s2",
+           "type": "choice-capture",
+           "mode": "multi",
+           "answerKey": "l5-lock-spot",
+           "handbookLabel": "Lock in your spot",
+           "summaryLabel": "To lock in my spot, I will",
+           "prompt": "What do you need to lock in your spot?",
+           "context": "A few quick checks now make selling day run smoothly.",
+           "options": [
+            {
+             "id": "adult-permission",
+             "label": "Ask Mom, Dad, or an adult for permission"
+            },
+            {
+             "id": "book-stall",
+             "label": "Check if I need to book a stall or pay a stall fee"
+            },
+            {
+             "id": "what-to-bring",
+             "label": "Check what I need to bring (table, chairs, shade)"
+            },
+            {
+             "id": "date-hours",
+             "label": "Pick the date and selling hours"
+            },
+            {
+             "id": "who-coming",
+             "label": "Ask who is coming so I bring the right stock"
+            }
+           ]
+          },
+          {
+           "id": "l5-s2-b0-t1-s3",
+           "type": "choice-capture",
+           "mode": "multi",
+           "answerKey": "l5_stall_setup",
+           "handbookLabel": "My stall plan",
+           "summaryLabel": "My spot setup",
+           "prompt": "How will you set up your spot so shoppers can see and buy your products?",
+           "context": "Your first batch of pieces is made, checked and packed. Now get your spot ready, so every piece is easy to see, choose and buy.",
+           "guidance": "Pick everything you will set up at your stall, pop-up table, school fair or local shop spot.",
+           "options": [
+            {
+             "id": "display",
+             "label": "A display stand or display cards that show each piece"
+            },
+            {
+             "id": "group",
+             "label": "Group my pieces by design: Earrings, Necklace with pendant, Rings, Keychains and bag charms"
+            },
+            {
+             "id": "price-sign",
+             "label": "A clear price sign for each product"
+            },
+            {
+             "id": "name-sign",
+             "label": "A big, colorful sign with my business name"
+            },
+            {
+             "id": "change",
+             "label": "Cash for change and a cash jar"
+            },
+            {
+             "id": "spare-bags",
+             "label": "Spare paper pouches and display cards for packing each sale"
+            }
+           ]
+          },
+          {
+           "id": "l5-s2-b0-t1-s4",
+           "type": "short-text",
+           "mode": "paragraph",
+           "answerKey": "l5_stall_pitch",
+           "handbookLabel": "My stall pitch",
+           "prompt": "Finish your stall pitch.",
+           "context": "A friendly hello and a few words about what makes your product special help a shopper stop, look and decide.",
+           "guidance": "Fill in each blank. Pick from the list, or type your own words.",
+           "parts": [
+            {
+             "kind": "text",
+             "text": "When a shopper stops by, I will say, \""
+            },
+            {
+             "kind": "field",
+             "field": "opening"
+            },
+            {
+             "kind": "text",
+             "text": "\" Then I will show what makes my pieces special: "
+            },
+            {
+             "kind": "field",
+             "field": "special"
+            },
+            {
+             "kind": "text",
+             "text": ". To invite a purchase without being pushy, I will say, \""
+            },
+            {
+             "kind": "field",
+             "field": "closing"
+            },
+            {
+             "kind": "text",
+             "text": "\""
+            }
+           ],
+           "fields": [
+            {
+             "name": "opening",
+             "input": "choice",
+             "label": "Opening line",
+             "options": [
+              {
+               "id": "welcome",
+               "label": "Hi, welcome!"
+              },
+              {
+               "id": "look-around",
+               "label": "Hi! Have a look around."
+              },
+              {
+               "id": "closer-look",
+               "label": "Hello! Let me know if you want a closer look."
+              }
+             ]
+            },
+            {
+             "name": "special",
+             "input": "choice",
+             "label": "What makes it special",
+             "options": [
+              {
+               "id": "handmade",
+               "label": "each one is handmade"
+              },
+              {
+               "id": "bright-colors",
+               "label": "bright colors and fun shapes"
+              },
+              {
+               "id": "favorite-design",
+               "label": "you can pick your favorite design"
+              }
+             ]
+            },
+            {
+             "name": "closing",
+             "input": "choice",
+             "label": "Closing line",
+             "options": [
+              {
+               "id": "take-home",
+               "label": "Would you like to take one home?"
+              },
+              {
+               "id": "any-questions",
+               "label": "Let me know if you have any questions."
+              },
+              {
+               "id": "take-time",
+               "label": "Take your time looking."
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "id": "l5-s2-b0-t1-s5",
+           "type": "choice-capture",
+           "mode": "multi",
+           "answerKey": "l5_stall_sale_steps",
+           "handbookLabel": "My steps for each sale",
+           "summaryLabel": "My steps for each sale",
+           "prompt": "What will you do for each sale at your spot?",
+           "context": "When a shopper picks a piece, a smooth, friendly handover makes the sale feel great, and noting what sold shows you what to make next.",
+           "guidance": "Pick every step you will take for each sale at your spot.",
+           "options": [
+            {
+             "id": "price",
+             "label": "Check the price sign and say the price clearly"
+            },
+            {
+             "id": "pay",
+             "label": "Give change, or confirm the payment with a parent or guardian if needed"
+            },
+            {
+             "id": "pack",
+             "label": "Put the piece in a paper pouch or on its display card"
+            },
+            {
+             "id": "tracker",
+             "label": "Mark each sale in my order tracker"
+            },
+            {
+             "id": "ask",
+             "label": "Ask which colors or designs the shopper likes best"
+            },
+            {
+             "id": "thanks",
+             "label": "Say thank you and invite the shopper to come back"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
        "id": "l5-s2-b1",
-       "title": "Get ready for the job",
+       "title": "Get the order ready",
        "placeholder": false,
        "tasks": [
         {
          "id": "l5-s2-b1-t1",
-         "title": "Get ready for the job",
+         "title": "Get the order ready",
          "placeholder": false,
          "screens": [
           {
@@ -3461,17 +3642,16 @@
            "type": "delivery",
            "step": "ready",
            "answerKey": "get_ready_for_job",
-           "title": "Get ready for the job",
-           "question": "How will you get ready for the job?",
-           "context": "A job goes well when it starts well. A quick reminder the day before and a little planning mean you arrive on time, with everything you need, and the customer knows what to expect.",
-           "guidance": "Your reminder plan is already filled in from Deliver the job. Pick what you will remind the customer about, then plan how you will get there, when you will leave, and when you will pack.",
+           "title": "Get the order ready",
+           "question": "How will you get the order ready?",
+           "context": "A smooth handover starts before the customer arrives. A quick message and a final check mean the order is packed, right on time, and ready to go.",
+           "guidance": "Pick how you will let the customer know the order is ready, what you will share, and when you will pack.",
            "doodles": [
             "motif",
             "star",
             "motif-pack"
            ],
-           "playbackTitle": "My plan before the job",
-           "deliverFrom": "deliver_the_job",
+           "playbackTitle": "My plan before handover",
            "wrapFrom": "wrap_up",
            "costsFrom": "l2-costs",
            "priceFrom": "l2-price",
@@ -3481,40 +3661,40 @@
             "emptyLabel": "choose",
             "remindBefore": "The day before, I will remind the customer what to expect by ",
             "remindAfter": ".",
-            "aboutBefore": "I will remind them about ",
+            "aboutBefore": "I will remind the customer about ",
             "aboutAfter": ".",
             "aboutOptions": [
              {
               "id": "day-time",
-              "label": "the ready-by date and handover"
+              "label": "the ready-by date and pickup spot"
              },
              {
               "id": "included",
-              "label": "the day, time and what's included"
+              "label": "what is inside the order"
              },
              {
               "id": "price",
-              "label": "the day, time, what's included and the price"
+              "label": "the pickup details and total price"
              }
             ],
-            "travelBefore": "I will get my orders ready for handover by ",
+            "travelBefore": "Before handover, I will let the customer know the order is ready by ",
             "travelAfter": ".",
             "travelOptions": [
              {
-              "id": "walking",
-              "label": "walking"
+              "id": "text",
+              "label": "text"
              },
              {
-              "id": "bike",
-              "label": "bike"
+              "id": "message",
+              "label": "message"
              },
              {
-              "id": "ride",
-              "label": "a ride from a parent or trusted adult"
+              "id": "phone-call",
+              "label": "phone call"
              },
              {
-              "id": "transit",
-              "label": "bus or train"
+              "id": "in-person",
+              "label": "in person"
              }
             ],
             "leaveBefore": "I will leave ",
@@ -3533,26 +3713,27 @@
               "label": "30 minutes early"
              }
             ],
-            "packBefore": "I will pack what I need for the job ",
+            "packBefore": "I will pack and double-check the order ",
             "packAfter": ".",
             "packOptions": [
              {
               "id": "night-before",
-              "label": "before the ready-by date"
+              "label": "the night before"
              },
              {
               "id": "morning-of",
-              "label": "the morning of"
+              "label": "the morning of handover"
              },
              {
-              "id": "hour-before",
-              "label": "an hour before"
+              "id": "as-finished",
+              "label": "as soon as it is finished"
              }
             ],
             "packTitle": "What to pack",
             "packSep": ": ",
-            "packEmpty": "What to pack: check you have everything the job needs.",
-            "note": "Always tell a parent or trusted adult where you're going and when you'll be back."
+            "packEmpty": "What to pack: check every item, packaging, and change.",
+            "note": "Always check with a parent or trusted adult before handing over an order.",
+            "hideLeave": true
            }
           }
          ]
@@ -3561,12 +3742,12 @@
       },
       {
        "id": "l5-s2-b2",
-       "title": "Wrap up the job",
+       "title": "Hand over and wrap up the sale",
        "placeholder": false,
        "tasks": [
         {
          "id": "l5-s2-b2-t1",
-         "title": "Wrap up the job",
+         "title": "Hand over and wrap up the sale",
          "placeholder": false,
          "screens": [
           {
@@ -3574,17 +3755,16 @@
            "type": "delivery",
            "step": "wrap",
            "answerKey": "wrap_up_job",
-           "title": "Wrap up the job",
-           "question": "How will you wrap up the job?",
-           "context": "The job is not finished when the work stops. Sending proof, getting paid and asking how it went shows the customer you care, and helps you do even better next time.",
-           "guidance": "Your proof, payment and feedback plans are already filled in. Choose when you will ask for payment, what you will ask for feedback, and when you will update your order tracker.",
+           "title": "Hand over and wrap up the sale",
+           "question": "How will you hand over the order and wrap up the sale?",
+           "context": "A great sale does not end at the handover. Taking payment clearly, thanking the buyer, and asking how the product turned out helps bring customers back.",
+           "guidance": "Your payment and feedback plans are already filled in. Choose when you will ask for payment, what you will ask for feedback, and when you will check off the sale.",
            "doodles": [
             "sparkle",
             "heart",
             "motif-long"
            ],
-           "playbackTitle": "My plan after the job",
-           "deliverFrom": "deliver_the_job",
+           "playbackTitle": "My plan after the sale",
            "wrapFrom": "wrap_up",
            "costsFrom": "l2-costs",
            "priceFrom": "l2-price",
@@ -3601,19 +3781,15 @@
             "askPayOptions": [
              {
               "id": "up-front",
-              "label": "Up front (including prepaid)"
+              "label": "up front when ordered"
              },
              {
-              "id": "after-job",
-              "label": "straight after the job"
+              "id": "at-handover",
+              "label": "when I hand over the order"
              },
              {
-              "id": "with-proof",
-              "label": "when I send the proof"
-             },
-             {
-              "id": "before-leave",
-              "label": "before I leave"
+              "id": "bank-transfer",
+              "label": "by bank transfer before pickup"
              }
             ],
             "feedbackBefore": "I will ask for feedback by ",
@@ -3640,34 +3816,31 @@
             "askAfter": "'",
             "askOptions": [
              {
-              "id": "how-went",
-              "label": "How did it go?"
+              "id": "love-it",
+              "label": "Did you love it?"
              },
              {
-              "id": "better",
-              "label": "Is there anything I could do better?"
+              "id": "recommend",
+              "label": "Would you recommend it to a friend?"
              },
              {
-              "id": "book-again",
-              "label": "Would you book me again?"
+              "id": "make-next",
+              "label": "What should I make next?"
              }
             ],
-            "whenBefore": "I will update my order tracker ",
+            "whenBefore": "I will check off the sale in My order tracker ",
             "whenAfter": ".",
             "whenOptions": [
              {
-              "id": "after-job",
-              "label": "straight after the job"
+              "id": "after-handover",
+              "label": "right after handover"
              },
              {
               "id": "same-evening",
-              "label": "the same evening"
-             },
-             {
-              "id": "next-morning",
-              "label": "the next morning"
+              "label": "that evening"
              }
-            ]
+            ],
+            "hideProof": true
            }
           }
          ]
@@ -3683,12 +3856,12 @@
      "bronzes": [
       {
        "id": "l5-s3-b1",
-       "title": "Record the job and see what's left",
+       "title": "Record your sales and see what's left",
        "placeholder": false,
        "tasks": [
         {
          "id": "l5-s3-b1-t1",
-         "title": "Record the job and see what's left",
+         "title": "Record your sales and see what's left",
          "placeholder": false,
          "screens": [
           {
@@ -3696,17 +3869,16 @@
            "type": "delivery",
            "step": "record",
            "answerKey": "record_the_job",
-           "title": "Record the job and see what's left",
-           "question": "How much did you keep from this job?",
-           "context": "Getting paid is great, but some of that money already was spent on supplies. Taking off your job cost shows how much money you really kept, so you know the profit your business is making.",
-           "guidance": "Pick a job you did and type what you were paid. Your job cost is filled in from Know your cost. The app works out what you kept.",
+           "title": "Record your sales and see what's left",
+           "question": "How much did you keep from your sales?",
+           "context": "Getting paid feels great, and some of that money already paid for supplies. Taking off your supply cost shows what you really kept, so you know your profit.",
+           "guidance": "Pick a product you sold and type what you were paid. Your supply cost is filled in from Know your cost. The app works out what you kept.",
            "doodles": [
             "motif",
             "coins",
             "growth"
            ],
-           "playbackTitle": "My job record",
-           "deliverFrom": "deliver_the_job",
+           "playbackTitle": "My sales record",
            "wrapFrom": "wrap_up",
            "costsFrom": "l2-costs",
            "priceFrom": "l2-price",
@@ -3714,26 +3886,26 @@
            "joinWord": "and",
            "record": {
             "emptyLabel": "choose",
-            "serviceBefore": "The job I did was ",
+            "serviceBefore": "The product I sold was ",
             "serviceAfter": ".",
-            "priceBefore": "My price for this job is ",
+            "priceBefore": "My price was ",
             "priceAfter": ".",
             "paidBefore": "I was paid ",
             "paidPrefix": "$",
-            "paidAfter": " for this job.",
+            "paidAfter": " for this sale.",
             "paidHint": "(number)",
             "paidMax": 9999,
-            "costBefore": "This job cost me ",
-            "costAfter": " in supplies.",
+            "costBefore": "Supplies cost me ",
+            "costAfter": ".",
             "keptBefore": "I kept ",
             "keptAfter": ".",
-            "lowKeep": "This job cost more than you were paid. Check your price before your next job.",
+            "lowKeep": "This sale cost more in supplies than you were paid. Check your price before your next sale.",
             "trackerLine": "I will write what I was paid in the Price column and tick the Paid? column in My order tracker.",
-            "addJob": "+ Record another job",
+            "addJob": "+ Record another sale",
             "note": "This is a record only. No real money is handled in the app.",
             "serviceSuffix": ": ",
             "paidLead": "paid ",
-            "costLead": ", job cost ",
+            "costLead": ", supply cost ",
             "keptLead": ", kept ",
             "lineAfter": "."
            }
@@ -3869,7 +4041,7 @@
              },
              {
               "id": "job",
-              "label": "Doing the job"
+              "label": "Making and selling"
              },
              {
               "id": "happy",
@@ -3880,7 +4052,7 @@
              {
               "id": "more-than-one-way",
               "section": "customers",
-              "label": "Using Stall at a school fair or market, Pop-up table, and Noticeboard / online community group"
+              "label": "Using a stall at a school fair or market, a pop-up table, and a noticeboard or online community group"
              },
              {
               "id": "followed-up",
@@ -3900,7 +4072,7 @@
              {
               "id": "kept-track",
               "section": "ready",
-              "label": "Keeping track of every order and First batch of Items"
+              "label": "Keeping track of every order and my stock batch"
              },
              {
               "id": "confirmed",
@@ -3910,12 +4082,12 @@
              {
               "id": "slipped",
               "section": "ready",
-              "label": "Meeting Make-by and ready-by dates for every order"
+              "label": "Meeting make-by and ready-by dates for every order"
              },
              {
               "id": "on-time",
               "section": "job",
-              "label": "Being ready on time for Pickup / handover"
+              "label": "Being ready on time for pickup and handover"
              },
              {
               "id": "brought-everything",
@@ -3925,7 +4097,7 @@
              {
               "id": "enough-time",
               "section": "job",
-              "label": "Planning enough time to make Polymer clay pieces and Bake"
+              "label": "Planning enough time to make and bake every piece"
              },
              {
               "id": "names",
@@ -3935,7 +4107,7 @@
              {
               "id": "feedback",
               "section": "happy",
-              "label": "Checking every piece for Cracks, chips or rough edges"
+              "label": "Checking every piece for cracks, chips, or rough edges"
              },
              {
               "id": "photo",
@@ -3945,7 +4117,7 @@
              {
               "id": "expect",
               "section": "happy",
-              "label": "Making sure shoppers know the Per piece price clearly"
+              "label": "Making sure shoppers know the price of every item clearly"
              }
             ],
             "reflect": {
@@ -3954,13 +4126,13 @@
              "question": "What went well in your business?"
             },
             "improve": {
-             "context": "Every business can get a little better. Choosing one small fix in each area keeps it simple, and each fix makes your next job go even better.",
+             "context": "Every business can get a little better. Choosing one small fix in each area keeps it simple, and each fix makes your next sale go even better.",
              "guidance": "Pick one thing to improve in each section. The grayed-out ones are already your wins.",
              "question": "What will you improve next?",
              "nailedTitle": "You nailed this one!",
              "nailedLine": "Everything in {section} is already a win. Keep it up.",
              "planHeader": "You've selected your focus areas.",
-             "planContext": "You can't give all your focus areas equal attention at once, so we suggest one focus per week. Choose the order you want to tackle them.",
+             "planContext": "You can't give all your focus areas equal attention at once, so we suggest one focus per week. Choose the order you want to tackle each focus.",
              "weekLabels": [
               "Week 1",
               "Week 2",
@@ -4019,7 +4191,7 @@
               }
              ],
              "closerHeadline": "Your quarterly business review",
-             "closerContext": "The goals you just set each have their own timeline. It's also good practice to review your whole business every three months. This review is separate from those goal check-ins.",
+             "closerContext": "Each goal you set has its own timeline. It's also good practice to review your whole business every three months. This review is separate from those goal check-ins.",
              "calendarNote": "NextGenAchiever$ check-in: review what worked, what to fix, and where to grow.",
              "checkIn": "Your next check-in: {date}",
              "copyLabel": "Copy",
@@ -4036,13 +4208,13 @@
                 "offerNote": "to customers who send a new customer my way",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "new customers book through a referral",
+                "countAfter": "new customers buy through a referral",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
                "context": "Reward customers who send a new customer your way, so your best customers help find the next ones.",
-               "statement": "I'll start a referral program {start}, offering {offer} to customers who send a new customer my way. My experiment works if {count} new customers book through a referral, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} new customers book through a referral",
+               "statement": "I'll start a referral program {start}, offering {offer} to customers who send a new customer my way. My experiment works if {count} new customers buy through a referral, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} new customers buy through a referral",
                "options": [
                 {
                  "id": "mini-charm",
@@ -4089,26 +4261,26 @@
                 },
                 {
                  "id": "prepaid-holiday",
-                 "label": "Prepaid holiday bookings",
-                 "sentence": "prepaid holiday bookings"
+                 "label": "Prepaid holiday gift packs",
+                 "sentence": "prepaid holiday gift packs"
                 }
                ]
               },
               {
                "id": "bundle",
-               "label": "Build service bundles",
+               "label": "Build product bundles",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers book a bundle",
+                "countAfter": "customers buy a bundle",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Combine two or three services in one booking, with a small discount for taking the lot.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers book a bundle, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers book a bundle",
+               "context": "Combine two or three products in one bundle, with a small discount for buying the set.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a bundle, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy a bundle",
                "options": [
                 {
                  "id": "pack-of-three",
@@ -4144,19 +4316,19 @@
               },
               {
                "id": "new-service",
-               "label": "Add a new service",
+               "label": "Add a new product",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers book my new service",
+                "countAfter": "customers buy my new product",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "A new service means new income from the same customer.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers book my new service, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers book my new service",
+               "context": "A new product gives happy customers a fresh reason to buy again.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new product, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy my new product",
                "options": [
                 {
                  "id": "earrings",
@@ -4193,7 +4365,7 @@
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Grow past the core job and offer new services to existing customers.",
+               "context": "Grow past your main product line and offer new ideas to existing customers.",
                "statement": "I'll start offering {offer} {start} to existing customers. My experiment works if {count} customers give me more to do, and I'll check in on how it's going in {checkIn}.",
                "successLine": "{count} customers give me more to do",
                "options": [
@@ -4267,7 +4439,7 @@
              {
               "id": "weekly-focus",
               "title": "My focus areas",
-              "lead": "Work on them all over the next three months."
+              "lead": "Work on each focus over the next three months."
              },
              {
               "id": "growth-plan",
@@ -4308,7 +4480,7 @@
              },
              {
               "id": "job",
-              "label": "Doing the job"
+              "label": "Making and selling"
              },
              {
               "id": "happy",
@@ -4319,7 +4491,7 @@
              {
               "id": "more-than-one-way",
               "section": "customers",
-              "label": "Using Stall at a school fair or market, Pop-up table, and Noticeboard / online community group"
+              "label": "Using a stall at a school fair or market, a pop-up table, and a noticeboard or online community group"
              },
              {
               "id": "followed-up",
@@ -4339,7 +4511,7 @@
              {
               "id": "kept-track",
               "section": "ready",
-              "label": "Keeping track of every order and First batch of Items"
+              "label": "Keeping track of every order and my stock batch"
              },
              {
               "id": "confirmed",
@@ -4349,12 +4521,12 @@
              {
               "id": "slipped",
               "section": "ready",
-              "label": "Meeting Make-by and ready-by dates for every order"
+              "label": "Meeting make-by and ready-by dates for every order"
              },
              {
               "id": "on-time",
               "section": "job",
-              "label": "Being ready on time for Pickup / handover"
+              "label": "Being ready on time for pickup and handover"
              },
              {
               "id": "brought-everything",
@@ -4364,7 +4536,7 @@
              {
               "id": "enough-time",
               "section": "job",
-              "label": "Planning enough time to make Polymer clay pieces and Bake"
+              "label": "Planning enough time to make and bake every piece"
              },
              {
               "id": "names",
@@ -4374,7 +4546,7 @@
              {
               "id": "feedback",
               "section": "happy",
-              "label": "Checking every piece for Cracks, chips or rough edges"
+              "label": "Checking every piece for cracks, chips, or rough edges"
              },
              {
               "id": "photo",
@@ -4384,7 +4556,7 @@
              {
               "id": "expect",
               "section": "happy",
-              "label": "Making sure shoppers know the Per piece price clearly"
+              "label": "Making sure shoppers know the price of every item clearly"
              }
             ],
             "reflect": {
@@ -4393,13 +4565,13 @@
              "question": "What went well in your business?"
             },
             "improve": {
-             "context": "Every business can get a little better. Choosing one small fix in each area keeps it simple, and each fix makes your next job go even better.",
+             "context": "Every business can get a little better. Choosing one small fix in each area keeps it simple, and each fix makes your next sale go even better.",
              "guidance": "Pick one thing to improve in each section. The grayed-out ones are already your wins.",
              "question": "What will you improve next?",
              "nailedTitle": "You nailed this one!",
              "nailedLine": "Everything in {section} is already a win. Keep it up.",
              "planHeader": "You've selected your focus areas.",
-             "planContext": "You can't give all your focus areas equal attention at once, so we suggest one focus per week. Choose the order you want to tackle them.",
+             "planContext": "You can't give all your focus areas equal attention at once, so we suggest one focus per week. Choose the order you want to tackle each focus.",
              "weekLabels": [
               "Week 1",
               "Week 2",
@@ -4458,7 +4630,7 @@
               }
              ],
              "closerHeadline": "Your quarterly business review",
-             "closerContext": "The goals you just set each have their own timeline. It's also good practice to review your whole business every three months. This review is separate from those goal check-ins.",
+             "closerContext": "Each goal you set has its own timeline. It's also good practice to review your whole business every three months. This review is separate from those goal check-ins.",
              "calendarNote": "NextGenAchiever$ check-in: review what worked, what to fix, and where to grow.",
              "checkIn": "Your next check-in: {date}",
              "copyLabel": "Copy",
@@ -4475,13 +4647,13 @@
                 "offerNote": "to customers who send a new customer my way",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "new customers book through a referral",
+                "countAfter": "new customers buy through a referral",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
                "context": "Reward customers who send a new customer your way, so your best customers help find the next ones.",
-               "statement": "I'll start a referral program {start}, offering {offer} to customers who send a new customer my way. My experiment works if {count} new customers book through a referral, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} new customers book through a referral",
+               "statement": "I'll start a referral program {start}, offering {offer} to customers who send a new customer my way. My experiment works if {count} new customers buy through a referral, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} new customers buy through a referral",
                "options": [
                 {
                  "id": "mini-charm",
@@ -4528,26 +4700,26 @@
                 },
                 {
                  "id": "prepaid-holiday",
-                 "label": "Prepaid holiday bookings",
-                 "sentence": "prepaid holiday bookings"
+                 "label": "Prepaid holiday gift packs",
+                 "sentence": "prepaid holiday gift packs"
                 }
                ]
               },
               {
                "id": "bundle",
-               "label": "Build service bundles",
+               "label": "Build product bundles",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers book a bundle",
+                "countAfter": "customers buy a bundle",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Combine two or three services in one booking, with a small discount for taking the lot.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers book a bundle, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers book a bundle",
+               "context": "Combine two or three products in one bundle, with a small discount for buying the set.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a bundle, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy a bundle",
                "options": [
                 {
                  "id": "pack-of-three",
@@ -4583,19 +4755,19 @@
               },
               {
                "id": "new-service",
-               "label": "Add a new service",
+               "label": "Add a new product",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers book my new service",
+                "countAfter": "customers buy my new product",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "A new service means new income from the same customer.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers book my new service, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers book my new service",
+               "context": "A new product gives happy customers a fresh reason to buy again.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new product, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy my new product",
                "options": [
                 {
                  "id": "earrings",
@@ -4632,7 +4804,7 @@
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Grow past the core job and offer new services to existing customers.",
+               "context": "Grow past your main product line and offer new ideas to existing customers.",
                "statement": "I'll start offering {offer} {start} to existing customers. My experiment works if {count} customers give me more to do, and I'll check in on how it's going in {checkIn}.",
                "successLine": "{count} customers give me more to do",
                "options": [
@@ -4706,7 +4878,7 @@
              {
               "id": "weekly-focus",
               "title": "My focus areas",
-              "lead": "Work on them all over the next three months."
+              "lead": "Work on each focus over the next three months."
              },
              {
               "id": "growth-plan",
@@ -4747,7 +4919,7 @@
              },
              {
               "id": "job",
-              "label": "Doing the job"
+              "label": "Making and selling"
              },
              {
               "id": "happy",
@@ -4758,7 +4930,7 @@
              {
               "id": "more-than-one-way",
               "section": "customers",
-              "label": "Using Stall at a school fair or market, Pop-up table, and Noticeboard / online community group"
+              "label": "Using a stall at a school fair or market, a pop-up table, and a noticeboard or online community group"
              },
              {
               "id": "followed-up",
@@ -4778,7 +4950,7 @@
              {
               "id": "kept-track",
               "section": "ready",
-              "label": "Keeping track of every order and First batch of Items"
+              "label": "Keeping track of every order and my stock batch"
              },
              {
               "id": "confirmed",
@@ -4788,12 +4960,12 @@
              {
               "id": "slipped",
               "section": "ready",
-              "label": "Meeting Make-by and ready-by dates for every order"
+              "label": "Meeting make-by and ready-by dates for every order"
              },
              {
               "id": "on-time",
               "section": "job",
-              "label": "Being ready on time for Pickup / handover"
+              "label": "Being ready on time for pickup and handover"
              },
              {
               "id": "brought-everything",
@@ -4803,7 +4975,7 @@
              {
               "id": "enough-time",
               "section": "job",
-              "label": "Planning enough time to make Polymer clay pieces and Bake"
+              "label": "Planning enough time to make and bake every piece"
              },
              {
               "id": "names",
@@ -4813,7 +4985,7 @@
              {
               "id": "feedback",
               "section": "happy",
-              "label": "Checking every piece for Cracks, chips or rough edges"
+              "label": "Checking every piece for cracks, chips, or rough edges"
              },
              {
               "id": "photo",
@@ -4823,7 +4995,7 @@
              {
               "id": "expect",
               "section": "happy",
-              "label": "Making sure shoppers know the Per piece price clearly"
+              "label": "Making sure shoppers know the price of every item clearly"
              }
             ],
             "reflect": {
@@ -4832,13 +5004,13 @@
              "question": "What went well in your business?"
             },
             "improve": {
-             "context": "Every business can get a little better. Choosing one small fix in each area keeps it simple, and each fix makes your next job go even better.",
+             "context": "Every business can get a little better. Choosing one small fix in each area keeps it simple, and each fix makes your next sale go even better.",
              "guidance": "Pick one thing to improve in each section. The grayed-out ones are already your wins.",
              "question": "What will you improve next?",
              "nailedTitle": "You nailed this one!",
              "nailedLine": "Everything in {section} is already a win. Keep it up.",
              "planHeader": "You've selected your focus areas.",
-             "planContext": "You can't give all your focus areas equal attention at once, so we suggest one focus per week. Choose the order you want to tackle them.",
+             "planContext": "You can't give all your focus areas equal attention at once, so we suggest one focus per week. Choose the order you want to tackle each focus.",
              "weekLabels": [
               "Week 1",
               "Week 2",
@@ -4897,7 +5069,7 @@
               }
              ],
              "closerHeadline": "Your quarterly business review",
-             "closerContext": "The goals you just set each have their own timeline. It's also good practice to review your whole business every three months. This review is separate from those goal check-ins.",
+             "closerContext": "Each goal you set has its own timeline. It's also good practice to review your whole business every three months. This review is separate from those goal check-ins.",
              "calendarNote": "NextGenAchiever$ check-in: review what worked, what to fix, and where to grow.",
              "checkIn": "Your next check-in: {date}",
              "copyLabel": "Copy",
@@ -4914,13 +5086,13 @@
                 "offerNote": "to customers who send a new customer my way",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "new customers book through a referral",
+                "countAfter": "new customers buy through a referral",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
                "context": "Reward customers who send a new customer your way, so your best customers help find the next ones.",
-               "statement": "I'll start a referral program {start}, offering {offer} to customers who send a new customer my way. My experiment works if {count} new customers book through a referral, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} new customers book through a referral",
+               "statement": "I'll start a referral program {start}, offering {offer} to customers who send a new customer my way. My experiment works if {count} new customers buy through a referral, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} new customers buy through a referral",
                "options": [
                 {
                  "id": "mini-charm",
@@ -4967,26 +5139,26 @@
                 },
                 {
                  "id": "prepaid-holiday",
-                 "label": "Prepaid holiday bookings",
-                 "sentence": "prepaid holiday bookings"
+                 "label": "Prepaid holiday gift packs",
+                 "sentence": "prepaid holiday gift packs"
                 }
                ]
               },
               {
                "id": "bundle",
-               "label": "Build service bundles",
+               "label": "Build product bundles",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers book a bundle",
+                "countAfter": "customers buy a bundle",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Combine two or three services in one booking, with a small discount for taking the lot.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers book a bundle, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers book a bundle",
+               "context": "Combine two or three products in one bundle, with a small discount for buying the set.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a bundle, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy a bundle",
                "options": [
                 {
                  "id": "pack-of-three",
@@ -5022,19 +5194,19 @@
               },
               {
                "id": "new-service",
-               "label": "Add a new service",
+               "label": "Add a new product",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers book my new service",
+                "countAfter": "customers buy my new product",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "A new service means new income from the same customer.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers book my new service, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers book my new service",
+               "context": "A new product gives happy customers a fresh reason to buy again.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new product, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy my new product",
                "options": [
                 {
                  "id": "earrings",
@@ -5071,7 +5243,7 @@
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Grow past the core job and offer new services to existing customers.",
+               "context": "Grow past your main product line and offer new ideas to existing customers.",
                "statement": "I'll start offering {offer} {start} to existing customers. My experiment works if {count} customers give me more to do, and I'll check in on how it's going in {checkIn}.",
                "successLine": "{count} customers give me more to do",
                "options": [
@@ -5145,7 +5317,7 @@
              {
               "id": "weekly-focus",
               "title": "My focus areas",
-              "lead": "Work on them all over the next three months."
+              "lead": "Work on each focus over the next three months."
              },
              {
               "id": "growth-plan",

@@ -626,8 +626,8 @@
     "title": "When and where",
     "lead": "Agree before you start:",
     "bullets": [
-     "Make-by and ready-by dates,",
-     "and Pickup / handover (Stall at a school fair or market, Pop-up table, or Local shop on commission)."
+     "When the order will be ready (for custom orders)",
+     "Where to hand it over (at a school fair, market stall, pop-up table, or local shop)"
     ]
    },
    {
@@ -635,19 +635,18 @@
     "title": "Cost and payment",
     "lead": "What the order costs and how you will be paid:",
     "bullets": [
-     "Per piece price,",
-     "Restock for one piece,",
-     "Prepaid multi-buy or Prepaid party pack / team order,",
-     "and Pre-order / custom order."
+     "The price for each item",
+     "Any bundle deal when a buyer picks more than one item",
+     "When payment happens for a custom order (with a parent's help if needed)"
     ]
    },
    {
     "id": "plans_change",
     "title": "What happens if plans change",
-    "lead": "Agree ahead of time:",
+    "lead": "It helps to agree ahead of time so there are no surprises:",
     "bullets": [
-     "changes to Design colors before Bake,",
-     "and changes to Make-by and ready-by dates or Pickup / handover."
+     "How late a buyer can change design colors before you bake the clay",
+     "What happens if a ready-by date or pickup time needs to move"
     ]
    }
   ],
@@ -823,7 +822,7 @@
    {
     "id": "more-than-one-way",
     "section": "customers",
-    "label": "Using Stall at a school fair or market, Pop-up table, and Noticeboard / online community group"
+    "label": "Using a stall at a school fair or market, a pop-up table, and a noticeboard or online community group"
    },
    {
     "id": "followed-up",
@@ -843,7 +842,7 @@
    {
     "id": "kept-track",
     "section": "ready",
-    "label": "Keeping track of every order and First batch of Items"
+    "label": "Keeping track of every order and my stock batch"
    },
    {
     "id": "confirmed",
@@ -853,12 +852,12 @@
    {
     "id": "slipped",
     "section": "ready",
-    "label": "Meeting Make-by and ready-by dates for every order"
+    "label": "Meeting make-by and ready-by dates for every order"
    },
    {
     "id": "on-time",
     "section": "job",
-    "label": "Being ready on time for Pickup / handover"
+    "label": "Being ready on time for pickup and handover"
    },
    {
     "id": "brought-everything",
@@ -868,7 +867,7 @@
    {
     "id": "enough-time",
     "section": "job",
-    "label": "Planning enough time to make Polymer clay pieces and Bake"
+    "label": "Planning enough time to make and bake every piece"
    },
    {
     "id": "names",
@@ -878,7 +877,7 @@
    {
     "id": "feedback",
     "section": "happy",
-    "label": "Checking every piece for Cracks, chips or rough edges"
+    "label": "Checking every piece for cracks, chips, or rough edges"
    },
    {
     "id": "photo",
@@ -888,7 +887,7 @@
    {
     "id": "expect",
     "section": "happy",
-    "label": "Making sure shoppers know the Per piece price clearly"
+    "label": "Making sure shoppers know the price of every item clearly"
    }
   ],
   "workbook.taking-order.page-1": {
@@ -1124,7 +1123,26 @@
     "one": "keychain and bag charm",
     "many": "keychains and bag charms"
    }
-  }
+  },
+  "l5-product.stall.displayOption1": "A display stand or display cards that show each piece",
+  "l5-product.stall.displayOption2": "Group my pieces by design: Earrings, Necklace with pendant, Rings, Keychains and bag charms",
+  "l5-product.stall.displayOption6": "Spare paper pouches and display cards for packing each sale",
+  "l5-product.stall.specialFeatures": [
+   {
+    "id": "handmade",
+    "label": "each one is handmade"
+   },
+   {
+    "id": "bright-colors",
+    "label": "bright colors and fun shapes"
+   },
+   {
+    "id": "favorite-design",
+    "label": "you can pick your favorite design"
+   }
+  ],
+  "l5-product.stall.saleStepPack": "Put the piece in a paper pouch or on its display card",
+  "l5-product.stall.saleStepAsk": "Ask which colors or designs the shopper likes best"
  },
  "art": {
   "motif": "art-tbc",

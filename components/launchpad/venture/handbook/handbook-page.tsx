@@ -536,7 +536,7 @@ export function HandbookPage({
         <OrderSystemWorkbook silver={page.silver} />
       ) : page.sheet === "order-tracker" ? (
         <OrderTrackerFromCopy />
-      ) : page.sheet === "ready-before" || page.sheet === "ready-after" || page.sheet === "job-record" ? (
+      ) : page.sheet === "stall-plan" || page.sheet === "ready-before" || page.sheet === "ready-after" || page.sheet === "job-record" ? (
         <DeliveryWorkbook silver={page.silver} sheet={page.sheet} />
       ) : page.sheet?.startsWith("sales-") ? (
         <SalesWorkbookPage sheet={page.sheet} />

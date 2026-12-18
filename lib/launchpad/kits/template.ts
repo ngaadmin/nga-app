@@ -4,9 +4,10 @@
  * template back in from a kit. Filling the template with the dog walking kit
  * gives the dog walking payload back exactly (kits.test.ts checks this).
  */
-import { KIND_VARIANTS, KIT_SLOTS, PRODUCT_L2_SLOTS, PRODUCT_M3_SLOTS, type KitSlot } from "@/lib/launchpad/kits/manifest";
+import { KIND_VARIANTS, KIT_SLOTS, PRODUCT_L2_SLOTS, PRODUCT_L5_SLOTS, PRODUCT_M3_SLOTS, type KitSlot } from "@/lib/launchpad/kits/manifest";
 import { productL2Tasks } from "@/lib/launchpad/kits/product-l2-screens";
 import { productM3Bronzes } from "@/lib/launchpad/kits/product-m3-screens";
+import { productL3Transform, productL5StallBronze, productL5Transform, productL7Transform } from "@/lib/launchpad/kits/product-l5-l7";
 import type { LaunchpadChip, LaunchpadPickerOption, LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
 
 export type LaunchpadKit = {
@@ -298,6 +299,32 @@ export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit
         s3.bronzes = [clone(designBronze) as unknown as Json, ...s3.bronzes, clone(batchBronze) as unknown as Json];
       }
     }
+    // Level 3 product updates (Agree the order, exclude l3-s1-b3, Finishing up a sale)
+    productL3Transform(payload);
+    // Level 5 build-first stall screens + order-first delivery swaps
+    const missingL5 = PRODUCT_L5_SLOTS.filter((id) => {
+      const val = kit.slots[id];
+      if (id === "l5-product.stall.specialFeatures") return !Array.isArray(val) || (val as unknown[]).length === 0;
+      return typeof val !== "string" || !val.trim();
+    });
+    for (const id of missingL5) problems.push({ kind: "missing-slot", detail: id });
+    const stallBronze = missingL5.length === 0
+      ? productL5StallBronze(
+          {
+            displayOption1: String(kit.slots["l5-product.stall.displayOption1"]),
+            displayOption2: String(kit.slots["l5-product.stall.displayOption2"]),
+            displayOption6: String(kit.slots["l5-product.stall.displayOption6"]),
+            specialFeatures: kit.slots["l5-product.stall.specialFeatures"] as LaunchpadPickerOption[],
+            saleStepPack: String(kit.slots["l5-product.stall.saleStepPack"]),
+            saleStepAsk: String(kit.slots["l5-product.stall.saleStepAsk"]),
+          },
+          kit.tokens.care_for_noun || "piece",
+          kit.tokens.care_for_plural || "pieces",
+        )
+      : undefined;
+    productL5Transform(payload, stallBronze);
+    // Level 7 product swaps (Reflect/Improve/Grow)
+    productL7Transform(payload);
   }
   return { payload: payload as unknown as LaunchpadVenturePayload, problems };
 }

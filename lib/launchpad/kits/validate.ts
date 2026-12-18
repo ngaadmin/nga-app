@@ -9,7 +9,7 @@ import { checkLaunchpadVenturePayload } from "@/lib/launchpad/content/check-payl
 import { PLACEHOLDER_LOGO_ICON_IDS } from "@/lib/launchpad/content/identity";
 import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 import { withoutAllowed, wordPattern, type KitWordSet } from "@/lib/launchpad/kits/business-word-check";
-import { BUSINESS_ART, BUSINESS_FILE_ART, KIT_SLOTS, KIT_TOKENS, PRODUCT_L2_SLOTS, PRODUCT_M3_SLOTS } from "@/lib/launchpad/kits/manifest";
+import { BUSINESS_ART, BUSINESS_FILE_ART, KIT_SLOTS, KIT_TOKENS, PRODUCT_L2_SLOTS, PRODUCT_L5_SLOTS, PRODUCT_M3_SLOTS } from "@/lib/launchpad/kits/manifest";
 import type { KitReadResult } from "@/lib/launchpad/kits/read-kit-xlsx";
 import { fillServiceTemplate, findScreen, type LaunchpadKit, type ServiceTemplate } from "@/lib/launchpad/kits/template";
 import type { LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
@@ -57,7 +57,7 @@ export function validateKit(template: ServiceTemplate, kit: LaunchpadKit, read?:
   const add = (level: KitFinding["level"], check: string, where: string, text: string) => findings.push({ level, check, where, text });
 
   // Slots.
-  const manifestIds = new Set<string>([...KIT_SLOTS.map((slot) => slot.id), ...(kit.kind === "product" ? [...PRODUCT_L2_SLOTS, ...PRODUCT_M3_SLOTS, "surface.jobs.itemForms"] : [])]);
+  const manifestIds = new Set<string>([...KIT_SLOTS.map((slot) => slot.id), ...(kit.kind === "product" ? [...PRODUCT_L2_SLOTS, ...PRODUCT_M3_SLOTS, ...PRODUCT_L5_SLOTS, "surface.jobs.itemForms"] : [])]);
   if ("surface.jobs.itemForms" in kit.slots) {
     const forms = kit.slots["surface.jobs.itemForms"];
     const ok = !!forms && typeof forms === "object" && !Array.isArray(forms) && Object.values(forms as Record<string, unknown>).every((f) => !!f && typeof f === "object" && typeof (f as { one?: unknown }).one === "string" && typeof (f as { many?: unknown }).many === "string");

@@ -128,6 +128,15 @@ export const PRODUCT_M3_SLOTS = [
   "l3-product.batch.packaging",
 ] as const;
 
+export const PRODUCT_L5_SLOTS = [
+  "l5-product.stall.displayOption1",
+  "l5-product.stall.displayOption2",
+  "l5-product.stall.displayOption6",
+  "l5-product.stall.specialFeatures",
+  "l5-product.stall.saleStepPack",
+  "l5-product.stall.saleStepAsk",
+] as const;
+
 export const KIND_VARIANTS: readonly { id: string; path: string; product: string; why: string }[] = [
   { id: "offer-when-title", path: "screen:l2-s1-b1-t1-offer/copy/whenTitle", product: "When can you make and sell?", why: "Asks when the learner can work; a product is made ahead, not done at a time." },
   { id: "sheets-times-asked", path: "surface/sheets/wantedWalks", product: "Items customers asked for", why: "Customers ask for a product, not a time slot." },

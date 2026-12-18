@@ -90,17 +90,20 @@ export function gettingReadyWorkbookSheets(
   if (channels.length) findBlocks.push({ kind: "list", items: channels });
   else findBlocks.push(slot(null, templates));
   if (find?.channelsExtra?.trim()) findBlocks.push({ kind: "paragraph", parts: ["Also: ", { value: find.channelsExtra.trim() }] });
-  findBlocks.push({ kind: "sub", text: "What I'll agree before a job" });
+  const hasDeliver = !silver || silver.bronzes.some((b) => b.id === "l3-s1-b3");
+  findBlocks.push({ kind: "sub", text: hasDeliver ? "What I'll agree before a job" : "What I'll agree before an order" });
   if (titles.length) findBlocks.push({ kind: "list", items: titles });
   else if (templates) findBlocks.push({ kind: "paragraph", parts: [{ value: null }] });
 
   const deliverBlocks: ScriptedBlock[] = [
-    { kind: "section", text: "How I'll deliver the job" },
-    { kind: "sub", text: "One day before the job" },
-    { kind: "paragraph", parts: [activeDeliverBefore() ?? "", before || templates ? { value: before ?? null } : NOT_YET, "."] },
-    { kind: "sub", text: "Straight after I've delivered the service" },
-    { kind: "paragraph", parts: ["I will show proof by sending ", after || templates ? { value: after ?? null } : NOT_YET, "."] },
-    { kind: "section", text: "How I'll wrap up a job" },
+    ...(hasDeliver ? [
+      { kind: "section" as const, text: "How I'll deliver the job" },
+      { kind: "sub" as const, text: "One day before the job" },
+      { kind: "paragraph" as const, parts: [activeDeliverBefore() ?? "", before || templates ? { value: before ?? null } : NOT_YET, "."] },
+      { kind: "sub" as const, text: "Straight after I've delivered the service" },
+      { kind: "paragraph" as const, parts: ["I will show proof by sending ", after || templates ? { value: after ?? null } : NOT_YET, "."] },
+    ] : []),
+    { kind: "section", text: hasDeliver ? "How I'll wrap up a job" : "How I'll wrap up a sale" },
     { kind: "sub", text: "Taking payment" },
     { kind: "paragraph", parts: ["I will collect payment by ", payment || templates ? { value: payment || null } : NOT_YET, "."] },
     { kind: "sub", text: "Getting feedback" },

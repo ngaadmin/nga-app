@@ -822,7 +822,7 @@ function checkDelivery(screen: Obj, where: string, answers: Answers): void {
   text(screen.guidance, `${where} guidance`);
   text(screen.playbackTitle, `${where} playbackTitle`);
   text(screen.joinWord, `${where} joinWord`);
-  reads(answers, screen.deliverFrom, ["deliver-job"], `${where} deliverFrom`);
+  if (screen.deliverFrom !== undefined) reads(answers, screen.deliverFrom, ["deliver-job"], `${where} deliverFrom`);
   reads(answers, screen.wrapFrom, ["wrap-job"], `${where} wrapFrom`);
   reads(answers, screen.costsFrom, ["costs"], `${where} costsFrom`);
   reads(answers, screen.priceFrom, ["price"], `${where} priceFrom`);

@@ -686,8 +686,8 @@ export type LaunchpadDeliveryScreen = TaskScreenBase & {
   answerKey: string;
   title: string;
   question: string;
-  /** Earlier answers this door replays. Not stored again. */
-  deliverFrom: string;
+  /** Earlier answers this door replays. Not stored again. Absent on product kits where l3-s1-b3 is excluded. */
+  deliverFrom?: string;
   wrapFrom: string;
   costsFrom: string;
   priceFrom: string;
@@ -705,6 +705,7 @@ export type LaunchpadDeliveryScreen = TaskScreenBase & {
     travelBefore: string;
     travelAfter: string;
     travelOptions: readonly DeliveryOption[];
+    hideLeave?: boolean;
     leaveBefore: string;
     leaveAfter: string;
     leaveOptions: readonly DeliveryOption[];
@@ -718,6 +719,7 @@ export type LaunchpadDeliveryScreen = TaskScreenBase & {
   };
   wrap?: {
     emptyLabel: string;
+    hideProof?: boolean;
     proofBefore: string;
     proofAfter: string;
     paymentBefore: string;

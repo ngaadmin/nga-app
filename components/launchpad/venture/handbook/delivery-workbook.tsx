@@ -1,7 +1,8 @@
 "use client";
 
 import type { LaunchpadSilver } from "@/lib/launchpad/content/types";
-import { getReadyOf, recordJobOf, wrapUpJobOf } from "@/lib/launchpad/content/answers";
+import { fieldsOf, getReadyOf, recordJobOf, selectionOf, wrapUpJobOf } from "@/lib/launchpad/content/answers";
+import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
 import { deliveryLookups, joinWords, keptAmount, moneyText } from "@/lib/launchpad/content/delivery/logic";
 import { useLaunchpadAnswers } from "@/components/launchpad/venture/identity/answers-context";
 import { AccentLabel } from "@/components/launchpad/venture/handbook/paper-art";
@@ -40,6 +41,65 @@ function screenOf(silver: LaunchpadSilver, step: "ready" | "wrap" | "record") {
 
 export function DeliveryWorkbook({ silver, sheet }: { silver: LaunchpadSilver; sheet: string }) {
   const ctx = useLaunchpadAnswers();
+  const s = useSurfaceCopy();
+  if (sheet === "stall-plan") {
+    const stallBronze = silver.bronzes.find((b) => b.id === "l5-s2-b0");
+    const screens = stallBronze?.tasks.flatMap((t) => t.screens) ?? [];
+    const listFrom = (answerKey: string) => {
+      const sc = screens.find((item) => item.type === "choice-capture" && item.answerKey === answerKey);
+      if (!sc || sc.type !== "choice-capture") return { label: "", items: [] as string[] };
+      const selected = selectionOf(ctx?.answers, answerKey)?.selected ?? [];
+      const items = selected.map((id) => sc.options.find((o) => o.id === id)?.label ?? id);
+      return { label: sc.summaryLabel ?? sc.handbookLabel ?? sc.prompt, items };
+    };
+    const spot = listFrom("l5-selling-spot");
+    const lock = listFrom("l5-lock-spot");
+    const setup = listFrom("l5_stall_setup");
+    const steps = listFrom("l5_stall_sale_steps");
+    const pitchSc = screens.find((item) => item.type === "short-text" && item.answerKey === "l5_stall_pitch");
+    const pitchSaved = fieldsOf(ctx?.answers, "l5_stall_pitch");
+    const pitchText = pitchSc && pitchSc.type === "short-text" && pitchSaved
+      ? pitchSc.parts.map((part) => {
+          if (part.kind === "text") return part.text;
+          if (part.kind === "field") {
+            const raw = pitchSaved.values[part.field];
+            const field = pitchSc.fields.find((f) => f.name === part.field);
+            const opt = field?.options?.find((o) => o.id === String(raw));
+            return opt?.label ?? (raw != null ? String(raw) : "");
+          }
+          return "";
+        }).join("")
+      : "";
+    return (
+      <div data-delivery-workbook="stall-plan">
+        <AccentLabel as="h2">{stallBronze?.title ?? silver.title}</AccentLabel>
+        {[spot, lock, setup].map((block, idx) => block.label ? (
+          <div key={idx} className="mb-3">
+            <p className={TIGHT}>
+              <span className="font-semibold">{block.label}: </span>
+              {block.items.length ? <span className={PICK}>{block.items.join(s.list.comma)}</span> : s.chrome.notAnswered}
+            </p>
+          </div>
+        ) : null)}
+        {pitchSc && pitchSc.type === "short-text" ? (
+          <div className="mb-3">
+            <p className={TIGHT}>
+              <span className="font-semibold">{pitchSc.handbookLabel ?? pitchSc.prompt}: </span>
+              {pitchText ? <span className={PICK}>{pitchText}</span> : s.chrome.notAnswered}
+            </p>
+          </div>
+        ) : null}
+        {steps.label ? (
+          <div className="mb-3">
+            <p className={TIGHT}>
+              <span className="font-semibold">{steps.label}: </span>
+              {steps.items.length ? <span className={PICK}>{steps.items.join(s.list.comma)}</span> : s.chrome.notAnswered}
+            </p>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   const step = sheet === "ready-before" ? "ready" : sheet === "ready-after" ? "wrap" : "record";
   const screen = screenOf(silver, step) ?? silver.bronzes.flatMap((bronze) => bronze.tasks.flatMap((task) => task.screens)).find((item) => item.type === "delivery" && item.step === step);
   if (!screen || screen.type !== "delivery") return null;
@@ -51,10 +111,10 @@ export function DeliveryWorkbook({ silver, sheet }: { silver: LaunchpadSilver; s
     return (
       <div data-delivery-workbook="ready-before">
         <AccentLabel as="h2">{screen.playbackTitle}</AccentLabel>
-        <Line className={TIGHT} before={copy.remindBefore} pick={lookups.remind} after={copy.remindAfter} />
+        {screen.deliverFrom ? <Line className={TIGHT} before={copy.remindBefore} pick={lookups.remind} after={copy.remindAfter} /> : <Line className={TIGHT} before={copy.travelBefore} pick={labelOf(copy.travelOptions, saved?.travelHow)} after={copy.travelAfter} />}
         <Line className={TIGHT} before={copy.aboutBefore} pick={labelOf(copy.aboutOptions, saved?.remindAbout)} after={copy.aboutAfter} />
-        <Line className={TIGHT} before={copy.travelBefore} pick={labelOf(copy.travelOptions, saved?.travelHow)} after={copy.travelAfter} />
-        <Line className={TIGHT} before={copy.leaveBefore} pick={labelOf(copy.leaveOptions, saved?.leaveEarly)} after={copy.leaveAfter} />
+        {screen.deliverFrom ? <Line className={TIGHT} before={copy.travelBefore} pick={labelOf(copy.travelOptions, saved?.travelHow)} after={copy.travelAfter} /> : null}
+        {copy.hideLeave ? null : <Line className={TIGHT} before={copy.leaveBefore} pick={labelOf(copy.leaveOptions, saved?.leaveEarly)} after={copy.leaveAfter} />}
         <Line className={TIGHT} before={copy.packBefore} pick={labelOf(copy.packOptions, saved?.packWhen)} after={copy.packAfter} />
         <p className={TIGHT}>{gear}</p>
       </div>
@@ -66,7 +126,7 @@ export function DeliveryWorkbook({ silver, sheet }: { silver: LaunchpadSilver; s
     return (
       <div data-delivery-workbook="ready-after">
         <AccentLabel as="h2">{screen.playbackTitle}</AccentLabel>
-        <Line className={TIGHT} before={copy.proofBefore} pick={lookups.proof} after={copy.proofAfter} />
+        {copy.hideProof || !screen.deliverFrom ? null : <Line className={TIGHT} before={copy.proofBefore} pick={lookups.proof} after={copy.proofAfter} />}
         <Line className={TIGHT} before={copy.paymentBefore} pick={lookups.payment} after={copy.paymentAfter} />
         <Line className={TIGHT} before={copy.askPayBefore} pick={labelOf(copy.askPayOptions, saved?.paymentWhen)} after={copy.askPayAfter} />
         <Line className={TIGHT} before={copy.feedbackLines?.length && lookups.feedback ? "" : copy.feedbackBefore} pick={lookups.feedback} after={copy.feedbackLines?.length && lookups.feedback ? "" : copy.feedbackAfter} />

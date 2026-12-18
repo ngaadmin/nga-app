@@ -656,14 +656,14 @@ function fillPlanningSamples(progress: VentureTestProgress, floors: readonly Lau
   }
   const productVisionScreen = isDog ? null : screenWithAnswerKey(floors, "l2-product-vision");
   const productSellScreen = isDog ? null : floors.flatMap((f) => f.silvers.flatMap((sv) => sv.bronzes.flatMap((b) => b.tasks.flatMap((t) => t.screens)))).find((sc) => sc.type === "product-sell-upgrade");
-  if (productVisionScreen && isTaskDone(next, "l2-s1-b1-t1") && !next.answers?.["l2-product-vision"]) {
+  if (productVisionScreen && (isTaskDone(next, "l2-s1-b1-product-vision") || isTaskDone(next, "l2-s1-b1-t1")) && !next.answers?.["l2-product-vision"]) {
     const selected = selectionOf(next.answers, "l1-offer")?.selected ?? services.slice(0, 2);
     const placeholders = (productVisionScreen as { placeholders?: Record<string, string> }).placeholders ?? {};
     const descriptions: Record<string, string> = {};
     for (const id of selected) descriptions[id] = (placeholders[id] ?? "").replace(/^For example:\s*/i, "");
     next = setProgressAnswer(next, "l2-product-vision", { kind: "product-vision", version: 1, descriptions });
   }
-  if (productSellScreen && (isTaskDone(next, "l2-s1-b1-t2") || isTaskDone(next, "l2-s1-b1-t1")) && !next.answers?.["l2-offer"]) {
+  if (productSellScreen && (isTaskDone(next, "l2-s1-b1-sell-and-upgrade") || isTaskDone(next, "l2-s1-b1-product-vision") || isTaskDone(next, "l2-s1-b1-t1")) && !next.answers?.["l2-offer"]) {
     const selected = selectionOf(next.answers, "l1-offer")?.selected ?? services.slice(0, 2);
     const fmt = productSellScreen.formats.slice(0, 2).map((x) => x.id);
     const upg = productSellScreen.upgrades.slice(0, 2).map((x) => x.id);

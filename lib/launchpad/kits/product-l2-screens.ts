@@ -72,13 +72,13 @@ export function productL2Tasks(slots: ProductL2Slots): [LaunchpadTask, Launchpad
 
   return [
     {
-      id: "l2-s1-b1-t1",
+      id: "l2-s1-b1-product-vision",
       title: "Picture your products",
       placeholder: false,
       screens: [screenA],
     },
     {
-      id: "l2-s1-b1-t2",
+      id: "l2-s1-b1-sell-and-upgrade",
       title: "How you will sell and stand out",
       placeholder: false,
       screens: [screenB],

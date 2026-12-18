@@ -34,7 +34,7 @@ export function TestVentureSwitcher({
     <nav
       aria-label="Test business switcher"
       data-test-venture-switcher
-      className="sticky top-0 z-sticky flex flex-wrap items-center justify-center gap-1.5 border-b border-[#D9E2EC] bg-[#F4F7FB] px-3 py-1.5 text-xs"
+      className="shrink-0 z-sticky flex w-full max-w-full flex-wrap items-center justify-center gap-1 border-b border-[#D9E2EC] bg-[#F4F7FB] px-2 py-1 text-[11px] leading-tight"
     >
       <span className="mr-1 font-semibold text-[#486581]">Test preview:</span>
       <Link

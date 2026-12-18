@@ -1422,7 +1422,7 @@
        "placeholder": false,
        "tasks": [
         {
-         "id": "l2-s1-b1-t1",
+         "id": "l2-s1-b1-product-vision",
          "title": "Picture your products",
          "placeholder": false,
          "screens": [
@@ -1451,7 +1451,7 @@
          ]
         },
         {
-         "id": "l2-s1-b1-t2",
+         "id": "l2-s1-b1-sell-and-upgrade",
          "title": "How you will sell and stand out",
          "placeholder": false,
          "screens": [

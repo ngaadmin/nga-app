@@ -102,12 +102,13 @@ export default async function TestLaunchpadVenturePage({
     }),
   );
   return (
-    <>
+    <div className="flex h-dvh w-full flex-col overflow-hidden">
       <TestVentureSwitcher
         activeVentureId={ventureId}
         ventures={ids.map((id) => ({ id, title: ventureTitles[id] ?? id }))}
         draft={params.draft}
       />
+      <div className="min-h-0 flex-1 overflow-y-auto [--nga-viewport-h:100%]">
       <VentureFlow
       key={ventureId ?? "home"}
       initialVentureId={ventureId}
@@ -123,6 +124,7 @@ export default async function TestLaunchpadVenturePage({
       openBronze={params.bronze && /^l\d+-s\d+-b\d+$/.test(params.bronze) ? params.bronze : null}
       openSilverWorkbook={params.silverWorkbook && /^l\d+-s\d+$/.test(params.silverWorkbook) ? params.silverWorkbook : null}
       />
-    </>
+      </div>
+    </div>
   );
 }

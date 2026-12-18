@@ -7,6 +7,7 @@ import { ProductSellUpgradeFlow, ProductVisionFlow } from "@/components/launchpa
 import { CustomerCheckFlow } from "@/components/launchpad/venture/screens/module2-flows";
 import { productL2Tasks } from "@/lib/launchpad/kits/product-l2-screens";
 import { selectionAnswer } from "@/lib/launchpad/content/answers";
+import { bronzeEntryTaskIndex, EMPTY_VENTURE_TEST_PROGRESS } from "@/lib/launchpad/venture-test/venture-test-progress";
 import type { LaunchpadCustomerScreen, LaunchpadFloor, LaunchpadProductSellUpgradeScreen, LaunchpadProductVisionScreen } from "@/lib/launchpad/content/types";
 
 afterEach(cleanup);
@@ -201,5 +202,17 @@ describe("Product Level 2 two-screen swap", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ numberAsked: 3, interests: ["earrings"], times: [] }));
     expect(screen.queryByText("When did your customers want orders?")).toBeNull();
+  });
+  it("returning user with old l2-s1-b1-t1 completed still lands on Screen A first, never skips to Screen B", () => {
+    const bronze = { id: "l2-s1-b1", title: "Decide what to sell", placeholder: false as const, tasks: [taskA, taskB] };
+    const returningProgress = {
+      ...EMPTY_VENTURE_TEST_PROGRESS,
+      completedTaskIds: ["l2-s1-b1-t1", "l2-s1-b2-t1"],
+    };
+    expect(taskA.id).toBe("l2-s1-b1-product-vision");
+    expect(taskB.id).toBe("l2-s1-b1-sell-and-upgrade");
+    expect(bronzeEntryTaskIndex(returningProgress, bronze)).toBe(0);
+    const afterA = { ...returningProgress, completedTaskIds: [...returningProgress.completedTaskIds, taskA.id] };
+    expect(bronzeEntryTaskIndex(afterA, bronze)).toBe(1);
   });
 });

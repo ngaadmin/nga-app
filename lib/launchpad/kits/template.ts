@@ -250,6 +250,10 @@ export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit
   if (kit.art && Object.keys(kit.art).length > 0) payload.art = clone(kit.art);
   if (kit.kind === "product") {
     payload.kind = "product";
+    // Optional payload hook: singular/plural item names for the Page 8 sentence.
+    const itemForms = kit.slots["surface.jobs.itemForms"];
+    const jobsCopy = (payload.surface as Obj | undefined)?.jobs;
+    if (itemForms && typeof itemForms === "object" && jobsCopy && typeof jobsCopy === "object") (jobsCopy as Obj).itemForms = clone(itemForms) as Json;
     // Level 2 Product Template two-screen swap + gate service-only availability screens.
     const missingL2 = PRODUCT_L2_SLOTS.filter((id) => {
       const val = kit.slots[id];

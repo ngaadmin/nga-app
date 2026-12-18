@@ -354,6 +354,16 @@ function settleDoodles(card: HTMLElement, scroll: HTMLElement) {
         node = walker.nextNode();
       }
       if (width <= 0) continue;
+      // A spacer only ever needs to clear the doodle itself. Measure from the
+      // paragraph's right edge to the doodle's left edge, and never reserve more
+      // than the doodle's own width (+ gap) or 40% of the paragraph. A doodle
+      // measured mid-shift (left edge far left, or partly off the card) used to
+      // produce a near-full-width spacer, which left one letter on line 1 and
+      // pushed the rest of the paragraph below the float.
+      const clear = Math.ceil(paraBox.right - dr.left + 8);
+      const cap = Math.min(Math.ceil(dr.width) + 12, Math.floor(paraBox.width * 0.4));
+      width = Math.min(width, clear, cap);
+      if (width <= 0) continue;
       pending.push({ drop: Math.max(0, Math.round(dr.top - paraBox.top)), width, height: Math.ceil(dr.height) });
     }
     pending.sort((a, b) => b.drop - a.drop);
@@ -363,8 +373,11 @@ function settleDoodles(card: HTMLElement, scroll: HTMLElement) {
       spacer.setAttribute("aria-hidden", "true");
       spacer.style.float = "right";
       spacer.style.width = `${block.width}px`;
-      spacer.style.height = `${block.height}px`;
-      spacer.style.marginTop = `${block.drop}px`;
+      // No margin-top on the float: the spacer box starts at the paragraph top
+      // and runs down past the doodle, and shape-outside cuts away the part
+      // above the doodle so only the doodle band narrows the text.
+      spacer.style.height = `${block.drop + block.height}px`;
+      if (block.drop > 0) spacer.style.setProperty("shape-outside", `inset(${block.drop}px 0 0 0)`);
       para.insertBefore(spacer, para.firstChild);
     }
   }

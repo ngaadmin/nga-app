@@ -11,7 +11,7 @@ import type { LaunchpadFloor, LaunchpadProductSellUpgradeScreen, LaunchpadProduc
 import { weeklyKeep } from "@/lib/launchpad/content/pricing/calc";
 import { FUNDING_ANSWER_KEY } from "@/lib/launchpad/content/planning/funding";
 import { formatWorkbookMoney } from "@/lib/dashboard/currency/format-money";
-import { formatStartupMoney, workbookView, chosenServices } from "@/lib/launchpad/content/know-your-cost/logic";
+import { formatStartupMoney, workbookView, chosenServices, offerOptions } from "@/lib/launchpad/content/know-your-cost/logic";
 import { readCurrencyPreference } from "@/lib/dashboard/currency/currency-storage";
 import { useLaunchpadAnswers } from "@/components/launchpad/venture/identity/answers-context";
 import { ChosenValue } from "@/components/launchpad/venture/handbook/chosen-value";
@@ -473,14 +473,22 @@ export function TypicalWeekPage() {
   const currency = readCurrencyPreference();
   const templates = useTemplateBlanks();
   if (!jobs) return templates ? <p className={`mt-2 ${WORKBOOK_BODY}`}>{s.jobs.aTypicalWeek} <BlankSlot /></p> : null;
-  const rows = jobs.mode === "multi"
+  // Old saved answers can still name an item the kit no longer offers (for
+  // example custom-made-pieces). Leave those rows off rather than print the id.
+  const offered = new Set(offerOptions(ctx?.floors ?? [], "l1-offer").map((o) => o.id));
+  const rows = (jobs.mode === "multi"
     ? (jobs.typicalWeek ?? [])
     : jobs.jobsPerWeek
       ? [{ serviceId: labels[0]?.id ?? "", jobsPerWeek: jobs.jobsPerWeek, keptPerJob: jobs.keptPerJob ?? 0 }]
-      : [];
+      : []).filter((row) => offered.size === 0 || !row.serviceId || offered.has(row.serviceId));
+  // Optional payload hook: when the payload names item forms, the sentence
+  // lists items by their own singular or plural name and adds no job word.
+  const itemForms = (s.jobs as { itemForms?: Readonly<Record<string, { one: string; many: string }>> }).itemForms;
   const mix = joinList(
     rows.map((row) => {
       const count = row.jobsPerWeek;
+      const form = itemForms?.[row.serviceId];
+      if (itemForms) return `${count} ${form ? (count === 1 ? form.one : form.many) : nameFor(row.serviceId, labels).toLowerCase()}`;
       const word = count === 1 ? s.jobs.jobWord : s.jobs.jobsWord;
       return `${count} ${nameFor(row.serviceId, labels)} ${word}`.trim();
     }),

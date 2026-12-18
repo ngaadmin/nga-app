@@ -161,7 +161,13 @@
     "more": "More",
     "jobsWord": "jobs",
     "jobWord": "job",
-    "inATypicalWeek": "In a typical week, I'll do ",
+    "inATypicalWeek": {
+     "$kind": {
+      "service": "In a typical week, I'll do ",
+      "product": "In a typical week, I'll sell "
+     },
+     "$variant": "surface-jobs-in-a-typical-week"
+    },
     "weeksToCoverLead": "That's about ",
     "weeksToCoverMid": " weeks to cover my ",
     "weeksToCoverEnd": " start-up costs.",
@@ -169,7 +175,13 @@
     "toCover": "to cover",
     "ofStartup": "of start-up costs. You keep",
     "onEach": "on each one.",
-    "coverMine": "Jobs to cover my costs",
+    "coverMine": {
+     "$kind": {
+      "service": "Jobs to cover my costs",
+      "product": "Sales to cover my costs"
+     },
+     "$variant": "surface-jobs-cover-mine"
+    },
     "jobsAWeekKeep": "jobs a week · I keep",
     "weeklyKeep": "Weekly keep",
     "startupToCover": "Start-up to cover",

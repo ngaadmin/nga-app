@@ -57,7 +57,12 @@ export function validateKit(template: ServiceTemplate, kit: LaunchpadKit, read?:
   const add = (level: KitFinding["level"], check: string, where: string, text: string) => findings.push({ level, check, where, text });
 
   // Slots.
-  const manifestIds = new Set<string>([...KIT_SLOTS.map((slot) => slot.id), ...(kit.kind === "product" ? [...PRODUCT_L2_SLOTS, ...PRODUCT_M3_SLOTS] : [])]);
+  const manifestIds = new Set<string>([...KIT_SLOTS.map((slot) => slot.id), ...(kit.kind === "product" ? [...PRODUCT_L2_SLOTS, ...PRODUCT_M3_SLOTS, "surface.jobs.itemForms"] : [])]);
+  if ("surface.jobs.itemForms" in kit.slots) {
+    const forms = kit.slots["surface.jobs.itemForms"];
+    const ok = !!forms && typeof forms === "object" && !Array.isArray(forms) && Object.values(forms as Record<string, unknown>).every((f) => !!f && typeof f === "object" && typeof (f as { one?: unknown }).one === "string" && typeof (f as { many?: unknown }).many === "string");
+    if (!ok) add("error", "bad slot", "surface.jobs.itemForms", "surface.jobs.itemForms must map item ids to { one, many } text.");
+  }
   for (const slot of KIT_SLOTS) if (!(slot.id in kit.slots)) add("error", "missing slot", slot.id, `Kit has no value for ${slot.id} (sheet row ${slot.sheetRows.join(", ")}).`);
   for (const id of Object.keys(kit.slots)) if (!manifestIds.has(id)) add("error", "unknown slot", id, `Kit has ${id}, which is not in the manifest.`);
   for (const slot of KIT_SLOTS) {

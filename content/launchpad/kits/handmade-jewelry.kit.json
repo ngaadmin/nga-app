@@ -1106,7 +1106,25 @@
     "id": "personalized-initial-charm",
     "label": "Personalized initial charm"
    }
-  ]
+  ],
+  "surface.jobs.itemForms": {
+   "earrings": {
+    "one": "earring",
+    "many": "earrings"
+   },
+   "necklace-with-pendant": {
+    "one": "necklace with pendant",
+    "many": "necklaces with pendants"
+   },
+   "rings": {
+    "one": "ring",
+    "many": "rings"
+   },
+   "keychains-bag-charms": {
+    "one": "keychain and bag charm",
+    "many": "keychains and bag charms"
+   }
+  }
  },
  "art": {
   "motif": "art-tbc",

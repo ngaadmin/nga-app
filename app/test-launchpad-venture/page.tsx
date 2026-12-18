@@ -109,6 +109,7 @@ export default async function TestLaunchpadVenturePage({
         draft={params.draft}
       />
       <VentureFlow
+      key={ventureId ?? "home"}
       initialVentureId={ventureId}
       ventureTitles={ventureTitles}
       ventures={ventures}

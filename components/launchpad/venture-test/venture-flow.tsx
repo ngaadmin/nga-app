@@ -64,6 +64,7 @@ import { KnowYourCostFlow } from "@/components/launchpad/venture/screens/know-yo
 import { SetPriceFlow } from "@/components/launchpad/venture/screens/set-price-flow";
 import { JobsCoverFlow } from "@/components/launchpad/venture/screens/jobs-cover-flow";
 import { CompetitorFlow, CustomerCheckFlow, OfferLoopFlow } from "@/components/launchpad/venture/screens/module2-flows";
+import { ProductSellUpgradeFlow, ProductVisionFlow } from "@/components/launchpad/venture/screens/product-offer-flows";
 import { FundingFlow } from "@/components/launchpad/venture/screens/funding-flow";
 import { GettingReadyFlow } from "@/components/launchpad/venture/screens/getting-ready-flow";
 import { SalesFlow } from "@/components/launchpad/venture/screens/sales-flow";
@@ -1043,6 +1044,34 @@ export function VentureFlow({
         );
         break;
       }
+      const productVisionScreen = current?.screens.find((s) => s.type === "product-vision");
+      if (productVisionScreen && productVisionScreen.type === "product-vision" && current) {
+        const taskId = current.id;
+        body = (
+          <ProductVisionFlow
+            screen={productVisionScreen}
+            floors={floors}
+            answers={answers}
+            onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
+            onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, productVisionScreen.answerKey, answer), taskId))}
+          />
+        );
+        break;
+      }
+      const productSellScreen = current?.screens.find((s) => s.type === "product-sell-upgrade");
+      if (productSellScreen && productSellScreen.type === "product-sell-upgrade" && current) {
+        const taskId = current.id;
+        body = (
+          <ProductSellUpgradeFlow
+            screen={productSellScreen}
+            floors={floors}
+            answers={answers}
+            onExit={() => (index > 0 ? go({ screen: "workbook", ...where, index: index - 1 }) : go({ screen: "doors", level: floor.level, silverId: silver.id }))}
+            onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, productSellScreen.answerKey, answer), taskId))}
+          />
+        );
+        break;
+      }
       const offerScreen = current?.screens.find((s) => s.type === "offer-loop");
       if (offerScreen && offerScreen.type === "offer-loop" && current) {
         const taskId = current.id;
@@ -1063,6 +1092,7 @@ export function VentureFlow({
         body = (
           <CustomerCheckFlow
             screen={customerScreen}
+            floors={floors}
             answers={answers}
             onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
             onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, customerScreen.answerKey, answer), taskId))}

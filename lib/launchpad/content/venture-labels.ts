@@ -89,6 +89,10 @@ function build(payload: LaunchpadVenturePayload): VentureLabels {
               }
               put(rows(screen.times));
             }
+            if (screen.type === "product-sell-upgrade") {
+              put(rows(screen.formats));
+              put(rows(screen.upgrades));
+            }
             if (screen.type === "competitor-check") {
               put(rows(screen.addons));
               put(rows(screen.ideas));

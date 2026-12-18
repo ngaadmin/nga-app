@@ -4,9 +4,10 @@
  * template back in from a kit. Filling the template with the dog walking kit
  * gives the dog walking payload back exactly (kits.test.ts checks this).
  */
-import { KIND_VARIANTS, KIT_SLOTS, PRODUCT_M3_SLOTS, type KitSlot } from "@/lib/launchpad/kits/manifest";
+import { KIND_VARIANTS, KIT_SLOTS, PRODUCT_L2_SLOTS, PRODUCT_M3_SLOTS, type KitSlot } from "@/lib/launchpad/kits/manifest";
+import { productL2Tasks } from "@/lib/launchpad/kits/product-l2-screens";
 import { productM3Bronzes } from "@/lib/launchpad/kits/product-m3-screens";
-import type { LaunchpadPickerOption, LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
+import type { LaunchpadChip, LaunchpadPickerOption, LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
 
 export type LaunchpadKit = {
   kitVersion: 1;
@@ -249,6 +250,29 @@ export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit
   if (kit.art && Object.keys(kit.art).length > 0) payload.art = clone(kit.art);
   if (kit.kind === "product") {
     payload.kind = "product";
+    // Level 2 Product Template two-screen swap + gate service-only availability screens.
+    const missingL2 = PRODUCT_L2_SLOTS.filter((id) => {
+      const val = kit.slots[id];
+      if (id === "l2-product.vision.placeholders") return !val || typeof val !== "object" || Object.keys(val as object).length === 0;
+      return !Array.isArray(val) || (val as unknown[]).length === 0;
+    });
+    for (const id of missingL2) problems.push({ kind: "missing-slot", detail: id });
+    const floorsForL2 = (payload.floors ?? []) as Obj[];
+    const f2 = floorsForL2.find((f) => f.level === 2);
+    const l2s1 = ((f2?.silvers ?? []) as Obj[]).find((sv) => sv.id === "l2-s1");
+    if (l2s1 && Array.isArray(l2s1.bronzes)) {
+      const b1 = (l2s1.bronzes as Obj[]).find((b) => b.id === "l2-s1-b1");
+      if (b1 && missingL2.length === 0) {
+        const [taskA, taskB] = productL2Tasks({
+          placeholders: kit.slots["l2-product.vision.placeholders"] as Readonly<Record<string, string>>,
+          formats: kit.slots["l2-sell-formats"] as LaunchpadChip[],
+          upgrades: kit.slots["l2-upgrades"] as LaunchpadChip[],
+        });
+        b1.tasks = [clone(taskA) as unknown as Json, clone(taskB) as unknown as Json];
+      }
+      const customerSc = findScreen(payload, "l2-s1-b2-t1-customers");
+      if (customerSc) customerSc.hideTimes = true;
+    }
     const missing = PRODUCT_M3_SLOTS.filter((id) => !Array.isArray(kit.slots[id]) || (kit.slots[id] as unknown[]).length === 0);
     for (const id of missing) problems.push({ kind: "missing-slot", detail: id });
     if (missing.length === 0) {

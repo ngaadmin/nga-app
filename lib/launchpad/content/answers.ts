@@ -126,12 +126,23 @@ export type ServiceOffering = {
   addonsExtra?: string;
 };
 
+export type ProductVisionAnswer = {
+  kind: "product-vision";
+  version: 1;
+  descriptions: Readonly<Record<string, string>>;
+};
+
 export type OfferAnswer = {
   kind: "offer";
   version: 1;
   offerings: readonly ServiceOffering[];
   availability: readonly string[];
   availabilityExtra?: string;
+  /** Product Level 2 Screen B global picks. */
+  productFormats?: readonly string[];
+  productFormatsExtra?: string;
+  productUpgrades?: readonly string[];
+  productUpgradesExtra?: string;
 };
 
 export type CustomerAnswer = {
@@ -341,6 +352,7 @@ export type LaunchpadAnswer =
   | CostsAnswer
   | PriceAnswer
   | JobsAnswer
+  | ProductVisionAnswer
   | OfferAnswer
   | CustomerAnswer
   | CompetitorAnswer
@@ -996,6 +1008,11 @@ export function parseCompetitorAnswer(value: unknown): CompetitorAnswer | null {
     doDifferently: value.doDifferently,
     ...(ideaExtra ? { doDifferentlyExtra: ideaExtra } : {}),
   };
+}
+
+export function productVisionOf(answers: LaunchpadAnswers | undefined, key: string): ProductVisionAnswer | null {
+  const raw = answers?.[key];
+  return raw && raw.kind === "product-vision" ? raw : null;
 }
 
 export function offerOf(answers: LaunchpadAnswers | undefined, key: string): OfferAnswer | undefined {

@@ -113,6 +113,12 @@ export const BUSINESS_FILE_ART: Readonly<Record<string, string>> = {
  * empty product variant fails the validator. No product wording is written yet.
  * The full list (including slot values and shared code) is in product-fit-list.md.
  */
+export const PRODUCT_L2_SLOTS = [
+  "l2-product.vision.placeholders",
+  "l2-sell-formats",
+  "l2-upgrades",
+] as const;
+
 export const PRODUCT_M3_SLOTS = [
   "l3-product.design.options",
   "l3-product.design.feature1",
@@ -143,4 +149,27 @@ export const KIND_VARIANTS: readonly { id: string; path: string; product: string
   { id: "ready-travel-before", path: "screen:l5-s2-b1-t1-s1/ready/travelBefore", product: "I will get my orders ready for handover by ", why: "Travel to the job; a product is handed over or delivered." },
   { id: "ready-about-day-time", path: "screen:l5-s2-b1-t1-s1/ready/aboutOptions/0/label", product: "the ready-by date and handover", why: "Confirm the day and time of the job." },
   { id: "ready-pack-night-before", path: "screen:l5-s2-b1-t1-s1/ready/packOptions/0/label", product: "before the ready-by date", why: "Pack the night before the job." },
+  { id: "customer-intro", path: "screen:l2-s1-b2-t1-customers/copy/intro", product: "Ask three people who wear or buy [[business_type]]. Pick the items that got the biggest reaction, and add your own if needed.", why: "Buyer phrasing for product businesses (removes Row 7 'have pieces' and 'they')." },
+  { id: "customer-guidance", path: "screen:l2-s1-b2-t1-customers/guidance", product: "Ask a few people. Write down how many, whether you got a yes, and which items got the biggest reaction.", why: "Removes 'they/them' on learner-facing product screen." },
+  { id: "customer-sentence", path: "screen:l2-s1-b2-t1-customers/sentence", product: "I asked {number} people about {product}. The answer to my idea was {yesNo}. The items that got the biggest reaction:", why: "Removes 'They' on learner-facing product screen." },
+  { id: "competitor-prices-intro", path: "screen:l2-s2-b2-t1-competitors/copy/pricesIntro", product: "For each product you offer, choose what competitors include and enter the average price.", why: "Product instead of service." },
+  { id: "competitor-extras-intro", path: "screen:l2-s2-b2-t1-competitors/copy/extrasIntro", product: "Choose the upgrades other sellers often include, then pick one way you could stand out.", why: "Upgrades instead of extras; removes 'they'." },
+  { id: "competitor-add-job", path: "screen:l2-s2-b2-t1-competitors/copy/addJob", product: "Add another product", why: "Product instead of job." },
+  { id: "competitor-add-extra", path: "screen:l2-s2-b2-t1-competitors/copy/addExtra", product: "Add another upgrade", why: "Upgrade instead of extra." },
+  { id: "price-guidance", path: "screen:l2-s2-b3-t1-price/copy/guidance", product: "Start with the prices you found other businesses charge for the products you researched and the tool will tell you how much you will have left after you cover the costs to make each item. Then adjust your prices to what you want to charge your customers.", why: "Product wording instead of services/job." },
+  { id: "price-empty-services", path: "screen:l2-s2-b3-t1-price/copy/emptyServices", product: "You have not chosen a product yet. You can still continue.", why: "Product instead of service." },
+  { id: "jobs-need-price", path: "screen:l2-s2-b4-t1-jobs/copy/needPrice", product: "Finish Set the price first. Each product needs a price that leaves you something.", why: "Product instead of service." },
+  { id: "surface-offer-this-service", path: "surface/offer/thisService", product: "this product", why: "Product instead of service." },
+  { id: "surface-offer-extras-lead", path: "surface/offer/extrasLead", product: "Upgrades I can add:", why: "Upgrades instead of Extras." },
+  { id: "surface-offer-add-extra", path: "surface/offer/addExtra", product: "Add another upgrade (optional)", why: "Upgrade instead of extra." },
+  { id: "surface-offer-pick-service", path: "surface/offer/pickService", product: "Pick a product in Level 1 first.", why: "Product instead of service." },
+  { id: "surface-competitor-own-extras", path: "surface/competitor/ownExtras", product: "Upgrades I added", why: "Upgrades instead of Extras." },
+  { id: "surface-costs-no-service", path: "surface/costs/noService", product: "You have not chosen a product yet. You can still mark this done.", why: "Product instead of service." },
+  { id: "surface-costs-done-stays-off", path: "surface/costs/doneStaysOff", product: "Done stays off until every product has a cost.", why: "Product instead of service." },
+  { id: "surface-costs-every-calculated", path: "surface/costs/everyCalculated", product: "Every product calculated", why: "Product instead of service." },
+  { id: "surface-price-each-service", path: "surface/price/eachService", product: "Each product has its own price and its own unit cost.", why: "Product instead of service." },
+  { id: "surface-ready-which-service", path: "surface/ready/whichService", product: "Which product", why: "Product instead of service." },
+  { id: "surface-sales-main-service", path: "surface/sales/mainService", product: "Your main product", why: "Product instead of service." },
+  { id: "surface-sales-second-service", path: "surface/sales/secondService", product: "Second product to list", why: "Product instead of service." },
+  { id: "surface-templates-service-package", path: "surface/templates/pages/4/fields/2/label", product: "Product and format", why: "Product instead of service." },
 ];

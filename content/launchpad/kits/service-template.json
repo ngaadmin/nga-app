@@ -115,16 +115,34 @@
     "startupTotal": "Start-up total",
     "ongoingTitle": "Ongoing costs",
     "thisJobCosts": "This job costs",
-    "noService": "You have not chosen a service yet. You can still mark this done.",
+    "noService": {
+     "$kind": {
+      "service": "You have not chosen a service yet. You can still mark this done.",
+      "product": "You have not chosen a product yet. You can still mark this done."
+     },
+     "$variant": "surface-costs-no-service"
+    },
     "notCalculated": "Not calculated yet",
     "calculate": "Calculate the cost",
-    "doneStaysOff": "Done stays off until every service has a cost.",
+    "doneStaysOff": {
+     "$kind": {
+      "service": "Done stays off until every service has a cost.",
+      "product": "Done stays off until every product has a cost."
+     },
+     "$variant": "surface-costs-done-stays-off"
+    },
     "yourCosts": "Your costs",
     "ongoingPerJob": "Ongoing · per job",
     "grandTotal": "Grand total to start",
     "knowYourCost": "Know your cost",
     "notStarted": "Not started",
-    "everyCalculated": "Every service calculated",
+    "everyCalculated": {
+     "$kind": {
+      "service": "Every service calculated",
+      "product": "Every product calculated"
+     },
+     "$variant": "surface-costs-every-calculated"
+    },
     "addCosts": "Add costs",
     "newItem": "New item",
     "amountFor": "Amount for",
@@ -184,7 +202,13 @@
     "notChecked": "Others range: not checked yet",
     "notCheckedPeriod": "Others range: not checked yet.",
     "myPrice": "My price",
-    "eachService": "Each service has its own price and its own job cost.",
+    "eachService": {
+     "$kind": {
+      "service": "Each service has its own price and its own job cost.",
+      "product": "Each product has its own price and its own unit cost."
+     },
+     "$variant": "surface-price-each-service"
+    },
     "forOne": "for one",
     "othersCharge": "Others charge",
     "mineIsShort": ". Mine is",
@@ -205,22 +229,52 @@
    },
    "ready": {
     "who": "Who you will practice with",
-    "whichService": "Which service",
+    "whichService": {
+     "$kind": {
+      "service": "Which service",
+      "product": "Which product"
+     },
+     "$variant": "surface-ready-which-service"
+    },
     "when": "When you will practice"
    },
    "offer": {
-    "thisService": "this service",
+    "thisService": {
+     "$kind": {
+      "service": "this service",
+      "product": "this product"
+     },
+     "$variant": "surface-offer-this-service"
+    },
     "iOffer": "I offer",
-    "extrasLead": "Extras I can add:",
+    "extrasLead": {
+     "$kind": {
+      "service": "Extras I can add:",
+      "product": "Upgrades I can add:"
+     },
+     "$variant": "surface-offer-extras-lead"
+    },
     "ownPackage": "Your own package",
     "typePackage": "Type your own package",
-    "addExtra": "Add another extra (optional)",
+    "addExtra": {
+     "$kind": {
+      "service": "Add another extra (optional)",
+      "product": "Add another upgrade (optional)"
+     },
+     "$variant": "surface-offer-add-extra"
+    },
     "ownExtra": "Your own extra",
     "typeExtra": "Type your own extra",
     "packagesExtraLine": "My own package",
     "addonsExtraLine": "My own extra",
     "timesExtraLine": "Other times",
-    "pickService": "Pick a service in Level 1 first.",
+    "pickService": {
+     "$kind": {
+      "service": "Pick a service in Level 1 first.",
+      "product": "Pick a product in Level 1 first."
+     },
+     "$variant": "surface-offer-pick-service"
+    },
     "numberAsked": "Number of people asked",
     "yesOrNo": "Yes or no"
    },
@@ -244,15 +298,33 @@
     "andWord": "and",
     "checkedWalkers": "other [[competitor_noun]].",
     "ownIdea": "Your own idea",
-    "ownExtras": "Extras I added",
+    "ownExtras": {
+     "$kind": {
+      "service": "Extras I added",
+      "product": "Upgrades I added"
+     },
+     "$variant": "surface-competitor-own-extras"
+    },
     "ownJob": "My own job",
     "notCheckedIncludes": "What others include is not checked yet.",
     "couldDifferently": "I could do differently:"
    },
    "sales": {
     "ownPlace": "own place",
-    "mainService": "Your main service",
-    "secondService": "Second service to list",
+    "mainService": {
+     "$kind": {
+      "service": "Your main service",
+      "product": "Your main product"
+     },
+     "$variant": "surface-sales-main-service"
+    },
+    "secondService": {
+     "$kind": {
+      "service": "Second service to list",
+      "product": "Second product to list"
+     },
+     "$variant": "surface-sales-second-service"
+    },
     "hook": "What's the hook?",
     "proof": "What is a strength that sets you apart from your competition?",
     "iWillPrint": "I will print",
@@ -465,7 +537,13 @@
        },
        {
         "id": "service",
-        "label": "Service and package"
+        "label": {
+         "$kind": {
+          "service": "Service and package",
+          "product": "Product and format"
+         },
+         "$variant": "surface-templates-service-package"
+        }
        },
        {
         "id": "dayTime",
@@ -1455,7 +1533,13 @@
             "type": "customer-check",
             "answerKey": "l2-customers",
             "context": "Before you plan the rest, check that people you know would want what you offer.",
-            "guidance": "Ask a few people. Write down how many, whether they said yes, and what interested them.",
+            "guidance": {
+             "$kind": {
+              "service": "Ask a few people. Write down how many, whether they said yes, and what interested them.",
+              "product": "Ask a few people. Write down how many, whether you got a yes, and which items got the biggest reaction."
+             },
+             "$variant": "customer-guidance"
+            },
             "offerFrom": "l2-offer",
             "servicesFrom": "l1-offer",
             "times": [
@@ -1479,14 +1563,26 @@
             "productPhrase": "[[product_phrase]]",
             "title": "Know who your customers are",
             "sectionHeading": "From what you offer",
-            "sentence": "I asked {number} people about {product}. They said {yesNo} to my idea. They were specifically interested in:",
+            "sentence": {
+             "$kind": {
+              "service": "I asked {number} people about {product}. They said {yesNo} to my idea. They were specifically interested in:",
+              "product": "I asked {number} people about {product}. The answer to my idea was {yesNo}. The items that got the biggest reaction:"
+             },
+             "$variant": "customer-sentence"
+            },
             "yesLabel": "Yes",
             "noLabel": "No",
             "timesTitle": "When did your customers want [[job_noun_plural]]?",
             "timesHint": "Tick every time someone mentioned, even ones you can't do yet.",
             "addTime": "Add another",
             "copy": {
-             "intro": "Ask three people you know who have [[care_for_plural]]. Then pick what they were interested in, and add your own if needed.",
+             "intro": {
+              "$kind": {
+               "service": "Ask three people you know who have [[care_for_plural]]. Then pick what they were interested in, and add your own if needed.",
+               "product": "Ask three people who wear or buy [[business_type]]. Pick the items that got the biggest reaction, and add your own if needed."
+              },
+              "$variant": "customer-intro"
+             },
              "addInterest": "Add another"
             }
            }
@@ -1594,10 +1690,34 @@
              "$slot": "l2-competitors.default-idea"
             },
             "copy": {
-             "pricesIntro": "For each service you offer, choose what competitors include and enter the average price.",
-             "extrasIntro": "Choose the extras they often include, then pick one way you could stand out.",
-             "addJob": "Add another job",
-             "addExtra": "Add another extra",
+             "pricesIntro": {
+              "$kind": {
+               "service": "For each service you offer, choose what competitors include and enter the average price.",
+               "product": "For each product you offer, choose what competitors include and enter the average price."
+              },
+              "$variant": "competitor-prices-intro"
+             },
+             "extrasIntro": {
+              "$kind": {
+               "service": "Choose the extras they often include, then pick one way you could stand out.",
+               "product": "Choose the upgrades other sellers often include, then pick one way you could stand out."
+              },
+              "$variant": "competitor-extras-intro"
+             },
+             "addJob": {
+              "$kind": {
+               "service": "Add another job",
+               "product": "Add another product"
+              },
+              "$variant": "competitor-add-job"
+             },
+             "addExtra": {
+              "$kind": {
+               "service": "Add another extra",
+               "product": "Add another upgrade"
+              },
+              "$variant": "competitor-add-extra"
+             },
              "ideaTitle": "Something I could do differently",
              "ideaHint": "To stand out from your competitors, choose one additional thing you would do.",
              "elseHint": "Pick Something else to write your own idea."
@@ -1625,7 +1745,13 @@
             "servicesFrom": "l1-offer",
             "copy": {
              "context": "The price you charge must cover your job costs and still leave something for you as profit. A fair price also has to make sense compared to what others charge for the same kind of job.",
-             "guidance": "Start with the prices you found other businesses charge for the services you researched and the tool will tell you how much you will have left after you cover the costs to do that job. Then adjust your prices to what you want to charge your customers.",
+             "guidance": {
+              "$kind": {
+               "service": "Start with the prices you found other businesses charge for the services you researched and the tool will tell you how much you will have left after you cover the costs to do that job. Then adjust your prices to what you want to charge your customers.",
+               "product": "Start with the prices you found other businesses charge for the products you researched and the tool will tell you how much you will have left after you cover the costs to make each item. Then adjust your prices to what you want to charge your customers."
+              },
+              "$variant": "price-guidance"
+             },
              "later": "Later on, the tool will also help you calculate how many jobs you need to do at the prices you've set, in order to make back the money you invested to start your business.",
              "howTo": {
               "$kind": {
@@ -1641,7 +1767,13 @@
              "keepEmpty": "nothing yet",
              "costLabel": "Cost",
              "lowKeep": "Your price doesn't cover your costs yet. Try a higher price.",
-             "emptyServices": "You have not chosen a service yet. You can still continue."
+             "emptyServices": {
+              "$kind": {
+               "service": "You have not chosen a service yet. You can still continue.",
+               "product": "You have not chosen a product yet. You can still continue."
+              },
+              "$variant": "price-empty-services"
+             }
             },
             "audio": {
              "src": "/launchpad/pricing/l2-s2-vo.mp3",
@@ -1713,7 +1845,13 @@
              "singlePrompt": "How many jobs can you do each week?",
              "multiPrompt": "Build a typical week. How many of each job will you do?",
              "covered": "Your start-up costs are already covered.",
-             "needPrice": "Finish Set the price first. Each service needs a price that leaves you something.",
+             "needPrice": {
+              "$kind": {
+               "service": "Finish Set the price first. Each service needs a price that leaves you something.",
+               "product": "Finish Set the price first. Each product needs a price that leaves you something."
+              },
+              "$variant": "jobs-need-price"
+             },
              "weeklyLabel": "Weekly keep",
              "startupLabel": "Start-up total",
              "weeksLabel": "About",

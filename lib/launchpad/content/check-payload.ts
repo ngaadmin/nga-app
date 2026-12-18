@@ -257,6 +257,7 @@ type AnswerKind =
   | "costs"
   | "price"
   | "jobs"
+  | "product-vision"
   | "offer"
   | "customer"
   | "competitor"
@@ -542,6 +543,29 @@ function checkScreen(screen: unknown, where: string, id: (raw: unknown, where: s
       return;
     case "offer-loop":
       checkOfferLoop(screen, where, answers);
+      return;
+    case "product-vision":
+      text(screen.heading, `${where} heading`);
+      text(screen.prompt, `${where} prompt`);
+      text(screen.context, `${where} context`);
+      text(screen.guidance, `${where} guidance`);
+      text(screen.ctaLabel, `${where} ctaLabel`);
+      text(screen.completionFeedback, `${where} completionFeedback`);
+      text(screen.workbookTitle, `${where} workbookTitle`);
+      saves(answers, screen, "product-vision", where);
+      return;
+    case "product-sell-upgrade":
+      text(screen.heading, `${where} heading`);
+      text(screen.prompt, `${where} prompt`);
+      text(screen.guidance, `${where} guidance`);
+      text(screen.formatsHeading, `${where} formatsHeading`);
+      text(screen.upgradesHeading, `${where} upgradesHeading`);
+      list(screen.formats, `${where} formats`, 1);
+      list(screen.upgrades, `${where} upgrades`, 1);
+      text(screen.ctaLabel, `${where} ctaLabel`);
+      text(screen.completionFeedback, `${where} completionFeedback`);
+      text(screen.workbookHeading, `${where} workbookHeading`);
+      saves(answers, screen, "offer", where);
       return;
     case "customer-check":
       checkCustomer(screen, where, answers);

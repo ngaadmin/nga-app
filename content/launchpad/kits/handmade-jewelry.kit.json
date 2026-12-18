@@ -35,11 +35,7 @@
    },
    {
     "id": "keychains-bag-charms",
-    "label": "Keychains & Bag charms"
-   },
-   {
-    "id": "custom-made-pieces",
-    "label": "Custom-made pieces"
+    "label": "Keychains and bag charms"
    }
   ],
   "logo.icons": [
@@ -61,42 +57,42 @@
     "serviceId": "earrings",
     "packages": [
      {
-      "id": "earrings-single",
-      "label": "Earrings"
+      "id": "single-item",
+      "label": "Single item"
      },
      {
-      "id": "earrings-matching-pair",
-      "label": "Matching pair"
+      "id": "set-of-three",
+      "label": "Set of three"
      },
      {
-      "id": "earrings-pack-of-three",
-      "label": "Pack of three"
+      "id": "matching-jewelry-set",
+      "label": "Matching jewelry set"
      },
      {
-      "id": "earrings-custom-made",
-      "label": "Custom-made pieces"
+      "id": "custom-order",
+      "label": "Custom order"
      }
     ],
     "extras": [
      {
-      "id": "glow-in-the-dark-clay",
-      "label": "Glow-in-the-dark clay"
+      "id": "specialized-clay",
+      "label": "Specialized clay (such as glow-in-the-dark or glitter)"
      },
      {
-      "id": "glitter",
-      "label": "Glitter"
+      "id": "glossy-finish",
+      "label": "Glossy finish"
      },
      {
-      "id": "gloss-glaze",
-      "label": "Gloss glaze"
+      "id": "custom-color-mix",
+      "label": "Custom color mix"
      },
      {
-      "id": "little-bag-gift-bag",
-      "label": "Little bag / gift bag"
+      "id": "hand-painted-details",
+      "label": "Hand-painted details"
      },
      {
-      "id": "small-card-with-my-logo",
-      "label": "Small card with my logo"
+      "id": "personalized-initial-charm",
+      "label": "Personalized initial charm"
      }
     ]
    },
@@ -104,42 +100,42 @@
     "serviceId": "necklace-with-pendant",
     "packages": [
      {
-      "id": "necklace-single",
-      "label": "Necklace with pendant"
+      "id": "single-item",
+      "label": "Single item"
      },
      {
-      "id": "necklace-matching-set",
-      "label": "Matching set"
+      "id": "set-of-three",
+      "label": "Set of three"
      },
      {
-      "id": "necklace-pack-of-three",
-      "label": "Pack of three"
+      "id": "matching-jewelry-set",
+      "label": "Matching jewelry set"
      },
      {
-      "id": "necklace-custom-made",
-      "label": "Custom-made pieces"
+      "id": "custom-order",
+      "label": "Custom order"
      }
     ],
     "extras": [
      {
-      "id": "real-leather-strap",
-      "label": "Real leather strap"
+      "id": "specialized-clay",
+      "label": "Specialized clay (such as glow-in-the-dark or glitter)"
      },
      {
-      "id": "metal-necklace",
-      "label": "Metal necklace"
+      "id": "glossy-finish",
+      "label": "Glossy finish"
      },
      {
-      "id": "alphabet-charms",
-      "label": "Alphabet charms"
+      "id": "custom-color-mix",
+      "label": "Custom color mix"
      },
      {
-      "id": "glow-in-the-dark-clay",
-      "label": "Glow-in-the-dark clay"
+      "id": "hand-painted-details",
+      "label": "Hand-painted details"
      },
      {
-      "id": "little-bag-gift-bag",
-      "label": "Little bag / gift bag"
+      "id": "personalized-initial-charm",
+      "label": "Personalized initial charm"
      }
     ]
    },
@@ -147,38 +143,42 @@
     "serviceId": "rings",
     "packages": [
      {
-      "id": "rings-single",
-      "label": "Rings"
+      "id": "single-item",
+      "label": "Single item"
      },
      {
-      "id": "rings-matching-set",
-      "label": "Matching set"
+      "id": "set-of-three",
+      "label": "Set of three"
      },
      {
-      "id": "rings-pack-of-three",
-      "label": "Pack of three"
+      "id": "matching-jewelry-set",
+      "label": "Matching jewelry set"
      },
      {
-      "id": "rings-custom-made",
-      "label": "Custom-made pieces"
+      "id": "custom-order",
+      "label": "Custom order"
      }
     ],
     "extras": [
      {
-      "id": "glow-in-the-dark-clay",
-      "label": "Glow-in-the-dark clay"
+      "id": "specialized-clay",
+      "label": "Specialized clay (such as glow-in-the-dark or glitter)"
      },
      {
-      "id": "glitter",
-      "label": "Glitter"
+      "id": "glossy-finish",
+      "label": "Glossy finish"
      },
      {
-      "id": "gloss-glaze",
-      "label": "Gloss glaze"
+      "id": "custom-color-mix",
+      "label": "Custom color mix"
      },
      {
-      "id": "little-bag-gift-bag",
-      "label": "Little bag / gift bag"
+      "id": "hand-painted-details",
+      "label": "Hand-painted details"
+     },
+     {
+      "id": "personalized-initial-charm",
+      "label": "Personalized initial charm"
      }
     ]
    },
@@ -186,85 +186,42 @@
     "serviceId": "keychains-bag-charms",
     "packages": [
      {
-      "id": "keychains-single",
-      "label": "Keychains & Bag charms"
+      "id": "single-item",
+      "label": "Single item"
      },
      {
-      "id": "keychains-matching-set",
-      "label": "Matching set"
+      "id": "set-of-three",
+      "label": "Set of three"
      },
      {
-      "id": "keychains-pack-of-three",
-      "label": "Pack of three"
+      "id": "matching-jewelry-set",
+      "label": "Matching jewelry set"
      },
      {
-      "id": "keychains-custom-made",
-      "label": "Custom-made pieces"
+      "id": "custom-order",
+      "label": "Custom order"
      }
     ],
     "extras": [
      {
-      "id": "alphabet-charms",
-      "label": "Alphabet charms"
+      "id": "specialized-clay",
+      "label": "Specialized clay (such as glow-in-the-dark or glitter)"
      },
      {
-      "id": "glow-in-the-dark-clay",
-      "label": "Glow-in-the-dark clay"
+      "id": "glossy-finish",
+      "label": "Glossy finish"
      },
      {
-      "id": "glitter",
-      "label": "Glitter"
+      "id": "custom-color-mix",
+      "label": "Custom color mix"
      },
      {
-      "id": "ribbon",
-      "label": "Ribbon"
+      "id": "hand-painted-details",
+      "label": "Hand-painted details"
      },
      {
-      "id": "little-bag-gift-bag",
-      "label": "Little bag / gift bag"
-     }
-    ]
-   },
-   {
-    "serviceId": "custom-made-pieces",
-    "packages": [
-     {
-      "id": "custom-single",
-      "label": "Custom-made pieces"
-     },
-     {
-      "id": "custom-matching-set",
-      "label": "Matching set / Matching pair"
-     },
-     {
-      "id": "custom-pack-of-three",
-      "label": "Pack of three"
-     },
-     {
-      "id": "custom-pre-order",
-      "label": "Pre-order / custom order"
-     }
-    ],
-    "extras": [
-     {
-      "id": "clay-colors",
-      "label": "Clay colors"
-     },
-     {
-      "id": "alphabet-charms",
-      "label": "Alphabet charms"
-     },
-     {
-      "id": "glow-in-the-dark-clay",
-      "label": "Glow-in-the-dark clay"
-     },
-     {
-      "id": "little-bag-gift-bag",
-      "label": "Little bag / gift bag"
-     },
-     {
-      "id": "small-card-with-my-logo",
-      "label": "Small card with my logo"
+      "id": "personalized-initial-charm",
+      "label": "Personalized initial charm"
      }
     ]
    }
@@ -279,11 +236,6 @@
     "id": "display-stand-cards",
     "label": "Display stand / display cards",
     "amount": 15
-   },
-   {
-    "id": "small-card-with-my-logo",
-    "label": "Small card with my logo",
-    "amount": 10
    }
   ],
   "lookup.starter_gear": [
@@ -295,8 +247,7 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -307,8 +258,7 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -319,8 +269,7 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -331,8 +280,7 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -343,8 +291,7 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -355,8 +302,7 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -367,8 +313,7 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -379,20 +324,18 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
-    "id": "gloss-glaze",
-    "label": "Gloss glaze",
+    "id": "glossy-finish",
+    "label": "Glossy finish",
     "amount": 10,
     "serviceIds": [
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -403,8 +346,7 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -415,8 +357,7 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -427,8 +368,7 @@
      "earrings",
      "necklace-with-pendant",
      "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -436,8 +376,7 @@
     "label": "Earring backs",
     "amount": 6,
     "serviceIds": [
-     "earrings",
-     "custom-made-pieces"
+     "earrings"
     ]
    },
    {
@@ -445,8 +384,7 @@
     "label": "Pendant cords",
     "amount": 8,
     "serviceIds": [
-     "necklace-with-pendant",
-     "custom-made-pieces"
+     "necklace-with-pendant"
     ]
    },
    {
@@ -454,8 +392,7 @@
     "label": "Necklace clasps",
     "amount": 6,
     "serviceIds": [
-     "necklace-with-pendant",
-     "custom-made-pieces"
+     "necklace-with-pendant"
     ]
    },
    {
@@ -463,8 +400,7 @@
     "label": "Keyrings",
     "amount": 6,
     "serviceIds": [
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -472,8 +408,7 @@
     "label": "Bag charm clips",
     "amount": 8,
     "serviceIds": [
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    },
    {
@@ -482,32 +417,7 @@
     "amount": 8,
     "serviceIds": [
      "necklace-with-pendant",
-     "keychains-bag-charms",
-     "custom-made-pieces"
-    ]
-   },
-   {
-    "id": "ribbon",
-    "label": "Ribbon",
-    "amount": 5,
-    "serviceIds": [
-     "earrings",
-     "necklace-with-pendant",
-     "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
-    ]
-   },
-   {
-    "id": "little-bag-gift-bag",
-    "label": "Little bag / gift bag",
-    "amount": 8,
-    "serviceIds": [
-     "earrings",
-     "necklace-with-pendant",
-     "rings",
-     "keychains-bag-charms",
-     "custom-made-pieces"
+     "keychains-bag-charms"
     ]
    }
   ],
@@ -521,8 +431,8 @@
       "amount": 0.5
      },
      {
-      "id": "gloss-glaze",
-      "label": "Gloss glaze",
+      "id": "glossy-finish",
+      "label": "Glossy finish",
       "amount": 0.15
      },
      {
@@ -534,11 +444,6 @@
       "id": "earring-backs",
       "label": "Earring backs",
       "amount": 0.25
-     },
-     {
-      "id": "little-bag-gift-bag",
-      "label": "Little bag / gift bag",
-      "amount": 0.3
      }
     ]
    },
@@ -551,8 +456,8 @@
       "amount": 0.6
      },
      {
-      "id": "gloss-glaze",
-      "label": "Gloss glaze",
+      "id": "glossy-finish",
+      "label": "Glossy finish",
       "amount": 0.15
      },
      {
@@ -569,11 +474,6 @@
       "id": "necklace-clasps",
       "label": "Necklace clasps",
       "amount": 0.3
-     },
-     {
-      "id": "little-bag-gift-bag",
-      "label": "Little bag / gift bag",
-      "amount": 0.3
      }
     ]
    },
@@ -586,14 +486,9 @@
       "amount": 0.4
      },
      {
-      "id": "gloss-glaze",
-      "label": "Gloss glaze",
+      "id": "glossy-finish",
+      "label": "Glossy finish",
       "amount": 0.15
-     },
-     {
-      "id": "little-bag-gift-bag",
-      "label": "Little bag / gift bag",
-      "amount": 0.3
      }
     ]
    },
@@ -606,8 +501,8 @@
       "amount": 0.5
      },
      {
-      "id": "gloss-glaze",
-      "label": "Gloss glaze",
+      "id": "glossy-finish",
+      "label": "Glossy finish",
       "amount": 0.15
      },
      {
@@ -624,103 +519,77 @@
       "id": "bag-charm-clips",
       "label": "Bag charm clips",
       "amount": 0.4
-     },
-     {
-      "id": "little-bag-gift-bag",
-      "label": "Little bag / gift bag",
-      "amount": 0.3
-     }
-    ]
-   },
-   {
-    "serviceId": "custom-made-pieces",
-    "items": [
-     {
-      "id": "polymer-clay",
-      "label": "Polymer clay",
-      "amount": 0.6
-     },
-     {
-      "id": "gloss-glaze",
-      "label": "Gloss glaze",
-      "amount": 0.15
-     },
-     {
-      "id": "connectors",
-      "label": "Connectors",
-      "amount": 0.25
-     },
-     {
-      "id": "little-bag-gift-bag",
-      "label": "Little bag / gift bag",
-      "amount": 0.3
-     },
-     {
-      "id": "small-card-with-my-logo",
-      "label": "Small card with my logo",
-      "amount": 0.15
      }
     ]
    }
   ],
   "l2-competitors.addons": [
    {
-    "id": "little-bag-gift-bag",
-    "label": "Little bag / gift bag"
+    "id": "specialized-clay",
+    "label": "Specialized clay (such as glow-in-the-dark or glitter)"
    },
    {
-    "id": "small-card-with-my-logo",
-    "label": "Small card with my logo"
+    "id": "glossy-finish",
+    "label": "Glossy finish"
    },
    {
-    "id": "glow-in-the-dark-clay",
-    "label": "Glow-in-the-dark clay"
+    "id": "custom-color-mix",
+    "label": "Custom color mix"
    },
    {
-    "id": "alphabet-charms",
-    "label": "Alphabet charms"
+    "id": "hand-painted-details",
+    "label": "Hand-painted details"
    },
    {
-    "id": "custom-made-pieces",
-    "label": "Custom-made pieces"
-   },
-   {
-    "id": "matching-set-matching-pair",
-    "label": "Matching set / Matching pair"
+    "id": "personalized-initial-charm",
+    "label": "Personalized initial charm"
    }
   ],
   "l2-competitors.ideas": [
    {
-    "id": "clay-colors",
-    "label": "Clay colors"
+    "id": "specialized-clay",
+    "label": "Specialized clay (such as glow-in-the-dark or glitter)"
    },
    {
-    "id": "little-bag-gift-bag",
-    "label": "Little bag / gift bag"
+    "id": "glossy-finish",
+    "label": "Glossy finish"
    },
    {
-    "id": "small-card-with-my-logo",
-    "label": "Small card with my logo"
+    "id": "custom-color-mix",
+    "label": "Custom color mix"
    },
    {
-    "id": "glow-in-the-dark-clay",
-    "label": "Glow-in-the-dark clay"
+    "id": "hand-painted-details",
+    "label": "Hand-painted details"
    },
    {
-    "id": "alphabet-charms",
-    "label": "Alphabet charms"
-   },
-   {
-    "id": "matching-set-matching-pair",
-    "label": "Matching set / Matching pair"
-   },
-   {
-    "id": "ribbon",
-    "label": "Ribbon"
+    "id": "personalized-initial-charm",
+    "label": "Personalized initial charm"
    }
   ],
-  "l2-competitors.default-idea": "clay-colors",
-  "l2-competitors.idea-blocks": [],
+  "l2-competitors.default-idea": "specialized-clay",
+  "l2-competitors.idea-blocks": [
+   {
+    "addonId": "specialized-clay",
+    "ideaId": "specialized-clay"
+   },
+   {
+    "addonId": "glossy-finish",
+    "ideaId": "glossy-finish"
+   },
+   {
+    "addonId": "custom-color-mix",
+    "ideaId": "custom-color-mix"
+   },
+   {
+    "addonId": "hand-painted-details",
+    "ideaId": "hand-painted-details"
+   },
+   {
+    "addonId": "personalized-initial-charm",
+    "ideaId": "personalized-initial-charm"
+   }
+  ],
   "agree_the_job.sections": [
    {
     "id": "collect_info",
@@ -729,8 +598,8 @@
     "bullets": [
      "name,",
      "contact details,",
-     "product lines (Earrings, Necklace with pendant, Rings, Keychains & Bag charms, Custom-made pieces),",
-     "Clay colors,",
+     "product lines (Earrings, Necklace with pendant, Rings, Keychains and bag charms),",
+     "Design colors,",
      "Make-by and ready-by dates,",
      "and Pickup / handover."
     ]
@@ -740,11 +609,11 @@
     "title": "What you'll confirm about the piece",
     "lead": "Confirm with the customer:",
     "bullets": [
-     "Clay colors",
+     "Design colors",
      "Earring backs, Pendant cords, Necklace clasps, Keyrings, or Bag charm clips",
-     "Glow-in-the-dark clay, Glitter, Gloss glaze, Real leather strap, Metal necklace, or Alphabet charms",
+     "Specialized clay, Glossy finish, Custom color mix, Hand-painted details, or Personalized initial charm",
      "checked for Cracks, chips or rough edges before Bake",
-     "and Little bag / gift bag, Ribbon, or Small card with my logo."
+     "and your chosen packaging."
     ],
     "moreLead": "Suggested additional questions:",
     "moreBullets": [
@@ -777,7 +646,7 @@
     "title": "What happens if plans change",
     "lead": "Agree ahead of time:",
     "bullets": [
-     "changes to Clay colors before Bake,",
+     "changes to Design colors before Bake,",
      "and changes to Make-by and ready-by dates or Pickup / handover."
     ]
    }
@@ -792,8 +661,8 @@
     "label": "Handmade jewelry — unisex / not just for girls/women"
    },
    {
-    "id": "custom-made-pieces",
-    "label": "Custom-made pieces"
+    "id": "custom-order",
+    "label": "Custom orders made to match your style"
    },
    {
     "id": "end-of-school-year-teacher-present",
@@ -815,7 +684,7 @@
    },
    {
     "id": "little-bag-with-logo",
-    "label": "Little bag / gift bag with small card with my logo"
+    "label": "Handcrafted with a smooth glossy finish"
    }
   ],
   "marketing_materials.proof-pairs": [],
@@ -826,26 +695,26 @@
     "sentence": "a mini charm"
    },
    {
-    "id": "little-bag-gift-bag",
-    "label": "Little bag / gift bag",
-    "sentence": "a little bag / gift bag"
+    "id": "free-glossy-finish",
+    "label": "Free glossy finish upgrade",
+    "sentence": "a free glossy finish upgrade"
    },
    {
     "id": "matching-set-matching-pair",
-    "label": "Matching set / Matching pair",
-    "sentence": "a matching set / matching pair"
+    "label": "Matching set with other jewelry",
+    "sentence": "a matching set with other jewelry"
    }
   ],
   "l7-grow.bundle.options": [
    {
     "id": "pack-of-three",
-    "label": "Pack of three",
-    "sentence": "a pack of three"
+    "label": "Pack of three rings",
+    "sentence": "a pack of three rings"
    },
    {
     "id": "bundle-matching-set",
-    "label": "Matching set / Matching pair",
-    "sentence": "a matching set / matching pair"
+    "label": "Matching set with other jewelry",
+    "sentence": "a matching set with other jewelry"
    },
    {
     "id": "prepaid-multi-buy",
@@ -858,9 +727,9 @@
     "sentence": "a prepaid party pack / team order"
    },
    {
-    "id": "birthday-party-gift-bag",
-    "label": "Birthday party gift bag (with initials)",
-    "sentence": "a birthday party gift bag (with initials)"
+    "id": "birthday-party-pack",
+    "label": "Birthday party jewelry pack (with initials)",
+    "sentence": "a birthday party jewelry pack (with initials)"
    },
    {
     "id": "teacher-present",
@@ -886,13 +755,8 @@
    },
    {
     "id": "keychains-bag-charms",
-    "label": "Keychains & Bag charms",
-    "sentence": "keychains & bag charms"
-   },
-   {
-    "id": "custom-made-pieces",
-    "label": "Custom-made pieces",
-    "sentence": "custom-made pieces"
+    "label": "Keychains and bag charms",
+    "sentence": "keychains and bag charms"
    }
   ],
   "l7-grow.expand.options": [
@@ -984,7 +848,7 @@
    {
     "id": "confirmed",
     "section": "ready",
-    "label": "Confirming Clay colors and details before Bake"
+    "label": "Confirming design colors and details before baking"
    },
    {
     "id": "slipped",
@@ -999,7 +863,7 @@
    {
     "id": "brought-everything",
     "section": "job",
-    "label": "Bringing Display stand / display cards and Little bag / gift bag"
+    "label": "Bringing display stands and neat packaging"
    },
    {
     "id": "enough-time",
@@ -1009,7 +873,7 @@
    {
     "id": "names",
     "section": "happy",
-    "label": "Remembering customer preferences and Clay colors"
+    "label": "Remembering customer preferences and design colors"
    },
    {
     "id": "feedback",
@@ -1019,7 +883,7 @@
    {
     "id": "photo",
     "section": "happy",
-    "label": "Finishing every piece with Gloss glaze and Small card with my logo"
+    "label": "Finishing every piece with a smooth glossy finish"
    },
    {
     "id": "expect",
@@ -1048,7 +912,7 @@
     },
     {
      "id": "clayColors",
-     "label": "Clay colors",
+     "label": "Design colors",
      "wide": true
     },
     {
@@ -1087,8 +951,7 @@
    "Earrings",
    "Necklace with pendant",
    "Rings",
-   "Keychains & Bag charms",
-   "Custom-made pieces"
+   "Keychains and bag charms"
   ],
   "l3-product.design.options": [
    {
@@ -1182,24 +1045,66 @@
   ],
   "l3-product.batch.packaging": [
    {
-    "id": "a-small-display-card",
-    "label": "A small display card"
+    "id": "paper-pouch",
+    "label": "A paper pouch"
    },
    {
-    "id": "a-little-bag",
-    "label": "A little bag"
+    "id": "backing-card",
+    "label": "A display backing card"
    },
    {
-    "id": "ribbon",
-    "label": "Ribbon"
+    "id": "protective-wrap",
+    "label": "Protective tissue wrap"
    },
    {
-    "id": "a-small-card-with-my-logo",
-    "label": "A small card with my logo"
+    "id": "thank-you-note",
+    "label": "A handwritten thank-you note"
+   }
+  ],
+  "l2-product.vision.placeholders": {
+   "earrings": "For example: tiny daisy studs and two-tone rainbow drops",
+   "necklace-with-pendant": "For example: marbled circle pendants on a black cord",
+   "rings": "For example: chunky pastel swirl rings and mini flower bands",
+   "keychains-bag-charms": "For example: mini donut bag charms and bright initial keychains"
+  },
+  "l2-sell-formats": [
+   {
+    "id": "single-item",
+    "label": "Single item"
    },
    {
-    "id": "a-gift-bag-add-on",
-    "label": "A gift bag (add-on)"
+    "id": "set-of-three",
+    "label": "Set of three"
+   },
+   {
+    "id": "matching-jewelry-set",
+    "label": "Matching jewelry set"
+   },
+   {
+    "id": "custom-order",
+    "label": "Custom order"
+   }
+  ],
+  "l2-upgrades": [
+   {
+    "id": "specialized-clay",
+    "label": "Specialized clay (such as glow-in-the-dark or glitter)"
+   },
+   {
+    "id": "glossy-finish",
+    "label": "Glossy finish"
+   },
+   {
+    "id": "custom-color-mix",
+    "label": "Custom color mix"
+   },
+   {
+    "id": "hand-painted-details",
+    "label": "Hand-painted details"
+   },
+   {
+    "id": "personalized-initial-charm",
+    "label": "Personalized initial charm"
    }
   ]
  },

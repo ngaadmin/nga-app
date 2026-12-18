@@ -37,6 +37,8 @@ export const LAUNCHPAD_TASK_SCREEN_TYPES = [
   "set-price",
   "jobs-to-cover",
   "offer-loop",
+  "product-vision",
+  "product-sell-upgrade",
   "customer-check",
   "competitor-check",
   "funding-start",
@@ -431,6 +433,47 @@ export type LaunchpadOfferLoopScreen = TaskScreenBase & {
   };
 };
 
+/** Product Level 2 Screen A: Picture your products (100% content-led). */
+export type LaunchpadProductVisionScreen = TaskScreenBase & {
+  type: "product-vision";
+  answerKey: string;
+  servicesFrom: string;
+  heading: string;
+  prompt: string;
+  context: string;
+  guidance: string;
+  placeholders: Readonly<Record<string, string>>;
+  fallbackPlaceholder: string;
+  nextLabel: string;
+  ctaLabel: string;
+  completionFeedback: string;
+  workbookTitle: string;
+  pageIndicator: string;
+};
+
+/** Product Level 2 Screen B: How you will sell and stand out (100% content-led). */
+export type LaunchpadProductSellUpgradeScreen = TaskScreenBase & {
+  type: "product-sell-upgrade";
+  answerKey: string;
+  servicesFrom: string;
+  heading: string;
+  prompt: string;
+  guidance: string;
+  formatsHeading: string;
+  formatsHint: string;
+  formats: readonly LaunchpadChip[];
+  addFormatLabel: string;
+  addFormatPlaceholder: string;
+  upgradesHeading: string;
+  upgradesHint: string;
+  upgrades: readonly LaunchpadChip[];
+  addUpgradeLabel: string;
+  addUpgradePlaceholder: string;
+  ctaLabel: string;
+  completionFeedback: string;
+  workbookHeading: string;
+};
+
 /** Row 16: number, yes/no, and interest chips, then the times table. */
 export type LaunchpadCustomerScreen = TaskScreenBase & {
   type: "customer-check";
@@ -450,6 +493,8 @@ export type LaunchpadCustomerScreen = TaskScreenBase & {
   timesTitle: string;
   timesHint: string;
   addTime: string;
+  /** Product kits hide the service-only availability step and pull interest chips from Level 1 categories. */
+  hideTimes?: boolean;
   copy: { intro: string; addInterest: string };
 };
 
@@ -805,6 +850,8 @@ export type LaunchpadTaskScreen =
   | LaunchpadSetPriceScreen
   | LaunchpadJobsCoverScreen
   | LaunchpadOfferLoopScreen
+  | LaunchpadProductVisionScreen
+  | LaunchpadProductSellUpgradeScreen
   | LaunchpadCustomerScreen
   | LaunchpadCompetitorScreen
   | LaunchpadFundingScreen

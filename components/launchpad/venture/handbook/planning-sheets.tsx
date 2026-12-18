@@ -2,12 +2,12 @@
 
 import { activeServiceIds } from "@/lib/launchpad/content/venture-labels";
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
-import { competitorOf, costsOf, customerOf, jobsOf, offerOf, priceOf, fundingOf } from "@/lib/launchpad/content/answers";
+import { competitorOf, costsOf, customerOf, jobsOf, offerOf, priceOf, fundingOf, productVisionOf } from "@/lib/launchpad/content/answers";
 import { JOBS_COVER_ANSWER_KEY, SET_PRICE_ANSWER_KEY } from "@/lib/launchpad/content/pricing/screens";
 import { COMPETITOR_ANSWER_KEY, CUSTOMER_ANSWER_KEY, OFFER_ANSWER_KEY } from "@/lib/launchpad/content/planning/screens";
 import { chipLabel, joinMid, joinPhrase, lowerFirst, playedBackTimes, WHEN_OPTIONS } from "@/lib/launchpad/content/planning/catalog";
 import { joinList } from "@/lib/launchpad/content/level-up/model";
-import type { LaunchpadFloor } from "@/lib/launchpad/content/types";
+import type { LaunchpadFloor, LaunchpadProductSellUpgradeScreen, LaunchpadProductVisionScreen, LaunchpadSilver } from "@/lib/launchpad/content/types";
 import { weeklyKeep } from "@/lib/launchpad/content/pricing/calc";
 import { FUNDING_ANSWER_KEY } from "@/lib/launchpad/content/planning/funding";
 import { formatWorkbookMoney } from "@/lib/dashboard/currency/format-money";
@@ -265,13 +265,73 @@ export function PricingSummarySheet() {
   );
 }
 
-export function SellingCustomersPage() {
+export function SellingCustomersPage({ silver }: { silver?: LaunchpadSilver } = {}) {
   const s = useSurfaceCopy();
   const ctx = useLaunchpadAnswers();
   const templates = useTemplateBlanks();
   const offer = offerOf(ctx?.answers, OFFER_ANSWER_KEY);
   const customer = customerOf(ctx?.answers, CUSTOMER_ANSWER_KEY);
   const labels = chosenServices(ctx?.floors ?? [], ctx?.answers, "l1-offer");
+  const silverScreens = silver?.bronzes.flatMap((b) => b.tasks.flatMap((t) => t.screens)) ?? [];
+  const visionScreen = silverScreens.find((sc): sc is LaunchpadProductVisionScreen => sc.type === "product-vision");
+  const sellScreen = silverScreens.find((sc): sc is LaunchpadProductSellUpgradeScreen => sc.type === "product-sell-upgrade");
+
+  if (visionScreen || sellScreen) {
+    const vision = visionScreen ? productVisionOf(ctx?.answers, visionScreen.answerKey) : null;
+    const formatsList = offer?.productFormats
+      ? joinPhrase([...offer.productFormats.map(chipLabel), offer.productFormatsExtra ?? ""], s.list.comma, s.list.and)
+      : "";
+    const upgradesList = offer?.productUpgrades
+      ? joinPhrase([...offer.productUpgrades.map(chipLabel), offer.productUpgradesExtra ?? ""], s.list.comma, s.list.and)
+      : "";
+    return (
+      <div data-product-ideas-workbook="">
+        <AccentLabel>{visionScreen?.workbookTitle ?? s.sheets.selling}</AccentLabel>
+        {labels.map((item) => {
+          const text = vision?.descriptions[item.id]?.trim();
+          return (
+            <div key={item.id} className="mt-2.5" data-product-idea-row={item.id}>
+              <h3 className={WORKBOOK_ANSWER}>{item.label}</h3>
+              <p className={"mt-0.5 " + WORKBOOK_BODY}>
+                {text ? <ChosenValue>{text}</ChosenValue> : templates ? <BlankSlot /> : s.chrome.notAnswered}
+              </p>
+            </div>
+          );
+        })}
+        {sellScreen && (
+          <div className="mt-4" data-product-sell-summary="">
+            <AccentLabel>{sellScreen.workbookHeading}</AccentLabel>
+            <p className={"mt-1.5 " + WORKBOOK_BODY}>
+              {sellScreen.formatsHeading}: {formatsList ? <ChosenValue>{formatsList}</ChosenValue> : templates ? <BlankSlot /> : s.chrome.notAnswered}
+            </p>
+            {upgradesList ? (
+              <p className={"mt-1 " + WORKBOOK_BODY}>
+                {sellScreen.upgradesHeading}: <ChosenValue>{upgradesList}</ChosenValue>
+              </p>
+            ) : null}
+          </div>
+        )}
+        {customer && (
+          <div className="mt-4" data-product-customer-summary="">
+            <AccentLabel>{s.sheets.whoWants}</AccentLabel>
+            <p className={"mt-1.5 " + WORKBOOK_BODY}>
+              {s.sheets.iAsked} <ChosenValue>{customer.numberAsked}</ChosenValue> {s.sheets.peopleInterested}{" "}
+              <ChosenValue>
+                {joinMid(
+                  [...customer.interests.map((id) => nameFor(id, labels) || chipLabel(id)), customer.interestExtra ?? ""],
+                  s.list.comma,
+                  s.list.and,
+                )}
+              </ChosenValue>
+              .
+            </p>
+          </div>
+        )}
+        <LargeScribble name="trail" />
+      </div>
+    );
+  }
+
   return (
     <div>
       <AccentLabel>{s.sheets.selling}</AccentLabel>

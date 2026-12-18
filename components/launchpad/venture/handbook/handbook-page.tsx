@@ -529,7 +529,7 @@ export function HandbookPage({
       ) : page.sheet === "funding" ? (
         <FundingSheet />
       ) : page.silver.id === "l2-s1" ? (
-        <SellingCustomersPage />
+        <SellingCustomersPage silver={page.silver} />
       ) : page.sheet === "ready-a" || page.sheet === "ready-b" || page.sheet === "ready-c" || page.sheet === "ready-d" ? (
         <ReadyWrapPage sheet={page.sheet} silver={page.silver} />
       ) : page.sheet === "order-system" ? (

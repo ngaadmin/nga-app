@@ -9,7 +9,7 @@ import { checkLaunchpadVenturePayload } from "@/lib/launchpad/content/check-payl
 import { PLACEHOLDER_LOGO_ICON_IDS } from "@/lib/launchpad/content/identity";
 import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 import { withoutAllowed, wordPattern, type KitWordSet } from "@/lib/launchpad/kits/business-word-check";
-import {BUSINESS_ART, BUSINESS_FILE_ART, KIT_SLOTS, KIT_TOKENS, PRODUCT_M3_SLOTS } from "@/lib/launchpad/kits/manifest";
+import { BUSINESS_ART, BUSINESS_FILE_ART, KIT_SLOTS, KIT_TOKENS, PRODUCT_L2_SLOTS, PRODUCT_M3_SLOTS } from "@/lib/launchpad/kits/manifest";
 import type { KitReadResult } from "@/lib/launchpad/kits/read-kit-xlsx";
 import { fillServiceTemplate, findScreen, type LaunchpadKit, type ServiceTemplate } from "@/lib/launchpad/kits/template";
 import type { LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
@@ -57,7 +57,7 @@ export function validateKit(template: ServiceTemplate, kit: LaunchpadKit, read?:
   const add = (level: KitFinding["level"], check: string, where: string, text: string) => findings.push({ level, check, where, text });
 
   // Slots.
-  const manifestIds = new Set<string>([...KIT_SLOTS.map((slot) => slot.id), ...(kit.kind === "product" ? PRODUCT_M3_SLOTS : [])]);
+  const manifestIds = new Set<string>([...KIT_SLOTS.map((slot) => slot.id), ...(kit.kind === "product" ? [...PRODUCT_L2_SLOTS, ...PRODUCT_M3_SLOTS] : [])]);
   for (const slot of KIT_SLOTS) if (!(slot.id in kit.slots)) add("error", "missing slot", slot.id, `Kit has no value for ${slot.id} (sheet row ${slot.sheetRows.join(", ")}).`);
   for (const id of Object.keys(kit.slots)) if (!manifestIds.has(id)) add("error", "unknown slot", id, `Kit has ${id}, which is not in the manifest.`);
   for (const slot of KIT_SLOTS) {
@@ -94,7 +94,7 @@ export function validateKit(template: ServiceTemplate, kit: LaunchpadKit, read?:
   // Leftover tokens and placeholders.
   const strings: { path: string; text: string }[] = [];
   visibleStrings(payload, "", strings);
-  const runtime = placeholdersIn(template.payload);
+  const runtime = new Set([...placeholdersIn(template.payload), "{l1_offer_list}", "{current}", "{total}"]);
   for (const row of strings) {
     for (const match of row.text.matchAll(/\[\[[A-Za-z_]+\]\]/g)) add("error", "unfilled token", row.path, `${match[0]} in "${row.text}"`);
     for (const match of row.text.matchAll(/\{[A-Za-z_-]+\}/g)) if (!runtime.has(match[0])) add("error", "unfilled token", row.path, `Unknown fill-in ${match[0]} in "${row.text}"`);

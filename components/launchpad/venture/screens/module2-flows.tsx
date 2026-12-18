@@ -201,6 +201,7 @@ export function OfferLoopFlow({
 
 export function CustomerCheckFlow({
   screen,
+  floors: floorsProp,
   answers: answersProp,
   setAnswer: setAnswerProp,
   onExit = () => {},
@@ -220,9 +221,15 @@ export function CustomerCheckFlow({
   const s = useSurfaceCopy();
   const saved = customerOf(answers, screen.answerKey);
   const chips: LaunchpadChip[] = [];
-  for (const row of offer?.offerings ?? []) {
-    for (const id of [...row.packages, ...row.addons]) {
-      if (!chips.some((item) => item.id === id) && !screen.times.some((time) => time.id === id)) chips.push({ id, label: chipLabel(id) });
+  if (screen.hideTimes) {
+    for (const svc of chosenServices(floorsProp ?? ctx?.floors ?? [], answers, screen.servicesFrom)) {
+      if (!chips.some((item) => item.id === svc.id)) chips.push({ id: svc.id, label: svc.label });
+    }
+  } else {
+    for (const row of offer?.offerings ?? []) {
+      for (const id of [...row.packages, ...row.addons]) {
+        if (!chips.some((item) => item.id === id) && !screen.times.some((time) => time.id === id)) chips.push({ id, label: chipLabel(id) });
+      }
     }
   }
   const [step, setStep] = useState<0 | 1>(0);
@@ -246,6 +253,10 @@ export function CustomerCheckFlow({
           disabled={step === 0 ? !(interestsReady && countReady) : !timesReady || !countReady}
           onClick={() => {
             if (step === 0) {
+              if (screen.hideTimes) {
+                if (interestsReady && countReady && draft.numberAsked !== undefined) onFinish({ ...draft, numberAsked: draft.numberAsked, times: [] });
+                return;
+              }
               if (interestsReady && countReady) setStep(1);
               return;
             }
@@ -456,11 +467,19 @@ export function CompetitorFlow({
   const offer = offerOf(answers, screen.offerFrom);
   const named = chosenServices(floors, answers, screen.servicesFrom);
   const services: { serviceId: string; label: string; packages: LaunchpadChip[] }[] = [];
-  for (const row of offer?.offerings ?? []) {
-    const catalog = catalogFor(row.serviceId);
-    const packages = [...(catalog?.packages ?? [])];
-    if (!packages.length) continue;
-    services.push({ serviceId: row.serviceId, label: named.find((item) => item.id === row.serviceId)?.label ?? "", packages });
+  const productFormats = offer?.productFormats;
+  if (productFormats && productFormats.length > 0) {
+    const formatChips = productFormats.map((id) => ({ id, label: chipLabel(id) }));
+    for (const svc of named) {
+      services.push({ serviceId: svc.id, label: svc.label, packages: formatChips });
+    }
+  } else {
+    for (const row of offer?.offerings ?? []) {
+      const catalog = catalogFor(row.serviceId);
+      const packages = [...(catalog?.packages ?? [])];
+      if (!packages.length) continue;
+      services.push({ serviceId: row.serviceId, label: named.find((item) => item.id === row.serviceId)?.label ?? "", packages });
+    }
   }
   const s = useSurfaceCopy();
   const saved = competitorOf(answers, screen.answerKey);

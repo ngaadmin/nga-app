@@ -329,7 +329,7 @@
     "wantedWalks": {
      "$kind": {
       "service": "Times customers asked for",
-      "product": null
+      "product": "Items customers asked for"
      },
      "$variant": "sheets-times-asked"
     },
@@ -391,7 +391,7 @@
       "title": {
        "$kind": {
         "service": "Customer booking",
-        "product": null
+        "product": "Customer order"
        },
        "$variant": "template-customer-booking"
       },
@@ -446,7 +446,7 @@
       "title": {
        "$kind": {
         "service": "My order booking form",
-        "product": null
+        "product": "My customer order form"
        },
        "$variant": "template-booking-form-title"
       },
@@ -472,7 +472,7 @@
         "label": {
          "$kind": {
           "service": "Day and time",
-          "product": null
+          "product": "Make-by and ready-by dates"
          },
          "$variant": "template-booking-day-time"
         }
@@ -1418,7 +1418,7 @@
              "whenTitle": {
               "$kind": {
                "service": "When can you work?",
-               "product": null
+               "product": "When can you make and sell?"
               },
               "$variant": "offer-when-title"
              },
@@ -1524,7 +1524,7 @@
              "ongoingCard": {
               "$kind": {
                "service": "Costs that repeat each job, for every service you offer.",
-               "product": null
+               "product": "Costs that repeat for each [[care_for_noun]] you make."
               },
               "$variant": "costs-ongoing-card"
              },
@@ -1535,7 +1535,7 @@
              "ongoingIntro": {
               "$kind": {
                "service": "These costs repeat each job. Work out the ongoing costs for each service, one at a time. Put 0 for anything you already have.",
-               "product": null
+               "product": "These costs repeat for each [[care_for_noun]]. Work out the ongoing costs for each product line, one at a time. Put 0 for anything you already have."
               },
               "$variant": "costs-ongoing-intro"
              },
@@ -1543,7 +1543,7 @@
              "totalsIntro": {
               "$kind": {
                "service": "Quick check before your handbook. Start-up is what you spend to open; ongoing costs repeat each job.",
-               "product": null
+               "product": "Quick check before your handbook. Start-up is what you spend to open; ongoing costs repeat for each [[care_for_noun]]."
               },
               "$variant": "costs-totals-intro"
              },
@@ -1630,7 +1630,7 @@
              "howTo": {
               "$kind": {
                "service": "For example, 30 minutes of [[job_noun]] at $15: restock for that visit is $0.30, so you keep $14.70. If what you keep is too small, try a higher price. You can charge more if you offer something extra.",
-               "product": null
+               "product": "For example, one [[care_for_noun]] at $15: restock for that [[care_for_noun]] is $1.00, so you keep $14.00."
               },
               "$variant": "pricing-restock-example"
              },
@@ -1881,7 +1881,7 @@
             "note": {
              "$kind": {
               "service": "When a booking comes in, write these on the {strong} template in your workbook.",
-              "product": null
+              "product": "When an order comes in, write these on the {strong} template in your workbook."
              },
              "$variant": "delivery-booking-note"
             },
@@ -1942,7 +1942,7 @@
               "heading": {
                "$kind": {
                 "service": "One day before the job",
-                "product": null
+                "product": "Before pickup or handover"
                },
                "$variant": "delivery-day-before-heading"
               },
@@ -2175,7 +2175,7 @@
               "prompt": {
                "$kind": {
                 "service": "Did the available times work for you?",
-                "product": null
+                "product": "Did the designs and options work for you?"
                },
                "$variant": "practice-polish-times"
               },
@@ -2470,7 +2470,7 @@
                 "label": {
                  "$kind": {
                   "service": "Same person, every visit",
-                  "product": null
+                  "product": "Made by hand"
                  },
                  "$variant": "checklist-same-every-visit"
                 }
@@ -2601,7 +2601,7 @@
              "guidance": {
               "$kind": {
                "service": "Pick where you will keep your orders. A calendar can repeat regular jobs and remind you before each one.",
-               "product": null
+               "product": "Pick where you will keep your orders. Track each order's make-by and ready-by dates so nothing slips."
               },
               "$variant": "order-guidance"
              },
@@ -2637,14 +2637,14 @@
              "repeatScreen": {
               "$kind": {
                "service": "For a regular job, you will add it as a repeat so it never slips.",
-               "product": null
+               "product": "For every order, you will write down the make-by and ready-by dates so it never slips."
               },
               "$variant": "order-repeat-screen"
              },
              "repeatLine": {
               "$kind": {
                "service": "For a regular job, I will add it as a repeat so it never slips.",
-               "product": null
+               "product": "For every order, I will write down the make-by and ready-by dates so it never slips."
               },
               "$variant": "order-repeat-line"
              },
@@ -2656,7 +2656,7 @@
                "label": {
                 "$kind": {
                  "service": "the night before",
-                 "product": null
+                 "product": "before the make-by date"
                 },
                 "$variant": "order-reminder-night-before"
                }
@@ -2747,7 +2747,7 @@
                "label": {
                 "$kind": {
                  "service": "the day and time",
-                 "product": null
+                 "product": "the ready-by date and handover"
                 },
                 "$variant": "ready-about-day-time"
                }
@@ -2764,7 +2764,7 @@
              "travelBefore": {
               "$kind": {
                "service": "I will get to the job by ",
-               "product": null
+               "product": "I will get my orders ready for handover by "
               },
               "$variant": "ready-travel-before"
              },
@@ -2811,7 +2811,7 @@
                "label": {
                 "$kind": {
                  "service": "the night before",
-                 "product": null
+                 "product": "before the ready-by date"
                 },
                 "$variant": "ready-pack-night-before"
                }

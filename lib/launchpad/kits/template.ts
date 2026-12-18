@@ -4,8 +4,9 @@
  * template back in from a kit. Filling the template with the dog walking kit
  * gives the dog walking payload back exactly (kits.test.ts checks this).
  */
-import { KIND_VARIANTS, KIT_SLOTS, type KitSlot } from "@/lib/launchpad/kits/manifest";
-import type { LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
+import { KIND_VARIANTS, KIT_SLOTS, PRODUCT_M3_SLOTS, type KitSlot } from "@/lib/launchpad/kits/manifest";
+import { productM3Bronzes } from "@/lib/launchpad/kits/product-m3-screens";
+import type { LaunchpadPickerOption, LaunchpadVenturePayload } from "@/lib/launchpad/content/types";
 
 export type LaunchpadKit = {
   kitVersion: 1;
@@ -152,7 +153,7 @@ export function buildServiceTemplate(payload: LaunchpadVenturePayload): ServiceT
     if (icon.fallbackVentureId === ventureId) icon.fallbackVentureId = VENTURE_KEY;
   }
   for (const variant of KIND_VARIANTS)
-    write(out, variant.path, ventureId, { [KIND_KEY]: { service: read(out, variant.path, ventureId) ?? null, product: null }, $variant: variant.id });
+    write(out, variant.path, ventureId, { [KIND_KEY]: { service: read(out, variant.path, ventureId) ?? null, product: variant.product }, $variant: variant.id });
   out.ventureId = VENTURE_KEY;
   delete out.art;
   return { templateVersion: 1, payload: mapStrings(out, tokenize) };
@@ -246,6 +247,30 @@ export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit
   };
   const payload = fill(clone(template.payload) as Json) as unknown as Obj;
   if (kit.art && Object.keys(kit.art).length > 0) payload.art = clone(kit.art);
+  if (kit.kind === "product") {
+    payload.kind = "product";
+    const missing = PRODUCT_M3_SLOTS.filter((id) => !Array.isArray(kit.slots[id]) || (kit.slots[id] as unknown[]).length === 0);
+    for (const id of missing) problems.push({ kind: "missing-slot", detail: id });
+    if (missing.length === 0) {
+      const { designBronze, batchBronze } = productM3Bronzes(
+        {
+          designOptions: kit.slots["l3-product.design.options"] as LaunchpadPickerOption[],
+          designFeature1: kit.slots["l3-product.design.feature1"] as LaunchpadPickerOption[],
+          designFeature2: kit.slots["l3-product.design.feature2"] as LaunchpadPickerOption[],
+          batchMethods: kit.slots["l3-product.batch.methods"] as LaunchpadPickerOption[],
+          qualityChecks: kit.slots["l3-product.batch.qualityChecks"] as LaunchpadPickerOption[],
+          packaging: kit.slots["l3-product.batch.packaging"] as LaunchpadPickerOption[],
+        },
+        kit.tokens.care_for_plural || "pieces",
+      );
+      const floors = (payload.floors ?? []) as Obj[];
+      const f3 = floors.find((f) => f.level === 3);
+      const s3 = ((f3?.silvers ?? []) as Obj[]).find((sv) => sv.id === "l3-s3");
+      if (s3 && Array.isArray(s3.bronzes)) {
+        s3.bronzes = [clone(designBronze) as unknown as Json, ...s3.bronzes, clone(batchBronze) as unknown as Json];
+      }
+    }
+  }
   return { payload: payload as unknown as LaunchpadVenturePayload, problems };
 }
 

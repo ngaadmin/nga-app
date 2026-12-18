@@ -61,6 +61,7 @@ out("content/launchpad/kits/service-template.json", `${JSON.stringify(template, 
 
 const dogKit: LaunchpadKit = {
   kitVersion: 1,
+  kind: "service",
   ventureId: "dog-walking",
   name: "Dog walking",
   source: "Code-built dog walking payload (cursor/launchpad-payload-test-yard), with the 17 Dec 2026 test-copy knock-ons",

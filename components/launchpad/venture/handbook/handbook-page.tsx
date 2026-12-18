@@ -530,8 +530,8 @@ export function HandbookPage({
         <FundingSheet />
       ) : page.silver.id === "l2-s1" ? (
         <SellingCustomersPage />
-      ) : page.sheet === "ready-a" || page.sheet === "ready-b" || page.sheet === "ready-c" ? (
-        <ReadyWrapPage sheet={page.sheet} />
+      ) : page.sheet === "ready-a" || page.sheet === "ready-b" || page.sheet === "ready-c" || page.sheet === "ready-d" ? (
+        <ReadyWrapPage sheet={page.sheet} silver={page.silver} />
       ) : page.sheet === "order-system" ? (
         <OrderSystemWorkbook silver={page.silver} />
       ) : page.sheet === "order-tracker" ? (
@@ -603,7 +603,7 @@ function SalesWorkbookPage({ sheet }: { sheet: string }) {
   return page ? <ScriptedSheetPage sheet={page} /> : null;
 }
 
-function ReadyWrapPage({ sheet }: { sheet: "ready-a" | "ready-b" | "ready-c" }) {
+function ReadyWrapPage({ sheet, silver }: { sheet: "ready-a" | "ready-b" | "ready-c" | "ready-d"; silver: HandbookPageView["silver"] }) {
   const ctx = useLaunchpadAnswers();
   const templates = useTemplateBlanks();
   const copy = useSurfaceCopy();
@@ -611,7 +611,7 @@ function ReadyWrapPage({ sheet }: { sheet: "ready-a" | "ready-b" | "ready-c" }) 
   const services = chosenServices(ctx?.floors ?? [], ctx?.answers, "l1-offer");
   const picked = (practice?.services ?? []).map((id) => services.find((row) => row.id === id)?.label ?? id);
   const serviceLabel = joinPhrase(picked.map((label) => label.charAt(0).toLowerCase() + label.slice(1)), copy.list.comma, copy.list.and);
-  const page = gettingReadyWorkbookSheets(ctx?.answers, serviceLabel, templates, copy.workbook.practiceServiceLead).find((item) => item.id === sheet);
+  const page = gettingReadyWorkbookSheets(ctx?.answers, serviceLabel, templates, copy.workbook.practiceServiceLead, silver).find((item) => item.id === sheet);
   return page ? <ScriptedSheetPage sheet={page} /> : null;
 }
 

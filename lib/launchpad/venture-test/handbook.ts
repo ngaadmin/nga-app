@@ -186,6 +186,7 @@ function expandSheets(progress: VentureTestProgress, pages: HandbookPageView[], 
       out.push({ ...page, kind: "summary", sheet: "ready-b" });
     } else if (page.silver.id === "l3-s3") {
       out.push({ ...page, sheet: "ready-c" });
+      if (page.silver.bronzes.some((b) => b.id === "l3-s3-b3")) out.push({ ...page, kind: "summary", sheet: "ready-d" });
     } else out.push(page);
   }
   return out.map((page, i) => ({ ...page, number: i + 1 }));

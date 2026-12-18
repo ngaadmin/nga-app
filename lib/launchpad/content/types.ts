@@ -976,4 +976,6 @@ export type LaunchpadVenturePayload = {
    * the art to show instead. "art-tbc" is the placeholder.
    */
   art?: Readonly<Record<string, string>>;
+  /** TEST COPY: service or product business kind (missing means service). */
+  kind?: "service" | "product";
 };

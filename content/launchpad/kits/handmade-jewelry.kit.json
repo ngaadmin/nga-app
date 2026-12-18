@@ -1089,6 +1089,118 @@
    "Rings",
    "Keychains & Bag charms",
    "Custom-made pieces"
+  ],
+  "l3-product.design.options": [
+   {
+    "id": "earrings",
+    "label": "Earrings"
+   },
+   {
+    "id": "necklace-with-pendant",
+    "label": "Necklace with pendant"
+   },
+   {
+    "id": "rings",
+    "label": "Rings"
+   },
+   {
+    "id": "keychains-bag-charms",
+    "label": "Keychains & Bag charms"
+   }
+  ],
+  "l3-product.design.feature1": [
+   {
+    "id": "soft-pastel-colors",
+    "label": "soft pastel colors"
+   },
+   {
+    "id": "bold-bright-colors",
+    "label": "bold bright colors"
+   },
+   {
+    "id": "neutral-and-dark-colors",
+    "label": "neutral and dark colors"
+   },
+   {
+    "id": "glow-in-the-dark-clay",
+    "label": "glow-in-the-dark clay"
+   }
+  ],
+  "l3-product.design.feature2": [
+   {
+    "id": "polymer-clay-on-a-real-leather-strap",
+    "label": "polymer clay on a real leather strap"
+   },
+   {
+    "id": "polymer-clay-with-a-metal-necklace",
+    "label": "polymer clay with a metal necklace"
+   },
+   {
+    "id": "polymer-clay-on-a-keyring",
+    "label": "polymer clay on a keyring"
+   },
+   {
+    "id": "polymer-clay-earrings",
+    "label": "polymer clay earrings"
+   }
+  ],
+  "l3-product.batch.methods": [
+   {
+    "id": "prepared-slab-cut-into-sets",
+    "label": "one prepared slab of clay, cut into several sets"
+   },
+   {
+    "id": "one-design-different-colors",
+    "label": "one design repeated in different colors"
+   },
+   {
+    "id": "one-set-at-a-time",
+    "label": "one set at a time"
+   }
+  ],
+  "l3-product.batch.qualityChecks": [
+   {
+    "id": "neat-smooth-finish",
+    "label": "Neat, smooth finish"
+   },
+   {
+    "id": "no-cracks-chips-or-marks",
+    "label": "No cracks, chips or marks"
+   },
+   {
+    "id": "matches-my-sample-design",
+    "label": "Matches my sample design"
+   },
+   {
+    "id": "earring-backs-sit-firmly",
+    "label": "Earring backs sit firmly"
+   },
+   {
+    "id": "clasps-keyrings-straps-hold-tight",
+    "label": "Necklace clasps, keyrings or straps hold tight"
+   }
+  ],
+  "l3-product.batch.packaging": [
+   {
+    "id": "a-small-display-card",
+    "label": "A small display card"
+   },
+   {
+    "id": "a-little-bag",
+    "label": "A little bag"
+   },
+   {
+    "id": "ribbon",
+    "label": "Ribbon"
+   },
+   {
+    "id": "a-small-card-with-my-logo",
+    "label": "A small card with my logo"
+   },
+   {
+    "id": "a-gift-bag-add-on",
+    "label": "A gift bag (add-on)"
+   }
   ]
  },
  "art": {
@@ -1104,5 +1216,6 @@
   "tracker-example": "/launchpad/placeholders/order-tracker-art-tbc.png",
   "tracker-a4": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
   "tracker-letter": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf"
- }
+ },
+ "kind": "product"
 }

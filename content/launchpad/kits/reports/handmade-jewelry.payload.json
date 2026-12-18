@@ -315,7 +315,7 @@
    "iAsked": "I asked",
    "peopleSaid": "people. They said",
    "interestedIn": ". They were interested in",
-   "wantedWalks": "Times customers asked for",
+   "wantedWalks": "Items customers asked for",
    "peopleInterested": "people. They were interested in",
    "howIllCover": "How I'll cover my start-up costs",
    "illCover": "I'll cover my start-up cost of",
@@ -404,7 +404,7 @@
     },
     {
      "id": "taking-order-2",
-     "title": "Customer booking",
+     "title": "Customer order",
      "scribble": "wallet",
      "wrapTitle": "Wrap-up",
      "fields": [
@@ -470,7 +470,7 @@
     },
     {
      "id": "booking-form",
-     "title": "My order booking form",
+     "title": "My customer order form",
      "scribble": "calendar",
      "intro": "These are the details to collect for each order.",
      "tip": "Here's a table you can use. Put each order on its own row.",
@@ -490,7 +490,7 @@
       },
       {
        "id": "dayTime",
-       "label": "Day and time"
+       "label": "Make-by and ready-by dates"
       },
       {
        "id": "cadence",
@@ -1670,7 +1670,7 @@
            ],
            "copy": {
             "serviceIntro": "Pick what you'll offer for {service}, and any extras. Add your own if something is missing.",
-            "whenTitle": "When can you work?",
+            "whenTitle": "When can you make and sell?",
             "whenIntro": "Pick when you can work. This is for your whole business, not each service.",
             "whenNote": "The extra field is for specifics like days and hours.",
             "whenSummary": "I am available {when}.",
@@ -1770,14 +1770,14 @@
            "copy": {
             "hubIntro": "Figure out what you spend once to start, and what each job costs you.",
             "startupCard": "Things you buy once before your first job.",
-            "ongoingCard": "Costs that repeat each job, for every service you offer.",
+            "ongoingCard": "Costs that repeat for each piece you make.",
             "startupIntro": "Buy once before your first job. Put 0 if you already have it. Remove any you don't need.",
             "marketingLabel": "Marketing & setup",
             "starterLabel": "Starter gear",
             "starterNote": "Buy once to get started. You will keep using these on jobs.",
-            "ongoingIntro": "These costs repeat each job. Work out the ongoing costs for each service, one at a time. Put 0 for anything you already have.",
+            "ongoingIntro": "These costs repeat for each piece. Work out the ongoing costs for each product line, one at a time. Put 0 for anything you already have.",
             "serviceIntro": "What do you restock each time you do this job? Amounts are small. Change any you need. Put 0 if you already have it, or remove a row you don't need.",
-            "totalsIntro": "Quick check before your handbook. Start-up is what you spend to open; ongoing costs repeat each job.",
+            "totalsIntro": "Quick check before your handbook. Start-up is what you spend to open; ongoing costs repeat for each piece.",
             "grandNote": "Start-up only. Ongoing costs stay per job. You'll use them when you set your price.",
             "workbookHint": "You'll use these when you set your price. Totals stay calculated.",
             "hubWait": "Continue stays off until both sections are done."
@@ -2289,7 +2289,7 @@
             "context": "The price you charge must cover your job costs and still leave something for you as profit. A fair price also has to make sense compared to what others charge for the same kind of job.",
             "guidance": "Start with the prices you found other businesses charge for the services you researched and the tool will tell you how much you will have left after you cover the costs to do that job. Then adjust your prices to what you want to charge your customers.",
             "later": "Later on, the tool will also help you calculate how many jobs you need to do at the prices you've set, in order to make back the money you invested to start your business.",
-            "howTo": "For example, 30 minutes of order at $15: restock for that visit is $0.30, so you keep $14.70. If what you keep is too small, try a higher price. You can charge more if you offer something extra.",
+            "howTo": "For example, one piece at $15: restock for that piece is $1.00, so you keep $14.00.",
             "credit": "Voice created with Grok",
             "eyebrow": "Pricing",
             "othersMissing": "What others offer isn't in yet.",
@@ -2534,7 +2534,7 @@
            "title": "Agree the job",
            "question": "What will you agree with the customer before each job?",
            "readLabel": "I've read this",
-           "note": "When a booking comes in, write these on the {strong} template in your workbook.",
+           "note": "When an order comes in, write these on the {strong} template in your workbook.",
            "noteStrong": "Taking a customer order",
            "agreeSections": [
             {
@@ -2647,7 +2647,7 @@
            "hint": "For each statement, pick the option that fits how you will do it. The what and when stay the same. Your two choices become your plan.",
            "deliverBlocks": [
             {
-             "heading": "One day before the job",
+             "heading": "Before pickup or handover",
              "lead": "I will contact the customer to confirm the agreed details of the job {pick}.",
              "slot": "before"
             },
@@ -2785,6 +2785,142 @@
      "placeholder": false,
      "bronzes": [
       {
+       "id": "l3-s3-b0",
+       "title": "Design your product",
+       "placeholder": false,
+       "tasks": [
+        {
+         "id": "l3-s3-b0-t1",
+         "title": "Design your product",
+         "paged": true,
+         "placeholder": false,
+         "screens": [
+          {
+           "id": "l3-s3-b0-t1-s1",
+           "type": "choice-capture",
+           "mode": "multi",
+           "answerKey": "l3-product-designs",
+           "prompt": "Which designs will you try first?",
+           "context": "Before you make anything, decide what your first designs will look like. A clear design makes your practice run much easier to judge.",
+           "guidance": "Pick one or two designs to start with. You can add more later.",
+           "options": [
+            {
+             "id": "earrings",
+             "label": "Earrings"
+            },
+            {
+             "id": "necklace-with-pendant",
+             "label": "Necklace with pendant"
+            },
+            {
+             "id": "rings",
+             "label": "Rings"
+            },
+            {
+             "id": "keychains-bag-charms",
+             "label": "Keychains & Bag charms"
+            }
+           ]
+          },
+          {
+           "id": "l3-s3-b0-t1-s2",
+           "type": "short-text",
+           "mode": "paragraph",
+           "answerKey": "l3-product-design-plan",
+           "prompt": "Finish your design plan.",
+           "context": "The look, the ingredients or materials, and small details turn an idea into a design you can actually make.",
+           "guidance": "Fill in each blank. Pick from the list, or type your own idea.",
+           "parts": [
+            {
+             "kind": "text",
+             "text": "My first designs will feature "
+            },
+            {
+             "kind": "field",
+             "field": "feature1"
+            },
+            {
+             "kind": "text",
+             "text": " and "
+            },
+            {
+             "kind": "field",
+             "field": "feature2"
+            },
+            {
+             "kind": "text",
+             "text": ". In my practice run, I want to test "
+            },
+            {
+             "kind": "field",
+             "field": "detail"
+            },
+            {
+             "kind": "text",
+             "text": "."
+            }
+           ],
+           "fields": [
+            {
+             "name": "feature1",
+             "input": "choice",
+             "label": "Design feature 1",
+             "options": [
+              {
+               "id": "soft-pastel-colors",
+               "label": "soft pastel colors"
+              },
+              {
+               "id": "bold-bright-colors",
+               "label": "bold bright colors"
+              },
+              {
+               "id": "neutral-and-dark-colors",
+               "label": "neutral and dark colors"
+              },
+              {
+               "id": "glow-in-the-dark-clay",
+               "label": "glow-in-the-dark clay"
+              }
+             ]
+            },
+            {
+             "name": "feature2",
+             "input": "choice",
+             "label": "Design feature 2",
+             "options": [
+              {
+               "id": "polymer-clay-on-a-real-leather-strap",
+               "label": "polymer clay on a real leather strap"
+              },
+              {
+               "id": "polymer-clay-with-a-metal-necklace",
+               "label": "polymer clay with a metal necklace"
+              },
+              {
+               "id": "polymer-clay-on-a-keyring",
+               "label": "polymer clay on a keyring"
+              },
+              {
+               "id": "polymer-clay-earrings",
+               "label": "polymer clay earrings"
+              }
+             ]
+            },
+            {
+             "name": "detail",
+             "input": "text",
+             "label": "Practice run detail",
+             "hint": "a shape, a pattern or a small detail",
+             "maxLength": 80
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
        "id": "l3-s3-b1",
        "title": "Do the practice run",
        "placeholder": false,
@@ -2874,7 +3010,7 @@
             },
             {
              "id": "timing",
-             "prompt": "Did the available times work for you?",
+             "prompt": "Did the designs and options work for you?",
              "topic": "the times"
             },
             {
@@ -2906,6 +3042,159 @@
             {
              "id": "suggestions",
              "label": "customer had suggestions"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "l3-s3-b3",
+       "title": "Make, check and package your first batch",
+       "placeholder": false,
+       "tasks": [
+        {
+         "id": "l3-s3-b3-t1",
+         "title": "Make, check and package your first batch",
+         "paged": true,
+         "placeholder": false,
+         "screens": [
+          {
+           "id": "l3-s3-b3-t1-s1",
+           "type": "short-text",
+           "mode": "paragraph",
+           "answerKey": "l3-product-batch-plan",
+           "prompt": "Plan your first batch.",
+           "context": "Your design is tested and tweaked. Now plan a small first batch, so you have stock ready to sell.",
+           "guidance": "Pick a small number you can make well. A small batch is easier to check.",
+           "parts": [
+            {
+             "kind": "text",
+             "text": "For my first batch, I will make "
+            },
+            {
+             "kind": "field",
+             "field": "batchSize"
+            },
+            {
+             "kind": "text",
+             "text": " pieces. I will make each one from "
+            },
+            {
+             "kind": "field",
+             "field": "batchMethod"
+            },
+            {
+             "kind": "text",
+             "text": "."
+            }
+           ],
+           "fields": [
+            {
+             "name": "batchSize",
+             "input": "choice",
+             "label": "Batch size",
+             "options": [
+              {
+               "id": "5",
+               "label": "5"
+              },
+              {
+               "id": "6",
+               "label": "6"
+              },
+              {
+               "id": "8",
+               "label": "8"
+              },
+              {
+               "id": "10",
+               "label": "10"
+              }
+             ],
+             "defaultValue": "8"
+            },
+            {
+             "name": "batchMethod",
+             "input": "choice",
+             "label": "Batch method",
+             "options": [
+              {
+               "id": "prepared-slab-cut-into-sets",
+               "label": "one prepared slab of clay, cut into several sets"
+              },
+              {
+               "id": "one-design-different-colors",
+               "label": "one design repeated in different colors"
+              },
+              {
+               "id": "one-set-at-a-time",
+               "label": "one set at a time"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "id": "l3-s3-b3-t1-s2",
+           "type": "choice-capture",
+           "mode": "multi",
+           "answerKey": "l3-product-quality",
+           "prompt": "What will you check on every item in your batch?",
+           "context": "Customers notice the details. A quick check on every item keeps your whole batch looking its best.",
+           "guidance": "Pick every check you will do. These become your quality checklist.",
+           "options": [
+            {
+             "id": "neat-smooth-finish",
+             "label": "Neat, smooth finish"
+            },
+            {
+             "id": "no-cracks-chips-or-marks",
+             "label": "No cracks, chips or marks"
+            },
+            {
+             "id": "matches-my-sample-design",
+             "label": "Matches my sample design"
+            },
+            {
+             "id": "earring-backs-sit-firmly",
+             "label": "Earring backs sit firmly"
+            },
+            {
+             "id": "clasps-keyrings-straps-hold-tight",
+             "label": "Necklace clasps, keyrings or straps hold tight"
+            }
+           ]
+          },
+          {
+           "id": "l3-s3-b3-t1-s3",
+           "type": "choice-capture",
+           "mode": "multi",
+           "answerKey": "l3-product-packaging",
+           "prompt": "How will you package your products so each one looks great and stays protected?",
+           "context": "Good packaging shows off your product and protects it on the way to the customer.",
+           "guidance": "Pick what you will use. Choose packaging after your items are made, so it fits.",
+           "options": [
+            {
+             "id": "a-small-display-card",
+             "label": "A small display card"
+            },
+            {
+             "id": "a-little-bag",
+             "label": "A little bag"
+            },
+            {
+             "id": "ribbon",
+             "label": "Ribbon"
+            },
+            {
+             "id": "a-small-card-with-my-logo",
+             "label": "A small card with my logo"
+            },
+            {
+             "id": "a-gift-bag-add-on",
+             "label": "A gift bag (add-on)"
             }
            ]
           }
@@ -3191,7 +3480,7 @@
               },
               {
                "id": "same-visit",
-               "label": "Same person, every visit"
+               "label": "Made by hand"
               },
               {
                "id": "clear-price",
@@ -3316,7 +3605,7 @@
            "order": {
             "question": "How will you keep track of your orders?",
             "context": "Once people know about your business, they will start getting in touch. A simple system means no job or customer gets missed.",
-            "guidance": "Pick where you will keep your orders. A calendar can repeat regular jobs and remind you before each one.",
+            "guidance": "Pick where you will keep your orders. Track each order's make-by and ready-by dates so nothing slips.",
             "trackerLead": "You will keep your orders in",
             "emptyLabel": "choose",
             "trackerOptions": [
@@ -3346,14 +3635,14 @@
             "templateStrong": "Taking a customer order",
             "templateAfter": " template.",
             "templateScreen": "When someone books, you will write down the details using the ",
-            "repeatScreen": "For a regular job, you will add it as a repeat so it never slips.",
-            "repeatLine": "For a regular job, I will add it as a repeat so it never slips.",
+            "repeatScreen": "For every order, you will write down the make-by and ready-by dates so it never slips.",
+            "repeatLine": "For every order, I will write down the make-by and ready-by dates so it never slips.",
             "reminderLead": "You will set a reminder",
             "reminderDefault": "night-before",
             "reminderOptions": [
              {
               "id": "night-before",
-              "label": "the night before"
+              "label": "before the make-by date"
              },
              {
               "id": "morning-of",
@@ -3438,7 +3727,7 @@
             "aboutOptions": [
              {
               "id": "day-time",
-              "label": "the day and time"
+              "label": "the ready-by date and handover"
              },
              {
               "id": "included",
@@ -3449,7 +3738,7 @@
               "label": "the day, time, what's included and the price"
              }
             ],
-            "travelBefore": "I will get to the job by ",
+            "travelBefore": "I will get my orders ready for handover by ",
             "travelAfter": ".",
             "travelOptions": [
              {
@@ -3490,7 +3779,7 @@
             "packOptions": [
              {
               "id": "night-before",
-              "label": "the night before"
+              "label": "before the ready-by date"
              },
              {
               "id": "morning-of",
@@ -5143,5 +5432,6 @@
   "tracker-example": "/launchpad/placeholders/order-tracker-art-tbc.png",
   "tracker-a4": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
   "tracker-letter": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf"
- }
+ },
+ "kind": "product"
 }

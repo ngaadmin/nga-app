@@ -1,6 +1,6 @@
 import { activeSurface } from "@/lib/launchpad/content/venture-labels";
 import type { LaunchpadAnswers } from "@/lib/launchpad/content/answers";
-import { agreeJobOf, deliverJobOf, findCustomersOf, polishServiceOf, practiceRunOf, wrapJobOf } from "@/lib/launchpad/content/answers";
+import { agreeJobOf, deliverJobOf, fieldsOf, findCustomersOf, polishServiceOf, practiceRunOf, selectionOf, wrapJobOf } from "@/lib/launchpad/content/answers";
 import {
   AFTER_HOW,
   AGREE_SECTION_IDS,
@@ -25,6 +25,7 @@ import {
 } from "@/lib/launchpad/content/getting-ready/copy";
 import { activeAgreeTitle, activeDeliverBefore, activeFeedbackLead } from "@/lib/launchpad/content/venture-labels";
 import type { ScriptedBlock, ScriptedPart, ScriptedSheet } from "@/lib/launchpad/content/scripted-sheet";
+import type { LaunchpadSilver } from "@/lib/launchpad/content/types";
 
 const NOT_YET = "Not answered yet";
 
@@ -45,6 +46,7 @@ export function gettingReadyWorkbookSheets(
   serviceLabel: string,
   templates: boolean,
   practiceLead: string = activeSurface().workbook.practiceServiceLead,
+  silver?: LaunchpadSilver,
 ): readonly ScriptedSheet[] {
   const find = findCustomersOf(answers, FIND_CUSTOMERS_KEY);
   const agree = agreeJobOf(answers, AGREE_JOB_KEY);
@@ -122,9 +124,86 @@ export function gettingReadyWorkbookSheets(
     practiceBlocks.push({ kind: "paragraph", parts: [{ value: null }] });
   }
 
-  return [
+  const hasProductM3 = !!silver?.bronzes.some((b) => b.id === "l3-s3-b0" || b.id === "l3-s3-b3");
+  const sheets: ScriptedSheet[] = [
     { id: "ready-a", blocks: findBlocks, largeScribble: "kit" },
     { id: "ready-b", blocks: deliverBlocks },
-    { id: "ready-c", blocks: practiceBlocks, compact: true },
   ];
+
+  if (hasProductM3) {
+    const optionLabel = (screenId: string, id: string): string => {
+      for (const b of silver?.bronzes ?? [])
+        for (const t of b.tasks)
+          for (const sc of t.screens) {
+            if (sc.id === screenId && sc.type === "choice-capture") return sc.options.find((o) => o.id === id)?.label ?? id;
+            if (sc.id === screenId && sc.type === "short-text") {
+              for (const f of sc.fields) {
+                const hit = f.options?.find((o) => o.id === id);
+                if (hit) return hit.label;
+              }
+            }
+          }
+      return id;
+    };
+
+    const designPicks = (selectionOf(answers, "l3-product-designs")?.selected ?? []).map((id) => optionLabel("l3-s3-b0-t1-s1", id));
+    const designPlan = fieldsOf(answers, "l3-product-design-plan");
+    const f1 = designPlan?.values.feature1 != null ? optionLabel("l3-s3-b0-t1-s2", String(designPlan.values.feature1)) : null;
+    const f2 = designPlan?.values.feature2 != null ? optionLabel("l3-s3-b0-t1-s2", String(designPlan.values.feature2)) : null;
+    const detail = designPlan?.values.detail != null ? String(designPlan.values.detail).trim() || null : null;
+
+    const designBlocks: ScriptedBlock[] = [
+      { kind: "section", text: "My product design" },
+      { kind: "sub", text: "Designs I'll try first" },
+      designPicks.length ? { kind: "list", items: designPicks } : slot(null, templates),
+      { kind: "sub", text: "My design plan" },
+      f1 || f2 || detail || templates
+        ? {
+            kind: "paragraph",
+            parts: [
+              "My first designs will feature ",
+              f1 || templates ? { value: f1 } : NOT_YET,
+              " and ",
+              f2 || templates ? { value: f2 } : NOT_YET,
+              ". In my practice run, I want to test ",
+              detail || templates ? { value: detail } : NOT_YET,
+              ".",
+            ],
+          }
+        : slot(null, templates),
+    ];
+    sheets.push({ id: "ready-c", blocks: [...designBlocks, ...practiceBlocks], compact: true });
+
+    const batchPlan = fieldsOf(answers, "l3-product-batch-plan");
+    const batchSize = batchPlan?.values.batchSize != null ? String(batchPlan.values.batchSize) || null : null;
+    const batchMethod = batchPlan?.values.batchMethod != null ? optionLabel("l3-s3-b3-t1-s1", String(batchPlan.values.batchMethod)) : null;
+    const qualityPicks = (selectionOf(answers, "l3-product-quality")?.selected ?? []).map((id) => optionLabel("l3-s3-b3-t1-s2", id));
+    const packagingPicks = (selectionOf(answers, "l3-product-packaging")?.selected ?? []).map((id) => optionLabel("l3-s3-b3-t1-s3", id));
+
+    const batchBlocks: ScriptedBlock[] = [
+      { kind: "section", text: "My first batch" },
+      { kind: "sub", text: "Batch plan" },
+      batchSize || batchMethod || templates
+        ? {
+            kind: "paragraph",
+            parts: [
+              "For my first batch, I will make ",
+              batchSize || templates ? { value: batchSize } : NOT_YET,
+              " pieces. I will make each one from ",
+              batchMethod || templates ? { value: batchMethod } : NOT_YET,
+              ".",
+            ],
+          }
+        : slot(null, templates),
+      { kind: "sub", text: "My quality checklist" },
+      qualityPicks.length ? { kind: "list", items: qualityPicks } : slot(null, templates),
+      { kind: "sub", text: "My packaging" },
+      packagingPicks.length ? { kind: "list", items: packagingPicks } : slot(null, templates),
+    ];
+    sheets.push({ id: "ready-d", blocks: batchBlocks, compact: true });
+    return sheets;
+  }
+
+  sheets.push({ id: "ready-c", blocks: practiceBlocks, compact: true });
+  return sheets;
 }

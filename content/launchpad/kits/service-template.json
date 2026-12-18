@@ -290,7 +290,13 @@
     "highest": "Highest price",
     "anotherJob": "Another job",
     "typeJob": "Type the job you compared",
-    "oftenInclude": "They often include",
+    "oftenInclude": {
+     "$kind": {
+      "service": "They often include",
+      "product": "Other sellers often include"
+     },
+     "$variant": "surface-competitor-often-include"
+    },
     "offerLead": "My competitors all offer",
     "atAverage": "at an average of",
     "averagePrice": "Average price",

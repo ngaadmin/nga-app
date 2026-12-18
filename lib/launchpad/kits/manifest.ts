@@ -173,4 +173,5 @@ export const KIND_VARIANTS: readonly { id: string; path: string; product: string
   { id: "surface-sales-second-service", path: "surface/sales/secondService", product: "Second product to list", why: "Product instead of service." },
   { id: "surface-templates-service-package", path: "surface/templates/pages/4/fields/2/label", product: "Product and format", why: "Product instead of service." },
   { id: "surface-sheets-people-interested", path: "surface/sheets/peopleInterested", product: "people. Top interest:", why: "Removes They on learner-facing product workbook." },
+  { id: "surface-competitor-often-include", path: "surface/competitor/oftenInclude", product: "Other sellers often include", why: "Removes They on What others offer screen." },
 ];

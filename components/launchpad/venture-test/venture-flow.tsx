@@ -1106,6 +1106,7 @@ export function VentureFlow({
         body = (
           <CompetitorFlow
             screen={competitorScreen}
+            floors={floors}
             answers={answers}
             onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
             onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, competitorScreen.answerKey, answer), taskId))}

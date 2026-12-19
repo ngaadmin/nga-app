@@ -1,8 +1,7 @@
+import { HOOKS, PROOFS } from "@/lib/launchpad/kits/own/dog-walking/sales";
 import type { LaunchpadBronze, LaunchpadSalesScreen, LaunchpadSilver, LaunchpadTask } from "@/lib/launchpad/content/types";
 import {
   CHANNELS,
-  HOOKS,
-  PROOFS,
   MARKETING_MATERIALS_KEY,
   MATERIALS_CONTEXT,
   MATERIALS_GUIDANCE,

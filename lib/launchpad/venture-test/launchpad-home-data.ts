@@ -11,7 +11,7 @@ export const LAUNCHPAD_HOME_COPY = {
   featured: "Featured",
   newTag: "New",
   emptyInProgress: "No ventures in progress yet.",
-  lockedNote: (name: string) => `${name} isn't open yet. Dog walking is open now.`,
+  lockedNote: (name: string) => `${name} isn't open yet.`,
 } as const;
 
 /** Awning colors (brand tokens in app/globals.css). */
@@ -72,7 +72,8 @@ export const LAUNCHPAD_CATEGORIES: LaunchpadCategory[] = [
     name: "Services",
     tiles: [
       idea("dog-walking", "Dog walking", "dog-walking", nextAwning(), "dog-walking", true),
-      idea("lawn-mowing", "Lawn mowing", "lawn-mowing", nextAwning()),
+      // Yard Maintenance stays locked until final art and logo icons replace art-tbc placeholders.
+      idea("lawn-mowing", "Yard Maintenance", "lawn-mowing", nextAwning()),
       idea("babysitting", "Babysitting", "babysitting", nextAwning()),
       idea("bin-cleaning", "Bin cleaning", "bin-cleaning", nextAwning(), null, false, true),
       idea("curb-numbers", "Curb numbers", "curb-numbers", nextAwning(), null, false, true),
@@ -81,7 +82,8 @@ export const LAUNCHPAD_CATEGORIES: LaunchpadCategory[] = [
   {
     name: "Make and Sell: Physical",
     tiles: [
-      idea("craft", "Craft", "craft", nextAwning()),
+      // TEST COPY: Handmade Jewelry opens (venture id handmade-jewelry), using the existing craft shopfront tile.
+      idea("craft", "Handmade Jewelry", "craft", nextAwning(), "handmade-jewelry"),
       idea("lemonade-stand", "Lemonade stand", "lemonade-stand", nextAwning()),
       idea("fixed-up-secondhand", "Fixed-up secondhand items", "fixed-up-secondhand", nextAwning()),
       idea("nursery", LAUNCHPAD_HOME_COPY.nursery, "nursery", nextAwning()),

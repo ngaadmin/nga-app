@@ -1,5 +1,6 @@
 "use client";
 
+import { REFERENCE_KIT_ID, isLegacyPayload } from "@/lib/launchpad/kits/registry";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { LaunchpadFloor, LaunchpadTask } from "@/lib/launchpad/content/types";
 import type { LaunchpadVentureView } from "@/lib/launchpad/content/venture-view";
@@ -63,13 +64,16 @@ import { KnowYourCostFlow } from "@/components/launchpad/venture/screens/know-yo
 import { SetPriceFlow } from "@/components/launchpad/venture/screens/set-price-flow";
 import { JobsCoverFlow } from "@/components/launchpad/venture/screens/jobs-cover-flow";
 import { CompetitorFlow, CustomerCheckFlow, OfferLoopFlow } from "@/components/launchpad/venture/screens/module2-flows";
+import { ProductSellUpgradeFlow, ProductVisionFlow } from "@/components/launchpad/venture/screens/product-offer-flows";
 import { FundingFlow } from "@/components/launchpad/venture/screens/funding-flow";
 import { GettingReadyFlow } from "@/components/launchpad/venture/screens/getting-ready-flow";
 import { SalesFlow } from "@/components/launchpad/venture/screens/sales-flow";
 import { DeliveryFlow } from "@/components/launchpad/venture/screens/delivery-flow";
+import { ProductSalesFlow } from "@/components/launchpad/venture/screens/product-sales-flow";
 import { PictureFlow } from "@/components/launchpad/venture/screens/picture-flow";
 import { LevelUpFlow } from "@/components/launchpad/venture/screens/level-up-flow";
 import { SurfaceCopyProvider } from "@/components/launchpad/venture/surface-copy";
+import { activateVentureLabels } from "@/lib/launchpad/content/venture-labels";
 import { surfaceCopyFrom } from "@/lib/launchpad/content/surface-copy";
 import type { LevelCohort } from "@/lib/launchpad/content/level-up/model";
 import { readGuestAccessSession } from "@/lib/onboarding/guest-session";
@@ -334,7 +338,10 @@ export function VentureFlow({
     [live, parentExplore, levelCap, storageScope, ventures],
   );
   const ventureTitle = ventureId ? (ventureTitles[ventureId] ?? ventureId) : "";
-  const served = (ventureId && ventures[ventureId]) || ventures["dog-walking"];
+  // TEST COPY: the fallback venture is the one asked for, then the reference kit, then any loaded venture.
+  const primaryId = initialVentureId ?? (ventures[REFERENCE_KIT_ID] ? REFERENCE_KIT_ID : (Object.keys(ventures)[0] ?? REFERENCE_KIT_ID));
+  const served = (ventureId && ventures[ventureId]) || ventures[primaryId];
+  activateVentureLabels(served?.ok ? served.payload : null);
   const contentSource = served?.ok ? (served.source === "seed" ? "seed" : "db") : undefined;
   const contentHash = served?.ok ? served.contentHash : undefined;
   const focusOverlay = (children: ReactNode) => (
@@ -537,14 +544,14 @@ export function VentureFlow({
 
   useEffect(() => {
     // A guest is not counted as a learner visit. A parent exploring is.
-    if (!live || guest || visitRecorded.current || view.screen !== "home" || !inProgress || !ventures["dog-walking"]?.ok) return;
+    if (!live || guest || visitRecorded.current || view.screen !== "home" || !inProgress || !ventures[primaryId]?.ok) return;
     visitRecorded.current = true;
     recordUsageEvent("launchpad_visit");
-  }, [live, guest, view.screen, inProgress, ventures]);
+  }, [live, guest, view.screen, inProgress, ventures, primaryId]);
 
   useEffect(() => {
     if (!live || parentExplore) return;
-    const id = ventureId ?? "dog-walking";
+    const id = ventureId ?? primaryId;
     const content = ventures[id];
     if (!content?.ok) return;
     let cancelled = false;
@@ -565,7 +572,7 @@ export function VentureFlow({
     return () => {
       cancelled = true;
     };
-  }, [live, parentExplore, storageScope, ventureId, ventures, ventureTitles]);
+  }, [live, parentExplore, storageScope, ventureId, ventures, ventureTitles, primaryId]);
 
   useEffect(() => {
     if (view.screen !== "lift") return;
@@ -616,7 +623,7 @@ export function VentureFlow({
   ) : null;
 
   if (view.screen === "home") {
-    const dogWalking = ventures["dog-walking"];
+    const dogWalking = ventures[primaryId];
     if (live && !dogWalking?.ok) {
       return (
         <SurfaceCopyProvider value={surfaceCopyFrom(undefined)}>
@@ -625,7 +632,7 @@ export function VentureFlow({
       );
     }
     const homeVenture = dogWalking?.ok ? dogWalking : Object.values(ventures).find((item) => item.ok);
-    const homeSurface = surfaceCopyFrom(homeVenture?.ok ? homeVenture.payload.surface : undefined);
+    const homeSurface = surfaceCopyFrom(homeVenture?.ok ? homeVenture.payload.surface : undefined, homeVenture?.ok ? isLegacyPayload(homeVenture.payload) : false);
     return (
       <SurfaceCopyProvider value={homeSurface}>
       {shell(
@@ -633,6 +640,7 @@ export function VentureFlow({
         {inProgress ? (
           <LaunchpadHome
             inProgress={inProgress}
+            openVentureIds={Object.keys(ventures).filter((id) => ventures[id]?.ok)}
             onOpenVenture={openVenture}
             onOpenHandbook={(id) => {
               const content = ventures[id];
@@ -647,6 +655,7 @@ export function VentureFlow({
               const id = handbook.ventureId;
               const c = ventures[id]!;
               if (!c.ok) return null;
+              activateVentureLabels(c.payload);
               const p = loadVentureTestProgress(id, storageScope);
               return (
                 <Handbook
@@ -670,6 +679,7 @@ export function VentureFlow({
             const id = handbook.ventureId;
             const c = ventures[id]!;
             if (!c.ok) return null;
+            activateVentureLabels(c.payload);
             const p = loadVentureTestProgress(id, storageScope);
             return focusOverlay(
               <Handbook
@@ -706,7 +716,7 @@ export function VentureFlow({
     return shell(null);
   }
   const floors = content.payload.floors;
-  const surface = surfaceCopyFrom(content.payload.surface);
+  const surface = surfaceCopyFrom(content.payload.surface, isLegacyPayload(content.payload));
 
   const save = (next: VentureTestProgress) => {
     setProgress(next);
@@ -1035,6 +1045,34 @@ export function VentureFlow({
         );
         break;
       }
+      const productVisionScreen = current?.screens.find((s) => s.type === "product-vision");
+      if (productVisionScreen && productVisionScreen.type === "product-vision" && current) {
+        const taskId = current.id;
+        body = (
+          <ProductVisionFlow
+            screen={productVisionScreen}
+            floors={floors}
+            answers={answers}
+            onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
+            onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, productVisionScreen.answerKey, answer), taskId))}
+          />
+        );
+        break;
+      }
+      const productSellScreen = current?.screens.find((s) => s.type === "product-sell-upgrade");
+      if (productSellScreen && productSellScreen.type === "product-sell-upgrade" && current) {
+        const taskId = current.id;
+        body = (
+          <ProductSellUpgradeFlow
+            screen={productSellScreen}
+            floors={floors}
+            answers={answers}
+            onExit={() => (index > 0 ? go({ screen: "workbook", ...where, index: index - 1 }) : go({ screen: "doors", level: floor.level, silverId: silver.id }))}
+            onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, productSellScreen.answerKey, answer), taskId))}
+          />
+        );
+        break;
+      }
       const offerScreen = current?.screens.find((s) => s.type === "offer-loop");
       if (offerScreen && offerScreen.type === "offer-loop" && current) {
         const taskId = current.id;
@@ -1055,6 +1093,7 @@ export function VentureFlow({
         body = (
           <CustomerCheckFlow
             screen={customerScreen}
+            floors={floors}
             answers={answers}
             onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
             onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, customerScreen.answerKey, answer), taskId))}
@@ -1068,6 +1107,7 @@ export function VentureFlow({
         body = (
           <CompetitorFlow
             screen={competitorScreen}
+            floors={floors}
             answers={answers}
             onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
             onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, competitorScreen.answerKey, answer), taskId))}
@@ -1124,6 +1164,25 @@ export function VentureFlow({
             screen={pictureScreen}
             onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
             onFinish={() => settle(completeTask(progress, taskId))}
+          />
+        );
+        break;
+      }
+      const productSalesScreen = current?.screens.find((s) => s.type === "product-sales");
+      if (productSalesScreen && productSalesScreen.type === "product-sales" && current) {
+        body = (
+          <ProductSalesFlow
+            key={productSalesScreen.id}
+            screen={productSalesScreen}
+            answers={answers}
+            floors={floors}
+            onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
+            onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, productSalesScreen.answerKey, answer), current.id))}
+            onSaveAnswer={(answerKey, answer) => save(setProgressAnswer(progress, answerKey, answer))}
+            onOpenBronze={(bronzeId) => {
+              const target = silver.bronzes.find((b) => b.id === bronzeId);
+              if (target) openTask({ level: floor.level, silverId: silver.id, bronzeId }, 0);
+            }}
           />
         );
         break;

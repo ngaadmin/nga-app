@@ -7,6 +7,8 @@
  * content, so the handbook always reads the same saved answers the lessons
  * write (single source of truth).
  */
+import { REFERENCE_SHORTCUT_SAMPLES as REF_SAMPLES } from "@/lib/launchpad/kits/own/dog-walking/shortcut-samples";
+import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 import type { LaunchpadFloor, LaunchpadSilver, LaunchpadSummarySection, LaunchpadTextField } from "@/lib/launchpad/content/types";
 import { applyFieldChange } from "@/lib/launchpad/content/fields";
 import { kebabId } from "@/lib/launchpad/venture-test/handbook-ids";
@@ -15,7 +17,7 @@ import { keptPerJob, weeklyKeep, weeksFromWeeklyKeep } from "@/lib/launchpad/con
 import { workbookView } from "@/lib/launchpad/content/know-your-cost/logic";
 import { AGREE_JOB_KEY, DELIVER_JOB_KEY, FIND_CUSTOMERS_KEY, POLISH_SERVICE_KEY, PRACTICE_RUN_KEY, WRAP_JOB_KEY } from "@/lib/launchpad/content/getting-ready/copy";
 import { FUNDING_ANSWER_KEY } from "@/lib/launchpad/content/planning/funding";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { activeSurface } from "@/lib/launchpad/content/venture-labels";
 import { deliverySample } from "@/lib/launchpad/content/delivery/logic";
 import { salesWorkbookSheets } from "@/lib/launchpad/content/sales/workbook-sheets";
 import { SALES_CHANNELS_KEY } from "@/lib/launchpad/content/sales/copy";
@@ -113,6 +115,8 @@ function withOrderTrackerPreview(progress: VentureTestProgress, floors: readonly
   if (!sales || !isSilverDone(progress, sales.silver)) return pages;
   const job = orderedSilvers(floors).find(({ silver }) => silver.id === "l5-s2");
   if (!job) return pages;
+  // Product kits have no order tracker: their Level 5 "Make the sale" page is the sales-day check-in.
+  if (hasProductSalesScreens(job.silver)) return pages;
   const tracker: HandbookPageView = {
     number: 0,
     level: job.floor.level,
@@ -168,14 +172,32 @@ function expandSheets(progress: VentureTestProgress, pages: HandbookPageView[], 
       out.push({ ...page, kind: "summary", sheet: "budget-split" });
     } else if (page.silver.id === "l4-s2") {
       out.push({ ...page, kind: "summary", sheet: "order-system" });
+    } else if (page.silver.id === "l5-s1" && hasProductSalesScreens(page.silver)) {
+      // Jasper (Cath-approved 19 Dec 2026): "My sales plan" is two pages so all answer text stays 18px.
+      out.push({ ...page, kind: "summary", sheet: "product-plan-a" });
+      out.push({ ...page, kind: "summary", sheet: "product-plan-b" });
     } else if (page.silver.id === "l5-s2") {
-      out.push({ ...page, kind: "summary", sheet: "ready-before" });
-      out.push({ ...page, kind: "summary", sheet: "ready-after" });
-      out.push({ ...page, kind: "summary", sheet: "order-tracker" });
+      const hasDeliveryReady = page.silver.bronzes.some((b) => b.tasks.some((t) => t.screens.some((sc) => sc.type === "delivery" && sc.step === "ready")));
+      if (hasProductSalesScreens(page.silver)) {
+        // Product kits swap the order tracker for the sales-day page.
+        out.push({ ...page, kind: "summary", sheet: "product-sales-day" });
+      } else {
+        if (hasDeliveryReady) {
+          out.push({ ...page, kind: "summary", sheet: "ready-before" });
+          out.push({ ...page, kind: "summary", sheet: "ready-after" });
+        }
+        out.push({ ...page, kind: "summary", sheet: "order-tracker" });
+      }
     } else if (page.silver.id === "l5-s3") {
-      out.push({ ...page, kind: "summary", sheet: "job-record" });
+      if (hasProductSalesScreens(page.silver)) {
+        for (const sheet of ["product-sales-record", "product-stock-take", "product-feedback", "product-profit"]) {
+          out.push({ ...page, kind: "summary", sheet });
+        }
+      } else {
+        out.push({ ...page, kind: "summary", sheet: "job-record" });
+      }
     } else if (page.silver.id === "l4-s1") {
-      const name = identityAnswerOf(progress.answers, IDENTITY_ANSWER_KEY)?.name || LAUNCHPAD_SURFACE_COPY.workbook.fallbackName;
+      const name = identityAnswerOf(progress.answers, IDENTITY_ANSWER_KEY)?.name || activeSurface().workbook.fallbackName;
       const sheets = salesWorkbookSheets(progress.answers, name);
       if (sheets.length === 0 || (!templates && !salesChannelsOf(progress.answers, SALES_CHANNELS_KEY))) out.push(page);
       else for (const sheet of sheets) out.push({ ...page, kind: "summary", sheet: sheet.id });
@@ -184,9 +206,14 @@ function expandSheets(progress: VentureTestProgress, pages: HandbookPageView[], 
       out.push({ ...page, kind: "summary", sheet: "ready-b" });
     } else if (page.silver.id === "l3-s3") {
       out.push({ ...page, sheet: "ready-c" });
+      if (page.silver.bronzes.some((b) => b.id === "l3-s3-b3")) out.push({ ...page, kind: "summary", sheet: "ready-d" });
     } else out.push(page);
   }
   return out.map((page, i) => ({ ...page, number: i + 1 }));
+}
+
+function hasProductSalesScreens(silver: LaunchpadSilver): boolean {
+  return silver.bronzes.some((b) => b.tasks.some((t) => t.screens.some((sc) => sc.type === "product-sales")));
 }
 
 /** Ordered workbook pages declared on a Level Up silver. Empty when that payload has none yet. */
@@ -418,6 +445,12 @@ export function handbookBusinessName(progress: VentureTestProgress, floors: read
 }
 
 /** Service ids from the Level 1 offer screen, so sales samples use payload ids. */
+/** TEST COPY: dog walking, or a venture with no Level 1 services found. */
+function isDogVenture(floors: readonly LaunchpadFloor[]): boolean {
+  const ids = payloadServiceIds(floors);
+  return ids.length === 0 || ids.includes(REF_SAMPLES.mainServiceId);
+}
+
 function payloadServiceIds(floors: readonly LaunchpadFloor[]): string[] {
   for (const floor of floors)
     for (const silver of floor.silvers)
@@ -453,7 +486,7 @@ export function withShortcutSampleAnswers(
         // Every goal page, whatever the (sample) ranking leaves out, so later edits have values.
         for (const screen of captureScreensOf(t.screens)) {
           if (next.answers?.[screen.answerKey]) continue;
-          const sample = shortcutSampleAnswer(screen);
+          const sample = shortcutSampleAnswer(screen, isDogVenture(floors));
           if (sample) next = setProgressAnswer(next, screen.answerKey, sample);
         }
       for (const b of silver.bronzes)
@@ -488,7 +521,7 @@ export function withShortcutSampleAnswers(
               }
             }
             if (screen.type === "delivery" && !next.answers?.[screen.answerKey]) {
-              const sample = deliverySample(screen);
+              const sample = deliverySample(screen, payloadServiceIds(floors)[0] ?? REFERENCE_KIT_ID);
               if (sample) next = setProgressAnswer(next, screen.answerKey, sample);
             }
             if (screen.type === "sales" && screen.step === "order" && screen.order && !next.answers?.[screen.answerKey]) {
@@ -533,8 +566,8 @@ export function withShortcutSampleAnswers(
               const services = payloadServiceIds(floors);
               const hook = screen.hooks?.find((item) => item.id === "too-busy")?.id ?? screen.hooks?.[0]?.id;
               const proof = screen.proofs?.[0]?.id;
-              const mainService = services.find((id) => id === "dog-walking") ?? services[0];
-              const secondService = services.find((id) => id === "grooming") ?? services[1];
+              const mainService = services.find((id) => id === REF_SAMPLES.mainServiceId) ?? services[0];
+              const secondService = services.find((id) => id === REF_SAMPLES.secondServiceId) ?? services[1];
               next = setProgressAnswer(next, screen.answerKey, {
                 kind: "marketing-materials",
                 version: 1,
@@ -575,12 +608,35 @@ export function withShortcutSampleAnswers(
     };
     next = setProgressAnswer(next, key, sample);
   }
-  return fillPlanningSamples(next);
+  return fillPlanningSamples(next, floors);
 }
 
-/** TEST-ONLY. Gives the workbook the Paws & Paths sample when a shortcut skipped the lessons. */
-function fillPlanningSamples(progress: VentureTestProgress): VentureTestProgress {
+/** TEST COPY: the payload screen that saves an answer key, for venture-neutral samples. */
+function screenWithAnswerKey(floors: readonly LaunchpadFloor[], answerKey: string): Record<string, unknown> | null {
+  for (const floor of floors)
+    for (const silver of floor.silvers)
+      for (const bronze of silver.bronzes)
+        for (const task of bronze.tasks)
+          for (const screen of task.screens) if ((screen as { answerKey?: string }).answerKey === answerKey) return screen as unknown as Record<string, unknown>;
+  return null;
+}
+
+type SampleChip = { id: string; label?: string };
+const firstIds = (rows: unknown, count: number): string[] =>
+  Array.isArray(rows) ? (rows as SampleChip[]).slice(0, count).map((row) => row.id).filter(Boolean) : [];
+
+/**
+ * TEST-ONLY. Gives the workbook the Paws & Paths sample when a shortcut skipped the lessons.
+ * TEST COPY: a business other than dog walking gets samples built from its own payload
+ * (first package and extra per service, its own competitor add-ons and ideas), with no dog words.
+ */
+function fillPlanningSamples(progress: VentureTestProgress, floors: readonly LaunchpadFloor[] = []): VentureTestProgress {
   let next = progress;
+  const services = payloadServiceIds(floors);
+  const isDog = services.length === 0 || services.includes(REF_SAMPLES.mainServiceId);
+  const offerScreen = isDog ? null : screenWithAnswerKey(floors, "l2-offer");
+  const catalogs = (offerScreen?.catalogs ?? []) as { serviceId: string; packages: SampleChip[]; extras: SampleChip[] }[];
+  const catalogOf = (id: string) => catalogs.find((row) => row.serviceId === id);
   const costs = costsOf(next.answers, "l2-costs");
   const view = costs ? workbookView(costs) : null;
   if (view && isTaskDone(next, "l2-s2-b3-t1") && !priceOf(next.answers, SET_PRICE_ANSWER_KEY) && view.ongoing.length) {
@@ -622,17 +678,37 @@ function fillPlanningSamples(progress: VentureTestProgress): VentureTestProgress
       fundingPeriodPayment: Math.round((total / count) * 100) / 100,
     });
   }
-  if (isTaskDone(next, "l2-s1-b1-t1") && !next.answers?.["l2-offer"]) {
-    const selected = selectionOf(next.answers, "l1-offer")?.selected ?? ["dog-walking"];
+  const productVisionScreen = isDog ? null : screenWithAnswerKey(floors, "l2-product-vision");
+  const productSellScreen = isDog ? null : floors.flatMap((f) => f.silvers.flatMap((sv) => sv.bronzes.flatMap((b) => b.tasks.flatMap((t) => t.screens)))).find((sc) => sc.type === "product-sell-upgrade");
+  if (productVisionScreen && (isTaskDone(next, "l2-s1-b1-product-vision") || isTaskDone(next, "l2-s1-b1-t1")) && !next.answers?.["l2-product-vision"]) {
+    const selected = selectionOf(next.answers, "l1-offer")?.selected ?? services.slice(0, 2);
+    const placeholders = (productVisionScreen as { placeholders?: Record<string, string> }).placeholders ?? {};
+    const descriptions: Record<string, string> = {};
+    for (const id of selected) descriptions[id] = (placeholders[id] ?? "").replace(/^For example:\s*/i, "");
+    next = setProgressAnswer(next, "l2-product-vision", { kind: "product-vision", version: 1, descriptions });
+  }
+  if (productSellScreen && (isTaskDone(next, "l2-s1-b1-sell-and-upgrade") || isTaskDone(next, "l2-s1-b1-product-vision") || isTaskDone(next, "l2-s1-b1-t1")) && !next.answers?.["l2-offer"]) {
+    const selected = selectionOf(next.answers, "l1-offer")?.selected ?? services.slice(0, 2);
+    const fmt = productSellScreen.formats.slice(0, 2).map((x) => x.id);
+    const upg = productSellScreen.upgrades.slice(0, 2).map((x) => x.id);
     next = setProgressAnswer(next, "l2-offer", {
       kind: "offer",
       version: 1,
-      offerings: selected.map((id) => ({
+      offerings: selected.map((id) => ({ serviceId: id, packages: fmt, addons: upg })),
+      availability: [],
+      productFormats: fmt,
+      productUpgrades: upg,
+    });
+  }
+  if (isTaskDone(next, "l2-s1-b1-t1") && !next.answers?.["l2-offer"]) {
+    const selected = selectionOf(next.answers, "l1-offer")?.selected ?? (isDog ? [REF_SAMPLES.mainServiceId] : services.slice(0, 2));
+    next = setProgressAnswer(next, "l2-offer", {
+      kind: "offer",
+      version: 1,
+      offerings: selected.map((id) => isDog ? REF_SAMPLES.offering(id) : ({
         serviceId: id,
-        packages: id === "grooming" ? ["bath"] : id === "dog-training" ? ["basic-manners-session"] : ["30-minute-walk"],
-        packagesExtra: id === "dog-walking" ? "Puppy visits" : undefined,
-        addons: id === "dog-walking" ? ["photo-updates"] : [],
-        addonsExtra: id === "dog-walking" ? "Rain coat" : undefined,
+        packages: firstIds(catalogOf(id)?.packages, 1),
+        addons: firstIds(catalogOf(id)?.extras, 1),
       })),
       availability: ["weekday_morning", "weekday_afternoon", "weekend_morning"],
     });
@@ -643,22 +719,24 @@ function fillPlanningSamples(progress: VentureTestProgress): VentureTestProgress
       version: 1,
       numberAsked: 3,
       yesNo: "yes",
-      interests: ["30-minute-walk", "photo-updates", "after-school"],
+      interests: isDog
+        ? [...REF_SAMPLES.customerInterests]
+        : [...firstIds(catalogOf(services[0] ?? "")?.packages, 1), ...firstIds(catalogOf(services[0] ?? "")?.extras, 1), "after-school"],
       timesExtra: "After dinner",
     });
   }
   if (isTaskDone(next, "l2-s2-b2-t1") && !next.answers?.["l2-competitors"]) {
-    next = setProgressAnswer(next, "l2-competitors", {
+    const competitorScreen = isDog ? null : screenWithAnswerKey(floors, "l2-competitors");
+    next = setProgressAnswer(next, "l2-competitors", isDog ? { ...REF_SAMPLES.competitor, addons: [...REF_SAMPLES.competitor.addons] } : {
       kind: "competitor",
       version: 1,
       walkersChecked: 3,
-      jobComparedId: "dog-walking",
+      jobComparedId: services[0] ?? "",
       priceLow: 12,
       priceHigh: 20,
-      addons: ["photo-of-the-dog-after-every-walk", "solo-walk-one-dog-only"],
-      doDifferently: "walk-one-dog-at-a-time",
-      addonsExtra: "Water bowl",
-      doDifferentlyExtra: "Send a photo after every walk",
+      addons: firstIds(competitorScreen?.addons, 2),
+      doDifferently: firstIds(competitorScreen?.ideas, 1)[0] ?? "",
+      doDifferentlyExtra: "Send a photo when the job is done",
     });
   }
   if (isTaskDone(next, "l3-s1-b1-t1") && !next.answers?.[FIND_CUSTOMERS_KEY]) {
@@ -678,7 +756,7 @@ function fillPlanningSamples(progress: VentureTestProgress): VentureTestProgress
     next = setProgressAnswer(next, WRAP_JOB_KEY, { kind: "wrap-job", version: 1, paymentHow: ["cash"], feedbackHow: ["in_person"] });
   }
   if (isTaskDone(next, "l3-s3-b1-t1") && !next.answers?.[PRACTICE_RUN_KEY]) {
-    const practiceServices = (selectionOf(next.answers, "l1-offer")?.selected ?? ["dog-walking"]).slice(0, 2);
+    const practiceServices = (selectionOf(next.answers, "l1-offer")?.selected ?? [REF_SAMPLES.mainServiceId]).slice(0, 2);
     next = setProgressAnswer(next, PRACTICE_RUN_KEY, { kind: "practice-run", version: 1, who: "family", services: practiceServices, when: "weekend" });
   }
   if (isTaskDone(next, "l3-s3-b2-t1") && !next.answers?.[POLISH_SERVICE_KEY]) {
@@ -689,7 +767,7 @@ function fillPlanningSamples(progress: VentureTestProgress): VentureTestProgress
         service_explained: { result: "good" },
         cost: { result: "good" },
         timing: { result: "good" },
-        communication: { result: "suggestions", suggestion: "Send a text when you are on your way, so the dog is ready." },
+        communication: { result: "suggestions", suggestion: isDog ? REF_SAMPLES.polishSuggestion : "Send a text when you are on your way." },
         delivery: { result: "good" },
         payment: { result: "good" },
         proof: { result: "good" },
@@ -711,17 +789,25 @@ function captureScreensOf(screens: LaunchpadSilver["bronzes"][number]["tasks"][n
 /** TEST-ONLY sample text for short-text blanks, by "answerKey.field" (dog walking reads naturally). */
 const SAMPLE_TEXT: Record<string, string> = {
   "l1-goal-make-money.savingFor": "a new bike",
-  "l2-sell.serviceDescription": "30-minute neighborhood walks for small and medium dogs, with a photo after each walk",
   "l2-sell.availability": "weekday afternoons from 3 to 6 and Saturday mornings",
-  "l2-demand.specificInterest": "after-school walks on weekdays",
+  ...REF_SAMPLES.text,
+};
+
+/** TEST COPY: the same blanks for a business other than dog walking, with no dog words. */
+const SAMPLE_TEXT_OTHER: Record<string, string> = {
+  "l2-sell.serviceDescription": "A careful, reliable visit that leaves the job tidy, with a photo when it is done",
+  "l2-demand.specificInterest": "after-school visits on weekdays",
 };
 
 const SAMPLE_NUMBER: Record<string, number> = { amount: 500, timeframeNumber: 6, donatePercent: 10, numberAsked: 3, customerCount: 10 };
 
-function sampleFieldValue(answerKey: string, f: LaunchpadTextField): string | number | undefined {
+function sampleFieldValue(answerKey: string, f: LaunchpadTextField, isDog = true): string | number | undefined {
   switch (f.input) {
-    case "text":
-      return SAMPLE_TEXT[`${answerKey}.${f.name}`] ?? `sample ${f.label.toLowerCase()}`;
+    case "text": {
+      const key = `${answerKey}.${f.name}`;
+      const samples = isDog ? SAMPLE_TEXT : { ...SAMPLE_TEXT, ...SAMPLE_TEXT_OTHER };
+      return samples[key] ?? `sample ${f.label.toLowerCase()}`;
+    }
     case "integer": {
       const n = SAMPLE_NUMBER[f.name] ?? f.min ?? 1;
       return Math.min(Math.max(n, f.min ?? 0), f.max ?? n);
@@ -738,13 +824,13 @@ function sampleFieldValue(answerKey: string, f: LaunchpadTextField): string | nu
  * choice (one for single), the authored ranking with nothing struck, and a
  * value in every blank. An optional screen (the extra goal) is left empty.
  */
-export function shortcutSampleAnswer(screen: CaptureScreen): LaunchpadAnswer | null {
+export function shortcutSampleAnswer(screen: CaptureScreen, isDog = true): LaunchpadAnswer | null {
   if (screen.type === "choice-capture") return selectionAnswer(screen.options.slice(0, screen.mode === "multi" ? 2 : 1).map((o) => o.id));
   if (screen.type === "rank-order") return rankingAnswer(screen.items.map((i) => i.id));
   if (screen.optional) return null;
   let values: Record<string, string | number> = {};
   for (const f of screen.fields) {
-    const v = sampleFieldValue(screen.answerKey, f);
+    const v = sampleFieldValue(screen.answerKey, f, isDog);
     if (v !== undefined) values[f.name] = v;
   }
   // A pick that prefills a text field (the skill's success line) fills it as the learner would see it.

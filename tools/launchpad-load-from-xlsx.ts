@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { launchpadSeedBase } from "@/lib/launchpad/content/seed/launchpad-test-venture-seed";
-import { buildDogWalkingLoad } from "@/lib/launchpad/load/dog-walking-load";
+import { buildDogWalkingLoad } from "@/lib/launchpad/kits/own/dog-walking/load";
 import { loadExportRows } from "@/lib/launchpad/load/export-rows";
 import {
   DOG_WALKING_LOAD_PATH,

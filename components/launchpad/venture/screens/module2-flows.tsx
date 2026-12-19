@@ -15,7 +15,6 @@ import {
   catalogFor,
   chipLabel,
   isAvailabilitySlot,
-  ADDON_IDEA_BLOCKS,
   SOMETHING_ELSE_ID,
 } from "@/lib/launchpad/content/planning/catalog";
 import type { LaunchpadChip, LaunchpadCompetitorScreen, LaunchpadCustomerScreen, LaunchpadFloor, LaunchpadOfferLoopScreen } from "@/lib/launchpad/content/types";
@@ -202,6 +201,7 @@ export function OfferLoopFlow({
 
 export function CustomerCheckFlow({
   screen,
+  floors: floorsProp,
   answers: answersProp,
   setAnswer: setAnswerProp,
   onExit = () => {},
@@ -221,9 +221,15 @@ export function CustomerCheckFlow({
   const s = useSurfaceCopy();
   const saved = customerOf(answers, screen.answerKey);
   const chips: LaunchpadChip[] = [];
-  for (const row of offer?.offerings ?? []) {
-    for (const id of [...row.packages, ...row.addons]) {
-      if (!chips.some((item) => item.id === id) && !screen.times.some((time) => time.id === id)) chips.push({ id, label: chipLabel(id) });
+  if (screen.hideTimes) {
+    for (const svc of chosenServices(floorsProp ?? ctx?.floors ?? [], answers, screen.servicesFrom)) {
+      if (!chips.some((item) => item.id === svc.id)) chips.push({ id: svc.id, label: svc.label });
+    }
+  } else {
+    for (const row of offer?.offerings ?? []) {
+      for (const id of [...row.packages, ...row.addons]) {
+        if (!chips.some((item) => item.id === id) && !screen.times.some((time) => time.id === id)) chips.push({ id, label: chipLabel(id) });
+      }
     }
   }
   const [step, setStep] = useState<0 | 1>(0);
@@ -247,6 +253,10 @@ export function CustomerCheckFlow({
           disabled={step === 0 ? !(interestsReady && countReady) : !timesReady || !countReady}
           onClick={() => {
             if (step === 0) {
+              if (screen.hideTimes) {
+                if (interestsReady && countReady && draft.numberAsked !== undefined) onFinish({ ...draft, numberAsked: draft.numberAsked, times: [] });
+                return;
+              }
               if (interestsReady && countReady) setStep(1);
               return;
             }
@@ -457,11 +467,19 @@ export function CompetitorFlow({
   const offer = offerOf(answers, screen.offerFrom);
   const named = chosenServices(floors, answers, screen.servicesFrom);
   const services: { serviceId: string; label: string; packages: LaunchpadChip[] }[] = [];
-  for (const row of offer?.offerings ?? []) {
-    const catalog = catalogFor(row.serviceId);
-    const packages = [...(catalog?.packages ?? [])];
-    if (!packages.length) continue;
-    services.push({ serviceId: row.serviceId, label: named.find((item) => item.id === row.serviceId)?.label ?? "", packages });
+  const productFormats = offer?.productFormats;
+  if (productFormats && productFormats.length > 0) {
+    const formatChips = productFormats.map((id) => ({ id, label: chipLabel(id) }));
+    for (const svc of named) {
+      services.push({ serviceId: svc.id, label: svc.label, packages: formatChips });
+    }
+  } else {
+    for (const row of offer?.offerings ?? []) {
+      const catalog = catalogFor(row.serviceId);
+      const packages = [...(catalog?.packages ?? [])];
+      if (!packages.length) continue;
+      services.push({ serviceId: row.serviceId, label: named.find((item) => item.id === row.serviceId)?.label ?? "", packages });
+    }
   }
   const s = useSurfaceCopy();
   const saved = competitorOf(answers, screen.answerKey);
@@ -481,7 +499,8 @@ export function CompetitorFlow({
       priceLow: 12,
       priceHigh: 20,
       addons: [],
-      doDifferently: "walk-one-dog-at-a-time",
+      // TEST COPY: each kit names its starting idea in the payload; otherwise its first idea.
+      doDifferently: screen.defaultIdea ?? screen.ideas[0]?.id ?? SOMETHING_ELSE_ID,
       ...(seeded[0]?.offers[0] ? { jobComparedId: seeded[0].offers[0] } : {}),
     };
     return { ...base, servicePrices: base.servicePrices?.length ? base.servicePrices : seeded };
@@ -520,13 +539,13 @@ export function CompetitorFlow({
       : [...rows, next];
     write({ ...draft, servicePrices });
   };
-  const blockedIdeas = new Set(ADDON_IDEA_BLOCKS.filter((pair) => draft.addons.includes(pair.addonId)).map((pair) => pair.ideaId));
+  const blockedIdeas = new Set((screen.ideaBlocks ?? []).filter((pair) => draft.addons.includes(pair.addonId)).map((pair) => pair.ideaId));
   const ideaReady = !blockedIdeas.has(draft.doDifferently) && (draft.doDifferently !== SOMETHING_ELSE_ID || !!draft.doDifferentlyExtra?.trim());
   const walkersReady = typeof draft.walkersChecked === "number" && draft.walkersChecked >= 1 && draft.walkersChecked <= 20;
   const ready = extras ? ideaReady && walkersReady : priceReady(row) && (page === 0 ? walkersReady : true);
   return (
     <section className="relative flex min-h-0 flex-1 flex-col bg-white" data-task-screen="competitor-check" data-competitor-step={extras ? "extras" : service?.serviceId}>
-      {extras ? <AnchorDoodle name="paw" size={128} /> : null}
+      {extras ? <AnchorDoodle name="motif" size={128} /> : null}
       <LessonTopBar
         title={s.competitor.title}
         onBack={() => (page === 0 ? onExit() : setPage(page - 1))}

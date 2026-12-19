@@ -1,3 +1,5 @@
+import { activeCatalogFor, activeCatalogs, activeChipLabel } from "@/lib/launchpad/content/venture-labels";
+
 /**
  * Module 2 chip catalogs from the live framework (md5 7da91427), rows 15 and 17.
  * Option ids are stable slugs. "Add another service" is not given a catalog here.
@@ -9,11 +11,11 @@ export type ServiceCatalog = {
   serviceId: string;
   packages: readonly ChipOption[];
   extras: readonly ChipOption[];
+  /** TEST COPY: the order sheet's name for one job of this service. Default: "a <first package>". */
+  jobPhrase?: string;
 };
 
-function chips(labels: readonly string[]): ChipOption[] {
-  return labels.map((label) => ({ id: label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), label }));
-}
+import { chips } from "@/lib/launchpad/content/planning/chips";
 
 /** Customer-interest time chips. Not the When can you work table. */
 export const WHEN_OPTIONS: readonly ChipOption[] = chips(["Weekdays", "Before school", "After school", "Weekend days"]);
@@ -106,84 +108,26 @@ export function playedBackTimes(ids: readonly string[], extra: string | undefine
   return mid ? joinMid(parts, comma, andWord) : joinPhrase(parts, comma, andWord);
 }
 
-export const SERVICE_CATALOGS: readonly ServiceCatalog[] = [
-  {
-    serviceId: "dog-walking",
-    packages: chips(["15-minute walk", "30-minute walk", "45-minute walk", "60-minute walk"]),
-    extras: [
-      ...chips(["Photo updates", "Treats"]),
-      { id: "feeding", label: "Feeding" },
-      { id: "solo-walk-one-dog", label: "Walk one dog only" },
-      { id: "play-session", label: "Extra play time" },
-    ],
-  },
-  {
-    serviceId: "grooming",
-    packages: chips(["Bath", "Nail trim", "Brush-out", "Full groom"]),
-    extras: chips(["Nail polish", "Tooth brush", "Extra fluff dry", "Bow or bandana"]),
-  },
-  {
-    serviceId: "dog-sitting",
-    packages: chips(["Drop-in visit", "Half-day sitting", "Overnight stay"]),
-    extras: chips(["Feeding", "Medication reminder", "Playtime photos"]),
-  },
-  {
-    serviceId: "dog-training",
-    packages: chips(["Basic manners session", "Puppy session", "Walk-and-train"]),
-    extras: chips(["Homework card", "Progress notes", "Extra practice round"]),
-  },
-];
-
-/** Row 17 N-T. One competitor check, written for dog walkers. */
-export const COMPETITOR_ADDONS: readonly ChipOption[] = [
-  ...chips([
-    "Photo of the dog after every walk",
-    "Short note of how the walk went + anything spotted",
-  ]),
-  { id: "solo-walk-one-dog-only", label: "Walk one dog only" },
-  ...chips([
-    "Weekend or after-school slots",
-    "Meet and greet first for new customers",
-    "Same person every visit",
-    "Pickup and drop-off available",
-  ]),
-];
-
-/** Row 17 do-differently ideas (AC17). "Something else" reveals an optional own-words field. */
-export const DO_DIFFERENTLY: readonly ChipOption[] = chips([
-  "Send photo updates after each job",
-  "Offer weekend or after-school times",
-  "Walk one dog at a time",
-  "Include a short written update",
-  "Offer a longer session",
-  "Something else",
-]);
 
 export const SOMETHING_ELSE_ID = "something-else";
 
-/** A do-differently idea that repeats an extra the learner already picked. */
-export const ADDON_IDEA_BLOCKS: readonly { addonId: string; ideaId: string }[] = [
-  { addonId: "photo-of-the-dog-after-every-walk", ideaId: "send-photo-updates-after-each-job" },
-  { addonId: "short-note-of-how-the-walk-went-anything-spotted", ideaId: "include-a-short-written-update" },
-  { addonId: "solo-walk-one-dog-only", ideaId: "walk-one-dog-at-a-time" },
-  { addonId: "weekend-or-after-school-slots", ideaId: "offer-weekend-or-after-school-times" },
-];
 
 export function catalogFor(serviceId: string): ServiceCatalog | undefined {
-  return SERVICE_CATALOGS.find((row) => row.serviceId === serviceId);
+  const loaded = activeCatalogFor(serviceId);
+  return loaded;
 }
 
 export function packageServiceId(packageId: string): string | undefined {
-  return SERVICE_CATALOGS.find((row) => row.packages.some((item) => item.id === packageId))?.serviceId;
+  const loaded = activeCatalogs().find((row) => row.packages.some((item) => item.id === packageId))?.serviceId;
+  return loaded;
 }
 
 export function chipLabel(id: string): string {
+  const loaded = activeChipLabel(id);
+  if (loaded) return loaded;
   const all = [
     ...WHEN_OPTIONS,
     ...AVAILABILITY_SLOTS,
-    ...COMPETITOR_ADDONS,
-    ...DO_DIFFERENTLY,
-    ...SERVICE_CATALOGS.flatMap((row) => [...row.packages, ...row.extras]),
   ];
   return all.find((item) => item.id === id)?.label ?? id;
 }

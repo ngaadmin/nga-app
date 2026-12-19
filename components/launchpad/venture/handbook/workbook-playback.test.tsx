@@ -5,7 +5,7 @@ import { PricingPlaybackPage, TypicalWeekPage } from "@/components/launchpad/ven
 import { LaunchpadAnswersProvider } from "@/components/launchpad/venture/identity/answers-context";
 import { SurfaceCopyProvider } from "@/components/launchpad/venture/surface-copy";
 import { selectionAnswer, type CompetitorAnswer, type JobsAnswer, type LaunchpadAnswers, type PriceAnswer } from "@/lib/launchpad/content/answers";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 import { JOBS_COVER_ANSWER_KEY, SET_PRICE_ANSWER_KEY } from "@/lib/launchpad/content/pricing/screens";
 import { COMPETITOR_ANSWER_KEY } from "@/lib/launchpad/content/planning/screens";
 import { launchpadTestVentureSeed } from "@/lib/launchpad/content/seed/launchpad-test-venture-seed";

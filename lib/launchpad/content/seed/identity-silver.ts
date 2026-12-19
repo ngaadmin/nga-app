@@ -3,6 +3,8 @@
  * l1-s3 The Brand (name then logo). Kept off the floor list so L2 Pricing can
  * use id l2-s2.
  */
+import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
+import { REFERENCE_KIT_ICON_SET } from "@/lib/launchpad/kits/own/dog-walking/identity";
 import { BUSINESS_NAME_MAX } from "@/lib/launchpad/content/identity";
 import type {
   LaunchpadSilver,
@@ -69,18 +71,14 @@ export function identitySilver(): LaunchpadSilver {
               step: "icon",
               prompt: "Pick an icon that shows what you do.",
               iconSets: {
-                "dog-walking": [
-                  { id: "paw", label: "Paw" },
-                  { id: "bone", label: "Bone" },
-                  { id: "dog-face", label: "Dog face" },
-                ],
+                [REFERENCE_KIT_ID]: REFERENCE_KIT_ICON_SET,
                 "friendship-bracelets": [
                   { id: "bead-strand", label: "Bead strand" },
                   { id: "knot", label: "Knot" },
                   { id: "heart-loop", label: "Heart loop" },
                 ],
               },
-              fallbackVentureId: "dog-walking",
+              fallbackVentureId: REFERENCE_KIT_ID,
             },
           ]),
         ],

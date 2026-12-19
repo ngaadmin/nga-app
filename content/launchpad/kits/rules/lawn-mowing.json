@@ -1,0 +1,39 @@
+{
+ "ventureId": "lawn-mowing",
+ "status": "First 4 rules confirmed by Storybird (17 Dec 2026). Fifth rule added on Storybird's request, 17 Dec 2026.",
+ "note": "Add-on rules: when a learner ticks the add-on on the competitor check, the idea that repeats it is hidden from 'Something I could do differently'.",
+ "ideaBlocks": [
+  {
+   "addonId": "photo-of-finished-job-after-every-visit",
+   "ideaId": "send-photo-updates-after-each-job"
+  },
+  {
+   "addonId": "short-note-of-what-was-done-anything-spotted",
+   "ideaId": "include-a-written-update"
+  },
+  {
+   "addonId": "bag-and-take-clippings-away",
+   "ideaId": "include-bagging-the-clippings"
+  },
+  {
+   "addonId": "flexible-weekend-or-after-school-slots",
+   "ideaId": "offer-weekend-slots"
+  },
+  {
+   "addonId": "flexible-weekend-or-after-school-slots",
+   "ideaId": "offer-before-school-or-after-school-times"
+  }
+ ],
+ "reader": {
+  "serviceAliases": {
+   "garden weeding": "weed"
+  },
+  "serviceAliasesNote": "Cath, 17 Dec 2026: Garden weeding means Fertilising & Weed Control.",
+  "logoIcons": [
+   "Grass",
+   "Leaf",
+   "Flower"
+  ],
+  "logoIconsBy": "Cath, 17 Dec 2026"
+ }
+}

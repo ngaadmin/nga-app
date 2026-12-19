@@ -28,6 +28,8 @@ export const CHANNELS = [
   { id: "friends", label: "Friends and family", short: "friends" },
   { id: "online", label: "An online post or online community group", short: "online post" },
   { id: "cards", label: "Business cards", short: "business card" },
+  // TEST COPY (Cath, 17 Dec 2026): Noticeboard is back as a shared channel for every service kit.
+  { id: "noticeboard", label: "Noticeboard in a public place (supermarket, sports club, community center)", short: "noticeboard" },
 ] as const;
 
 export type SalesChannelId = (typeof CHANNELS)[number]["id"];
@@ -73,11 +75,22 @@ export const WHERE_GROUPS = [
       { id: "work", label: "At work or school", sentence: "at work or school" },
     ],
   },
+  {
+    channelId: "noticeboard",
+    heading: "Noticeboard in a public place (supermarket, sports club, community center)",
+    label: "Where does it go up?",
+    allowOwn: true,
+    options: [
+      { id: "school", label: "At school (with permission)", sentence: "at school (with permission)" },
+      { id: "library", label: "A library", sentence: "a library" },
+      { id: "shop", label: "A local shop window", sentence: "a local shop window" },
+    ],
+  },
 ] as const;
 
 export const WHERE_PAGES: readonly (readonly SalesChannelId[])[] = [
   ["flyers", "friends"],
-  ["online", "cards"],
+  ["online", "cards", "noticeboard"],
 ];
 
 export const SHARE_TIMES = [
@@ -87,21 +100,7 @@ export const SHARE_TIMES = [
   { id: "next-week", label: "next week" },
 ] as const;
 
-export const HOOKS = [
-  { id: "too-busy", label: "Too busy to walk your dog?" },
-  { id: "more-walks", label: "Need more walks for your dog?" },
-  { id: "while-out", label: "Want your dog exercised while you're out?" },
-] as const;
 
-export const PROOFS = [
-  { id: "photo-walk", label: "I send a photo after every walk" },
-  { id: "same-person", label: "Same person every visit, so you always know who's coming" },
-  { id: "routine", label: "Careful with the dog's routine and any special instructions" },
-  { id: "reliable", label: "Reliable on the day and time we agree" },
-  { id: "meet-greet", label: "Happy to do a first meet-and-greet so you can show me the dog" },
-  { id: "clear-price", label: "Clear price before I start, so no surprises" },
-  { id: "local", label: "Local and available for regular or one-off walks" },
-] as const;
 
 /** Near-identical proof and flyer-extra pairs. The screen disables one when the other is chosen. */
 export const PROOF_FLYER_PAIRS = [

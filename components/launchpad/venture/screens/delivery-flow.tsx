@@ -6,10 +6,10 @@ import type { LaunchpadDeliveryScreen, LaunchpadFloor } from "@/lib/launchpad/co
 import { deliveryLookups, keptAmount, moneyText, parsePaid } from "@/lib/launchpad/content/delivery/logic";
 import { getReadyOf, recordJobOf, wrapUpJobOf } from "@/lib/launchpad/content/answers";
 import { BronzeFirstLead, LESSON_BODY, LESSON_HINT, LESSON_PICK, LessonContinue, LessonSurface, ScreenPrompt } from "@/components/launchpad/venture/screens/screen-ui";
-import { SCRIBBLE_SRC, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
+import { SCRIBBLE_SRC, scribbleSrc, type ScribbleName, isScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
 
 function scribble(name: string): string | undefined {
-  return name in SCRIBBLE_SRC ? SCRIBBLE_SRC[name as ScribbleName] : undefined;
+  return isScribbleName(name) ? scribbleSrc(name) : undefined;
 }
 
 function Chevron() {
@@ -145,30 +145,39 @@ function ReadyScreens({
   const [page, setPage] = useState(0);
   const [about, setAbout] = useState(saved?.remindAbout ?? "");
   const [travel, setTravel] = useState(saved?.travelHow ?? "");
-  const [leave, setLeave] = useState(saved?.leaveEarly ?? "");
+  const [leave, setLeave] = useState(saved?.leaveEarly ?? (copy.hideLeave ? (copy.leaveOptions[0]?.id ?? "none") : ""));
   const [pack, setPack] = useState(saved?.packWhen ?? "");
-  const ready = page === 0 ? copy.aboutOptions.some((row) => row.id === about) : page === 1 ? [copy.travelOptions, copy.leaveOptions, copy.packOptions].every((options, index) => options.some((row) => row.id === [travel, leave, pack][index])) : true;
+  const hasDeliver = Boolean(screen.deliverFrom);
+  const ready = page === 0
+    ? copy.aboutOptions.some((row) => row.id === about) && (hasDeliver || copy.travelOptions.some((row) => row.id === travel))
+    : page === 1
+      ? (hasDeliver ? copy.travelOptions.some((row) => row.id === travel) : true) && (copy.hideLeave || copy.leaveOptions.some((row) => row.id === leave)) && copy.packOptions.some((row) => row.id === pack)
+      : true;
   const finish = () => {
     if (!ready) return;
     if (page < 2) {
       setPage(page + 1);
       return;
     }
-    onFinish({ kind: "get-ready", version: 1, remindAbout: about, travelHow: travel, leaveEarly: leave, packWhen: pack });
+    onFinish({ kind: "get-ready", version: 1, remindAbout: about, travelHow: travel, leaveEarly: copy.hideLeave ? (copy.leaveOptions[0]?.id ?? "none") : leave, packWhen: pack });
   };
   return (
     <Shell screen={screen} page={page} ready={ready} onBack={() => (page === 0 ? onExit() : setPage(page - 1))} onNext={finish}>
       {page === 0 ? (
         <>
           <BronzeFirstLead flush question={screen.question} context={screen.context} guidance={screen.guidance} />
-          <Replay before={copy.remindBefore} value={remind} after={copy.remindAfter} />
+          {hasDeliver ? (
+            <Replay before={copy.remindBefore} value={remind} after={copy.remindAfter} />
+          ) : (
+            <InlinePick before={copy.travelBefore} after={copy.travelAfter} value={travel} emptyLabel={copy.emptyLabel} options={copy.travelOptions} onChange={setTravel} />
+          )}
           <InlinePick before={copy.aboutBefore} after={copy.aboutAfter} value={about} emptyLabel={copy.emptyLabel} options={copy.aboutOptions} onChange={setAbout} />
         </>
       ) : null}
       {page === 1 ? (
         <>
-          <InlinePick before={copy.travelBefore} after={copy.travelAfter} value={travel} emptyLabel={copy.emptyLabel} options={copy.travelOptions} onChange={setTravel} />
-          <InlinePick before={copy.leaveBefore} after={copy.leaveAfter} value={leave} emptyLabel={copy.emptyLabel} options={copy.leaveOptions} onChange={setLeave} />
+          {hasDeliver ? <InlinePick before={copy.travelBefore} after={copy.travelAfter} value={travel} emptyLabel={copy.emptyLabel} options={copy.travelOptions} onChange={setTravel} /> : null}
+          {copy.hideLeave ? null : <InlinePick before={copy.leaveBefore} after={copy.leaveAfter} value={leave} emptyLabel={copy.emptyLabel} options={copy.leaveOptions} onChange={setLeave} />}
           <InlinePick before={copy.packBefore} after={copy.packAfter} value={pack} emptyLabel={copy.emptyLabel} options={copy.packOptions} onChange={setPack} />
         </>
       ) : null}
@@ -233,7 +242,7 @@ function WrapScreens({
       {page === 0 ? (
         <>
           <BronzeFirstLead flush question={screen.question} context={screen.context} guidance={screen.guidance} />
-          <Replay before={copy.proofBefore} value={proof} after={copy.proofAfter} />
+          {copy.hideProof || !screen.deliverFrom ? null : <Replay before={copy.proofBefore} value={proof} after={copy.proofAfter} />}
           <Replay before={copy.paymentBefore} value={payment} after={copy.paymentAfter} />
           <Replay before={copy.feedbackLines?.length && feedback ? "" : copy.feedbackBefore} value={feedback} after={copy.feedbackLines?.length && feedback ? "" : copy.feedbackAfter} />
         </>
@@ -338,7 +347,7 @@ function RecordScreens({
           <Replay tight before={copy.costBefore} value={cost === null ? "" : moneyText(cost)} after={copy.costAfter} />
           <Replay tight before={copy.keptBefore} value={kept === null ? "" : moneyText(kept)} after={copy.keptAfter} />
           {kept !== null && kept <= 0 ? <p className={LESSON_HINT}>{copy.lowKeep}</p> : null}
-          <Replay tight before={copy.trackerLine} value="" after="" />
+          {copy.trackerLine ? <Replay tight before={copy.trackerLine} value="" after="" /> : null}
           <button type="button" onClick={addJob} className="mb-1 font-sans text-[16px] font-semibold leading-6 text-[#0CC1E0]">
             {copy.addJob}
           </button>

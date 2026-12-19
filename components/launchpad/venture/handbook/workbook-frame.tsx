@@ -139,8 +139,6 @@ export function ContinueButton({ disabled, onClick, children = "Continue" }: { d
 }
 
 export const ART = {
-  beagle: "/launchpad/workbook/beagle.png",
-  ticket: "/launchpad/workbook/paw-ticket.png",
   kit: "/launchpad/workbook/startup-kit.png",
   coins: "/launchpad/workbook/coin-stack.png",
   wallet: "/launchpad/workbook/wallet.png",

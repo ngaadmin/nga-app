@@ -1,3 +1,4 @@
+import { LAUNCHPAD_TRACKER_SOURCE } from "@/lib/launchpad/load/paths";
 import path from "node:path";
 import { readWorkbookSheets, type WorkbookSheet } from "@/lib/academy/lessons/payload/parse-authoring-table";
 
@@ -8,10 +9,7 @@ import { readWorkbookSheets, type WorkbookSheet } from "@/lib/academy/lessons/pa
  * issues and the export point back at the source cell.
  */
 
-export const LAUNCHPAD_TRACKER_PATH = path.join(
-  process.cwd(),
-  "lib/launchpad/content/source/dog-walking/bronze-task-tracker.xlsx",
-);
+export const LAUNCHPAD_TRACKER_PATH = path.join(process.cwd(), LAUNCHPAD_TRACKER_SOURCE);
 export const LAUNCHPAD_TRACKER_SHEET = "Bronze Task Tracker";
 export const LAUNCHPAD_TRACKER_NOTES_SHEET = "Notes";
 

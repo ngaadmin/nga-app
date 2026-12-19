@@ -1,0 +1,18 @@
+{
+ "ventureId": "lawn-mowing",
+ "note": "Curated words that belong to Yard Maintenance, on top of its tokens. The business-word check fails if any of these turn up in shared code.",
+ "words": [
+  "lawn",
+  "mow*",
+  "yard",
+  "hedg*",
+  "edging",
+  "weed*",
+  "grass",
+  "fertilis*",
+  "prun*",
+  "mulch",
+  "landscaping",
+  "gardening"
+ ]
+}

@@ -5,7 +5,7 @@ import { afterEach } from "vitest";
 afterEach(cleanup);
 import { moveAcrossLine, RankOrderScreen } from "@/components/launchpad/venture/screens/rank-order-screen";
 import { SurfaceCopyProvider } from "@/components/launchpad/venture/surface-copy";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 import type { LaunchpadRankOrderScreen } from "@/lib/launchpad/content/types";
 import { isPageAnswered } from "@/lib/launchpad/content/task-pages";
 import { rankingAnswer } from "@/lib/launchpad/content/answers";

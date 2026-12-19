@@ -1,3 +1,4 @@
+import { DB_VENTURE_IDS } from "@/lib/launchpad/kits/registry";
 /** Payload shape version stored in launchpad_venture_versions.payload. Bump on a shape change. */
 export const LAUNCHPAD_PAYLOAD_SCHEMA_VERSION = 4;
 
@@ -18,4 +19,4 @@ export type LaunchpadReadableSchemaVersion = (typeof LAUNCHPAD_READABLE_SCHEMA_V
  * dog-walking has a published schema 4 version. Every other venture reads the
  * bundled seed.
  */
-export const LAUNCHPAD_DB_VENTURES: readonly string[] = ["dog-walking"];
+export const LAUNCHPAD_DB_VENTURES: readonly string[] = DB_VENTURE_IDS;

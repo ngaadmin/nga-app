@@ -1,5 +1,7 @@
+import { activeAgreeTitle, activeDeliverBefore } from "@/lib/launchpad/content/venture-labels";
+import { activeSurface } from "@/lib/launchpad/content/venture-labels";
 import { joinMid, joinPhrase } from "@/lib/launchpad/content/planning/catalog";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import type { LaunchpadSurfaceCopy } from "@/lib/launchpad/content/surface-copy";
 
 /**
  * Getting Ready copy and sentences (framework rows 28-33, md5 bbaf7a74).
@@ -24,7 +26,6 @@ export const CHANNELS = [
   { id: "community", label: "A community group (check if allowed)" },
 ] as const;
 
-export const AGREE_PROMPT = "What will you agree with the owner before each job?";
 export const AGREE_NOTE = "When a booking comes in, write these on the Taking a customer order template in your workbook.";
 
 export type AgreeSectionId = "collect_info" | "confirm_dog" | "when_where" | "cost_payment" | "plans_change";
@@ -38,41 +39,8 @@ export type AgreeSection = {
   moreBullets?: readonly string[];
 };
 
-/** Five sequential sections. Examples are display text, not inputs. */
-export const AGREE_ITEMS: readonly AgreeSection[] = [
-  {
-    id: "collect_info",
-    title: "What information you'll collect from the owner",
-    lead: "What you need to look after the dog and reach someone:",
-    bullets: ["name,", "address,", "emergency contact,", "pickup and drop-off times,", "the dog's allergies or fears,", "and what a usual job looks like."],
-  },
-  {
-    id: "confirm_dog",
-    title: "What you'll confirm about the dog",
-    lead: "Ask the owner if the dog:",
-    bullets: ["is okay with other dogs", "is okay with other people", "knows commands, if so, which ones"],
-    moreLead: "Suggested additional questions:",
-    moreBullets: ["Is there anything the dog isn't allowed to do?", "Is there anything else we need to know?"],
-  },
-  {
-    id: "when_where",
-    title: "When and where",
-    lead: "The practical details:",
-    bullets: ["which days,", "what time of day,", "whether you'll pick up at the owner's home or meet somewhere,", "and where the job will happen."],
-  },
-  {
-    id: "cost_payment",
-    title: "Cost and payment",
-    lead: "What the job costs and how you will be paid:",
-    bullets: ["cash on the day,", "a bank transfer,", "or an app."],
-  },
-  {
-    id: "plans_change",
-    title: "What happens if plans change",
-    lead: "What you will do if something comes up:",
-    bullets: ["if the owner is running late,", "you cannot make it,", "the weather is too bad,", "the dog seems unwell,", "or you need to cut the walk short."],
-  },
-];
+/** The five Agree the job sections, in order. Ids are stored in saved answers. Each kit's payload has the words. */
+export const AGREE_SECTION_IDS: readonly AgreeSectionId[] = ["collect_info", "confirm_dog", "when_where", "cost_payment", "plans_change"];
 
 export const AGREE_UNDERSTOOD_EMPTY = {
   collect_info: false,
@@ -178,7 +146,7 @@ export function findSentence(channelIds: readonly string[], extra?: string): str
 }
 
 export function agreeTitles(ticked: readonly string[]): string[] {
-  return AGREE_ITEMS.filter((item) => ticked.includes(item.id)).map((item) => item.title);
+  return AGREE_SECTION_IDS.filter((id) => ticked.includes(id)).map((id) => activeAgreeTitle(id) ?? "");
 }
 
 export function deliverLines(beforeHow: string, afterHow: string): { title: string; lines: string[] } {
@@ -187,7 +155,7 @@ export function deliverLines(beforeHow: string, afterHow: string): { title: stri
   return {
     title: DELIVER_PLAYBACK,
     lines: [
-      `I will contact the owner to confirm the agreed details of the job ${before}.`,
+      `${activeDeliverBefore() ?? ""}${before}.`,
       `I will show proof by sending ${after}.`,
     ],
   };
@@ -240,9 +208,9 @@ export function wrapJobLines(paymentHow: string | readonly string[], feedbackHow
 /** Fills "I will do {picks} for them." The closing stays in the payload string. */
 export function practiceServiceSentence(
   labels: readonly string[],
-  lead: string = LAUNCHPAD_SURFACE_COPY.workbook.practiceServiceLead,
-  comma: string = LAUNCHPAD_SURFACE_COPY.list.comma,
-  andWord: string = LAUNCHPAD_SURFACE_COPY.list.and,
+  lead: string = activeSurface().workbook.practiceServiceLead,
+  comma: string = activeSurface().list.comma,
+  andWord: string = activeSurface().list.and,
 ): string {
   return lead.replace("{picks}", joinMid(labels, comma, andWord));
 }

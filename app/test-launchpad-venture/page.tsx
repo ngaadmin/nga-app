@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { VentureFlow } from "@/components/launchpad/venture-test/venture-flow";
+import { TestVentureSwitcher } from "./test-venture-switcher";
 import { isVentureTestEnabled } from "@/lib/launchpad/venture-test/venture-test-gate";
 import { VENTURE_BLUEPRINTS } from "@/lib/launchpad/venture-blueprints";
 import { liveVentureIds } from "@/lib/launchpad/venture-test/launchpad-home-data";
@@ -101,7 +102,15 @@ export default async function TestLaunchpadVenturePage({
     }),
   );
   return (
-    <VentureFlow
+    <div className="flex h-dvh w-full flex-col overflow-hidden">
+      <TestVentureSwitcher
+        activeVentureId={ventureId}
+        ventures={ids.map((id) => ({ id, title: ventureTitles[id] ?? id }))}
+        draft={params.draft}
+      />
+      <div className="min-h-0 flex-1 overflow-y-auto [--nga-viewport-h:100%]">
+      <VentureFlow
+      key={ventureId ?? "home"}
       initialVentureId={ventureId}
       ventureTitles={ventureTitles}
       ventures={ventures}
@@ -114,6 +123,8 @@ export default async function TestLaunchpadVenturePage({
       openWorkbookLevel={params.workbookLevel && /^[1-7]$/.test(params.workbookLevel) ? Number(params.workbookLevel) : null}
       openBronze={params.bronze && /^l\d+-s\d+-b\d+$/.test(params.bronze) ? params.bronze : null}
       openSilverWorkbook={params.silverWorkbook && /^l\d+-s\d+$/.test(params.silverWorkbook) ? params.silverWorkbook : null}
-    />
+      />
+      </div>
+    </div>
   );
 }

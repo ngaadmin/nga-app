@@ -33,6 +33,11 @@ export const copyMatrix = {
         "If that email is on file, we sent the username there. Check the inbox (and spam).",
       recoveryPasswordHint:
         "Parents and Mavericks: email is enough. If you log in with a username, enter it so we reset that one account.",
+      recoveryPasswordSuccessTitle: "Check your email",
+      recoveryPasswordSuccess:
+        "Your password reset request has been submitted. If that email is on file, check your inbox for a link to set a new password.",
+      recoveryPasswordSuccessLearner:
+        "Your password reset request has been submitted. If that login is on file, check the email linked to it for a link to set a new password. Learner reset links go to the parent email when that is the recovery address.",
       recoveryNeedAccount:
         "Enter the email for that login, or a username that identifies one account.",
       credentialsMismatch:

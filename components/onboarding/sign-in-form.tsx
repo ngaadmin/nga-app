@@ -55,6 +55,9 @@ export function SignInForm() {
   const [recoveryEmail, setRecoveryEmail] = useState("");
   const [recoveryUsername, setRecoveryUsername] = useState("");
   const [recoveryNotice, setRecoveryNotice] = useState<string | null>(null);
+  const [passwordResetSubmitted, setPasswordResetSubmitted] = useState(false);
+  const [passwordResetUsedUsername, setPasswordResetUsedUsername] =
+    useState(false);
   const [isRecovering, setIsRecovering] = useState(false);
   const [forcePasswordChange, setForcePasswordChange] = useState(false);
   const [pendingUsername, setPendingUsername] = useState("");
@@ -97,6 +100,7 @@ export function SignInForm() {
   function openRecovery(mode: Exclude<RecoveryMode, null>) {
     setRecoveryMode(mode);
     setRecoveryNotice(null);
+    setPasswordResetSubmitted(false);
     setErrors({});
     const looksLikeEmail = identifier.includes("@");
     setRecoveryEmail(looksLikeEmail ? identifier.trim() : "");
@@ -113,6 +117,31 @@ export function SignInForm() {
       recoveryUsername: undefined,
       form: undefined,
     }));
+  }
+
+  function showPasswordResetConfirmation(usedUsername: boolean) {
+    setRecoveryMode(null);
+    setRecoveryNotice(null);
+    setIsRecovering(false);
+    setPasswordResetUsedUsername(usedUsername);
+    setPasswordResetSubmitted(true);
+    setIdentifier("");
+    setCredential("");
+    setRecoveryEmail("");
+    setRecoveryUsername("");
+    setErrors({});
+  }
+
+  function returnToSignIn() {
+    setPasswordResetSubmitted(false);
+    setPasswordResetUsedUsername(false);
+    setRecoveryMode(null);
+    setRecoveryNotice(null);
+    setIdentifier("");
+    setCredential("");
+    setRecoveryEmail("");
+    setRecoveryUsername("");
+    setErrors({});
   }
 
   async function handleRecoverySubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -150,13 +179,13 @@ export function SignInForm() {
         return;
       }
 
-      closeRecovery();
       if (recoveryMode === "username") {
+        closeRecovery();
         setRecoveryNotice(copy.recoveryUsernameSuccess);
         window.location.replace(`${ONBOARDING_SIGN_IN_PATH}?notice=username`);
         return;
       }
-      router.replace(ONBOARDING_SIGN_IN_PATH);
+      showPasswordResetConfirmation(Boolean(recoveryUsername.trim()));
     } catch {
       setErrors({
         recoveryEmail:
@@ -343,7 +372,11 @@ export function SignInForm() {
       <div className="mx-auto w-full max-w-md space-y-8 px-1">
         <div className="space-y-2 text-center">
           <h1 className="font-heading text-3xl font-extrabold leading-tight text-nga-primary sm:text-[2rem]">
-            {forcePasswordChange ? "Set a new password" : copy.title}
+            {forcePasswordChange
+              ? "Set a new password"
+              : passwordResetSubmitted
+                ? copy.recoveryPasswordSuccessTitle
+                : copy.title}
           </h1>
           {forcePasswordChange ? (
             <p className="font-sans text-sm leading-relaxed text-nga-slate sm:text-base">
@@ -448,6 +481,25 @@ export function SignInForm() {
               {isUpdatingPassword ? "Saving…" : "Save new password"}
             </Button>
           </CredentialForm>
+        ) : passwordResetSubmitted ? (
+          <div className="space-y-6">
+            <p
+              className="text-center font-sans text-sm leading-relaxed text-nga-slate sm:text-base"
+              role="status"
+            >
+              {passwordResetUsedUsername
+                ? copy.recoveryPasswordSuccessLearner
+                : copy.recoveryPasswordSuccess}
+            </p>
+            <Button
+              type="button"
+              variant="cta"
+              fullWidth
+              onClick={() => returnToSignIn()}
+            >
+              {copy.recoveryCancel}
+            </Button>
+          </div>
         ) : recoveryMode ? (
           <CredentialForm className="space-y-6" onSubmit={handleRecoverySubmit} noValidate>
             <div className="space-y-2 text-center sm:text-left">
@@ -691,7 +743,7 @@ export function SignInForm() {
           </CredentialForm>
         )}
 
-        {!forcePasswordChange ? (
+        {!forcePasswordChange && !passwordResetSubmitted ? (
           <p className="text-center font-sans text-sm text-nga-slate">
             {copy.noAccount}{" "}
             <Link

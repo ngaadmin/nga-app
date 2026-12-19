@@ -3,7 +3,7 @@
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
 import { useEffect, useState } from "react";
 import { useLaunchpadAnswers } from "@/components/launchpad/venture/identity/answers-context";
-import { budgetPercents, earnedAmount, earnedDigits, readBudgetMoneyMade, readBudgetSplit, splitDollars, stepSplitPercent, storedGivingPercent, writeBudgetMoneyMade, BUDGET_JARS } from "@/lib/launchpad/content/budgeting/split";
+import { budgetPercents, earnedAmount, earnedDigits, initialBudgetMoneyMade, markBudgetMoneyMadeAuto, markBudgetMoneyMadeEdited, readBudgetSplit, splitDollars, stepSplitPercent, storedGivingPercent, writeBudgetMoneyMade, BUDGET_JARS } from "@/lib/launchpad/content/budgeting/split";
 import { currencySymbol } from "@/lib/dashboard/currency/format-money";
 import { readCurrencyPreference } from "@/lib/dashboard/currency/currency-storage";
 import { LESSON_BODY, LESSON_HINT, ScreenPrompt } from "@/components/launchpad/venture/screens/screen-ui";
@@ -26,13 +26,17 @@ export function SplitEditor({ copy, onChange }: { copy: SplitCopy; onChange: (pe
   const s = useSurfaceCopy();
   const ctx = useLaunchpadAnswers();
   const [rows, setRows] = useState<number[]>(() => readBudgetSplit() ?? budgetPercents(storedGivingPercent(ctx?.floors ?? [], ctx?.answers)));
-  const [made, setMade] = useState(() => readBudgetMoneyMade() ?? copy.madeDefault);
+  // A saved Money made the learner typed wins; otherwise Level 5 total money collected, otherwise blank.
+  const [start] = useState(() => initialBudgetMoneyMade(ctx?.answers));
+  const [made, setMade] = useState(start.value);
   useEffect(() => {
     onChange(rows);
   }, [onChange, rows]);
   useEffect(() => {
-    writeBudgetMoneyMade(made);
-  }, [made]);
+    if (start.learnerSaved) return;
+    writeBudgetMoneyMade(start.value);
+    markBudgetMoneyMadeAuto();
+  }, [start]);
   const set = (next: number[]) => {
     setRows(next);
     onChange(next);
@@ -58,6 +62,7 @@ export function SplitEditor({ copy, onChange }: { copy: SplitCopy; onChange: (pe
                 const next = earnedDigits(event.target.value);
                 setMade(next);
                 writeBudgetMoneyMade(next);
+                markBudgetMoneyMadeEdited();
               }}
               className="w-full bg-transparent text-right font-sans text-[18px] font-bold leading-[26px] tabular-nums text-[#19347D] outline-none"
             />

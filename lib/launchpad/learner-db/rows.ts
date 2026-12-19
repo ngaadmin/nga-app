@@ -3,6 +3,7 @@ import { isVersionId } from "@/lib/launchpad/content/version-id";
 import type { LaunchpadFloor, LaunchpadTaskScreen } from "@/lib/launchpad/content/types";
 import { parseVentureTestProgress } from "@/lib/launchpad/venture-test/venture-test-storage";
 import { currentLevel, isSilverDone, type VentureTestProgress } from "@/lib/launchpad/venture-test/venture-test-progress";
+import { parseResumeCursor, RESUME_TASK_STATE_KEY, taskStateForSave } from "@/lib/launchpad/venture-test/continue-resume";
 import type { LaunchpadLearnerSnapshot } from "@/lib/launchpad/learner-db/merge";
 
 /** App answer key to the Level 1 column value. Keys absent here cannot be stored yet. */
@@ -32,7 +33,7 @@ export type LearnerVentureWrite = {
   /** Full-flow columns. Omitted when the migration has not been applied. */
   content_hash?: string | null;
   completed_task_ids?: string[];
-  task_state?: VentureTestProgress["tasks"];
+  task_state?: VentureTestProgress["tasks"] | Record<string, unknown>;
   answers?: LaunchpadAnswers;
   rooftop_completed_at?: string | null;
 };
@@ -219,7 +220,7 @@ export function ventureRowForSave(input: {
     content_version_id: input.versionId && isVersionId(input.versionId) ? input.versionId : null,
     content_hash: input.contentHash,
     completed_task_ids: [...input.progress.completedTaskIds],
-    task_state: input.progress.tasks ?? {},
+    task_state: taskStateForSave(input.progress),
     answers: { ...(input.progress.answers ?? {}) },
     rooftop_completed_at: input.progress.complete ? input.seenAt : null,
   };
@@ -306,13 +307,22 @@ export function remoteSnapshotFromStore(
           answers: row.answers ?? {},
           tasks: row.task_state ?? {},
           complete: Boolean(row.rooftop_completed_at),
+          resume:
+            row.task_state && typeof row.task_state === "object" && !Array.isArray(row.task_state)
+              ? (row.task_state as Record<string, unknown>)[RESUME_TASK_STATE_KEY]
+              : undefined,
         }),
       )
     : { completedTaskIds: [] as string[] };
   const parsedAnswers = row?.hasProgressDocument ? parseLaunchpadAnswers(row.answers) : {};
+  const packedResume =
+    row?.hasProgressDocument && row.task_state && typeof row.task_state === "object" && !Array.isArray(row.task_state)
+      ? parseResumeCursor((row.task_state as Record<string, unknown>)[RESUME_TASK_STATE_KEY])
+      : undefined;
   const progress: VentureTestProgress = {
     ...documentProgress,
     ...(Object.keys(parsedAnswers).length ? { answers: parsedAnswers } : {}),
+    ...(packedResume && !documentProgress.resume ? { resume: packedResume } : {}),
   };
   const answerUpdatedAt: Record<string, string> = {};
   if (row?.hasProgressDocument && stamp) {
@@ -365,6 +375,7 @@ function mergeSnapshots(left: LaunchpadLearnerSnapshot, right: LaunchpadLearnerS
       ...(Object.keys(answers).length ? { answers } : {}),
       ...(left.progress.tasks ? { tasks: left.progress.tasks } : {}),
       ...(left.progress.complete || right.progress.complete ? { complete: true as const } : {}),
+      ...(left.progress.resume || right.progress.resume ? { resume: left.progress.resume ?? right.progress.resume } : {}),
     },
     onboardingSeen: left.onboardingSeen || right.onboardingSeen,
     answerUpdatedAt,

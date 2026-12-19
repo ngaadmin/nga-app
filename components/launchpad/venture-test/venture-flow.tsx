@@ -30,6 +30,7 @@ import {
   type VentureTestProgress,
   type VentureTestShortcut,
 } from "@/lib/launchpad/venture-test/venture-test-progress";
+import { resolveContinueResume, resumeCursorsEqual } from "@/lib/launchpad/venture-test/continue-resume";
 import {
   clearVentureTestProgress,
   hasSeenVentureTestOnboarding,
@@ -412,6 +413,43 @@ export function VentureFlow({
     [go, storageScope],
   );
 
+  /** Home Continue: resume the last bronze step, or the next incomplete bronze. */
+  const continueVenture = useCallback(
+    (id: string) => {
+      const content = ventures[id];
+      if (!content?.ok) return openVenture(id);
+      const loaded = loadVentureTestProgress(id, storageScope);
+      const seen = hasSeenVentureTestOnboarding(id, storageScope);
+      const target = resolveContinueResume({
+        progress: loaded,
+        floors: content.payload.floors,
+        onboardingSeen: seen,
+      });
+      let nextProgress = loaded;
+      if (target.screen === "workbook") {
+        const floor = content.payload.floors.find((item) => item.level === target.level);
+        const bronze = floor?.silvers.find((silver) => silver.id === target.silverId)?.bronzes.find((item) => item.id === target.bronzeId);
+        const task = bronze?.tasks[target.index];
+        if (task && isTaskOpen(loaded, task.id)) {
+          nextProgress = restoreTaskDraft(loaded, task.id);
+          remember(id, nextProgress);
+        }
+      }
+      setVentureId(id);
+      setProgress(nextProgress);
+      if (target.screen === "onboarding") {
+        go({ screen: "onboarding" });
+        return;
+      }
+      if (target.screen === "building") {
+        go({ screen: seen || nextProgress.completedTaskIds.length > 0 ? "building" : "onboarding" });
+        return;
+      }
+      go(target);
+    },
+    [go, openVenture, remember, storageScope, ventures],
+  );
+
   /** Go on an open task from the home tile: into the venture, the draft restored, on the page left. */
   const openTaskFromHome = useCallback(
     (id: string, taskId: string) => {
@@ -551,28 +589,53 @@ export function VentureFlow({
 
   useEffect(() => {
     if (!live || parentExplore) return;
-    const id = ventureId ?? primaryId;
-    const content = ventures[id];
-    if (!content?.ok) return;
+    const ids = ventureId ? [ventureId] : liveVentureIds().filter((id) => ventures[id]?.ok);
+    if (!ids.length) return;
     let cancelled = false;
-    void hydrateLaunchpadLearnerProgress({
-      route: "dashboard",
-      ventureId: id,
-      versionId: content.versionId,
-      contentHash: content.contentHash,
-      floors: content.payload.floors,
-      progress: loadVentureTestProgress(id, storageScope),
-      onboardingSeen: hasSeenVentureTestOnboarding(id, storageScope),
-    }).then((merged) => {
-      if (cancelled || !merged) return;
-      if (merged.onboardingSeen) markVentureTestOnboardingSeen(id, storageScope);
-      setProgress(merged.progress);
+    void Promise.all(
+      ids.map(async (id) => {
+        const content = ventures[id];
+        if (!content?.ok) return null;
+        const merged = await hydrateLaunchpadLearnerProgress({
+          route: "dashboard",
+          ventureId: id,
+          versionId: content.versionId,
+          contentHash: content.contentHash,
+          floors: content.payload.floors,
+          progress: loadVentureTestProgress(id, storageScope),
+          onboardingSeen: hasSeenVentureTestOnboarding(id, storageScope),
+        });
+        if (!merged) return null;
+        if (merged.onboardingSeen) markVentureTestOnboardingSeen(id, storageScope);
+        return { id, progress: merged.progress };
+      }),
+    ).then((results) => {
+      if (cancelled) return;
+      const restored = results.filter((item): item is { id: string; progress: VentureTestProgress } => item !== null);
+      if (!restored.length) return;
+      if (ventureId) {
+        const current = restored.find((item) => item.id === ventureId);
+        if (current) setProgress(current.progress);
+      }
       setInProgress(loadInProgress(liveVentureIds(), ventureTitles, ventures, storageScope));
     });
     return () => {
       cancelled = true;
     };
-  }, [live, parentExplore, storageScope, ventureId, ventures, ventureTitles, primaryId]);
+  }, [live, parentExplore, storageScope, ventureId, ventures, ventureTitles]);
+
+  useEffect(() => {
+    if (!ventureId || !progress || view.screen !== "workbook") return;
+    const resume = {
+      bronzeId: view.bronzeId,
+      taskIndex: view.index,
+      ...(view.page && view.page > 0 ? { page: view.page } : {}),
+    };
+    if (resumeCursorsEqual(progress.resume, resume)) return;
+    const next = { ...progress, resume };
+    setProgress(next);
+    remember(ventureId, next);
+  }, [view, ventureId, progress, remember]);
 
   useEffect(() => {
     if (view.screen !== "lift") return;
@@ -642,6 +705,7 @@ export function VentureFlow({
             inProgress={inProgress}
             openVentureIds={Object.keys(ventures).filter((id) => ventures[id]?.ok)}
             onOpenVenture={openVenture}
+            onContinueVenture={continueVenture}
             onOpenHandbook={(id) => {
               const content = ventures[id];
               const level = content?.ok ? workbookLandingLevel(loadVentureTestProgress(id, storageScope), content.payload.floors) : undefined;

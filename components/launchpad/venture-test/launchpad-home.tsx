@@ -150,11 +150,13 @@ function VentureThumb({ ventureId }: { ventureId: string }) {
 function InProgressTile({
   venture: v,
   onOpenVenture,
+  onContinueVenture,
   onOpenHandbook,
   onOpenTask,
 }: {
   venture: InProgressVenture;
   onOpenVenture: (ventureId: string) => void;
+  onContinueVenture?: (ventureId: string) => void;
   onOpenHandbook?: (ventureId: string, level: number) => void;
   onOpenTask?: (ventureId: string, taskId: string) => void;
 }) {
@@ -184,7 +186,7 @@ function InProgressTile({
         <div className="flex shrink-0 items-center gap-[14px]" data-tile-actions="">
           <button
             type="button"
-            onClick={() => onOpenVenture(v.ventureId)}
+            onClick={() => (onContinueVenture ?? onOpenVenture)(v.ventureId)}
             className={`${TILE_BTN} min-w-[84px] shrink-0 border-nga-ink bg-nga-ink px-4 font-heading text-[14px] font-bold text-white`}
             data-continue-button=""
           >
@@ -253,6 +255,7 @@ function InProgressTile({
 export function LaunchpadHome({
   inProgress,
   onOpenVenture,
+  onContinueVenture,
   onOpenHandbook,
   onOpenTask,
   openVentureIds,
@@ -261,6 +264,8 @@ export function LaunchpadHome({
   /** TEST COPY: ventures this page loaded. A live tile whose venture did not load shows as locked. */
   openVentureIds?: readonly string[];
   onOpenVenture: (ventureId: string) => void;
+  /** Continue on an in-progress card: resume the last bronze step. Falls back to onOpenVenture. */
+  onContinueVenture?: (ventureId: string) => void;
   /** Go on an open task in the expanded tile: straight into that task. */
   onOpenTask?: (ventureId: string, taskId: string) => void;
   /** Opens the business's handbook read-only. */
@@ -326,7 +331,14 @@ export function LaunchpadHome({
         <p className="rounded-2xl bg-nga-mist p-[18px] text-base font-medium text-nga-slate">{LAUNCHPAD_HOME_COPY.emptyInProgress}</p>
       ) : (
         inProgress.filter((v) => !v.complete).map((v) => (
-          <InProgressTile key={v.ventureId} venture={v} onOpenVenture={onOpenVenture} onOpenHandbook={onOpenHandbook} onOpenTask={onOpenTask} />
+          <InProgressTile
+            key={v.ventureId}
+            venture={v}
+            onOpenVenture={onOpenVenture}
+            onContinueVenture={onContinueVenture}
+            onOpenHandbook={onOpenHandbook}
+            onOpenTask={onOpenTask}
+          />
         ))
       )}
       {inProgress.some((v) => v.complete) && (

@@ -277,6 +277,7 @@ describe("launchpad learner save calls", () => {
       ...progress(allTaskIds(), answers),
       complete: true,
       tasks: { "l9-open-task": { status: "open", openedAt: "2026-11-17T11:00:00.000Z" } },
+      resume: { bronzeId: "l1-s2-b1", taskIndex: 0, page: 2 },
     };
     let stored: ReturnType<typeof ventureRowForSave> | null = null;
     const client = gateway();
@@ -327,6 +328,8 @@ describe("launchpad learner save calls", () => {
     expect(restored?.progress.completedTaskIds).toEqual(allTaskIds());
     expect(restored?.progress.complete).toBe(true);
     expect(restored?.progress.tasks?.["l9-open-task"]).toMatchObject({ status: "open", openedAt: "2026-11-17T11:00:00.000Z" });
+    expect(restored?.progress.tasks).not.toHaveProperty("__resume");
+    expect(restored?.progress.resume).toEqual({ bronzeId: "l1-s2-b1", taskIndex: 0, page: 2 });
     expect(restored?.progress.answers?.["l1-goal-make-money"]).toMatchObject({ values: { savingFor: "a bike" } });
     expect(restored?.progress.answers?.sales_channels).toMatchObject({ selected: ["flyers"] });
     expect(restored?.progress.answers?.["l2-price"]).toMatchObject({ prices: [{ price: 15 }] });

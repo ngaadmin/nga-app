@@ -1,5 +1,6 @@
 import type { LaunchpadAnswer, LaunchpadAnswers } from "@/lib/launchpad/content/answers";
 import type { TaskProgressEntry, VentureTestProgress } from "@/lib/launchpad/venture-test/venture-test-progress";
+import { RESUME_TASK_STATE_KEY } from "@/lib/launchpad/venture-test/continue-resume";
 
 /** One side of a merge. Stamps are ISO times. A missing stamp loses to a real one. */
 export type LaunchpadLearnerSnapshot = {
@@ -66,6 +67,7 @@ function mergeTasks(
   for (const id of keys) {
     const localTask = local.progress.tasks?.[id];
     const remoteTask = remote.progress.tasks?.[id];
+    if (id === RESUME_TASK_STATE_KEY) continue;
     if (completed.includes(id)) {
       tasks[id] = { status: "done" };
       continue;
@@ -92,12 +94,14 @@ export function mergeLaunchpadLearnerSnapshot(
   const { answers, answerUpdatedAt } = mergeAnswers(local, remote);
   const { tasks, taskUpdatedAt } = mergeTasks(local, remote, completedTaskIds);
   const complete = local.progress.complete === true || remote.progress.complete === true;
+  const resume = local.progress.resume ?? remote.progress.resume;
   return {
     progress: {
       completedTaskIds,
       ...(Object.keys(answers).length ? { answers } : {}),
       ...(Object.keys(tasks).length ? { tasks } : {}),
       ...(complete ? { complete: true } : {}),
+      ...(resume ? { resume } : {}),
     },
     onboardingSeen: local.onboardingSeen || remote.onboardingSeen,
     answerUpdatedAt,

@@ -52,6 +52,14 @@ export type TaskProgressEntry = {
   openedAt?: string;
 };
 
+/** Last bronze workbook step the learner was on. Home Continue uses this to resume. */
+export type LaunchpadResumeCursor = {
+  bronzeId: string;
+  taskIndex: number;
+  /** Page inside a paged task. Absent or 0 means the first page. */
+  page?: number;
+};
+
 export type VentureTestProgress = {
   completedTaskIds: readonly string[];
   /** Saved answers by answerKey (e.g. the business identity). Shaped to move to the DB as one JSON column. */
@@ -60,6 +68,8 @@ export type VentureTestProgress = {
   tasks?: Readonly<Record<string, TaskProgressEntry>>;
   /** Set when the rooftop celebration is reached. The home then lists the business as complete. */
   complete?: boolean;
+  /** Last bronze step visited. Packed into existing task_state JSON for learner saves. */
+  resume?: LaunchpadResumeCursor;
 };
 
 export const EMPTY_VENTURE_TEST_PROGRESS: VentureTestProgress = {

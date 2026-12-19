@@ -17,6 +17,7 @@ import {
   type TaskProgressEntry,
   type VentureTestProgress,
 } from "@/lib/launchpad/venture-test/venture-test-progress";
+import { parseResumeCursor, RESUME_TASK_STATE_KEY } from "@/lib/launchpad/venture-test/continue-resume";
 
 const KEY_PREFIX = "lp-venture-test:v1:";
 
@@ -46,6 +47,7 @@ function parseTaskEntries(raw: unknown, completed: readonly string[]): Record<st
   const out: Record<string, TaskProgressEntry> = {};
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
   for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (id === RESUME_TASK_STATE_KEY) continue;
     if (!value || typeof value !== "object") continue;
     const v = value as { status?: unknown; draft?: unknown; draftPage?: unknown; openedAt?: unknown };
     if (v.status !== "open" && v.status !== "done") continue;
@@ -77,13 +79,20 @@ export function parseVentureTestProgress(raw: string | null): VentureTestProgres
       const answers = parseLaunchpadAnswers((parsed as { answers?: unknown }).answers);
       // Tell people about it stays l4-s1-b4. A save from the brief rename to l4-s1-b3 still counts when that answer is present.
       if (answers.tell_people && ids.includes("l4-s1-b3-t1") && !ids.includes("l4-s1-b4-t1")) ids.push("l4-s1-b4-t1");
-      const tasks = parseTaskEntries((parsed as { tasks?: unknown }).tasks, ids);
+      const rawTasks = (parsed as { tasks?: unknown }).tasks;
+      const tasks = parseTaskEntries(rawTasks, ids);
       const complete = (parsed as { complete?: unknown }).complete === true;
+      const packedResume =
+        rawTasks && typeof rawTasks === "object" && !Array.isArray(rawTasks)
+          ? (rawTasks as Record<string, unknown>)[RESUME_TASK_STATE_KEY]
+          : undefined;
+      const resume = parseResumeCursor((parsed as { resume?: unknown }).resume) ?? parseResumeCursor(packedResume);
       return {
         completedTaskIds: ids,
         ...(Object.keys(answers).length ? { answers } : {}),
         ...(Object.keys(tasks).length ? { tasks } : {}),
         ...(complete ? { complete: true } : {}),
+        ...(resume ? { resume } : {}),
       };
     }
   } catch {

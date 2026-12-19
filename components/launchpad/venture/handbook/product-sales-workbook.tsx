@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import type { LaunchpadFloor, LaunchpadProductSalesScreen, LaunchpadSilver, ProductSalesWorkbookCopy } from "@/lib/launchpad/content/types";
 import {
   fieldsOf,
@@ -14,6 +16,7 @@ import { computeProductProfit } from "@/lib/launchpad/content/product-sales/prof
 import { useLaunchpadAnswers } from "@/components/launchpad/venture/identity/answers-context";
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
 import { AccentLabel, HandRule } from "@/components/launchpad/venture/handbook/paper-art";
+import { FREDOKA_HEADING_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";
 
 const WORKBOOK_BODY = "font-sans text-[18px] font-normal leading-[26px] text-[#19347D]";
 const WORKBOOK_ANSWER = "font-semibold text-[#0CC1E0]";
@@ -39,6 +42,21 @@ function floorsProductSalesScreens(floors: readonly LaunchpadFloor[] | undefined
     for (const silver of floor.silvers) out.push(...productSalesScreens(silver));
   }
   return out;
+}
+
+
+const PLAN_BODY = "font-sans text-[15px] font-normal leading-[18px] text-[#19347D]";
+
+/** Compact plan-page heading: same Fredoka aqua label and swash, with no extra top gap, so the pitch fits on 390x844. */
+function PlanHeading({ children, as: Tag = "h3" }: { children: ReactNode; as?: "h2" | "h3" }) {
+  return (
+    <Tag className={FREDOKA_HEADING_CLASS + " flex flex-col gap-px text-[17px] font-bold leading-[20px] text-[#0CC1E0]"}>
+      {children}
+      <svg width="286" height="5" viewBox="0 0 74 7" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M2 4.6C18 2 40 2.2 72 3.4" fill="none" stroke="#0CC1E0" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    </Tag>
+  );
 }
 
 function PageTitle({ children }: { children: string }) {
@@ -84,18 +102,16 @@ export function ProductPlanWorkbookPage({ silver }: { silver: LaunchpadSilver })
 
   return (
     <div data-product-workbook="product-plan">
-      <AccentLabel as="h2" tight>
-        {title}
-      </AccentLabel>
+      <PlanHeading as="h2">{title}</PlanHeading>
       <HandRule className="mb-1 mt-1" />
       {checklists.map((sc) => {
         const picked = selectionOf(ctx?.answers, sc.answerKey)?.selected ?? [];
         const labels = picked.map((id) => sc.options?.find((o) => o.id === id)?.label ?? id).filter(Boolean);
         return (
-          <div key={sc.id} className="mt-1.5">
-            <AccentLabel tight>{sc.handbookLabel}</AccentLabel>
+          <div key={sc.id} className="mt-1">
+            <PlanHeading>{sc.handbookLabel}</PlanHeading>
             {labels.length ? (
-              <p className={"mt-0.5 " + TIGHT_BODY}>
+              <p className={"mt-0.5 " + PLAN_BODY}>
                 <span className={WORKBOOK_ANSWER}>{labels.join(s.list.comma)}</span>
               </p>
             ) : (
@@ -105,10 +121,10 @@ export function ProductPlanWorkbookPage({ silver }: { silver: LaunchpadSilver })
         );
       })}
       {pitchScreen && pitchScreen.handbookLabel ? (
-        <div className="mt-1.5">
-          <AccentLabel tight>{pitchScreen.handbookLabel}</AccentLabel>
+        <div className="mt-1">
+          <PlanHeading>{pitchScreen.handbookLabel}</PlanHeading>
           {typeof pitchText === "string" && pitchText.trim() ? (
-            <p className={"mt-1 rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-1 " + TIGHT_BODY}>
+            <p className={"mt-1 rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-1 " + PLAN_BODY}>
               <span className={WORKBOOK_ANSWER}>{pitchText.trim()}</span>
             </p>
           ) : (

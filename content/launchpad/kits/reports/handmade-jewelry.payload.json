@@ -3858,7 +3858,7 @@
             "totalLabel": "Total from my sales:"
            },
            "workbook": {
-            "title": "My sales and cash check",
+            "title": "My sales summary",
             "heading": "What I sold",
             "columns": {
              "product": "Product",
@@ -3986,7 +3986,7 @@
        "tasks": [
         {
          "id": "l5-s3-b4-t1",
-         "title": "Check your sales total",
+         "title": "Summary of sales results",
          "placeholder": false,
          "screens": [
           {
@@ -3994,43 +3994,33 @@
            "type": "product-sales",
            "step": "cash-check",
            "answerKey": "l5-product-cash-check",
-           "title": "Check your sales total",
-           "question": "Does your money match your sales?",
-           "lead": "Take out your starting change, then check that your cash and digital payments match what you logged.",
+           "title": "Summary of sales results",
+           "question": "How much did your sales bring in?",
            "note": "This is a record only. No real money is handled in the app.",
            "cashCheck": {
             "salesLogFrom": "l5-product-sales-log",
-            "startingChangeLabel": "Starting change I brought ($)",
-            "cashInJarLabel": "Cash in my jar now ($)",
-            "cashEarnedLabel": "Cash from sales:",
-            "digitalPaymentsLabel": "Digital payments received ($)",
-            "digitalPaymentsHint": "Filled in from Log your sales.",
-            "totalCollectedLabel": "Total money collected:",
-            "loggedSalesLabel": "Total sales logged:",
-            "matchExactText": "Spot on! Your money matches your logged sales.",
-            "matchOffBefore": "Off by ",
-            "matchOffAfter": ". Double-check your jar, change, or logged sales.",
             "currencyPrefix": "$",
             "amountPlaceholder": "0",
-            "moneyHaveLabel": "Money you have:",
-            "salesLoggedLabel": "Sales you logged:",
-            "matchOkText": "Your money matches what you logged.",
-            "offMoreBefore": "You have ",
-            "offMoreAfter": " more than you logged.",
-            "offLessBefore": "You have ",
-            "offLessAfter": " less than you logged.",
-            "editSalesLogLabel": "Edit Log your sales"
+            "cashSalesLabel": "Total cash sales",
+            "digitalSalesLabel": "Total digital sales",
+            "fromSalesLogTag": "(from Log your sales)",
+            "cashSalesNote": "Sum of cash subtotals across your logged products.",
+            "digitalSalesNote": "Sum of digital subtotals across your logged products.",
+            "cashFloatLabel": "− Cash float",
+            "cashFloatNote": "Cash you had on hand at the start of sales day.",
+            "totalRevenueLabel": "= Total revenue",
+            "revenueNote": "Revenue is all the money your sales brought in before taking out your costs."
            },
            "workbook": {
-            "title": "My sales and cash check",
-            "heading": "How my money matched up",
-            "fields": {
-             "collected": "Money I collected",
-             "logged": "Sales I logged"
+            "title": "My sales summary",
+            "heading": "My sales results",
+            "summaryFields": {
+             "cashSales": "Total cash sales",
+             "digitalSales": "Total digital sales",
+             "cashFloat": "Cash float",
+             "totalRevenue": "Total revenue"
             },
-            "matchText": "Spot on! My money matched my logged sales.",
-            "offTemplate": "Off by {{diff}}. Worth a quick double-check.",
-            "emptyFallback": "Complete your cash check to see how your totals matched."
+            "summaryEmptyFallback": "Fill in Summary of sales results to see your cash float and total revenue."
            }
           }
          ]

@@ -1,8 +1,8 @@
+import { productRevenue } from "@/lib/launchpad/content/product-sales/revenue";
 import {
   parseProductCashCheckAnswer,
   parseProductSalesLogAnswer,
   parseRecordJobAnswer,
-  salesLogSplit,
   type LaunchpadAnswers,
 } from "@/lib/launchpad/content/answers";
 
@@ -106,7 +106,6 @@ export function savedLearnerMoneyMade(): string | null {
   }
 }
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 function findAnswer<T>(
   answers: LaunchpadAnswers,
@@ -143,11 +142,10 @@ export function level5MoneyMade(answers: LaunchpadAnswers | undefined): string |
   const salesLog = findAnswer(answers, LEVEL5_SALES_LOG_KEY, parseProductSalesLogAnswer);
   const cashCheck = findAnswer(answers, LEVEL5_CASH_CHECK_KEY, parseProductCashCheckAnswer);
   if (cashCheck) {
-    const digital = salesLog
-      ? round2(salesLog.rows.reduce((sum, row) => sum + salesLogSplit(row).digitalPaid, 0))
-      : (cashCheck.digitalPayments ?? 0);
-    const collected = round2(round2(cashCheck.cashInJar - cashCheck.startingChange) + digital);
-    const digits = moneyMadeDigits(collected);
+    // Total revenue on Summary of sales results: cash + digital from Log your sales, minus the cash float.
+    const revenue = productRevenue(answers).totalRevenue;
+    if (revenue <= 0) return "0";
+    const digits = moneyMadeDigits(revenue);
     if (digits) return digits;
   }
   if (salesLog) {

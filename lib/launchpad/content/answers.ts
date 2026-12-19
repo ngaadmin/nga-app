@@ -395,11 +395,20 @@ export type ProductStockTakeAnswer = {
   restockPicked?: readonly string[];
 };
 
-/** Level 5 Product Branch: Check your cash against your notes / sales total (Screen 9A). */
+/**
+ * Level 5 Product Branch: Summary of sales results (Screen 9A, formerly Check your sales total).
+ * New saves store cashFloat, totalCashSales, totalDigitalSales and totalRevenue.
+ * Older saves from Check your sales total only have startingChange / cashInJar etc.;
+ * they still parse, and cashFloat falls back to startingChange.
+ */
 export type ProductCashCheckAnswer = {
   kind: "product-cash-check";
   version: 1;
   startingChange: number;
+  cashFloat?: number;
+  totalCashSales?: number;
+  totalDigitalSales?: number;
+  totalRevenue?: number;
   cashInJar: number;
   cashEarned: number;
   notesTotal: number;
@@ -818,19 +827,37 @@ export function parseProductStockTakeAnswer(value: unknown): ProductStockTakeAns
 export function parseProductCashCheckAnswer(value: unknown): ProductCashCheckAnswer | null {
   if (!isRecord(value) || value.kind !== "product-cash-check" || value.version !== 1) return null;
   const num = (v: unknown) => (typeof v === "number" ? v : Number(v));
-  const startingChange = num(value.startingChange);
-  const cashInJar = num(value.cashInJar);
-  const notesTotal = num(value.notesTotal);
-  const match = typeof value.match === "string" && ID_RE.test(value.match) ? value.match : "";
+  const newShape = value.cashFloat !== undefined && value.startingChange === undefined;
+  const startingChange = newShape ? num(value.cashFloat) : num(value.startingChange);
+  const cashInJar = newShape && value.cashInJar === undefined ? 0 : num(value.cashInJar);
+  const notesTotal =
+    newShape && value.notesTotal === undefined
+      ? num(value.totalCashSales ?? 0) + num(value.totalDigitalSales ?? 0)
+      : num(value.notesTotal);
+  const match =
+    typeof value.match === "string" && ID_RE.test(value.match) ? value.match : newShape ? "summary" : "";
   if (![startingChange, cashInJar, notesTotal].every((n) => Number.isFinite(n) && n >= 0 && n <= 99999) || !match) return null;
   const s = Math.round(startingChange * 100) / 100;
   const j = Math.round(cashInJar * 100) / 100;
   const n = Math.round(notesTotal * 100) / 100;
   const rawDigital = value.digitalPayments !== undefined ? num(value.digitalPayments) : NaN;
   const rawDiff = value.difference !== undefined ? num(value.difference) : NaN;
+  const opt = (v: unknown, min: number) => {
+    if (v === undefined || v === null) return undefined;
+    const n = num(v);
+    return Number.isFinite(n) && n >= min && n <= 99999 ? Math.round(n * 100) / 100 : undefined;
+  };
+  const cashFloat = opt(value.cashFloat, 0);
+  const totalCashSales = opt(value.totalCashSales, 0);
+  const totalDigitalSales = opt(value.totalDigitalSales, 0);
+  const totalRevenue = opt(value.totalRevenue, -99999);
   return {
     kind: "product-cash-check",
     version: 1,
+    ...(cashFloat !== undefined ? { cashFloat } : {}),
+    ...(totalCashSales !== undefined ? { totalCashSales } : {}),
+    ...(totalDigitalSales !== undefined ? { totalDigitalSales } : {}),
+    ...(totalRevenue !== undefined ? { totalRevenue } : {}),
     startingChange: s,
     cashInJar: j,
     cashEarned: Math.round((j - s) * 100) / 100,

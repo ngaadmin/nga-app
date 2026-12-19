@@ -82,7 +82,7 @@ describe("Product L3, L5 Separate Product Branch, and L7 updates", () => {
 
     // Item 7: Screen 9A is single-screen Cash + Digital reconciliation
     const s9a = screens[9]!;
-    expect(s9a.type === "product-sales" && s9a.step === "cash-check" && s9a.title === "Check your sales total").toBe(true);
+    expect(s9a.type === "product-sales" && s9a.step === "cash-check" && s9a.title === "Summary of sales results").toBe(true);
 
     // Item 8: Screen 9B is auto-calculated profit-summary under record_the_job
     const s9b = screens[10]!;

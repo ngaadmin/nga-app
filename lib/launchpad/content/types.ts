@@ -867,6 +867,9 @@ export type ProductSalesWorkbookCopy = {
   columns?: { product: string; sold: string; total: string; cash: string; digital: string };
   totalLabel?: string;
   fields?: { collected: string; logged: string };
+  /** My sales summary: the four summary lines. */
+  summaryFields?: { cashSales: string; digitalSales: string; cashFloat: string; totalRevenue: string };
+  summaryEmptyFallback?: string;
   matchText?: string;
   /** Mismatch status with {{diff}} replaced by the dollar difference. */
   offTemplate?: string;
@@ -976,16 +979,16 @@ export type LaunchpadProductSalesScreen = TaskScreenBase & {
   };
   cashCheck?: {
     salesLogFrom: string;
-    startingChangeLabel: string;
-    cashInJarLabel: string;
-    cashEarnedLabel: string;
-    digitalPaymentsLabel: string;
-    digitalPaymentsHint: string;
-    totalCollectedLabel: string;
-    loggedSalesLabel: string;
-    matchExactText: string;
-    matchOffBefore: string;
-    matchOffAfter: string;
+    startingChangeLabel?: string;
+    cashInJarLabel?: string;
+    cashEarnedLabel?: string;
+    digitalPaymentsLabel?: string;
+    digitalPaymentsHint?: string;
+    totalCollectedLabel?: string;
+    loggedSalesLabel?: string;
+    matchExactText?: string;
+    matchOffBefore?: string;
+    matchOffAfter?: string;
     currencyPrefix: string;
     amountPlaceholder: string;
     notesTotalLabel?: string;
@@ -1003,6 +1006,16 @@ export type LaunchpadProductSalesScreen = TaskScreenBase & {
     offLessBefore?: string;
     offLessAfter?: string;
     editSalesLogLabel?: string;
+    /** Summary of sales results (Cath, 19 Dec 2026). */
+    cashSalesLabel?: string;
+    digitalSalesLabel?: string;
+    fromSalesLogTag?: string;
+    cashSalesNote?: string;
+    digitalSalesNote?: string;
+    cashFloatLabel?: string;
+    cashFloatNote?: string;
+    totalRevenueLabel?: string;
+    revenueNote?: string;
   };
   profitSummary?: {
     salesLogFrom: string;

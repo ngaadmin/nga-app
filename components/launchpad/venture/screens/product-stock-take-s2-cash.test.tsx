@@ -120,44 +120,67 @@ describe("Stock take Section 2: top seller dropdown and categorized supplies tog
   });
 });
 
-describe("Check your sales total: simplified two-figure summary", () => {
-  const base = { "l1-offer": offer, "l5-product-sales-log": logWith() };
-  const fill = (start: string, jar: string) => {
-    fireEvent.change(document.querySelector("#ps-cash-start") as HTMLInputElement, { target: { value: start } });
-    fireEvent.change(document.querySelector("#ps-cash-jar") as HTMLInputElement, { target: { value: jar } });
+describe("Summary of sales results", () => {
+  const log = {
+    kind: "product-sales-log" as const,
+    version: 1 as const,
+    rows: [
+      { product: "Earrings", qty: 5, totalPaid: 150, paymentMethod: "mixed", cashPaid: 100, digitalPaid: 50 },
+      { product: "Rings", qty: 2, totalPaid: 35, paymentMethod: "mixed", cashPaid: 25, digitalPaid: 10 },
+    ],
+    totalPaid: 185,
   };
+  const base = { "l1-offer": offer, "l5-product-sales-log": log };
+  const val = (k: string) => (document.querySelector(`[data-summary-value="${k}"]`) as HTMLElement).textContent;
+  const floatBox = () => document.querySelector("#ps-cash-float") as HTMLInputElement;
 
-  it("shows only Money you have and Sales you logged, in the same size", () => {
+  it("shows the approved copy and drops the old cash-check wording", () => {
     render(<ProductSalesFlow screen={cash} answers={base} floors={floors} onExit={() => {}} onFinish={() => {}} />);
-    fill("10", "110");
-    const figs = [...document.querySelectorAll("[data-cash-figure]")];
-    expect(figs).toHaveLength(2);
-    expect(figs[0]!.textContent).toContain("Money you have:");
-    expect(figs[0]!.textContent).toContain("$100");
-    expect(figs[1]!.textContent).toContain("Sales you logged:");
-    expect(figs[1]!.textContent).toContain("$52");
-    expect(figs[0]!.className).toBe(figs[1]!.className);
-    expect(screen.queryByText(/Digital payments received/)).toBeNull();
-    expect(screen.queryByText(/Cash from sales/)).toBeNull();
-    expect((document.querySelector("[data-cash-inputs]") as HTMLElement).className).toContain("items-end");
+    expect(cash.title).toBe("Summary of sales results");
+    expect(screen.getByText("How much did your sales bring in?")).toBeTruthy();
+    const text = document.body.textContent ?? "";
+    for (const t of ["Total cash sales", "Total digital sales", "(from Log your sales)", "Sum of cash subtotals across your logged products.", "Sum of digital subtotals across your logged products.", "\u2212 Cash float", "Cash you had on hand at the start of sales day.", "= Total revenue", "Revenue is all the money your sales brought in before taking out your costs.", "This is a record only. No real money is handled in the app."]) {
+      expect(text).toContain(t);
+    }
+    for (const old of ["Check your sales total", "Does your money match", "Starting change", "Money you have", "Sales you logged", "Edit Log your sales"]) {
+      expect(text).not.toContain(old);
+    }
+    expect(document.querySelectorAll("[data-summary-tag]")).toHaveLength(2);
+    expect(val("cash")).toBe("$125");
+    expect(val("digital")).toBe("$60");
   });
 
-  it("says which way it is off and offers Edit Log your sales, which jumps to that bronze", () => {
-    const onOpenBronze = vi.fn();
-    render(<ProductSalesFlow screen={cash} answers={base} floors={floors} onExit={() => {}} onFinish={() => {}} onOpenBronze={onOpenBronze} />);
-    fill("10", "145");
-    expect((document.querySelector("[data-cash-match] p") as HTMLElement).textContent).toBe("You have $83 more than you logged.");
-    fill("10", "50");
-    expect((document.querySelector("[data-cash-match] p") as HTMLElement).textContent).toBe("You have $12 less than you logged.");
-    fireEvent.click(screen.getByRole("button", { name: "Edit Log your sales" }));
-    expect(onOpenBronze).toHaveBeenCalledWith("l5-s3-b2");
-    expect(window.sessionStorage.getItem("lp-venture-test:edit-sales-log")).toBe("1");
+  it("updates total revenue live as the cash float is typed: 125 + 60 - 25 = 160", () => {
+    render(<ProductSalesFlow screen={cash} answers={base} floors={floors} onExit={() => {}} onFinish={() => {}} />);
+    expect(val("revenue")).toBe("$185");
+    fireEvent.change(floatBox(), { target: { value: "25" } });
+    expect(val("revenue")).toBe("$160");
+    fireEvent.change(floatBox(), { target: { value: "0" } });
+    expect(val("revenue")).toBe("$185");
+    fireEvent.change(floatBox(), { target: { value: "-5" } });
+    expect(floatBox().value).toBe("0");
   });
 
-  it("confirms a match in one line with no edit button", () => {
-    render(<ProductSalesFlow screen={cash} answers={base} floors={floors} onExit={() => {}} onFinish={() => {}} onOpenBronze={() => {}} />);
-    fill("10", "62");
-    expect((document.querySelector("[data-cash-match]") as HTMLElement).textContent).toBe("Your money matches what you logged.");
-    expect(document.querySelector("[data-cash-edit-sales-log]")).toBeNull();
+  it("saves cash float and totals, treating an empty float as 0, with Continue enabled", () => {
+    const onFinish = vi.fn();
+    render(<ProductSalesFlow screen={cash} answers={base} floors={floors} onExit={() => {}} onFinish={onFinish} />);
+    expect(cont().disabled).toBe(false);
+    fireEvent.click(cont());
+    expect(onFinish.mock.calls[0]![0]).toMatchObject({ kind: "product-cash-check", cashFloat: 0, totalCashSales: 125, totalDigitalSales: 60, totalRevenue: 185 });
+    fireEvent.change(floatBox(), { target: { value: "25" } });
+    fireEvent.click(cont());
+    expect(onFinish.mock.calls[1]![0]).toMatchObject({ kind: "product-cash-check", cashFloat: 25, totalCashSales: 125, totalDigitalSales: 60, totalRevenue: 160 });
+  });
+
+  it("restores a saved cash float, and an older starting change when no cash float was saved", () => {
+    const saved = { kind: "product-cash-check", version: 1, cashFloat: 25, totalCashSales: 125, totalDigitalSales: 60, totalRevenue: 160 };
+    render(<ProductSalesFlow screen={cash} answers={{ ...base, "l5-product-cash-check": saved } as never} floors={floors} onExit={() => {}} onFinish={() => {}} />);
+    expect(floatBox().value).toBe("25");
+    expect(val("revenue")).toBe("$160");
+    cleanup();
+    const older = { kind: "product-cash-check", version: 1, startingChange: 15, cashInJar: 140, cashEarned: 125, notesTotal: 185, match: "exact" };
+    render(<ProductSalesFlow screen={cash} answers={{ ...base, "l5-product-cash-check": older } as never} floors={floors} onExit={() => {}} onFinish={() => {}} />);
+    expect(floatBox().value).toBe("15");
+    expect(val("revenue")).toBe("$170");
   });
 });

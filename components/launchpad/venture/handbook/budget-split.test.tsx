@@ -123,12 +123,12 @@ describe("My budget split", () => {
     expect(document.querySelector("[data-money-made-empty]")).toBeTruthy();
   });
 
-  it("pre-fills Money I made from the Level 5 total money collected", () => {
+  it("pre-fills Money I made from the Level 5 total revenue", () => {
     renderWithAnswers(level5Answers);
-    expect(document.querySelector("[data-money-made-playback]")?.textContent).toBe("Money I made: $108");
+    expect(document.querySelector("[data-money-made-playback]")?.textContent).toBe("Money I made: $58");
     const sum = ["save", "pay", "grow", "giving", "emergencies"].reduce((acc, id) => acc + Number((amount(id) ?? "").replace(/\D/g, "")), 0);
-    expect(sum).toBe(108);
-    expect(amount("save")).toBe("$49");
+    expect(sum).toBe(58);
+    expect(amount("save")).toBe("$26");
   });
 
   it("keeps a Money made the learner saved on Set your own split over the Level 5 total", () => {

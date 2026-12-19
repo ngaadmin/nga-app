@@ -79,17 +79,17 @@ describe("Level 6 Set your own split: Money made from Level 5", () => {
     window.localStorage.clear();
   });
 
-  it("pre-fills Money made with the Check your sales total money collected and updates the split dollars", () => {
+  it("pre-fills Money made with the Summary of sales results total revenue and updates the split dollars", () => {
     const box = openSplit({ "l5-product-sales-log": salesLog, "l5-product-cash-check": cashCheck } as unknown as LaunchpadAnswers);
-    expect(box.value).toBe("108");
-    // 108 at 45 / 30 / 15 / 5 / 5 = 48.60, 32.40, 16.20, 5.40, 5.40 -> 49, 32, 16, 6, 5
-    expect(dollars("save")).toBe("$49");
-    // Floating point makes Give's 5.40 remainder edge past Spend's 32.40, so the spare dollar goes to Give.
-    expect(dollars("pay")).toBe("$32");
-    expect(dollars("grow")).toBe("$16");
-    expect(dollars("giving")).toBe("$6");
-    expect(dollars("emergencies")).toBe("$5");
-    expect(window.localStorage.getItem(MONEY_KEY)).toBe("108");
+    expect(box.value).toBe("88");
+    // Older save: starting change 20 counts as the cash float, so revenue = 100 + 8 - 20 = 88.
+    // 88 at 45 / 30 / 15 / 5 / 5 = 39.60, 26.40, 13.20, 4.40, 4.40 -> 40, 27, 13, 4, 4
+    expect(dollars("save")).toBe("$40");
+    expect(dollars("pay")).toBe("$26");
+    expect(dollars("grow")).toBe("$13");
+    expect(dollars("giving")).toBe("$5");
+    expect(dollars("emergencies")).toBe("$4");
+    expect(window.localStorage.getItem(MONEY_KEY)).toBe("88");
   });
 
   it("falls back to the Log your sales total when Check your sales total is not saved", () => {
@@ -100,7 +100,7 @@ describe("Level 6 Set your own split: Money made from Level 5", () => {
   it("replaces the old untouched 100 default that earlier builds saved on open", () => {
     window.localStorage.setItem(MONEY_KEY, "100");
     const box = openSplit({ "l5-product-sales-log": salesLog, "l5-product-cash-check": cashCheck } as unknown as LaunchpadAnswers);
-    expect(box.value).toBe("108");
+    expect(box.value).toBe("88");
   });
 
   it("keeps a Money made the learner already saved on Level 6", () => {
@@ -119,7 +119,7 @@ describe("Level 6 Set your own split: Money made from Level 5", () => {
   it("stays editable, and the typed value is kept on the next open", () => {
     const answers = { "l5-product-sales-log": salesLog, "l5-product-cash-check": cashCheck } as unknown as LaunchpadAnswers;
     const box = openSplit(answers);
-    expect(box.value).toBe("108");
+    expect(box.value).toBe("88");
     fireEvent.change(box, { target: { value: "150" } });
     expect(box.value).toBe("150");
     expect(dollars("save")).toBe("$68");
@@ -131,9 +131,9 @@ describe("Level 6 Set your own split: Money made from Level 5", () => {
 
   it("keeps a pre-filled amount on reopen", () => {
     const answers = { "l5-product-sales-log": salesLog, "l5-product-cash-check": cashCheck } as unknown as LaunchpadAnswers;
-    expect(openSplit(answers).value).toBe("108");
+    expect(openSplit(answers).value).toBe("88");
     cleanup();
-    expect(openSplit(answers).value).toBe("108");
+    expect(openSplit(answers).value).toBe("88");
   });
 
   it("starts blank when Level 5 has no positive amount", () => {
@@ -175,13 +175,33 @@ describe("Level 6 Set your own split: Money made from Level 5", () => {
 });
 
 describe("level5MoneyMade", () => {
-  it("uses (jar - starting change) + digital payments", () => {
-    expect(level5MoneyMade({ "l5-product-sales-log": salesLog, "l5-product-cash-check": cashCheck } as unknown as LaunchpadAnswers)).toBe("108");
+  it("uses total revenue: cash + digital from Log your sales, minus the cash float (older starting change counts as the float)", () => {
+    expect(level5MoneyMade({ "l5-product-sales-log": salesLog, "l5-product-cash-check": cashCheck } as unknown as LaunchpadAnswers)).toBe("88");
+  });
+  it("uses the saved cash float on new Summary of sales results saves", () => {
+    const check = { kind: "product-cash-check", version: 1, cashFloat: 25, totalCashSales: 100, totalDigitalSales: 8, totalRevenue: 83 };
+    expect(level5MoneyMade({ "l5-product-sales-log": salesLog, "l5-product-cash-check": check } as unknown as LaunchpadAnswers)).toBe("83");
+  });
+  it("Cath's example: $125 cash + $60 digital - $25 float = $160", () => {
+    const log = {
+      kind: "product-sales-log",
+      version: 1,
+      rows: [
+        { product: "Earrings", qty: 5, totalPaid: 150, paymentMethod: "mixed", cashPaid: 100, digitalPaid: 50 },
+        { product: "Rings", qty: 2, totalPaid: 35, paymentMethod: "mixed", cashPaid: 25, digitalPaid: 10 },
+      ],
+      totalPaid: 185,
+    };
+    const check = { kind: "product-cash-check", version: 1, cashFloat: 25, totalCashSales: 125, totalDigitalSales: 60, totalRevenue: 160 };
+    expect(level5MoneyMade({ "l5-product-sales-log": log, "l5-product-cash-check": check } as unknown as LaunchpadAnswers)).toBe("160");
   });
   it("rounds cents to whole dollars", () => {
     const log = { ...salesLog, rows: [{ product: "Rings", qty: 1, totalPaid: 8.5, paymentMethod: "digital", cashPaid: 0, digitalPaid: 8.5 }], totalPaid: 8.5 };
     const check = { ...cashCheck, startingChange: 0, cashInJar: 100, digitalPayments: 8.5 };
-    expect(level5MoneyMade({ "l5-product-sales-log": log, "l5-product-cash-check": check } as unknown as LaunchpadAnswers)).toBe("109");
+    expect(level5MoneyMade({ "l5-product-sales-log": log, "l5-product-cash-check": check } as unknown as LaunchpadAnswers)).toBe("9");
+  });
+  it("falls back to the Log your sales total when Summary of sales results is not saved", () => {
+    expect(level5MoneyMade({ "l5-product-sales-log": salesLog } as unknown as LaunchpadAnswers)).toBe("108");
   });
   it("returns null with nothing positive", () => {
     expect(level5MoneyMade({})).toBeNull();

@@ -139,22 +139,31 @@ describe("Product Level 5 workbook pages", () => {
     expect(productPage("product-sales-day", {})).toContain("Pick how your sales day went to log your check-in.");
   });
 
-  it("My sales and cash check shows the sales table and a matching cash check", () => {
+  it("My sales summary shows the sales table and the four summary lines", () => {
     const text = productPage("product-sales-record", populated);
-    for (const t of ["My sales and cash check", "What I sold", "Product", "Sold", "Total", "Cash", "Digital", "Earrings", "Total sales logged", "$52", "How my money matched up", "Money I collected", "Sales I logged", "Spot on! My money matched my logged sales."]) {
+    for (const t of ["My sales summary", "What I sold", "Product", "Sold", "Total", "Cash", "Digital", "Earrings", "Total sales logged", "$52", "My sales results", "Total cash sales", "Total digital sales", "Cash float", "Total revenue"]) {
       expect(text).toContain(t);
+    }
+    // Older save: starting change 10 counts as the cash float. Cash 40 + digital 12 - 10 = 42.
+    const lines = Object.fromEntries(
+      [...document.querySelectorAll("[data-summary-line]")].map((el) => [el.getAttribute("data-summary-line"), el.querySelector("dd")?.textContent]),
+    );
+    expect(lines).toEqual({ cash: "$40", digital: "$12", float: "$10", revenue: "$42" });
+    for (const old of ["cash check", "Starting change", "Cash in jar", "Money I collected", "Sales I logged", "matched", "Off by"]) {
+      expect(text.toLowerCase()).not.toContain(old.toLowerCase());
     }
   });
 
-  it("My sales and cash check shows the off status with the difference", () => {
-    const off = { ...populated, "l5-product-cash-check": { ...(populated["l5-product-cash-check"] as object), cashInJar: 45, cashEarned: 35, difference: -5 } } as unknown as LaunchpadAnswers;
-    expect(productPage("product-sales-record", off)).toContain("Off by $5. Worth a quick double-check.");
+  it("My sales summary uses the saved cash float on new Summary of sales results saves", () => {
+    const saved = { ...populated, "l5-product-cash-check": { kind: "product-cash-check", version: 1, cashFloat: 7, totalCashSales: 40, totalDigitalSales: 12, totalRevenue: 45 } } as unknown as LaunchpadAnswers;
+    productPage("product-sales-record", saved);
+    expect(document.querySelector('[data-summary-line="revenue"] dd')?.textContent).toBe("$45");
   });
 
-  it("My sales and cash check shows empty fallbacks", () => {
+  it("My sales summary shows empty fallbacks", () => {
     const text = productPage("product-sales-record", {});
     expect(text).toContain("No sales logged yet.");
-    expect(text).toContain("Complete your cash check to see how your totals matched.");
+    expect(text).toContain("Fill in Summary of sales results to see your cash float and total revenue.");
   });
 
   it("My stock take shows counts, top seller and restock supplies", () => {

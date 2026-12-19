@@ -1,5 +1,6 @@
 import type { LaunchpadFloor, LaunchpadKnowYourCostScreen } from "@/lib/launchpad/content/types";
 import { costsOf, productSalesLogOf, type LaunchpadAnswers } from "@/lib/launchpad/content/answers";
+import { productRevenue } from "@/lib/launchpad/content/product-sales/revenue";
 import { chosenServices, offerOptions, serviceTotal } from "@/lib/launchpad/content/know-your-cost/logic";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -325,6 +326,9 @@ export function computeProductProfit(
 
   const totalSales = round2(rows.reduce((s, r) => s + r.sales, 0));
   const totalSupplyCost = round2(rows.reduce((s, r) => s + r.supplyCost, 0));
-  const totalProfit = round2(rows.reduce((s, r) => s + r.profit, 0));
+  // Total profit starts from Total revenue on Summary of sales results (cash + digital - cash float),
+  // or the Log your sales total when that screen is not saved yet.
+  const revenue = productRevenue(answers, { salesLogFrom: keys.salesLogFrom });
+  const totalProfit = round2(revenue.totalRevenue - totalSupplyCost);
   return { rows, totalSales, totalSupplyCost, totalProfit };
 }

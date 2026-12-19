@@ -990,10 +990,23 @@ function checkProductSales(screen: Obj, where: string, answers: Answers): void {
     if (!isObj(screen.cashCheck)) fail(`${where} cashCheck is missing.`);
     else {
       reads(answers, screen.cashCheck.salesLogFrom, ["product-sales-log"], `${where} salesLogFrom`);
+      const summary = screen.cashCheck.cashSalesLabel !== undefined;
       for (const f of ["startingChangeLabel", "cashInJarLabel", "cashEarnedLabel", "digitalPaymentsLabel", "digitalPaymentsHint", "totalCollectedLabel", "loggedSalesLabel", "matchExactText", "matchOffBefore", "matchOffAfter", "currencyPrefix", "amountPlaceholder"] as const) {
+        if (summary && f !== "currencyPrefix" && f !== "amountPlaceholder") {
+          if (screen.cashCheck[f] !== undefined) text(screen.cashCheck[f], `${where} cashCheck ${f}`);
+          continue;
+        }
         text(screen.cashCheck[f], `${where} cashCheck ${f}`);
       }
+      if (summary) {
+        for (const f of ["cashSalesLabel", "digitalSalesLabel", "fromSalesLogTag", "cashSalesNote", "digitalSalesNote", "cashFloatLabel", "cashFloatNote", "totalRevenueLabel", "revenueNote"] as const) {
+          text(screen.cashCheck[f], `${where} cashCheck ${f}`);
+        }
+      }
       for (const f of ["moneyHaveLabel", "salesLoggedLabel", "matchOkText", "offMoreBefore", "offMoreAfter", "offLessBefore", "offLessAfter", "editSalesLogLabel"] as const) {
+        if (screen.cashCheck[f] !== undefined) text(screen.cashCheck[f], `${where} cashCheck ${f}`);
+      }
+      for (const f of ["cashSalesLabel", "digitalSalesLabel", "fromSalesLogTag", "cashSalesNote", "digitalSalesNote", "cashFloatLabel", "cashFloatNote", "totalRevenueLabel", "revenueNote"] as const) {
         if (screen.cashCheck[f] !== undefined) text(screen.cashCheck[f], `${where} cashCheck ${f}`);
       }
     }

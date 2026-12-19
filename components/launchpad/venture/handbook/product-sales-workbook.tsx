@@ -13,6 +13,7 @@ import {
 } from "@/lib/launchpad/content/answers";
 import { moneyText } from "@/lib/launchpad/content/delivery/logic";
 import { computeProductProfit } from "@/lib/launchpad/content/product-sales/profit";
+import { productRevenue } from "@/lib/launchpad/content/product-sales/revenue";
 import { useLaunchpadAnswers } from "@/components/launchpad/venture/identity/answers-context";
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
 import { AccentLabel, HandRule } from "@/components/launchpad/venture/handbook/paper-art";
@@ -178,7 +179,7 @@ export function ProductSalesDayWorkbookPage({ silver }: { silver: LaunchpadSilve
   );
 }
 
-/** Workbook Level 5 "My sales and cash check" page for product kits. */
+/** Workbook Level 5 "My sales summary" page for product kits (logged products + Summary of sales results). */
 export function ProductSalesRecordWorkbookPage({ silver }: { silver: LaunchpadSilver }) {
   const ctx = useLaunchpadAnswers();
   const screens = productSalesScreens(silver);
@@ -191,17 +192,17 @@ export function ProductSalesRecordWorkbookPage({ silver }: { silver: LaunchpadSi
   const cash = cashScreen ? productCashCheckOf(ctx?.answers, cashScreen.answerKey) : undefined;
   const cols = logWb.columns;
 
-  let status = "";
-  let collected = 0;
-  let logged = 0;
-  if (cash) {
-    const digital = cash.digitalPayments ?? (log ? log.rows.reduce((sum, r) => sum + salesLogSplit(r).digitalPaid, 0) : 0);
-    collected = Math.round((cash.cashEarned + digital) * 100) / 100;
-    logged = cash.notesTotal;
-    const diff = cash.difference ?? Math.round((collected - logged) * 100) / 100;
-    if (Math.round(diff * 100) === 0) status = cashWb?.matchText ?? "";
-    else status = (cashWb?.offTemplate ?? "").replace("{{diff}}", moneyText(Math.abs(diff)));
-  }
+  const revenue = productRevenue(ctx?.answers, {
+    salesLogFrom: logScreen.answerKey,
+    cashCheckFrom: cashScreen?.answerKey,
+  });
+  const summary = cashWb?.summaryFields;
+  const line = (label: string, value: number, key: string, strong = false) => (
+    <div className={"flex justify-between gap-3 " + (strong ? "font-semibold" : "")} data-summary-line={key}>
+      <dt>{label}</dt>
+      <dd className={WORKBOOK_ANSWER}>{moneyText(value)}</dd>
+    </div>
+  );
 
   return (
     <div data-product-workbook="product-sales-record">
@@ -243,26 +244,18 @@ export function ProductSalesRecordWorkbookPage({ silver }: { silver: LaunchpadSi
       ) : (
         <Empty text={logWb.emptyFallback} />
       )}
-      {cashWb ? (
+      {cashWb && summary ? (
         <>
           {cashWb.heading ? <SectionHeading>{cashWb.heading}</SectionHeading> : null}
-          {cash && cashWb.fields ? (
-            <>
-              <dl className={"mt-1 " + WORKBOOK_BODY}>
-                <div className="flex justify-between gap-3">
-                  <dt>{cashWb.fields.collected}</dt>
-                  <dd className={WORKBOOK_ANSWER}>{moneyText(collected)}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt>{cashWb.fields.logged}</dt>
-                  <dd className={WORKBOOK_ANSWER}>{moneyText(logged)}</dd>
-                </div>
-              </dl>
-              {status ? <p className={"mt-1 font-semibold " + WORKBOOK_BODY}>{status}</p> : null}
-            </>
-          ) : (
-            <Empty text={cashWb.emptyFallback} />
-          )}
+          {log?.rows.length || cash ? (
+            <dl className={"mt-1 " + WORKBOOK_BODY} data-sales-summary-lines="">
+              {line(summary.cashSales, revenue.cashTotal, "cash")}
+              {line(summary.digitalSales, revenue.digitalTotal, "digital")}
+              {cash ? line(summary.cashFloat, revenue.cashFloat, "float") : null}
+              {line(summary.totalRevenue, revenue.totalRevenue, "revenue", true)}
+            </dl>
+          ) : null}
+          {!cash ? <Empty text={cashWb.summaryEmptyFallback} /> : null}
         </>
       ) : null}
     </div>

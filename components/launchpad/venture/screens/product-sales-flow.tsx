@@ -15,6 +15,7 @@ import {
   type LaunchpadAnswers,
 } from "@/lib/launchpad/content/answers";
 import { moneyText } from "@/lib/launchpad/content/delivery/logic";
+import { salesLogTotals, totalRevenueOf } from "@/lib/launchpad/content/product-sales/revenue";
 import { chosenServices } from "@/lib/launchpad/content/know-your-cost/logic";
 import {
   computeProductProfit,
@@ -32,7 +33,6 @@ import {
   LessonSurface,
 } from "@/components/launchpad/venture/screens/screen-ui";
 
-const CASH_FIGURE_CLASS = FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]";
 const EDIT_SALES_LOG_FLAG = "lp-venture-test:edit-sales-log";
 
 const QUESTION_CLASS = `${FREDOKA_CLASS} text-[21px] font-semibold leading-[28px] text-[#0CC1E0]`;
@@ -102,7 +102,7 @@ export function ProductSalesFlow({
   floors?: readonly LaunchpadFloor[];
   onExit: () => void;
   onFinish: (answer: LaunchpadAnswer) => void;
-  /** Opens another bronze in the same silver by id (Check your sales total -> Log your sales). */
+  /** Opens another bronze in the same silver by id (kept for callers that jump between bronzes). */
   onOpenBronze?: (bronzeId: string) => void;
 }) {
   switch (screen.step) {
@@ -1039,10 +1039,8 @@ function StockTakeStep({
 function CashCheckStep({
   screen,
   answers,
-  floors,
   onExit,
   onFinish,
-  onOpenBronze,
 }: {
   screen: LaunchpadProductSalesScreen;
   answers?: LaunchpadAnswers;
@@ -1054,138 +1052,95 @@ function CashCheckStep({
   const cfg = screen.cashCheck;
   const saved = productCashCheckOf(answers, screen.answerKey);
   const salesLog = cfg ? productSalesLogOf(answers, cfg.salesLogFrom) : undefined;
-  const digitalTotal = round2((salesLog?.rows ?? []).reduce((sum, r) => sum + salesLogSplit(r).digitalPaid, 0));
-  const loggedTotal = salesLog?.totalPaid ?? 0;
-  const [startingChange, setStartingChange] = useState(() => (saved ? String(saved.startingChange) : ""));
-  const [cashInJar, setCashInJar] = useState(() => (saved ? String(saved.cashInJar) : ""));
+  const { cashTotal, digitalTotal } = salesLogTotals(salesLog);
+  const [cashFloat, setCashFloat] = useState(() => {
+    if (!saved) return "";
+    const v = saved.cashFloat ?? saved.startingChange;
+    return typeof v === "number" ? String(v) : "";
+  });
   if (!cfg) return null;
-  const startNum = parseNonNeg(startingChange, 99999);
-  const jarNum = parseNonNeg(cashInJar, 99999);
-  const cashFromSales = startNum !== null && jarNum !== null ? round2(jarNum - startNum) : null;
-  const totalCollected = cashFromSales !== null ? round2(cashFromSales + digitalTotal) : null;
-  const diff = totalCollected !== null ? round2(totalCollected - loggedTotal) : null;
-  const absDiff = diff !== null ? round2(Math.abs(diff)) : null;
-  const ready = startNum !== null && jarNum !== null;
-  const salesLogBronzeId = (() => {
-    for (const floor of floors)
-      for (const silver of floor.silvers)
-        for (const bronze of silver.bronzes)
-          for (const task of bronze.tasks)
-            for (const sc of task.screens)
-              if (sc.type === "product-sales" && sc.step === "sales-log") return bronze.id;
-    return null;
-  })();
-  const editSalesLog = () => {
-    if (!onOpenBronze || !salesLogBronzeId) return;
-    try {
-      window.sessionStorage.setItem(EDIT_SALES_LOG_FLAG, "1");
-    } catch {
-      // Storage blocked: still jump, just without focusing the field.
-    }
-    onOpenBronze(salesLogBronzeId);
-  };
+  // Empty counts as 0; anything that is not a plain dollar amount counts as 0 too.
+  const floatNum = cashFloat.trim() === "" ? 0 : (parseNonNeg(cashFloat, 99999) ?? 0);
+  const totalRevenue = totalRevenueOf(cashTotal, digitalTotal, floatNum);
   const finish = () => {
-    if (!ready || startNum === null || jarNum === null || cashFromSales === null || diff === null || absDiff === null) return;
-    const match = absDiff === 0 ? "exact" : absDiff <= 2 ? "close" : "recheck";
     onFinish({
       kind: "product-cash-check",
       version: 1,
-      startingChange: startNum,
-      cashInJar: jarNum,
-      cashEarned: cashFromSales,
-      notesTotal: loggedTotal,
+      cashFloat: floatNum,
+      totalCashSales: cashTotal,
+      totalDigitalSales: digitalTotal,
+      totalRevenue,
+      // Older fields kept so earlier readers and saves stay compatible.
+      startingChange: floatNum,
+      cashInJar: round2(cashTotal + floatNum),
+      cashEarned: cashTotal,
+      notesTotal: round2(cashTotal + digitalTotal),
       digitalPayments: digitalTotal,
-      difference: diff,
-      match,
+      match: "summary",
     });
   };
+  const labelClass = FREDOKA_CLASS + " text-[18px] font-semibold leading-[23px] text-[#19347D]";
+  const tagClass = "font-sans text-[16px] font-medium leading-[20px] text-[#4A5F8A]";
+  const noteClass = "font-sans text-[16px] font-normal leading-[20px] text-[#525B6B]";
+  const valueClass = FREDOKA_CLASS + " pt-px text-right text-[20px] font-semibold leading-[24px] tabular-nums text-[#19347D]";
   return (
     <LessonSurface
       title={screen.title}
       onBack={onExit}
       air="plain"
-      footer={<LessonContinue disabled={!ready} onClick={finish} />}
+      footer={<LessonContinue disabled={false} onClick={finish} />}
     >
-      <div data-task-screen="product-sales" data-product-step="cash-check">
-        <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
-        <div className="mt-1 space-y-2">
-          <div className="grid grid-cols-2 items-end gap-2.5" data-cash-inputs="">
-            <div className="flex h-full flex-col justify-end">
-              <label htmlFor="ps-cash-start" className={"mb-1 block " + FREDOKA_CLASS + " text-[16px] font-semibold leading-[20px] text-[#19347D]"}>
-                {cfg.startingChangeLabel}
-              </label>
-              <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
-                <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.currencyPrefix}</span>
-                <input
-                  id="ps-cash-start"
-                  inputMode="decimal"
-                  value={startingChange}
-                  placeholder={cfg.amountPlaceholder}
-                  onChange={(e) => setStartingChange(e.target.value)}
-                  className="w-full min-w-0 bg-transparent py-1.5 pl-1 font-sans text-[18px] leading-[24px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
-                />
-              </div>
+      <div data-task-screen="product-sales" data-product-step="cash-check" data-sales-summary="">
+        <BronzeFirstLead flush tight question={screen.question} />
+        <div className="mt-3 flex flex-col gap-3 rounded-2xl border-[1.5px] border-[#D9E5F2] bg-[#F7FAFD] px-4 py-3.5" data-summary-card="">
+          <div className="grid grid-cols-[1fr_auto] items-start gap-x-3" data-summary-row="cash">
+            <div className="flex flex-col gap-0.5">
+              <p className={labelClass}>{cfg.cashSalesLabel}</p>
+              {cfg.fromSalesLogTag ? <p className={tagClass} data-summary-tag="cash">{cfg.fromSalesLogTag}</p> : null}
+              {cfg.cashSalesNote ? <p className={noteClass} data-summary-note="cash">{cfg.cashSalesNote}</p> : null}
             </div>
-            <div className="flex h-full flex-col justify-end">
-              <label htmlFor="ps-cash-jar" className={"mb-1 block " + FREDOKA_CLASS + " text-[16px] font-semibold leading-[20px] text-[#19347D]"}>
-                {cfg.cashInJarLabel}
-              </label>
-              <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
-                <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.currencyPrefix}</span>
-                <input
-                  id="ps-cash-jar"
-                  inputMode="decimal"
-                  value={cashInJar}
-                  placeholder={cfg.amountPlaceholder}
-                  onChange={(e) => setCashInJar(e.target.value)}
-                  className="w-full min-w-0 bg-transparent py-1.5 pl-1 font-sans text-[18px] leading-[24px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
-                />
-              </div>
+            <p className={valueClass} data-summary-value="cash">{moneyText(cashTotal)}</p>
+          </div>
+          <div className="grid grid-cols-[1fr_auto] items-start gap-x-3" data-summary-row="digital">
+            <div className="flex flex-col gap-0.5">
+              <p className={labelClass}>{cfg.digitalSalesLabel}</p>
+              {cfg.fromSalesLogTag ? <p className={tagClass} data-summary-tag="digital">{cfg.fromSalesLogTag}</p> : null}
+              {cfg.digitalSalesNote ? <p className={noteClass} data-summary-note="digital">{cfg.digitalSalesNote}</p> : null}
+            </div>
+            <p className={valueClass} data-summary-value="digital">{moneyText(digitalTotal)}</p>
+          </div>
+          <div className="grid grid-cols-[1fr_auto] items-start gap-x-3" data-summary-row="float">
+            <div className="flex flex-col gap-0.5">
+              <label htmlFor="ps-cash-float" className={labelClass}>{cfg.cashFloatLabel}</label>
+              {cfg.cashFloatNote ? <p className={noteClass} data-summary-note="float">{cfg.cashFloatNote}</p> : null}
+            </div>
+            <div className="flex w-[104px] items-center rounded-xl border-2 border-[#0CC1E0] bg-white px-3 shadow-[0_1px_3px_rgba(12,193,224,0.14)]" data-summary-input="float">
+              <span className="font-sans text-[18px] font-semibold text-[#525B6B]" aria-hidden="true">{cfg.currencyPrefix}</span>
+              <input
+                id="ps-cash-float"
+                inputMode="decimal"
+                value={cashFloat}
+                placeholder={cfg.amountPlaceholder}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (v === "" || /^\$?\d*(\.\d{0,2})?$/.test(v.trim())) setCashFloat(v);
+                }}
+                className="w-full min-w-0 bg-transparent py-1.5 pl-1 text-right font-sans text-[19px] font-semibold leading-[24px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
+              />
             </div>
           </div>
-          <div className="space-y-1 rounded-xl border border-[#DCE5F0] bg-[#F8FAFC] px-3 py-2" data-cash-summary="">
-            <p className={CASH_FIGURE_CLASS} data-cash-figure="have">
-              {cfg.moneyHaveLabel ?? cfg.totalCollectedLabel} <span className="text-[#0CC1E0]">{totalCollected === null ? "" : moneyText(totalCollected)}</span>
-            </p>
-            <p className={CASH_FIGURE_CLASS} data-cash-figure="logged">
-              {cfg.salesLoggedLabel ?? cfg.loggedSalesLabel} <span className="text-[#0CC1E0]">{moneyText(loggedTotal)}</span>
-            </p>
-          </div>
-          {absDiff !== null ? (
-            absDiff === 0 ? (
-              <p
-                data-cash-match="exact"
-                className="rounded-xl border border-[#22A06B] bg-[#EAF8F1] px-3 py-1.5 font-sans text-[16px] font-semibold leading-[22px] text-[#19347D]"
-              >
-                {cfg.matchOkText ?? cfg.matchExactText}
+          <div className="h-[1.5px] bg-[#CBD9EB]" aria-hidden="true" data-summary-divider="" />
+          <div data-summary-row="revenue">
+            <div className="grid grid-cols-[1fr_auto] items-start gap-x-3">
+              <p className={FREDOKA_CLASS + " text-[19px] font-semibold leading-[24px] text-[#19347D]"}>{cfg.totalRevenueLabel}</p>
+              <p className={FREDOKA_CLASS + " text-right text-[24px] font-semibold leading-[26px] tabular-nums text-[#0CC1E0]"} data-summary-value="revenue">
+                {moneyText(totalRevenue)}
               </p>
-            ) : (
-              <div
-                data-cash-match="off"
-                className="rounded-xl border border-[#FFA503] bg-[#FFF7E6] px-3 py-2"
-              >
-                <p className="font-sans text-[16px] font-semibold leading-[22px] text-[#19347D]">
-                  {diff !== null && diff > 0 && cfg.offMoreBefore !== undefined && cfg.offMoreAfter !== undefined
-                    ? cfg.offMoreBefore + moneyText(absDiff) + cfg.offMoreAfter
-                    : diff !== null && diff < 0 && cfg.offLessBefore !== undefined && cfg.offLessAfter !== undefined
-                      ? cfg.offLessBefore + moneyText(absDiff) + cfg.offLessAfter
-                      : cfg.matchOffBefore + moneyText(absDiff) + cfg.matchOffAfter}
-                </p>
-                {cfg.editSalesLogLabel && onOpenBronze && salesLogBronzeId ? (
-                  <button
-                    type="button"
-                    data-cash-edit-sales-log=""
-                    onClick={editSalesLog}
-                    className="mt-1.5 rounded-full bg-[#19347D] px-4 py-1.5 font-sans text-[16px] font-semibold text-white"
-                  >
-                    {cfg.editSalesLogLabel}
-                  </button>
-                ) : null}
-              </div>
-            )
-          ) : null}
-          {screen.note ? <p className={LESSON_HINT}>{screen.note}</p> : null}
+            </div>
+            {cfg.revenueNote ? <p className={"mt-1 " + noteClass} data-summary-note="revenue">{cfg.revenueNote}</p> : null}
+          </div>
         </div>
+        {screen.note ? <p className={"mt-3 " + LESSON_HINT} data-summary-record-note="">{screen.note}</p> : null}
       </div>
     </LessonSurface>
   );

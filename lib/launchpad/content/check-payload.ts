@@ -941,6 +941,10 @@ function checkProductSales(screen: Obj, where: string, answers: Answers): void {
         text(screen.salesLog[f], `${where} salesLog ${f}`);
       }
       checkDeliveryOptions(screen.salesLog.paymentOptions, `${where} salesLog paymentOptions`);
+      for (const f of ["cashLabel", "digitalLabel", "sliderLabel"] as const) text(screen.salesLog[f], `${where} salesLog ${f}`);
+      if (screen.salesLog.productsFrom !== undefined) {
+        reads(answers, screen.salesLog.productsFrom, ["selection-multi", "selection-single"], `${where} salesLog productsFrom`);
+      }
     }
     return;
   }

@@ -346,7 +346,37 @@ export type LevelUpAnswer = {
 
 
 /** Level 5 Product Branch: Log your sales (Screen 7). */
-export type ProductSalesLogRow = { product: string; qty: number; totalPaid: number; paymentMethod: string };
+/**
+ * One product in Log your sales. cashPaid + digitalPaid always equals totalPaid.
+ * paymentMethod is derived: "cash" (digitalPaid 0), "digital" (cashPaid 0 and paid > 0), else "mixed".
+ */
+export type ProductSalesLogRow = {
+  product: string;
+  qty: number;
+  totalPaid: number;
+  paymentMethod: string;
+  cashPaid?: number;
+  digitalPaid?: number;
+};
+
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/** Cash/digital split for one saved row, filling older rows that only stored paymentMethod. */
+export function salesLogSplit(row: ProductSalesLogRow): { cashPaid: number; digitalPaid: number } {
+  const total = cents(row.totalPaid);
+  if (typeof row.digitalPaid === "number" && Number.isFinite(row.digitalPaid)) {
+    const digital = cents(Math.min(total, Math.max(0, row.digitalPaid)));
+    return { cashPaid: cents(total - digital), digitalPaid: digital };
+  }
+  if (row.paymentMethod.startsWith("digital")) return { cashPaid: 0, digitalPaid: total };
+  return { cashPaid: total, digitalPaid: 0 };
+}
+
+export function salesLogPaymentMethod(totalPaid: number, cashPaid: number, digitalPaid: number): "cash" | "digital" | "mixed" {
+  if (digitalPaid <= 0) return "cash";
+  if (cashPaid <= 0 && totalPaid > 0) return "digital";
+  return "mixed";
+}
 export type ProductSalesLogAnswer = {
   kind: "product-sales-log";
   version: 1;
@@ -724,9 +754,25 @@ export function parseProductSalesLogAnswer(value: unknown): ProductSalesLogAnswe
     const product = typeof raw.product === "string" ? raw.product.trim().slice(0, 120) : "";
     const qty = typeof raw.qty === "number" ? raw.qty : Number(raw.qty);
     const totalPaid = typeof raw.totalPaid === "number" ? raw.totalPaid : Number(raw.totalPaid);
-    const paymentMethod = typeof raw.paymentMethod === "string" && ID_RE.test(raw.paymentMethod) ? raw.paymentMethod : "";
-    if (!product || !Number.isFinite(qty) || qty < 0 || qty > 9999 || !Number.isFinite(totalPaid) || totalPaid < 0 || totalPaid > 99999 || !paymentMethod) continue;
-    rows.push({ product, qty: Math.round(qty), totalPaid: Math.round(totalPaid * 100) / 100, paymentMethod });
+    const storedMethod = typeof raw.paymentMethod === "string" && ID_RE.test(raw.paymentMethod) ? raw.paymentMethod : "";
+    const hasSplit = typeof raw.digitalPaid === "number" || (typeof raw.digitalPaid === "string" && raw.digitalPaid.trim() !== "");
+    if (!product || !Number.isFinite(qty) || qty < 0 || qty > 9999 || !Number.isFinite(totalPaid) || totalPaid < 0 || totalPaid > 99999 || (!storedMethod && !hasSplit)) continue;
+    const paid = cents(totalPaid);
+    const split = salesLogSplit({
+      product,
+      qty,
+      totalPaid: paid,
+      paymentMethod: storedMethod || "cash",
+      ...(hasSplit ? { digitalPaid: Number(raw.digitalPaid) } : {}),
+    });
+    rows.push({
+      product,
+      qty: Math.round(qty),
+      totalPaid: paid,
+      paymentMethod: salesLogPaymentMethod(paid, split.cashPaid, split.digitalPaid),
+      cashPaid: split.cashPaid,
+      digitalPaid: split.digitalPaid,
+    });
   }
   if (rows.length === 0) return null;
   const totalPaid = Math.round(rows.reduce((sum, r) => sum + r.totalPaid, 0) * 100) / 100;

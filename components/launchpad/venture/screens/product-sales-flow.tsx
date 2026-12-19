@@ -1,18 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import type { LaunchpadProductSalesScreen } from "@/lib/launchpad/content/types";
+import type { LaunchpadFloor, LaunchpadProductSalesScreen } from "@/lib/launchpad/content/types";
 import {
   fieldsOf,
   productCashCheckOf,
   productSalesLogOf,
   productStockTakeOf,
+  salesLogPaymentMethod,
+  salesLogSplit,
   selectionAnswer,
   selectionOf,
   type LaunchpadAnswer,
   type LaunchpadAnswers,
 } from "@/lib/launchpad/content/answers";
 import { moneyText } from "@/lib/launchpad/content/delivery/logic";
+import { chosenServices } from "@/lib/launchpad/content/know-your-cost/logic";
 import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";
 import { Chip } from "@/components/launchpad/venture/screens/lesson-controls";
 import {
@@ -27,8 +30,28 @@ const QUESTION_CLASS = `${FREDOKA_CLASS} text-[21px] font-semibold leading-[28px
 const LABEL_CLASS = `mb-1 block ${FREDOKA_CLASS} text-[18px] font-semibold leading-[24px] text-[#19347D]`;
 const INPUT_CLASS =
   "w-full rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-3 py-2 font-sans text-[18px] leading-[25px] text-[#19347D] outline-none focus:border-[#0CC1E0] placeholder:text-[16px] placeholder:text-[#8A94A8]";
-const SELECT_CLASS =
-  "my-1 w-full rounded-xl border-[1.5px] border-[#0CC1E0] bg-[#F2FBFD] px-3 py-2 font-sans text-[18px] font-semibold leading-[25px] text-[#19347D] outline-none";
+/** Pitch dropdown that sits inline in its sentence, with any trailing punctuation right beside it. */
+const PITCH_SELECT_CLASS =
+  "my-1 block w-full min-w-0 rounded-xl border-[1.5px] border-[#0CC1E0] bg-[#F2FBFD] px-3 py-2 font-sans text-[18px] font-semibold leading-[25px] text-[#19347D] outline-none";
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Digital share (0..1) of one row's total paid, as a slider position. */
+export function splitFromShare(totalPaid: number, digitalShare: number): { cashPaid: number; digitalPaid: number } {
+  const total = round2(Math.max(0, totalPaid));
+  if (total <= 0) return { cashPaid: 0, digitalPaid: 0 };
+  const share = Math.min(1, Math.max(0, digitalShare));
+  const whole = Number.isInteger(total);
+  const digital = Math.min(total, Math.max(0, whole ? Math.round(share * total) : round2(share * total)));
+  return { cashPaid: round2(total - digital), digitalPaid: digital };
+}
+
+/** A connector like ". Every item is" -> trailing "." for the line before, and "Every item is" to lead the next. */
+export function splitLeadingStop(text: string): { stop: string; rest: string } {
+  const m = /^\s*\.\s*(.*)$/.exec(text);
+  if (!m) return { stop: "", rest: text.trim() };
+  return { stop: ".", rest: (m[1] ?? "").trim() };
+}
 
 function parseNonNeg(raw: string, max: number): number | null {
   const cleaned = raw.trim().replace(/^\$/, "");
@@ -49,11 +72,13 @@ function parseNonNegInt(raw: string, max: number): number | null {
 export function ProductSalesFlow({
   screen,
   answers,
+  floors = [],
   onExit,
   onFinish,
 }: {
   screen: LaunchpadProductSalesScreen;
   answers?: LaunchpadAnswers;
+  floors?: readonly LaunchpadFloor[];
   onExit: () => void;
   onFinish: (answer: LaunchpadAnswer) => void;
 }) {
@@ -67,7 +92,7 @@ export function ProductSalesFlow({
     case "feedback-notes":
       return <FeedbackNotesStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
     case "sales-log":
-      return <SalesLogStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+      return <SalesLogStep screen={screen} answers={answers} floors={floors} onExit={onExit} onFinish={onFinish} />;
     case "stock-take":
       return <StockTakeStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
     case "cash-check":
@@ -126,6 +151,38 @@ function ChecklistPickStep({
   );
 }
 
+function PitchSelect({
+  label,
+  value,
+  emptyLabel,
+  options,
+  trailing,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  emptyLabel: string;
+  options: readonly { id: string; label: string }[];
+  trailing: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <div className="flex items-center gap-1">
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={PITCH_SELECT_CLASS}>
+        <option value="">{emptyLabel}</option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>{o.label}</option>
+        ))}
+      </select>
+      {trailing ? (
+        <span aria-hidden="true" className={`${LESSON_BODY} flex-none`}>
+          {trailing}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function PitchBuilderStep({
   screen,
   answers,
@@ -146,6 +203,8 @@ function PitchBuilderStep({
   const b2Text = pitch.blank2Options.find((o) => o.id === blank2)?.label ?? "";
   const b3Text = pitch.blank3Options.find((o) => o.id === blank3)?.label ?? "";
   const b4Text = pitch.blank4Options.find((o) => o.id === blank4)?.label ?? "";
+  const after2 = splitLeadingStop(pitch.after2);
+  const after3 = splitLeadingStop(pitch.after3);
   const ready = Boolean(b2Text && b3Text && b4Text);
   const finish = () => {
     if (!ready) return;
@@ -166,26 +225,32 @@ function PitchBuilderStep({
             <strong className="font-semibold text-[#0CC1E0]">{pitch.defaultProduct}</strong>
             {pitch.after1}
           </p>
-          <select aria-label={pitch.blank2Label} value={blank2} onChange={(e) => setBlank2(e.target.value)} className={SELECT_CLASS}>
-            <option value="">{pitch.emptyLabel}</option>
-            {pitch.blank2Options.map((o) => (
-              <option key={o.id} value={o.id}>{o.label}</option>
-            ))}
-          </select>
-          <p className={LESSON_BODY}>{pitch.after2}</p>
-          <select aria-label={pitch.blank3Label} value={blank3} onChange={(e) => setBlank3(e.target.value)} className={SELECT_CLASS}>
-            <option value="">{pitch.emptyLabel}</option>
-            {pitch.blank3Options.map((o) => (
-              <option key={o.id} value={o.id}>{o.label}</option>
-            ))}
-          </select>
-          <p className={LESSON_BODY}>{pitch.after3}</p>
-          <select aria-label={pitch.blank4Label} value={blank4} onChange={(e) => setBlank4(e.target.value)} className={SELECT_CLASS}>
-            <option value="">{pitch.emptyLabel}</option>
-            {pitch.blank4Options.map((o) => (
-              <option key={o.id} value={o.id}>{o.label}</option>
-            ))}
-          </select>
+          <PitchSelect
+            label={pitch.blank2Label}
+            value={blank2}
+            emptyLabel={pitch.emptyLabel}
+            options={pitch.blank2Options}
+            trailing={after2.stop}
+            onChange={setBlank2}
+          />
+          {after2.rest ? <p className={LESSON_BODY}>{after2.rest}</p> : null}
+          <PitchSelect
+            label={pitch.blank3Label}
+            value={blank3}
+            emptyLabel={pitch.emptyLabel}
+            options={pitch.blank3Options}
+            trailing={after3.stop}
+            onChange={setBlank3}
+          />
+          {after3.rest ? <p className={LESSON_BODY}>{after3.rest}</p> : null}
+          <PitchSelect
+            label={pitch.blank4Label}
+            value={blank4}
+            emptyLabel={pitch.emptyLabel}
+            options={pitch.blank4Options}
+            trailing=""
+            onChange={setBlank4}
+          />
         </div>
       </div>
     </LessonSurface>
@@ -301,38 +366,53 @@ function FeedbackNotesStep({
   );
 }
 
-type DraftSaleRow = { product: string; qty: string; totalPaid: string; paymentMethod: string };
+type DraftSaleRow = { product: string; qty: string; totalPaid: string; digitalShare: number };
+
+const SLIDER_STEPS = 100;
 
 function SalesLogStep({
   screen,
   answers,
+  floors,
   onExit,
   onFinish,
 }: {
   screen: LaunchpadProductSalesScreen;
   answers?: LaunchpadAnswers;
+  floors: readonly LaunchpadFloor[];
   onExit: () => void;
   onFinish: (answer: LaunchpadAnswer) => void;
 }) {
   const cfg = screen.salesLog;
   const saved = productSalesLogOf(answers, screen.answerKey);
-  const defaultPay = cfg?.paymentOptions[0]?.id ?? "";
-  const [rows, setRows] = useState<DraftSaleRow[]>(() =>
-    saved?.rows.length
-      ? saved.rows.map((r) => ({ product: r.product, qty: String(r.qty), totalPaid: String(r.totalPaid), paymentMethod: r.paymentMethod }))
-      : [{ product: "", qty: "", totalPaid: "", paymentMethod: defaultPay }],
-  );
+  const planned = cfg?.productsFrom ? chosenServices(floors, answers, cfg.productsFrom).map((s) => s.label.trim()).filter(Boolean) : [];
+  const [rows, setRows] = useState<DraftSaleRow[]>(() => {
+    if (saved?.rows.length) {
+      return saved.rows.map((r) => {
+        const split = salesLogSplit(r);
+        return {
+          product: r.product,
+          qty: String(r.qty),
+          totalPaid: String(r.totalPaid),
+          digitalShare: r.totalPaid > 0 ? split.digitalPaid / r.totalPaid : 0,
+        };
+      });
+    }
+    if (planned.length) return planned.map((product) => ({ product, qty: "", totalPaid: "", digitalShare: 0 }));
+    return [{ product: "", qty: "", totalPaid: "", digitalShare: 0 }];
+  });
   const [at, setAt] = useState(0);
   if (!cfg) return null;
   const row = rows[at] ?? rows[0]!;
   const update = (next: DraftSaleRow) => setRows((list) => list.map((r, i) => (i === at ? next : r)));
   const rowValid = (r: DraftSaleRow) =>
-    Boolean(r.product.trim() && parseNonNegInt(r.qty, 9999) !== null && parseNonNeg(r.totalPaid, 99999) !== null && r.paymentMethod);
+    Boolean(r.product.trim() && parseNonNegInt(r.qty, 9999) !== null && parseNonNeg(r.totalPaid, 99999) !== null);
   const ready = rows.every(rowValid);
-  const total = Math.round(rows.reduce((sum, r) => sum + (parseNonNeg(r.totalPaid, 99999) ?? 0), 0) * 100) / 100;
+  const total = round2(rows.reduce((sum, r) => sum + (parseNonNeg(r.totalPaid, 99999) ?? 0), 0));
+  const paid = parseNonNeg(row.totalPaid, 99999) ?? 0;
+  const split = splitFromShare(paid, row.digitalShare);
   const addRow = () => {
-    if (!ready) return;
-    setRows((list) => [...list, { product: "", qty: "", totalPaid: "", paymentMethod: defaultPay }]);
+    setRows((list) => [...list, { product: "", qty: "", totalPaid: "", digitalShare: 0 }]);
     setAt(rows.length);
   };
   const removeRow = () => {
@@ -342,33 +422,44 @@ function SalesLogStep({
   };
   const finish = () => {
     if (!ready) return;
-    const parsed = rows.map((r) => ({
-      product: r.product.trim(),
-      qty: parseNonNegInt(r.qty, 9999) ?? 0,
-      totalPaid: parseNonNeg(r.totalPaid, 99999) ?? 0,
-      paymentMethod: r.paymentMethod,
-    }));
+    const parsed = rows.map((r) => {
+      const amount = parseNonNeg(r.totalPaid, 99999) ?? 0;
+      const parts = splitFromShare(amount, r.digitalShare);
+      return {
+        product: r.product.trim(),
+        qty: parseNonNegInt(r.qty, 9999) ?? 0,
+        totalPaid: amount,
+        paymentMethod: salesLogPaymentMethod(amount, parts.cashPaid, parts.digitalPaid),
+        cashPaid: parts.cashPaid,
+        digitalPaid: parts.digitalPaid,
+      };
+    });
     onFinish({ kind: "product-sales-log", version: 1, rows: parsed, totalPaid: total });
   };
+  const sliderValue = Math.round(Math.min(1, Math.max(0, row.digitalShare)) * SLIDER_STEPS);
+  const showTabs = rows.length > 1;
   return (
     <LessonSurface title={screen.title} onBack={onExit} air="plain" footer={<LessonContinue disabled={!ready} onClick={finish} />}>
       <div data-task-screen="product-sales" data-product-step="sales-log">
         <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
-        {rows.length > 1 ? (
+        {showTabs || rows.length > 1 ? (
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            {rows.map((_, i) => (
+            {rows.map((r, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => setAt(i)}
-                className={`rounded-full border px-3 py-0.5 font-sans text-[16px] font-semibold ${i === at ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]" : "border-[#D5DAE3] bg-white text-[#64748B]"}`}
+                aria-pressed={i === at}
+                className={`max-w-[150px] truncate rounded-full border px-3 py-0.5 font-sans text-[16px] font-semibold ${i === at ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]" : "border-[#D5DAE3] bg-white text-[#64748B]"}`}
               >
-                {cfg.rowLabel} {i + 1}
+                {r.product.trim() || `${cfg.rowLabel} ${i + 1}`}
               </button>
             ))}
-            <button type="button" onClick={removeRow} className="ml-auto font-sans text-[16px] font-semibold text-[#8A94A8]">
-              {cfg.removeLabel}
-            </button>
+            {rows.length > 1 ? (
+              <button type="button" onClick={removeRow} className="ml-auto font-sans text-[16px] font-semibold text-[#8A94A8]">
+                {cfg.removeLabel}
+              </button>
+            ) : null}
           </div>
         ) : null}
         <div className="space-y-2.5">
@@ -410,13 +501,26 @@ function SalesLogStep({
               </div>
             </div>
           </div>
-          <div>
-            <span className={LABEL_CLASS}>{cfg.paymentMethodLabel}</span>
-            <div className="flex flex-wrap gap-2">
-              {cfg.paymentOptions.map((opt) => (
-                <Chip key={opt.id} selected={row.paymentMethod === opt.id} label={opt.label} onClick={() => update({ ...row, paymentMethod: opt.id })} />
-              ))}
+          <div data-sales-split="">
+            <div className="flex items-center justify-between gap-3">
+              <span className={`${FREDOKA_CLASS} text-[18px] font-semibold leading-[24px] text-[#19347D]`} data-split-cash="">
+                {cfg.cashLabel} {moneyText(split.cashPaid)}
+              </span>
+              <span className={`${FREDOKA_CLASS} text-[18px] font-semibold leading-[24px] text-[#19347D]`} data-split-digital="">
+                {cfg.digitalLabel} {moneyText(split.digitalPaid)}
+              </span>
             </div>
+            <input
+              type="range"
+              min={0}
+              max={SLIDER_STEPS}
+              step={1}
+              value={sliderValue}
+              aria-label={cfg.sliderLabel}
+              aria-valuetext={`${cfg.cashLabel} ${moneyText(split.cashPaid)}, ${cfg.digitalLabel} ${moneyText(split.digitalPaid)}`}
+              onChange={(e) => update({ ...row, digitalShare: Number(e.target.value) / SLIDER_STEPS })}
+              className="mt-1 h-8 w-full cursor-pointer accent-[#0CC1E0]"
+            />
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-dashed border-[#F4D5A7] pt-2">

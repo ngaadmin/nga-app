@@ -56,7 +56,7 @@ export const LAUNCHPAD_TASK_SCREEN_RENDERERS: Renderers = {
   ),
   sales: (screen) => <SalesFlow screen={screen} floors={[]} onExit={() => {}} onFinish={() => {}} />,
   delivery: (screen) => <DeliveryFlow screen={screen} floors={[]} onExit={() => {}} onFinish={() => {}} />,
-  "product-sales": (screen) => <ProductSalesFlow screen={screen} onExit={() => {}} onFinish={() => {}} />,
+  "product-sales": (screen) => <ProductSalesFlow screen={screen} floors={[]} onExit={() => {}} onFinish={() => {}} />,
   picture: (screen) => <PictureFlow screen={screen} onExit={() => {}} onFinish={() => {}} />,
   "level-up": (screen) => <LevelUpFlow screen={screen} onExit={() => {}} onSave={() => {}} onFinish={() => {}} />,
 };

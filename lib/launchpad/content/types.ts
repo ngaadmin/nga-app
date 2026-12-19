@@ -899,6 +899,11 @@ export type LaunchpadProductSalesScreen = TaskScreenBase & {
     paidPlaceholder: string;
     paymentMethodLabel: string;
     paymentOptions: readonly ProductSalesOption[];
+    /** Level 1 answer key whose picked products pre-fill the starter tabs. */
+    productsFrom?: string;
+    cashLabel: string;
+    digitalLabel: string;
+    sliderLabel: string;
     addAnotherLabel: string;
     rowLabel: string;
     removeLabel: string;

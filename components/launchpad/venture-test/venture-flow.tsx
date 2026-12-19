@@ -1175,6 +1175,7 @@ export function VentureFlow({
             key={productSalesScreen.id}
             screen={productSalesScreen}
             answers={answers}
+            floors={floors}
             onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
             onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, productSalesScreen.answerKey, answer), current.id))}
           />

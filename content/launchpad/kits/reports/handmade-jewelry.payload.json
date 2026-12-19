@@ -3809,10 +3809,14 @@
               "label": "Cash"
              },
              {
-              "id": "digital-adult",
-              "label": "Digital (with an adult)"
+              "id": "digital",
+              "label": "Digital"
              }
             ],
+            "productsFrom": "l1-offer",
+            "cashLabel": "Cash",
+            "digitalLabel": "Digital",
+            "sliderLabel": "How buyers paid: slide between Cash and Digital",
             "addAnotherLabel": "+ Add another product",
             "rowLabel": "Product",
             "removeLabel": "Remove",

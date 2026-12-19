@@ -32,7 +32,7 @@ const INPUT_CLASS =
   "w-full rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-3 py-2 font-sans text-[18px] leading-[25px] text-[#19347D] outline-none focus:border-[#0CC1E0] placeholder:text-[16px] placeholder:text-[#8A94A8]";
 /** Pitch dropdown that sits inline in its sentence, with any trailing punctuation right beside it. */
 const PITCH_SELECT_CLASS =
-  "my-1 block min-w-0 flex-1 rounded-xl border-[1.5px] border-[#0CC1E0] bg-[#F2FBFD] px-3 py-2 font-sans text-[18px] font-semibold leading-[25px] text-[#19347D] outline-none";
+  "my-1 block w-auto min-w-0 max-w-full flex-1 rounded-xl border-[1.5px] border-[#0CC1E0] bg-[#F2FBFD] px-3 py-2 font-sans text-[18px] font-semibold leading-[25px] text-[#19347D] outline-none";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { LaunchpadFloor, LaunchpadProductSalesScreen } from "@/lib/launchpad/content/types";
 import {
   fieldsOf,
@@ -16,7 +16,12 @@ import {
 } from "@/lib/launchpad/content/answers";
 import { moneyText } from "@/lib/launchpad/content/delivery/logic";
 import { chosenServices } from "@/lib/launchpad/content/know-your-cost/logic";
-import { computeProductProfit, restockSupplyOptionsWithLogged } from "@/lib/launchpad/content/product-sales/profit";
+import {
+  computeProductProfit,
+  kitRestockSupplyGroups,
+  restockSupplyOptionsWithLogged,
+  unknownRestockProducts,
+} from "@/lib/launchpad/content/product-sales/profit";
 import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";
 import { Chip } from "@/components/launchpad/venture/screens/lesson-controls";
 import {
@@ -26,6 +31,9 @@ import {
   LessonContinue,
   LessonSurface,
 } from "@/components/launchpad/venture/screens/screen-ui";
+
+const CASH_FIGURE_CLASS = FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]";
+const EDIT_SALES_LOG_FLAG = "lp-venture-test:edit-sales-log";
 
 const QUESTION_CLASS = `${FREDOKA_CLASS} text-[21px] font-semibold leading-[28px] text-[#0CC1E0]`;
 const LABEL_CLASS = `mb-1 block ${FREDOKA_CLASS} text-[18px] font-semibold leading-[24px] text-[#19347D]`;
@@ -87,12 +95,15 @@ export function ProductSalesFlow({
   floors = [],
   onExit,
   onFinish,
+  onOpenBronze,
 }: {
   screen: LaunchpadProductSalesScreen;
   answers?: LaunchpadAnswers;
   floors?: readonly LaunchpadFloor[];
   onExit: () => void;
   onFinish: (answer: LaunchpadAnswer) => void;
+  /** Opens another bronze in the same silver by id (Check your sales total -> Log your sales). */
+  onOpenBronze?: (bronzeId: string) => void;
 }) {
   switch (screen.step) {
     case "checklist-pick":
@@ -110,7 +121,7 @@ export function ProductSalesFlow({
     case "stock-take":
       return <StockTakeStep screen={screen} answers={answers} floors={floors} onExit={onExit} onFinish={onFinish} />;
     case "cash-check":
-      return <CashCheckStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+      return <CashCheckStep screen={screen} answers={answers} floors={floors} onExit={onExit} onFinish={onFinish} onOpenBronze={onOpenBronze} />;
     case "profit-summary":
       return <ProfitSummaryStep screen={screen} answers={answers} floors={floors} onExit={onExit} onFinish={onFinish} />;
   }
@@ -433,6 +444,19 @@ function SalesLogStep({
   onExit: () => void;
   onFinish: (answer: LaunchpadAnswer) => void;
 }) {
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(EDIT_SALES_LOG_FLAG) !== "1") return;
+      window.sessionStorage.removeItem(EDIT_SALES_LOG_FLAG);
+    } catch {
+      return;
+    }
+    const input = document.querySelector<HTMLInputElement>("#ps-sale-paid");
+    if (!input) return;
+    input.scrollIntoView({ block: "nearest" });
+    input.focus({ preventScroll: true });
+    input.select();
+  }, []);
   const cfg = screen.salesLog;
   const saved = productSalesLogOf(answers, screen.answerKey);
   const planned = cfg?.productsFrom ? chosenServices(floors, answers, cfg.productsFrom).map((s) => s.label.trim()).filter(Boolean) : [];
@@ -666,9 +690,32 @@ function StockTakeStep({
   });
   const [addingSupply, setAddingSupply] = useState(false);
   const [draftSupply, setDraftSupply] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
   if (!cfg) return null;
   const allSupplyLabels = [...baseSupplies.map((s) => s.label), ...extraSupplies];
   const useTickList = allSupplyLabels.length > 0;
+  // Section 2 top seller dropdown: every product from Log your sales and stock take Section 1.
+  const topSellerOptions: string[] = [];
+  for (const name of [...(salesLog?.rows ?? []).map((r) => r.product), ...rows.map((r) => r.product), saved?.topSeller ?? ""]) {
+    const clean = name.trim();
+    if (clean && !topSellerOptions.some((x) => x.toLowerCase() === clean.toLowerCase())) topSellerOptions.push(clean);
+  }
+  // Unknown products (not a kit product and not matching a kit supply type) get the categorized supplies toggle.
+  const unknownProducts = cfg.supplyPickerLabel
+    ? unknownRestockProducts(floors, answers, { costsFrom: cfg.costsFrom, servicesFrom: cfg.servicesFrom, salesLogFrom: cfg.salesLogFrom }, [
+        ...rows.map((r) => r.product),
+        ...(saved?.rows ?? []).map((r) => r.product),
+      ])
+    : [];
+  const showPicker = unknownProducts.length > 0;
+  const pickerGroups = showPicker
+    ? kitRestockSupplyGroups(floors, answers, { costsFrom: cfg.costsFrom }, cfg.supplyCategories, cfg.otherSupplyCategoryLabel, extraSupplies)
+    : [];
+  const pickerCount = pickedSupplies.length;
+  const pickerClosedLabel =
+    pickerCount > 0 && cfg.supplyPickerSelectedLabel
+      ? cfg.supplyPickerSelectedLabel.replace("{count}", String(pickerCount))
+      : (cfg.supplyPickerLabel ?? "");
   const toggleSupply = (label: string) => {
     setPickedSupplies((prev) => (prev.includes(label) ? prev.filter((x) => x !== label) : [...prev, label]));
   };
@@ -810,18 +857,108 @@ function StockTakeStep({
             <div className="mt-1.5 space-y-2.5">
               <div>
                 <label htmlFor="ps-stock-top" className={LABEL_CLASS}>{cfg.topSellerLabel}</label>
-                <input
+                <select
                   id="ps-stock-top"
-                  type="text"
+                  data-stock-top-select=""
                   value={topSeller}
-                  placeholder={cfg.topSellerPlaceholder}
                   onChange={(e) => setTopSeller(e.target.value)}
-                  className={INPUT_CLASS}
-                />
+                  className={INPUT_CLASS + " bg-white"}
+                >
+                  <option value="">{cfg.topSellerSelectPlaceholder ?? cfg.topSellerPlaceholder}</option>
+                  {topSellerOptions.map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
               </div>
               <div>
                 <p className={LABEL_CLASS}>{cfg.restockLabel}</p>
-                {useTickList ? (
+                {showPicker ? (
+                  <div className="mt-1" data-supply-picker={pickerOpen ? "open" : "closed"}>
+                    {!pickerOpen && baseSupplies.length ? (
+                      <div className="mb-2 flex flex-wrap gap-2" data-restock-list="true">
+                        {allSupplyLabels.map((label) => {
+                          const on = pickedSupplies.includes(label);
+                          return (
+                            <button
+                              key={label}
+                              type="button"
+                              aria-pressed={on}
+                              onClick={() => toggleSupply(label)}
+                              className={
+                                "rounded-full border-[1.5px] px-3 py-1 font-sans text-[16px] font-semibold leading-[22px] " +
+                                (on ? "border-[#FFA503] bg-[#FFF7E6] text-[#19347D]" : "border-[#D5DAE3] bg-white text-[#19347D]")
+                              }
+                            >
+                              {on ? "\u2713 " : ""}{label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                    <button
+                      type="button"
+                      data-supply-picker-toggle=""
+                      aria-expanded={pickerOpen}
+                      aria-controls="ps-stock-supply-panel"
+                      aria-label={pickerOpen ? cfg.supplyPickerCloseLabel : undefined}
+                      onClick={() => setPickerOpen((v) => !v)}
+                      className="flex w-full items-center justify-between rounded-xl border-[1.5px] border-[#0CC1E0] bg-white px-3 py-2 text-left font-sans text-[16px] font-semibold leading-[22px] text-[#19347D]"
+                    >
+                      <span>{pickerOpen ? (cfg.supplyPickerCloseLabel ?? pickerClosedLabel) : pickerClosedLabel}</span>
+                      <span aria-hidden="true" className="ml-2 text-[#0CC1E0]">{pickerOpen ? "\u25B2" : "\u25BC"}</span>
+                    </button>
+                    {pickerOpen ? (
+                      <div id="ps-stock-supply-panel" data-supply-picker-panel="" className="mt-1.5 rounded-xl border-[1.5px] border-[#DCE5F0] bg-white">
+                        <div className="max-h-[300px] overflow-y-auto px-2 py-1" data-supply-picker-list="">
+                          {pickerGroups.map((group) => (
+                            <div key={group.label || "other"} className="py-1" data-supply-group={group.label}>
+                              {group.label ? (
+                                <p className={FREDOKA_CLASS + " px-1 pb-0.5 text-[16px] font-semibold leading-[22px] text-[#64748B]"}>{group.label}</p>
+                              ) : null}
+                              {group.supplies.map((sup) => {
+                                const on = pickedSupplies.includes(sup.label);
+                                return (
+                                  <button
+                                    key={sup.label}
+                                    type="button"
+                                    role="checkbox"
+                                    aria-checked={on}
+                                    onClick={() => toggleSupply(sup.label)}
+                                    className="flex w-full items-center gap-2.5 rounded-lg px-1 py-1 text-left font-sans text-[18px] font-semibold leading-[24px] text-[#19347D]"
+                                  >
+                                    <span
+                                      aria-hidden="true"
+                                      className={
+                                        "flex h-6 w-6 flex-none items-center justify-center rounded-md border-[1.5px] text-[16px] " +
+                                        (on ? "border-[#FFA503] bg-[#FFA503] text-white" : "border-[#8A94A8] bg-white")
+                                      }
+                                    >
+                                      {on ? "\u2713" : ""}
+                                    </span>
+                                    <span>{sup.label}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                        {cfg.supplyPickerContinueLabel ? (
+                          <div className="flex justify-center border-t border-[#DCE5F0] px-2 py-2">
+                            <button
+                              type="button"
+                              data-supply-picker-continue=""
+                              disabled={!ready}
+                              onClick={next}
+                              className="h-10 min-w-[140px] rounded-full bg-[#19347D] px-6 font-sans text-[16px] font-semibold text-white disabled:opacity-35"
+                            >
+                              {cfg.supplyPickerContinueLabel}
+                            </button>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : useTickList ? (
                   <>
                     <div className="mt-1 flex flex-wrap gap-2" data-restock-list="true">
                       {allSupplyLabels.map((label) => {
@@ -844,41 +981,6 @@ function StockTakeStep({
                         );
                       })}
                     </div>
-                    {cfg.addSupplyLabel ? (
-                      addingSupply ? (
-                        <div className="mt-2 flex items-center gap-2">
-                          <input
-                            id="ps-stock-add-supply"
-                            type="text"
-                            value={draftSupply}
-                            placeholder={cfg.addSupplyPlaceholder ?? cfg.restockPlaceholder}
-                            onChange={(e) => setDraftSupply(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                addExtraSupply();
-                              }
-                            }}
-                            className={INPUT_CLASS}
-                          />
-                          <button
-                            type="button"
-                            onClick={addExtraSupply}
-                            className="flex-none rounded-xl bg-[#0CC1E0] px-3.5 py-2 font-sans text-[16px] font-semibold text-white"
-                          >
-                            {cfg.addSupplyButtonLabel ?? "+"}
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setAddingSupply(true)}
-                          className="mt-2 font-sans text-[16px] font-semibold text-[#0CC1E0]"
-                        >
-                          {cfg.addSupplyLabel}
-                        </button>
-                      )
-                    ) : null}
                   </>
                 ) : (
                   <input
@@ -890,6 +992,41 @@ function StockTakeStep({
                     className={INPUT_CLASS}
                   />
                 )}
+                {cfg.addSupplyLabel && (showPicker || useTickList) && !(showPicker && pickerOpen) ? (
+                  addingSupply ? (
+                    <div className="mt-2 flex items-center gap-2">
+                      <input
+                        id="ps-stock-add-supply"
+                        type="text"
+                        value={draftSupply}
+                        placeholder={cfg.addSupplyPlaceholder ?? cfg.restockPlaceholder}
+                        onChange={(e) => setDraftSupply(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            addExtraSupply();
+                          }
+                        }}
+                        className={INPUT_CLASS}
+                      />
+                      <button
+                        type="button"
+                        onClick={addExtraSupply}
+                        className="flex-none rounded-xl bg-[#0CC1E0] px-3.5 py-2 font-sans text-[16px] font-semibold text-white"
+                      >
+                        {cfg.addSupplyButtonLabel ?? "+"}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setAddingSupply(true)}
+                      className="mt-2 font-sans text-[16px] font-semibold text-[#0CC1E0]"
+                    >
+                      {cfg.addSupplyLabel}
+                    </button>
+                  )
+                ) : null}
               </div>
             </div>
           </>
@@ -902,13 +1039,17 @@ function StockTakeStep({
 function CashCheckStep({
   screen,
   answers,
+  floors,
   onExit,
   onFinish,
+  onOpenBronze,
 }: {
   screen: LaunchpadProductSalesScreen;
   answers?: LaunchpadAnswers;
+  floors: readonly LaunchpadFloor[];
   onExit: () => void;
   onFinish: (answer: LaunchpadAnswer) => void;
+  onOpenBronze?: (bronzeId: string) => void;
 }) {
   const cfg = screen.cashCheck;
   const saved = productCashCheckOf(answers, screen.answerKey);
@@ -925,6 +1066,24 @@ function CashCheckStep({
   const diff = totalCollected !== null ? round2(totalCollected - loggedTotal) : null;
   const absDiff = diff !== null ? round2(Math.abs(diff)) : null;
   const ready = startNum !== null && jarNum !== null;
+  const salesLogBronzeId = (() => {
+    for (const floor of floors)
+      for (const silver of floor.silvers)
+        for (const bronze of silver.bronzes)
+          for (const task of bronze.tasks)
+            for (const sc of task.screens)
+              if (sc.type === "product-sales" && sc.step === "sales-log") return bronze.id;
+    return null;
+  })();
+  const editSalesLog = () => {
+    if (!onOpenBronze || !salesLogBronzeId) return;
+    try {
+      window.sessionStorage.setItem(EDIT_SALES_LOG_FLAG, "1");
+    } catch {
+      // Storage blocked: still jump, just without focusing the field.
+    }
+    onOpenBronze(salesLogBronzeId);
+  };
   const finish = () => {
     if (!ready || startNum === null || jarNum === null || cashFromSales === null || diff === null || absDiff === null) return;
     const match = absDiff === 0 ? "exact" : absDiff <= 2 ? "close" : "recheck";
@@ -950,8 +1109,8 @@ function CashCheckStep({
       <div data-task-screen="product-sales" data-product-step="cash-check">
         <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
         <div className="mt-1 space-y-2">
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
+          <div className="grid grid-cols-2 items-end gap-2.5" data-cash-inputs="">
+            <div className="flex h-full flex-col justify-end">
               <label htmlFor="ps-cash-start" className={"mb-1 block " + FREDOKA_CLASS + " text-[16px] font-semibold leading-[20px] text-[#19347D]"}>
                 {cfg.startingChangeLabel}
               </label>
@@ -967,7 +1126,7 @@ function CashCheckStep({
                 />
               </div>
             </div>
-            <div>
+            <div className="flex h-full flex-col justify-end">
               <label htmlFor="ps-cash-jar" className={"mb-1 block " + FREDOKA_CLASS + " text-[16px] font-semibold leading-[20px] text-[#19347D]"}>
                 {cfg.cashInJarLabel}
               </label>
@@ -984,39 +1143,46 @@ function CashCheckStep({
               </div>
             </div>
           </div>
-          <div className="rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-1.5">
-            <p className={FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]"}>
-              {cfg.cashEarnedLabel} <span className="text-[#0CC1E0]">{cashFromSales === null ? "" : moneyText(cashFromSales)}</span>
+          <div className="space-y-1 rounded-xl border border-[#DCE5F0] bg-[#F8FAFC] px-3 py-2" data-cash-summary="">
+            <p className={CASH_FIGURE_CLASS} data-cash-figure="have">
+              {cfg.moneyHaveLabel ?? cfg.totalCollectedLabel} <span className="text-[#0CC1E0]">{totalCollected === null ? "" : moneyText(totalCollected)}</span>
             </p>
-          </div>
-          <div className="rounded-xl border border-[#DCE5F0] bg-white px-3 py-1.5">
-            <p className={FREDOKA_CLASS + " text-[16px] font-semibold leading-[22px] text-[#19347D]"}>
-              {cfg.digitalPaymentsLabel} <span className="text-[#0CC1E0]">{moneyText(digitalTotal)}</span>
-            </p>
-            <p className={LESSON_HINT}>{cfg.digitalPaymentsHint}</p>
-          </div>
-          <div className="rounded-xl border border-[#DCE5F0] bg-[#F8FAFC] px-3 py-2 space-y-1">
-            <p className={FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]"}>
-              {cfg.totalCollectedLabel} <span className="text-[#0CC1E0]">{totalCollected === null ? "" : moneyText(totalCollected)}</span>
-            </p>
-            <p className={FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]"}>
-              {cfg.loggedSalesLabel} <span className="text-[#19347D]">{moneyText(loggedTotal)}</span>
+            <p className={CASH_FIGURE_CLASS} data-cash-figure="logged">
+              {cfg.salesLoggedLabel ?? cfg.loggedSalesLabel} <span className="text-[#0CC1E0]">{moneyText(loggedTotal)}</span>
             </p>
           </div>
           {absDiff !== null ? (
-            <p
-              data-cash-match={absDiff === 0 ? "exact" : "off"}
-              className={
-                "rounded-xl border px-3 py-1.5 font-sans text-[16px] font-semibold leading-[22px] " +
-                (absDiff === 0
-                  ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]"
-                  : "border-[#FFA503] bg-[#FFF7E6] text-[#19347D]")
-              }
-            >
-              {absDiff === 0
-                ? cfg.matchExactText
-                : cfg.matchOffBefore + moneyText(absDiff) + cfg.matchOffAfter}
-            </p>
+            absDiff === 0 ? (
+              <p
+                data-cash-match="exact"
+                className="rounded-xl border border-[#22A06B] bg-[#EAF8F1] px-3 py-1.5 font-sans text-[16px] font-semibold leading-[22px] text-[#19347D]"
+              >
+                {cfg.matchOkText ?? cfg.matchExactText}
+              </p>
+            ) : (
+              <div
+                data-cash-match="off"
+                className="rounded-xl border border-[#FFA503] bg-[#FFF7E6] px-3 py-2"
+              >
+                <p className="font-sans text-[16px] font-semibold leading-[22px] text-[#19347D]">
+                  {diff !== null && diff > 0 && cfg.offMoreBefore !== undefined && cfg.offMoreAfter !== undefined
+                    ? cfg.offMoreBefore + moneyText(absDiff) + cfg.offMoreAfter
+                    : diff !== null && diff < 0 && cfg.offLessBefore !== undefined && cfg.offLessAfter !== undefined
+                      ? cfg.offLessBefore + moneyText(absDiff) + cfg.offLessAfter
+                      : cfg.matchOffBefore + moneyText(absDiff) + cfg.matchOffAfter}
+                </p>
+                {cfg.editSalesLogLabel && onOpenBronze && salesLogBronzeId ? (
+                  <button
+                    type="button"
+                    data-cash-edit-sales-log=""
+                    onClick={editSalesLog}
+                    className="mt-1.5 rounded-full bg-[#19347D] px-4 py-1.5 font-sans text-[16px] font-semibold text-white"
+                  >
+                    {cfg.editSalesLogLabel}
+                  </button>
+                ) : null}
+              </div>
+            )
           ) : null}
           {screen.note ? <p className={LESSON_HINT}>{screen.note}</p> : null}
         </div>

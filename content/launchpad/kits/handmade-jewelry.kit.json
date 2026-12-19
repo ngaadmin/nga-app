@@ -1142,7 +1142,32 @@
    }
   ],
   "l5-product.stall.saleStepPack": "Put the piece in a paper pouch or on its display card",
-  "l5-product.stall.saleStepAsk": "Ask which colors or designs the shopper likes best"
+  "l5-product.stall.saleStepAsk": "Ask which colors or designs the shopper likes best",
+  "l5-product.restock.categories": [
+   {
+    "label": "Clay and finish",
+    "supplies": [
+     "Polymer clay",
+     "Glossy finish"
+    ]
+   },
+   {
+    "label": "Hardware and connectors",
+    "supplies": [
+     "Connectors",
+     "Earring backs",
+     "Necklace clasps"
+    ]
+   },
+   {
+    "label": "Cords and attachments",
+    "supplies": [
+     "Pendant cords",
+     "Keyrings",
+     "Bag charm clips"
+    ]
+   }
+  ]
  },
  "art": {
   "motif": "art-tbc",

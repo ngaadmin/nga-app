@@ -54,7 +54,7 @@ export function productL3Transform(payload: Obj): void {
  * Screen 9B reuses the live delivery "record" screen under answerKey "record_the_job"
  * so it merges straight into shared Level 6 Budgeting.
  */
-export function productL5Transform(payload: Obj, businessType: string): void {
+export function productL5Transform(payload: Obj, businessType: string, supplyCategories?: unknown): void {
   const floors = (payload.floors ?? []) as Obj[];
   const f5 = floors.find((f) => f.level === 5);
   if (!f5 || !Array.isArray(f5.silvers)) return;
@@ -438,6 +438,15 @@ export function productL5Transform(payload: Obj, businessType: string): void {
                   salesLogFrom: "l5-product-sales-log",
                   soldFromLogHint: "Filled in from Log your sales.",
                   startedBelowSoldHint: "Started with needs to be at least the number sold. Check your count.",
+                  topSellerSelectPlaceholder: "Pick your top seller",
+                  supplyPickerLabel: "Choose supplies to restock",
+                  supplyPickerSelectedLabel: "Choose supplies to restock ({count} selected)",
+                  supplyPickerCloseLabel: "Close supplies list",
+                  supplyPickerContinueLabel: "Continue",
+                  supplyCategories: [
+                  ],
+                  otherSupplyCategoryLabel: "Other supplies",
+                  ...(Array.isArray(supplyCategories) ? { supplyCategories } : {}),
                 },
               },
             ],
@@ -477,6 +486,14 @@ export function productL5Transform(payload: Obj, businessType: string): void {
                   matchOffAfter: ". Double-check your jar, change, or logged sales.",
                   currencyPrefix: "$",
                   amountPlaceholder: "0",
+                  moneyHaveLabel: "Money you have:",
+                  salesLoggedLabel: "Sales you logged:",
+                  matchOkText: "Your money matches what you logged.",
+                  offMoreBefore: "You have ",
+                  offMoreAfter: " more than you logged.",
+                  offLessBefore: "You have ",
+                  offLessAfter: " less than you logged.",
+                  editSalesLogLabel: "Edit Log your sales",
                 },
               },
             ],

@@ -135,6 +135,7 @@ export const PRODUCT_L5_SLOTS = [
   "l5-product.stall.specialFeatures",
   "l5-product.stall.saleStepPack",
   "l5-product.stall.saleStepAsk",
+  "l5-product.restock.categories",
 ] as const;
 
 export const KIND_VARIANTS: readonly { id: string; path: string; product: string; why: string }[] = [

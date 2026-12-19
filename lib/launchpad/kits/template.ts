@@ -302,7 +302,7 @@ export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit
     // Level 3 product updates (Agree the order, exclude l3-s1-b3, Finishing up a sale)
     productL3Transform(payload);
     // Level 5 Separate Product Branch (3 Silvers, 9 Bronzes, 11 screens)
-    productL5Transform(payload, kit.tokens.business_type || "handmade products");
+    productL5Transform(payload, kit.tokens.business_type || "handmade products", kit.slots["l5-product.restock.categories"]);
     // Level 7 product swaps (Reflect/Improve/Grow)
     productL7Transform(payload);
   }

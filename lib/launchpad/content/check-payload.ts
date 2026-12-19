@@ -993,6 +993,9 @@ function checkProductSales(screen: Obj, where: string, answers: Answers): void {
       for (const f of ["startingChangeLabel", "cashInJarLabel", "cashEarnedLabel", "digitalPaymentsLabel", "digitalPaymentsHint", "totalCollectedLabel", "loggedSalesLabel", "matchExactText", "matchOffBefore", "matchOffAfter", "currencyPrefix", "amountPlaceholder"] as const) {
         text(screen.cashCheck[f], `${where} cashCheck ${f}`);
       }
+      for (const f of ["moneyHaveLabel", "salesLoggedLabel", "matchOkText", "offMoreBefore", "offMoreAfter", "offLessBefore", "offLessAfter", "editSalesLogLabel"] as const) {
+        if (screen.cashCheck[f] !== undefined) text(screen.cashCheck[f], `${where} cashCheck ${f}`);
+      }
     }
     return;
   }

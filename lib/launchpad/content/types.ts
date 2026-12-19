@@ -941,6 +941,16 @@ export type LaunchpadProductSalesScreen = TaskScreenBase & {
     salesLogFrom?: string;
     soldFromLogHint?: string;
     startedBelowSoldHint?: string;
+    /** Section 2 top seller dropdown placeholder option. */
+    topSellerSelectPlaceholder?: string;
+    /** Section 2 categorized supplies toggle, shown when an unknown product was logged or added. */
+    supplyPickerLabel?: string;
+    /** Same toggle label with {count} replaced by the number of picked supplies. */
+    supplyPickerSelectedLabel?: string;
+    supplyPickerCloseLabel?: string;
+    supplyPickerContinueLabel?: string;
+    supplyCategories?: readonly { label: string; supplies: readonly string[] }[];
+    otherSupplyCategoryLabel?: string;
   };
   cashCheck?: {
     salesLogFrom: string;
@@ -960,6 +970,17 @@ export type LaunchpadProductSalesScreen = TaskScreenBase & {
     notesTotalHint?: string;
     matchQuestion?: string;
     matchOptions?: readonly ProductSalesOption[];
+    /** Simplified two-figure summary (Cath, 19 Dec 2026). */
+    moneyHaveLabel?: string;
+    salesLoggedLabel?: string;
+    matchOkText?: string;
+    /** Directional mismatch copy with {amount} replaced by the difference. */
+    /** Directional mismatch copy, split around the dollar difference. */
+    offMoreBefore?: string;
+    offMoreAfter?: string;
+    offLessBefore?: string;
+    offLessAfter?: string;
+    editSalesLogLabel?: string;
   };
   profitSummary?: {
     salesLogFrom: string;

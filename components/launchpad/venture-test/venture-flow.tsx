@@ -1178,6 +1178,10 @@ export function VentureFlow({
             floors={floors}
             onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
             onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, productSalesScreen.answerKey, answer), current.id))}
+            onOpenBronze={(bronzeId) => {
+              const target = silver.bronzes.find((b) => b.id === bronzeId);
+              if (target) openTask({ level: floor.level, silverId: silver.id, bronzeId }, 0);
+            }}
           />
         );
         break;

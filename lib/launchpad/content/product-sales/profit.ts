@@ -164,6 +164,98 @@ export function restockSupplyOptionsWithLogged(
   return out;
 }
 
+type OngoingGroup = { serviceId: string; lines: { id: string; label: string }[] };
+
+/** Every Level 2 ongoing supply group in the kit payload, plus saved groups for products not in the payload. */
+function kitOngoingGroups(
+  floors: readonly LaunchpadFloor[],
+  answers: LaunchpadAnswers | undefined,
+  costsFrom: string,
+): OngoingGroup[] {
+  const costScreen = findCostScreen(floors, costsFrom);
+  const saved = costsOf(answers, costsFrom);
+  const groups: OngoingGroup[] = [];
+  for (const g of costScreen?.ongoing ?? []) groups.push({ serviceId: g.serviceId, lines: g.items.map((i) => ({ id: i.id, label: i.label })) });
+  for (const g of saved?.ongoing ?? []) {
+    if (!groups.some((x) => x.serviceId === g.serviceId)) groups.push({ serviceId: g.serviceId, lines: g.lines.map((l) => ({ id: l.id, label: l.label })) });
+  }
+  return groups;
+}
+
+/**
+ * Products from Log your sales, stock take Section 1, or an earlier saved stock take that are
+ * not a kit Level 1 product and share no significant word with a kit product or a kit Level 2
+ * ongoing supply. These are the "unknown" products that get the categorized supplies toggle.
+ */
+export function unknownRestockProducts(
+  floors: readonly LaunchpadFloor[],
+  answers: LaunchpadAnswers | undefined,
+  keys: { costsFrom?: string; servicesFrom?: string; salesLogFrom?: string },
+  extraProductNames: readonly string[] = [],
+): string[] {
+  const names = [
+    ...(keys.salesLogFrom ? (productSalesLogOf(answers, keys.salesLogFrom)?.rows ?? []).map((r) => r.product) : []),
+    ...extraProductNames,
+  ]
+    .map((n) => n.trim())
+    .filter(Boolean);
+  if (!names.length) return [];
+  const options = keys.servicesFrom ? offerOptions(floors, keys.servicesFrom) : [];
+  const groups = keys.costsFrom ? kitOngoingGroups(floors, answers, keys.costsFrom) : [];
+  const kitWords = new Set<string>();
+  for (const o of options) for (const w of supplyMatchWords(o.label)) kitWords.add(w);
+  for (const g of groups) for (const l of g.lines) for (const w of supplyMatchWords(l.label)) kitWords.add(w);
+  const knownLabels = new Set(options.map((o) => o.label.trim().toLowerCase()));
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const name of names) {
+    const key = name.toLowerCase();
+    if (seen.has(key) || knownLabels.has(key)) continue;
+    seen.add(key);
+    if (supplyMatchWords(name).some((w) => kitWords.has(w))) continue;
+    out.push(name);
+  }
+  return out;
+}
+
+export type RestockSupplyGroup = { label: string; supplies: SupplyOption[] };
+
+/**
+ * All kit Level 2 ongoing supplies (the full catalog, not just the learner's picks), grouped by the
+ * payload's material categories. Supplies no category names go in the "other" group.
+ */
+export function kitRestockSupplyGroups(
+  floors: readonly LaunchpadFloor[],
+  answers: LaunchpadAnswers | undefined,
+  keys: { costsFrom?: string },
+  categories: readonly { label: string; supplies: readonly string[] }[] | undefined,
+  otherLabel: string | undefined,
+  extraLabels: readonly string[] = [],
+): RestockSupplyGroup[] {
+  if (!keys.costsFrom) return [];
+  const all: SupplyOption[] = [];
+  const seen = new Set<string>();
+  const push = (id: string, label: string) => {
+    const clean = label.trim();
+    if (!clean || seen.has(clean.toLowerCase())) return;
+    seen.add(clean.toLowerCase());
+    all.push({ id: slugId(id || clean, "supply-" + (all.length + 1)), label: clean });
+  };
+  for (const g of kitOngoingGroups(floors, answers, keys.costsFrom)) for (const l of g.lines) push(l.id, l.label);
+  for (const l of extraLabels) push(l, l);
+  const used = new Set<string>();
+  const out: RestockSupplyGroup[] = [];
+  for (const c of categories ?? []) {
+    const wanted = new Set(c.supplies.map((x) => x.trim().toLowerCase()));
+    const supplies = all.filter((s) => wanted.has(s.label.toLowerCase()) && !used.has(s.label.toLowerCase()));
+    for (const s of supplies) used.add(s.label.toLowerCase());
+    if (supplies.length) out.push({ label: c.label, supplies });
+  }
+  const rest = all.filter((s) => !used.has(s.label.toLowerCase()));
+  if (rest.length) out.push({ label: otherLabel ?? "", supplies: rest });
+  return out;
+}
+
 /**
  * Per-product and overall profit breakdown from Log your sales + Level 2 Know your cost.
  * Products matching a Level 1 offer label use that product's exact Level 2 per-unit cost;

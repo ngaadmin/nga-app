@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LaunchpadAnswers } from "@/lib/launchpad/content/answers";
 import { salesWorkbookSheets } from "@/lib/launchpad/content/sales/workbook-sheets";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 
 const answers: LaunchpadAnswers = {
   sales_channels: {

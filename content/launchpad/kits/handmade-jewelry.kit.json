@@ -1,0 +1,1379 @@
+{
+ "kitVersion": 1,
+ "ventureId": "handmade-jewelry",
+ "name": "Handmade Jewelry",
+ "source": "/workspace/clay-cath-lookup/cath-triage-mac-251pm-updated.xlsx (Cath review tab, locked 67-word swap list; Row 11 Drop it & Row 67 Retired excluded)",
+ "tokens": {
+  "business_type": "handmade jewelry",
+  "venture_noun": "handmade jewelry range",
+  "product_phrase": "my handmade jewelry business",
+  "customer_noun": "customer",
+  "care_for_noun": "piece",
+  "care_for_plural": "pieces",
+  "job_noun": "order",
+  "job_noun_plural": "orders",
+  "competitor_noun": "handmade jewelry sellers",
+  "competitor_short": "sellers",
+  "competitor_heading": "Sellers checked",
+  "pet_noun": "piece",
+  "finish_business_line": "Your handmade jewelry business is ready.",
+  "workbook_scribble": "mascot"
+ },
+ "slots": {
+  "l1-offer": [
+   {
+    "id": "earrings",
+    "label": "Earrings"
+   },
+   {
+    "id": "necklace-with-pendant",
+    "label": "Necklace with pendant"
+   },
+   {
+    "id": "rings",
+    "label": "Rings"
+   },
+   {
+    "id": "keychains-bag-charms",
+    "label": "Keychains and bag charms"
+   }
+  ],
+  "logo.icons": [
+   {
+    "id": "pendant",
+    "label": "Pendant"
+   },
+   {
+    "id": "ring",
+    "label": "Ring"
+   },
+   {
+    "id": "keyring",
+    "label": "Keyring"
+   }
+  ],
+  "l2-offer.catalogs": [
+   {
+    "serviceId": "earrings",
+    "packages": [
+     {
+      "id": "single-item",
+      "label": "Single item"
+     },
+     {
+      "id": "set-of-three",
+      "label": "Set of three"
+     },
+     {
+      "id": "matching-jewelry-set",
+      "label": "Matching jewelry set"
+     },
+     {
+      "id": "custom-order",
+      "label": "Custom order"
+     }
+    ],
+    "extras": [
+     {
+      "id": "specialized-clay",
+      "label": "Specialized clay (such as glow-in-the-dark or glitter)"
+     },
+     {
+      "id": "glossy-finish",
+      "label": "Glossy finish"
+     },
+     {
+      "id": "custom-color-mix",
+      "label": "Custom color mix"
+     },
+     {
+      "id": "hand-painted-details",
+      "label": "Hand-painted details"
+     },
+     {
+      "id": "personalized-initial-charm",
+      "label": "Personalized initial charm"
+     }
+    ]
+   },
+   {
+    "serviceId": "necklace-with-pendant",
+    "packages": [
+     {
+      "id": "single-item",
+      "label": "Single item"
+     },
+     {
+      "id": "set-of-three",
+      "label": "Set of three"
+     },
+     {
+      "id": "matching-jewelry-set",
+      "label": "Matching jewelry set"
+     },
+     {
+      "id": "custom-order",
+      "label": "Custom order"
+     }
+    ],
+    "extras": [
+     {
+      "id": "specialized-clay",
+      "label": "Specialized clay (such as glow-in-the-dark or glitter)"
+     },
+     {
+      "id": "glossy-finish",
+      "label": "Glossy finish"
+     },
+     {
+      "id": "custom-color-mix",
+      "label": "Custom color mix"
+     },
+     {
+      "id": "hand-painted-details",
+      "label": "Hand-painted details"
+     },
+     {
+      "id": "personalized-initial-charm",
+      "label": "Personalized initial charm"
+     }
+    ]
+   },
+   {
+    "serviceId": "rings",
+    "packages": [
+     {
+      "id": "single-item",
+      "label": "Single item"
+     },
+     {
+      "id": "set-of-three",
+      "label": "Set of three"
+     },
+     {
+      "id": "matching-jewelry-set",
+      "label": "Matching jewelry set"
+     },
+     {
+      "id": "custom-order",
+      "label": "Custom order"
+     }
+    ],
+    "extras": [
+     {
+      "id": "specialized-clay",
+      "label": "Specialized clay (such as glow-in-the-dark or glitter)"
+     },
+     {
+      "id": "glossy-finish",
+      "label": "Glossy finish"
+     },
+     {
+      "id": "custom-color-mix",
+      "label": "Custom color mix"
+     },
+     {
+      "id": "hand-painted-details",
+      "label": "Hand-painted details"
+     },
+     {
+      "id": "personalized-initial-charm",
+      "label": "Personalized initial charm"
+     }
+    ]
+   },
+   {
+    "serviceId": "keychains-bag-charms",
+    "packages": [
+     {
+      "id": "single-item",
+      "label": "Single item"
+     },
+     {
+      "id": "set-of-three",
+      "label": "Set of three"
+     },
+     {
+      "id": "matching-jewelry-set",
+      "label": "Matching jewelry set"
+     },
+     {
+      "id": "custom-order",
+      "label": "Custom order"
+     }
+    ],
+    "extras": [
+     {
+      "id": "specialized-clay",
+      "label": "Specialized clay (such as glow-in-the-dark or glitter)"
+     },
+     {
+      "id": "glossy-finish",
+      "label": "Glossy finish"
+     },
+     {
+      "id": "custom-color-mix",
+      "label": "Custom color mix"
+     },
+     {
+      "id": "hand-painted-details",
+      "label": "Hand-painted details"
+     },
+     {
+      "id": "personalized-initial-charm",
+      "label": "Personalized initial charm"
+     }
+    ]
+   }
+  ],
+  "lookup.marketing": [
+   {
+    "id": "flyers",
+    "label": "Flyers or business cards",
+    "amount": 15
+   },
+   {
+    "id": "display-stand-cards",
+    "label": "Display stand / display cards",
+    "amount": 15
+   }
+  ],
+  "lookup.starter_gear": [
+   {
+    "id": "polymer-clay",
+    "label": "Polymer clay",
+    "amount": 15,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "clay-tool-set",
+    "label": "Clay tool set",
+    "amount": 12,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "smooth-work-mat",
+    "label": "Smooth work mat",
+    "amount": 10,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "acrylic-roller",
+    "label": "Acrylic roller",
+    "amount": 8,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "baking-tray-for-clay",
+    "label": "Baking tray for clay",
+    "amount": 10,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "mini-shape-cutters",
+    "label": "Mini shape cutters",
+    "amount": 10,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "jewelry-pliers",
+    "label": "Jewelry pliers",
+    "amount": 12,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "craft-storage-box",
+    "label": "Craft storage box",
+    "amount": 10,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "glossy-finish",
+    "label": "Glossy finish",
+    "amount": 10,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "glitter",
+    "label": "Glitter",
+    "amount": 6,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "glow-in-the-dark-clay",
+    "label": "Glow-in-the-dark clay",
+    "amount": 12,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "connectors",
+    "label": "Connectors",
+    "amount": 6,
+    "serviceIds": [
+     "earrings",
+     "necklace-with-pendant",
+     "rings",
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "earring-backs",
+    "label": "Earring backs",
+    "amount": 6,
+    "serviceIds": [
+     "earrings"
+    ]
+   },
+   {
+    "id": "pendant-cords",
+    "label": "Pendant cords",
+    "amount": 8,
+    "serviceIds": [
+     "necklace-with-pendant"
+    ]
+   },
+   {
+    "id": "necklace-clasps",
+    "label": "Necklace clasps",
+    "amount": 6,
+    "serviceIds": [
+     "necklace-with-pendant"
+    ]
+   },
+   {
+    "id": "keyrings",
+    "label": "Keyrings",
+    "amount": 6,
+    "serviceIds": [
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "bag-charm-clips",
+    "label": "Bag charm clips",
+    "amount": 8,
+    "serviceIds": [
+     "keychains-bag-charms"
+    ]
+   },
+   {
+    "id": "alphabet-charms",
+    "label": "Alphabet charms",
+    "amount": 8,
+    "serviceIds": [
+     "necklace-with-pendant",
+     "keychains-bag-charms"
+    ]
+   }
+  ],
+  "lookup.restock": [
+   {
+    "serviceId": "earrings",
+    "items": [
+     {
+      "id": "polymer-clay",
+      "label": "Polymer clay",
+      "amount": 0.5
+     },
+     {
+      "id": "glossy-finish",
+      "label": "Glossy finish",
+      "amount": 0.15
+     },
+     {
+      "id": "connectors",
+      "label": "Connectors",
+      "amount": 0.2
+     },
+     {
+      "id": "earring-backs",
+      "label": "Earring backs",
+      "amount": 0.25
+     }
+    ]
+   },
+   {
+    "serviceId": "necklace-with-pendant",
+    "items": [
+     {
+      "id": "polymer-clay",
+      "label": "Polymer clay",
+      "amount": 0.6
+     },
+     {
+      "id": "glossy-finish",
+      "label": "Glossy finish",
+      "amount": 0.15
+     },
+     {
+      "id": "connectors",
+      "label": "Connectors",
+      "amount": 0.2
+     },
+     {
+      "id": "pendant-cords",
+      "label": "Pendant cords",
+      "amount": 0.5
+     },
+     {
+      "id": "necklace-clasps",
+      "label": "Necklace clasps",
+      "amount": 0.3
+     }
+    ]
+   },
+   {
+    "serviceId": "rings",
+    "items": [
+     {
+      "id": "polymer-clay",
+      "label": "Polymer clay",
+      "amount": 0.4
+     },
+     {
+      "id": "glossy-finish",
+      "label": "Glossy finish",
+      "amount": 0.15
+     }
+    ]
+   },
+   {
+    "serviceId": "keychains-bag-charms",
+    "items": [
+     {
+      "id": "polymer-clay",
+      "label": "Polymer clay",
+      "amount": 0.5
+     },
+     {
+      "id": "glossy-finish",
+      "label": "Glossy finish",
+      "amount": 0.15
+     },
+     {
+      "id": "connectors",
+      "label": "Connectors",
+      "amount": 0.2
+     },
+     {
+      "id": "keyrings",
+      "label": "Keyrings",
+      "amount": 0.3
+     },
+     {
+      "id": "bag-charm-clips",
+      "label": "Bag charm clips",
+      "amount": 0.4
+     }
+    ]
+   }
+  ],
+  "l2-competitors.addons": [
+   {
+    "id": "specialized-clay",
+    "label": "Specialized clay (such as glow-in-the-dark or glitter)"
+   },
+   {
+    "id": "glossy-finish",
+    "label": "Glossy finish"
+   },
+   {
+    "id": "custom-color-mix",
+    "label": "Custom color mix"
+   },
+   {
+    "id": "hand-painted-details",
+    "label": "Hand-painted details"
+   },
+   {
+    "id": "personalized-initial-charm",
+    "label": "Personalized initial charm"
+   }
+  ],
+  "l2-competitors.ideas": [
+   {
+    "id": "specialized-clay",
+    "label": "Specialized clay (such as glow-in-the-dark or glitter)"
+   },
+   {
+    "id": "glossy-finish",
+    "label": "Glossy finish"
+   },
+   {
+    "id": "custom-color-mix",
+    "label": "Custom color mix"
+   },
+   {
+    "id": "hand-painted-details",
+    "label": "Hand-painted details"
+   },
+   {
+    "id": "personalized-initial-charm",
+    "label": "Personalized initial charm"
+   }
+  ],
+  "l2-competitors.default-idea": "specialized-clay",
+  "l2-competitors.idea-blocks": [
+   {
+    "addonId": "specialized-clay",
+    "ideaId": "specialized-clay"
+   },
+   {
+    "addonId": "glossy-finish",
+    "ideaId": "glossy-finish"
+   },
+   {
+    "addonId": "custom-color-mix",
+    "ideaId": "custom-color-mix"
+   },
+   {
+    "addonId": "hand-painted-details",
+    "ideaId": "hand-painted-details"
+   },
+   {
+    "addonId": "personalized-initial-charm",
+    "ideaId": "personalized-initial-charm"
+   }
+  ],
+  "agree_the_job.sections": [
+   {
+    "id": "collect_info",
+    "title": "What information you'll collect from the customer",
+    "lead": "What you need for the order:",
+    "bullets": [
+     "name,",
+     "contact details,",
+     "product lines (Earrings, Necklace with pendant, Rings, Keychains and bag charms),",
+     "Design colors,",
+     "Make-by and ready-by dates,",
+     "and Pickup / handover."
+    ]
+   },
+   {
+    "id": "confirm_dog",
+    "title": "What you'll confirm about the piece",
+    "lead": "Confirm with the customer:",
+    "bullets": [
+     "Design colors",
+     "Earring backs, Pendant cords, Necklace clasps, Keyrings, or Bag charm clips",
+     "Specialized clay, Glossy finish, Custom color mix, Hand-painted details, or Personalized initial charm",
+     "checked for Cracks, chips or rough edges before Bake",
+     "and your chosen packaging."
+    ],
+    "moreLead": "Suggested additional questions:",
+    "moreBullets": [
+     "Is it a birthday present / gift?",
+     "Is there anything else we need to know?"
+    ]
+   },
+   {
+    "id": "when_where",
+    "title": "When and where",
+    "lead": "Agree before you start:",
+    "bullets": [
+     "When the order will be ready (for custom orders)",
+     "Where to hand it over (at a school fair, market stall, pop-up table, or local shop)"
+    ]
+   },
+   {
+    "id": "cost_payment",
+    "title": "Cost and payment",
+    "lead": "What the order costs and how you will be paid:",
+    "bullets": [
+     "The price for each item",
+     "Any bundle deal when a buyer picks more than one item",
+     "When payment happens for a custom order (with a parent's help if needed)"
+    ]
+   },
+   {
+    "id": "plans_change",
+    "title": "What happens if plans change",
+    "lead": "It helps to agree ahead of time so there are no surprises:",
+    "bullets": [
+     "How late a buyer can change design colors before you bake the clay",
+     "What happens if a ready-by date or pickup time needs to move"
+    ]
+   }
+  ],
+  "marketing_materials.hooks": [
+   {
+    "id": "birthday-present-gift",
+    "label": "Birthday present / gift"
+   },
+   {
+    "id": "unisex-handmade-jewelry",
+    "label": "Handmade jewelry — unisex / not just for girls/women"
+   },
+   {
+    "id": "custom-order",
+    "label": "Custom orders made to match your style"
+   },
+   {
+    "id": "end-of-school-year-teacher-present",
+    "label": "End-of-school-year teacher present"
+   }
+  ],
+  "marketing_materials.proofs": [
+   {
+    "id": "checked-for-cracks",
+    "label": "Checked for cracks, chips or rough edges"
+   },
+   {
+    "id": "clear-price-per-piece",
+    "label": "Clear price per piece"
+   },
+   {
+    "id": "pre-order-custom-order",
+    "label": "Pre-order / custom order"
+   },
+   {
+    "id": "little-bag-with-logo",
+    "label": "Handcrafted with a smooth glossy finish"
+   }
+  ],
+  "marketing_materials.proof-pairs": [],
+  "l7-grow.referral.options": [
+   {
+    "id": "mini-charm",
+    "label": "Mini charm",
+    "sentence": "a mini charm"
+   },
+   {
+    "id": "free-glossy-finish",
+    "label": "Free glossy finish upgrade",
+    "sentence": "a free glossy finish upgrade"
+   },
+   {
+    "id": "matching-set-matching-pair",
+    "label": "Matching set with other jewelry",
+    "sentence": "a matching set with other jewelry"
+   }
+  ],
+  "l7-grow.bundle.options": [
+   {
+    "id": "pack-of-three",
+    "label": "Pack of three rings",
+    "sentence": "a pack of three rings"
+   },
+   {
+    "id": "bundle-matching-set",
+    "label": "Matching set with other jewelry",
+    "sentence": "a matching set with other jewelry"
+   },
+   {
+    "id": "prepaid-multi-buy",
+    "label": "Prepaid multi-buy",
+    "sentence": "a prepaid multi-buy"
+   },
+   {
+    "id": "prepaid-party-pack",
+    "label": "Prepaid party pack / team order",
+    "sentence": "a prepaid party pack / team order"
+   },
+   {
+    "id": "birthday-party-pack",
+    "label": "Birthday party jewelry pack (with initials)",
+    "sentence": "a birthday party jewelry pack (with initials)"
+   },
+   {
+    "id": "teacher-present",
+    "label": "End-of-school-year teacher present",
+    "sentence": "an end-of-school-year teacher present"
+   }
+  ],
+  "l7-grow.new-service.options": [
+   {
+    "id": "earrings",
+    "label": "Earrings",
+    "sentence": "earrings"
+   },
+   {
+    "id": "necklace-with-pendant",
+    "label": "Necklace with pendant",
+    "sentence": "necklace with pendant"
+   },
+   {
+    "id": "rings",
+    "label": "Rings",
+    "sentence": "rings"
+   },
+   {
+    "id": "keychains-bag-charms",
+    "label": "Keychains and bag charms",
+    "sentence": "keychains and bag charms"
+   }
+  ],
+  "l7-grow.expand.options": [
+   {
+    "id": "jewelry-making-workshop",
+    "label": "Jewelry-making workshop",
+    "sentence": "jewelry-making workshop",
+    "cohorts": [
+     "pathfinder",
+     "maverick"
+    ]
+   },
+   {
+    "id": "birthday-party-workshop",
+    "label": "Birthday party workshop",
+    "sentence": "birthday party workshop",
+    "cohorts": [
+     "pathfinder",
+     "maverick"
+    ]
+   },
+   {
+    "id": "diy-clay-kits",
+    "label": "DIY clay kits",
+    "sentence": "diy clay kits",
+    "cohorts": [
+     "explorer",
+     "pathfinder",
+     "maverick"
+    ]
+   },
+   {
+    "id": "3d-printed-charms",
+    "label": "3D printed charms",
+    "sentence": "3d printed charms",
+    "cohorts": [
+     "explorer",
+     "pathfinder",
+     "maverick"
+    ]
+   },
+   {
+    "id": "painted-rocks",
+    "label": "Painted rocks",
+    "sentence": "painted rocks",
+    "cohorts": [
+     "explorer",
+     "pathfinder",
+     "maverick"
+    ]
+   },
+   {
+    "id": "friendship-bracelets",
+    "label": "Friendship bracelets",
+    "sentence": "friendship bracelets",
+    "cohorts": [
+     "explorer",
+     "pathfinder",
+     "maverick"
+    ]
+   }
+  ],
+  "l7-reflect.statements": [
+   {
+    "id": "more-than-one-way",
+    "section": "customers",
+    "label": "Trying more than one place to sell, like a school fair, market, or table outside"
+   },
+   {
+    "id": "followed-up",
+    "section": "customers",
+    "label": "Greeting shoppers with a smile and sharing my pitch with confidence"
+   },
+   {
+    "id": "knew-someone",
+    "section": "customers",
+    "label": "Handing out flyers and telling friends and family about my products"
+   },
+   {
+    "id": "book-again",
+    "section": "customers",
+    "label": "Suggesting a gift idea or bundle when a shopper is browsing"
+   },
+   {
+    "id": "kept-track",
+    "section": "ready",
+    "label": "Packing all my products, price signs, cash box, and notebook before sales day"
+   },
+   {
+    "id": "confirmed",
+    "section": "ready",
+    "label": "Practicing my pitch and prices out loud before sales day"
+   },
+   {
+    "id": "slipped",
+    "section": "ready",
+    "label": "Doing a stock take after sales day to see what sold fast"
+   },
+   {
+    "id": "on-time",
+    "section": "job",
+    "label": "Setting up a neat, welcoming table before buyers arrive"
+   },
+   {
+    "id": "brought-everything",
+    "section": "job",
+    "label": "Bringing clear price signs, small change, and neat bags for buyers"
+   },
+   {
+    "id": "enough-time",
+    "section": "job",
+    "label": "Planning enough time to make and check every item before sales day"
+   },
+   {
+    "id": "names",
+    "section": "happy",
+    "label": "Writing down customer feedback and new product ideas after sales day"
+   },
+   {
+    "id": "feedback",
+    "section": "happy",
+    "label": "Checking every finished item to make sure it is neat and undamaged"
+   },
+   {
+    "id": "photo",
+    "section": "happy",
+    "label": "Staying calm and offering a swap or refund if something goes wrong"
+   },
+   {
+    "id": "expect",
+    "section": "happy",
+    "label": "Making sure shoppers can see the price of every item clearly"
+   }
+  ],
+  "workbook.taking-order.page-1": {
+   "id": "taking-order-1",
+   "title": "Taking a customer order",
+   "scribble": "mascot",
+   "lead": "What you need for the order:",
+   "subhead": "What information you'll collect from the customer",
+   "fields": [
+    {
+     "id": "name",
+     "label": "Name"
+    },
+    {
+     "id": "contact",
+     "label": "Contact details"
+    },
+    {
+     "id": "productLine",
+     "label": "Product line"
+    },
+    {
+     "id": "clayColors",
+     "label": "Design colors",
+     "wide": true
+    },
+    {
+     "id": "makeByDates",
+     "label": "Make-by and ready-by dates",
+     "wide": true
+    },
+    {
+     "id": "pickupHandover",
+     "label": "Pickup / handover",
+     "wide": true
+    }
+   ]
+  },
+  "workbook.taking-order.page-2-fields": [
+   {
+    "id": "thingsToKnowAbout",
+    "label": "Things to know about the piece",
+    "wide": true
+   },
+   {
+    "id": "makeByAndHandover",
+    "label": "Make-by and ready-by dates"
+   },
+   {
+    "id": "cost",
+    "label": "Per piece cost"
+   },
+   {
+    "id": "whatHappensIfPlans",
+    "label": "What happens if plans change",
+    "wide": true
+   }
+  ],
+  "surface.service-names": [
+   "Earrings",
+   "Necklace with pendant",
+   "Rings",
+   "Keychains and bag charms"
+  ],
+  "l3-product.design.options": [
+   {
+    "id": "earrings",
+    "label": "Earrings"
+   },
+   {
+    "id": "necklace-with-pendant",
+    "label": "Necklace with pendant"
+   },
+   {
+    "id": "rings",
+    "label": "Rings"
+   },
+   {
+    "id": "keychains-bag-charms",
+    "label": "Keychains & Bag charms"
+   }
+  ],
+  "l3-product.design.feature1": [
+   {
+    "id": "soft-pastel-colors",
+    "label": "soft pastel colors"
+   },
+   {
+    "id": "bold-bright-colors",
+    "label": "bold bright colors"
+   },
+   {
+    "id": "neutral-and-dark-colors",
+    "label": "neutral and dark colors"
+   },
+   {
+    "id": "glow-in-the-dark-clay",
+    "label": "glow-in-the-dark clay"
+   }
+  ],
+  "l3-product.design.feature2": [
+   {
+    "id": "polymer-clay-on-a-real-leather-strap",
+    "label": "polymer clay on a real leather strap"
+   },
+   {
+    "id": "polymer-clay-with-a-metal-necklace",
+    "label": "polymer clay with a metal necklace"
+   },
+   {
+    "id": "polymer-clay-on-a-keyring",
+    "label": "polymer clay on a keyring"
+   },
+   {
+    "id": "polymer-clay-earrings",
+    "label": "polymer clay earrings"
+   }
+  ],
+  "l3-product.batch.methods": [
+   {
+    "id": "prepared-slab-cut-into-sets",
+    "label": "one prepared slab of clay, cut into several sets"
+   },
+   {
+    "id": "one-design-different-colors",
+    "label": "one design repeated in different colors"
+   },
+   {
+    "id": "one-set-at-a-time",
+    "label": "one set at a time"
+   }
+  ],
+  "l3-product.batch.qualityChecks": [
+   {
+    "id": "neat-smooth-finish",
+    "label": "Neat, smooth finish"
+   },
+   {
+    "id": "no-cracks-chips-or-marks",
+    "label": "No cracks, chips or marks"
+   },
+   {
+    "id": "matches-my-sample-design",
+    "label": "Matches my sample design"
+   },
+   {
+    "id": "earring-backs-sit-firmly",
+    "label": "Earring backs sit firmly"
+   },
+   {
+    "id": "clasps-keyrings-straps-hold-tight",
+    "label": "Necklace clasps, keyrings or straps hold tight"
+   }
+  ],
+  "l3-product.batch.packaging": [
+   {
+    "id": "paper-pouch",
+    "label": "A paper pouch"
+   },
+   {
+    "id": "backing-card",
+    "label": "A display backing card"
+   },
+   {
+    "id": "protective-wrap",
+    "label": "Protective tissue wrap"
+   },
+   {
+    "id": "thank-you-note",
+    "label": "A handwritten thank-you note"
+   }
+  ],
+  "l2-product.vision.placeholders": {
+   "earrings": "For example: tiny daisy studs and two-tone rainbow drops",
+   "necklace-with-pendant": "For example: marbled circle pendants on a black cord",
+   "rings": "For example: chunky pastel swirl rings and mini flower bands",
+   "keychains-bag-charms": "For example: mini donut bag charms and bright initial keychains"
+  },
+  "l2-sell-formats": [
+   {
+    "id": "single-item",
+    "label": "Single item"
+   },
+   {
+    "id": "set-of-three",
+    "label": "Set of three"
+   },
+   {
+    "id": "matching-jewelry-set",
+    "label": "Matching jewelry set"
+   },
+   {
+    "id": "custom-order",
+    "label": "Custom order"
+   }
+  ],
+  "l2-upgrades": [
+   {
+    "id": "specialized-clay",
+    "label": "Specialized clay (such as glow-in-the-dark or glitter)"
+   },
+   {
+    "id": "glossy-finish",
+    "label": "Glossy finish"
+   },
+   {
+    "id": "custom-color-mix",
+    "label": "Custom color mix"
+   },
+   {
+    "id": "hand-painted-details",
+    "label": "Hand-painted details"
+   },
+   {
+    "id": "personalized-initial-charm",
+    "label": "Personalized initial charm"
+   }
+  ],
+  "surface.jobs.itemForms": {
+   "earrings": {
+    "one": "earring",
+    "many": "earrings"
+   },
+   "necklace-with-pendant": {
+    "one": "necklace with pendant",
+    "many": "necklaces with pendants"
+   },
+   "rings": {
+    "one": "ring",
+    "many": "rings"
+   },
+   "keychains-bag-charms": {
+    "one": "keychain and bag charm",
+    "many": "keychains and bag charms"
+   }
+  },
+  "l5-product.stall.displayOption1": "A display stand or display cards that show each piece",
+  "l5-product.stall.displayOption2": "Group my pieces by design: Earrings, Necklace with pendant, Rings, Keychains and bag charms",
+  "l5-product.stall.displayOption6": "Spare paper pouches and display cards for packing each sale",
+  "l5-product.stall.specialFeatures": [
+   {
+    "id": "handmade",
+    "label": "each one is handmade"
+   },
+   {
+    "id": "bright-colors",
+    "label": "bright colors and fun shapes"
+   },
+   {
+    "id": "favorite-design",
+    "label": "you can pick your favorite design"
+   }
+  ],
+  "l5-product.stall.saleStepPack": "Put the piece in a paper pouch or on its display card",
+  "l5-product.stall.saleStepAsk": "Ask which colors or designs the shopper likes best",
+  "l5-product.restock.categories": [
+   {
+    "label": "Clay and finish",
+    "supplies": [
+     "Polymer clay",
+     "Glossy finish"
+    ]
+   },
+   {
+    "label": "Hardware and connectors",
+    "supplies": [
+     "Connectors",
+     "Earring backs",
+     "Necklace clasps"
+    ]
+   },
+   {
+    "label": "Cords and attachments",
+    "supplies": [
+     "Pendant cords",
+     "Keyrings",
+     "Bag charm clips"
+    ]
+   }
+  ]
+ },
+ "art": {
+  "motif": "/launchpad/kits/handmade-jewelry/scribbles/04-scribble-necklace-v3.png",
+  "motif-long": "/launchpad/kits/handmade-jewelry/scribbles/05-scribble-bag-tag-v3.png",
+  "motif-pack": "/launchpad/kits/handmade-jewelry/scribbles/06-scribble-earrings-ring-v3.png",
+  "mascot": "/launchpad/kits/handmade-jewelry/scribbles/07-scribble-clay-blocks-v3.png",
+  "trail": "/launchpad/kits/handmade-jewelry/scribbles/08-scribble-trail-v3.png",
+  "kit": "/launchpad/kits/handmade-jewelry/scribbles/09-scribble-kit-v3.png",
+  "poster-draft": "/launchpad/kits/handmade-jewelry/posters/10-draft-poster-v3.png",
+  "poster-a4": "/launchpad/placeholders/blank-poster-A4-art-tbc.pdf",
+  "poster-letter": "/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf",
+  "tracker-example": "/launchpad/kits/handmade-jewelry/order-tracker/order-tracker-v1.png",
+  "tracker-a4": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
+  "tracker-letter": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf"
+ },
+ "kind": "product",
+ "productGrowIdeas": [
+  {
+   "id": "prepaid",
+   "label": "Offer DIY craft kits",
+   "layout": "stacked",
+   "stacked": {
+    "offerLead": "I'll start offering",
+    "startLead": "starting",
+    "countLead": "My experiment works if",
+    "countAfter": "customers buy a DIY kit",
+    "checkInLead": "I'll check in on how it's going in",
+    "emptyLabel": "choose"
+   },
+   "context": "Bundle everything a buyer needs to make one at home: simple step-by-step instructions, design ideas, and pre-portioned supplies in matching colors.",
+   "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a DIY kit, and I'll check in on how it's going in {checkIn}.",
+   "successLine": "{count} customers buy a DIY kit",
+   "options": [
+    {
+     "id": "diy-jewelry-kits",
+     "label": "Make-at-home jewelry kits",
+     "sentence": "make-at-home jewelry kits"
+    },
+    {
+     "id": "diy-starter-kits",
+     "label": "Starter kits with step-by-step instructions",
+     "sentence": "starter kits with step-by-step instructions"
+    },
+    {
+     "id": "diy-themed-gift-kits",
+     "label": "Themed DIY gift kits",
+     "sentence": "themed DIY gift kits"
+    },
+    {
+     "id": "diy-refill-packs",
+     "label": "Refill supply packs for past buyers",
+     "sentence": "refill supply packs for past buyers"
+    }
+   ]
+  },
+  {
+   "id": "referral",
+   "label": "Host a workshop or party session",
+   "layout": "stacked",
+   "stacked": {
+    "offerLead": "I'll start offering",
+    "startLead": "starting",
+    "countLead": "My experiment works if",
+    "countAfter": "groups book a workshop or party",
+    "checkInLead": "I'll check in on how it's going in",
+    "emptyLabel": "choose"
+   },
+   "context": "Teach others how to make what you make! You bring the supplies and guide a small group step by step at home or at a party.",
+   "statement": "I'll start offering {offer} {start}. My experiment works if {count} groups book a workshop or party, and I'll check in on how it's going in {checkIn}.",
+   "successLine": "{count} groups book a workshop or party",
+   "options": [
+    {
+     "id": "home-workshops",
+     "label": "Small workshops at home (with an adult)",
+     "sentence": "small workshops at home (with an adult)"
+    },
+    {
+     "id": "birthday-party-sessions",
+     "label": "Birthday party craft sessions",
+     "sentence": "birthday party craft sessions"
+    },
+    {
+     "id": "holiday-craft-afternoons",
+     "label": "School-holiday craft afternoons",
+     "sentence": "school-holiday craft afternoons"
+    },
+    {
+     "id": "one-on-one-lessons",
+     "label": "One-on-one beginner lessons",
+     "sentence": "one-on-one beginner lessons"
+    }
+   ]
+  },
+  {
+   "id": "bundle",
+   "label": "Build gift sets and bundles",
+   "layout": "stacked",
+   "stacked": {
+    "offerLead": "I'll start offering",
+    "startLead": "starting",
+    "countLead": "My experiment works if",
+    "countAfter": "customers buy a bundle",
+    "checkInLead": "I'll check in on how it's going in",
+    "emptyLabel": "choose"
+   },
+   "context": "Pair two or three items together in one gift-ready set for a slightly better price than buying each piece on its own.",
+   "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a bundle, and I'll check in on how it's going in {checkIn}.",
+   "successLine": "{count} customers buy a bundle",
+   "options": [
+    {
+     "id": "bundle-matching-sets",
+     "label": "Matching jewelry sets",
+     "sentence": "matching jewelry sets"
+    },
+    {
+     "id": "bundle-three-pack-mystery",
+     "label": "Three-pack mystery bundles",
+     "sentence": "three-pack mystery bundles"
+    },
+    {
+     "id": "bundle-party-favor-packs",
+     "label": "Birthday party favor packs",
+     "sentence": "birthday party favor packs"
+    },
+    {
+     "id": "bundle-holiday-teacher-sets",
+     "label": "Gift-wrapped holiday or teacher sets",
+     "sentence": "gift-wrapped holiday or teacher sets"
+    }
+   ]
+  },
+  {
+   "id": "new-service",
+   "label": "Add a new product line",
+   "layout": "stacked",
+   "stacked": {
+    "offerLead": "I'll start offering",
+    "startLead": "starting",
+    "countLead": "My experiment works if",
+    "countAfter": "customers buy my new line",
+    "checkInLead": "I'll check in on how it's going in",
+    "emptyLabel": "choose"
+   },
+   "context": "A fresh product or custom option gives happy customers a brand-new reason to buy again.",
+   "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new line, and I'll check in on how it's going in {checkIn}.",
+   "successLine": "{count} customers buy my new line",
+   "options": [
+    {
+     "id": "custom-initial-pieces",
+     "label": "Custom initial or name pieces",
+     "sentence": "custom initial or name pieces"
+    },
+    {
+     "id": "limited-seasonal-editions",
+     "label": "Limited seasonal or holiday editions",
+     "sentence": "limited seasonal or holiday editions"
+    },
+    {
+     "id": "keychains-bag-charms-pins",
+     "label": "Keychains, bag charms, or pins",
+     "sentence": "keychains, bag charms, or pins"
+    },
+    {
+     "id": "styles-boys-and-girls",
+     "label": "Styles designed for boys and girls alike",
+     "sentence": "styles designed for boys and girls alike"
+    }
+   ]
+  },
+  {
+   "id": "expand",
+   "label": "Sell in a new location",
+   "layout": "stacked",
+   "stacked": {
+    "offerLead": "I'll start selling at",
+    "startLead": "starting",
+    "countLead": "My experiment works if",
+    "countAfter": "new customers buy at my new location",
+    "checkInLead": "I'll check in on how it's going in",
+    "emptyLabel": "choose"
+   },
+   "context": "Reach brand-new shoppers by putting your products somewhere you have never sold before, with an adult's help.",
+   "statement": "I'll start selling at {offer} {start}. My experiment works if {count} new customers buy at my new location, and I'll check in on how it's going in {checkIn}.",
+   "successLine": "{count} new customers buy at my new location",
+   "options": [
+    {
+     "id": "loc-local-market",
+     "label": "A local market or community fair",
+     "sentence": "a local market or community fair"
+    },
+    {
+     "id": "loc-shop-cafe-gallery",
+     "label": "A local shop, cafe, or gallery display (with an adult)",
+     "sentence": "a local shop, cafe, or gallery display (with an adult)"
+    },
+    {
+     "id": "loc-school-sports-event",
+     "label": "A school event or sports club day",
+     "sentence": "a school event or sports club day"
+    },
+    {
+     "id": "loc-online-page-group",
+     "label": "A simple online page or local group (with an adult)",
+     "sentence": "a simple online page or local group (with an adult)"
+    }
+   ]
+  }
+ ]
+}

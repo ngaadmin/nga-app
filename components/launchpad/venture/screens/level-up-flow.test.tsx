@@ -447,7 +447,7 @@ describe("Level Up screens", () => {
     fireEvent.click(cont());
     expect(screen.getByText("Expand beyond your main business")).toBeTruthy();
     expect(screen.queryByRole("option", { name: "Grocery delivery" })).toBeNull();
-    expect(screen.getByRole("option", { name: "Lawn mowing" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "Yard maintenance" })).toBeTruthy();
     expect(document.querySelector("[data-grow-options]")).toBeNull();
   });
 
@@ -468,7 +468,7 @@ describe("Level Up screens", () => {
     fireEvent.click(screen.getByRole("button", { name: "Expand beyond your main business" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     const jobs = screen.getByRole("combobox", { name: "I'll start offering" });
-    expect(within(jobs).queryByRole("option", { name: "Lawn mowing" })).toBeNull();
+    expect(within(jobs).queryByRole("option", { name: "Yard maintenance" })).toBeNull();
     expect(within(jobs).getByRole("option", { name: "Curb painting" })).toBeTruthy();
   });
 

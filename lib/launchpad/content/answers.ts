@@ -4,7 +4,7 @@ import {
   type BusinessIdentityAnswer,
 } from "@/lib/launchpad/content/identity";
 import { keptPerJob, weeklyKeep, weeksFromJobs, weeksFromWeeklyKeep, jobsNeeded } from "@/lib/launchpad/content/pricing/calc";
-import { AFTER_HOW, AGREE_ITEMS, BEFORE_HOW, CHANNELS, FEEDBACK_HOW, PAYMENT_HOW, POLISH_QUESTIONS, PRACTICE_WHEN, PRACTICE_WHO, ALSO_MAX } from "@/lib/launchpad/content/getting-ready/copy";
+import { AFTER_HOW, AGREE_SECTION_IDS, BEFORE_HOW, CHANNELS, FEEDBACK_HOW, PAYMENT_HOW, POLISH_QUESTIONS, PRACTICE_WHEN, PRACTICE_WHO, ALSO_MAX } from "@/lib/launchpad/content/getting-ready/copy";
 import { isAvailabilitySlot } from "@/lib/launchpad/content/planning/catalog";
 
 /**
@@ -126,12 +126,23 @@ export type ServiceOffering = {
   addonsExtra?: string;
 };
 
+export type ProductVisionAnswer = {
+  kind: "product-vision";
+  version: 1;
+  descriptions: Readonly<Record<string, string>>;
+};
+
 export type OfferAnswer = {
   kind: "offer";
   version: 1;
   offerings: readonly ServiceOffering[];
   availability: readonly string[];
   availabilityExtra?: string;
+  /** Product Level 2 Screen B global picks. */
+  productFormats?: readonly string[];
+  productFormatsExtra?: string;
+  productUpgrades?: readonly string[];
+  productUpgradesExtra?: string;
 };
 
 export type CustomerAnswer = {
@@ -333,6 +344,79 @@ export type LevelUpAnswer = {
   growPlans: readonly GrowPlan[];
 };
 
+
+/** Level 5 Product Branch: Log your sales (Screen 7). */
+/**
+ * One product in Log your sales. cashPaid + digitalPaid always equals totalPaid.
+ * paymentMethod is derived: "cash" (digitalPaid 0), "digital" (cashPaid 0 and paid > 0), else "mixed".
+ */
+export type ProductSalesLogRow = {
+  product: string;
+  qty: number;
+  totalPaid: number;
+  paymentMethod: string;
+  cashPaid?: number;
+  digitalPaid?: number;
+};
+
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/** Cash/digital split for one saved row, filling older rows that only stored paymentMethod. */
+export function salesLogSplit(row: ProductSalesLogRow): { cashPaid: number; digitalPaid: number } {
+  const total = cents(row.totalPaid);
+  if (typeof row.digitalPaid === "number" && Number.isFinite(row.digitalPaid)) {
+    const digital = cents(Math.min(total, Math.max(0, row.digitalPaid)));
+    return { cashPaid: cents(total - digital), digitalPaid: digital };
+  }
+  if (row.paymentMethod.startsWith("digital")) return { cashPaid: 0, digitalPaid: total };
+  return { cashPaid: total, digitalPaid: 0 };
+}
+
+export function salesLogPaymentMethod(totalPaid: number, cashPaid: number, digitalPaid: number): "cash" | "digital" | "mixed" {
+  if (digitalPaid <= 0) return "cash";
+  if (cashPaid <= 0 && totalPaid > 0) return "digital";
+  return "mixed";
+}
+export type ProductSalesLogAnswer = {
+  kind: "product-sales-log";
+  version: 1;
+  rows: readonly ProductSalesLogRow[];
+  totalPaid: number;
+};
+
+/** Level 5 Product Branch: Do your stock take (Screen 8). */
+export type ProductStockTakeRow = { product: string; started: number; leftOver: number; sold: number };
+export type ProductStockTakeAnswer = {
+  kind: "product-stock-take";
+  version: 1;
+  rows: readonly ProductStockTakeRow[];
+  topSeller: string;
+  restock: string;
+  restockPicked?: readonly string[];
+};
+
+/**
+ * Level 5 Product Branch: Summary of sales results (Screen 9A, formerly Check your sales total).
+ * New saves store cashFloat, totalCashSales, totalDigitalSales and totalRevenue.
+ * Older saves from Check your sales total only have startingChange / cashInJar etc.;
+ * they still parse, and cashFloat falls back to startingChange.
+ */
+export type ProductCashCheckAnswer = {
+  kind: "product-cash-check";
+  version: 1;
+  startingChange: number;
+  cashFloat?: number;
+  totalCashSales?: number;
+  totalDigitalSales?: number;
+  totalRevenue?: number;
+  cashInJar: number;
+  cashEarned: number;
+  notesTotal: number;
+  digitalPayments?: number;
+  difference?: number;
+  match: string;
+};
+
 export type LaunchpadAnswer =
   | BusinessIdentityAnswer
   | SelectionAnswer
@@ -341,6 +425,7 @@ export type LaunchpadAnswer =
   | CostsAnswer
   | PriceAnswer
   | JobsAnswer
+  | ProductVisionAnswer
   | OfferAnswer
   | CustomerAnswer
   | CompetitorAnswer
@@ -358,6 +443,10 @@ export type LaunchpadAnswer =
   | GetReadyAnswer
   | WrapUpJobAnswer
   | RecordJobAnswer
+  | ProductSalesLogAnswer
+  | ProductStockTakeAnswer
+  | ProductCashCheckAnswer
+  | ProductSupplyCostsAnswer
   | LevelUpAnswer
   | OrderTrackerAnswer;
 
@@ -381,7 +470,7 @@ export type LaunchpadAnswers = Readonly<Record<string, LaunchpadAnswer>>;
 const STORED_TEXT_MAX = 2000;
 const STORED_LIST_MAX = 50;
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/;
-const FIELD_NAME_RE = /^[a-z][A-Za-z0-9]{0,47}$/;
+const FIELD_NAME_RE = /^[a-z][A-Za-z0-9-]{0,47}$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
@@ -669,6 +758,167 @@ export function wrapUpJobOf(answers: LaunchpadAnswers | undefined, key: string):
   return parseWrapUpJobAnswer(answers?.[key]) ?? undefined;
 }
 
+
+export function parseProductSalesLogAnswer(value: unknown): ProductSalesLogAnswer | null {
+  if (!isRecord(value) || value.kind !== "product-sales-log" || value.version !== 1 || !Array.isArray(value.rows)) return null;
+  const rows: ProductSalesLogRow[] = [];
+  for (const raw of value.rows.slice(0, 30)) {
+    if (!isRecord(raw)) continue;
+    const product = typeof raw.product === "string" ? raw.product.trim().slice(0, 120) : "";
+    const qty = typeof raw.qty === "number" ? raw.qty : Number(raw.qty);
+    const totalPaid = typeof raw.totalPaid === "number" ? raw.totalPaid : Number(raw.totalPaid);
+    const storedMethod = typeof raw.paymentMethod === "string" && ID_RE.test(raw.paymentMethod) ? raw.paymentMethod : "";
+    const hasSplit = typeof raw.digitalPaid === "number" || (typeof raw.digitalPaid === "string" && raw.digitalPaid.trim() !== "");
+    if (!product || !Number.isFinite(qty) || qty < 0 || qty > 9999 || !Number.isFinite(totalPaid) || totalPaid < 0 || totalPaid > 99999 || (!storedMethod && !hasSplit)) continue;
+    const paid = cents(totalPaid);
+    const split = salesLogSplit({
+      product,
+      qty,
+      totalPaid: paid,
+      paymentMethod: storedMethod || "cash",
+      ...(hasSplit ? { digitalPaid: Number(raw.digitalPaid) } : {}),
+    });
+    rows.push({
+      product,
+      qty: Math.round(qty),
+      totalPaid: paid,
+      paymentMethod: salesLogPaymentMethod(paid, split.cashPaid, split.digitalPaid),
+      cashPaid: split.cashPaid,
+      digitalPaid: split.digitalPaid,
+    });
+  }
+  if (rows.length === 0) return null;
+  const totalPaid = Math.round(rows.reduce((sum, r) => sum + r.totalPaid, 0) * 100) / 100;
+  return { kind: "product-sales-log", version: 1, rows, totalPaid };
+}
+
+export function parseProductStockTakeAnswer(value: unknown): ProductStockTakeAnswer | null {
+  if (!isRecord(value) || value.kind !== "product-stock-take" || value.version !== 1 || !Array.isArray(value.rows)) return null;
+  const rows: ProductStockTakeRow[] = [];
+  for (const raw of value.rows.slice(0, 30)) {
+    if (!isRecord(raw)) continue;
+    const product = typeof raw.product === "string" ? raw.product.trim().slice(0, 120) : "";
+    const started = typeof raw.started === "number" ? raw.started : Number(raw.started);
+    const leftOver = typeof raw.leftOver === "number" ? raw.leftOver : Number(raw.leftOver);
+    if (!product || !Number.isFinite(started) || started < 0 || started > 9999 || !Number.isFinite(leftOver) || leftOver < 0 || leftOver > 9999) continue;
+    const s = Math.round(started);
+    const l = Math.round(leftOver);
+    rows.push({ product, started: s, leftOver: l, sold: Math.max(0, s - l) });
+  }
+  if (rows.length === 0) return null;
+  const topSeller = typeof value.topSeller === "string" ? value.topSeller.trim().slice(0, 160) : "";
+  const restock = typeof value.restock === "string" ? value.restock.trim().slice(0, 400) : "";
+  const restockPicked = Array.isArray(value.restockPicked)
+    ? value.restockPicked
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim().slice(0, 120))
+        .filter(Boolean)
+        .slice(0, 30)
+    : undefined;
+  return {
+    kind: "product-stock-take",
+    version: 1,
+    rows,
+    topSeller,
+    restock,
+    ...(restockPicked?.length ? { restockPicked } : {}),
+  };
+}
+
+export function parseProductCashCheckAnswer(value: unknown): ProductCashCheckAnswer | null {
+  if (!isRecord(value) || value.kind !== "product-cash-check" || value.version !== 1) return null;
+  const num = (v: unknown) => (typeof v === "number" ? v : Number(v));
+  const newShape = value.cashFloat !== undefined && value.startingChange === undefined;
+  const startingChange = newShape ? num(value.cashFloat) : num(value.startingChange);
+  const cashInJar = newShape && value.cashInJar === undefined ? 0 : num(value.cashInJar);
+  const notesTotal =
+    newShape && value.notesTotal === undefined
+      ? num(value.totalCashSales ?? 0) + num(value.totalDigitalSales ?? 0)
+      : num(value.notesTotal);
+  const match =
+    typeof value.match === "string" && ID_RE.test(value.match) ? value.match : newShape ? "summary" : "";
+  if (![startingChange, cashInJar, notesTotal].every((n) => Number.isFinite(n) && n >= 0 && n <= 99999) || !match) return null;
+  const s = Math.round(startingChange * 100) / 100;
+  const j = Math.round(cashInJar * 100) / 100;
+  const n = Math.round(notesTotal * 100) / 100;
+  const rawDigital = value.digitalPayments !== undefined ? num(value.digitalPayments) : NaN;
+  const rawDiff = value.difference !== undefined ? num(value.difference) : NaN;
+  const opt = (v: unknown, min: number) => {
+    if (v === undefined || v === null) return undefined;
+    const n = num(v);
+    return Number.isFinite(n) && n >= min && n <= 99999 ? Math.round(n * 100) / 100 : undefined;
+  };
+  const cashFloat = opt(value.cashFloat, 0);
+  const totalCashSales = opt(value.totalCashSales, 0);
+  const totalDigitalSales = opt(value.totalDigitalSales, 0);
+  const totalRevenue = opt(value.totalRevenue, -99999);
+  return {
+    kind: "product-cash-check",
+    version: 1,
+    ...(cashFloat !== undefined ? { cashFloat } : {}),
+    ...(totalCashSales !== undefined ? { totalCashSales } : {}),
+    ...(totalDigitalSales !== undefined ? { totalDigitalSales } : {}),
+    ...(totalRevenue !== undefined ? { totalRevenue } : {}),
+    startingChange: s,
+    cashInJar: j,
+    cashEarned: Math.round((j - s) * 100) / 100,
+    notesTotal: n,
+    ...(Number.isFinite(rawDigital) && rawDigital >= 0 && rawDigital <= 99999
+      ? { digitalPayments: Math.round(rawDigital * 100) / 100 }
+      : {}),
+    ...(Number.isFinite(rawDiff) && rawDiff >= -99999 && rawDiff <= 99999
+      ? { difference: Math.round(rawDiff * 100) / 100 }
+      : {}),
+    match,
+  };
+}
+
+export function productSalesLogOf(answers: LaunchpadAnswers | undefined, key: string): ProductSalesLogAnswer | undefined {
+  return parseProductSalesLogAnswer(answers?.[key]) ?? undefined;
+}
+
+export function productStockTakeOf(answers: LaunchpadAnswers | undefined, key: string): ProductStockTakeAnswer | undefined {
+  return parseProductStockTakeAnswer(answers?.[key]) ?? undefined;
+}
+
+/**
+ * Level 5 "See your profit": supply costs the learner changed on that screen, one entry per
+ * Log your sales row (row index + product name). Rows without an entry keep the estimate.
+ */
+export type ProductSupplyCostOverride = { index: number; product: string; supplyCost: number };
+
+export type ProductSupplyCostsAnswer = {
+  kind: "product-supply-costs";
+  version: 1;
+  rows: readonly ProductSupplyCostOverride[];
+};
+
+export function parseProductSupplyCostsAnswer(value: unknown): ProductSupplyCostsAnswer | null {
+  if (!isRecord(value) || value.kind !== "product-supply-costs" || value.version !== 1 || !Array.isArray(value.rows)) return null;
+  const rows: ProductSupplyCostOverride[] = [];
+  for (const raw of value.rows.slice(0, 20)) {
+    if (!isRecord(raw) || typeof raw.product !== "string") continue;
+    const index = typeof raw.index === "number" ? raw.index : Number(raw.index);
+    const supplyCost = typeof raw.supplyCost === "number" ? raw.supplyCost : Number(raw.supplyCost);
+    if (!Number.isInteger(index) || index < 0 || index > 19) continue;
+    if (!Number.isFinite(supplyCost) || supplyCost < 0 || supplyCost > 99999) continue;
+    if (rows.some((r) => r.index === index)) continue;
+    rows.push({ index, product: raw.product.replace(/\s+/g, " ").trim().slice(0, 80), supplyCost: Math.round(supplyCost * 100) / 100 });
+  }
+  return { kind: "product-supply-costs", version: 1, rows };
+}
+
+export function productSupplyCostsOf(
+  answers: LaunchpadAnswers | undefined,
+  key: string,
+): ProductSupplyCostsAnswer | undefined {
+  return parseProductSupplyCostsAnswer(answers?.[key]) ?? undefined;
+}
+
+export function productCashCheckOf(answers: LaunchpadAnswers | undefined, key: string): ProductCashCheckAnswer | undefined {
+  return parseProductCashCheckAnswer(answers?.[key]) ?? undefined;
+}
+
 export function recordJobOf(answers: LaunchpadAnswers | undefined, key: string): RecordJobAnswer | undefined {
   return parseRecordJobAnswer(answers?.[key]) ?? undefined;
 }
@@ -794,6 +1044,8 @@ export function parseLaunchpadAnswer(value: unknown): LaunchpadAnswer | null {
       return parsePriceAnswer(value);
     case "jobs":
       return parseJobsAnswer(value);
+    case "product-vision":
+      return parseProductVisionAnswer(value);
     case "offer":
       return parseOfferAnswer(value);
     case "customer":
@@ -828,6 +1080,14 @@ export function parseLaunchpadAnswer(value: unknown): LaunchpadAnswer | null {
       return parseWrapUpJobAnswer(value);
     case "record-job":
       return parseRecordJobAnswer(value);
+    case "product-sales-log":
+      return parseProductSalesLogAnswer(value);
+    case "product-stock-take":
+      return parseProductStockTakeAnswer(value);
+    case "product-cash-check":
+      return parseProductCashCheckAnswer(value);
+    case "product-supply-costs":
+      return parseProductSupplyCostsAnswer(value);
     case "level-up":
       return parseLevelUpAnswer(value);
     case "order-tracker":
@@ -896,6 +1156,17 @@ function idGroup(value: unknown): string[] {
   return idList(value).slice(0, 20);
 }
 
+export function parseProductVisionAnswer(value: unknown): ProductVisionAnswer | null {
+  if (!isRecord(value) || value.kind !== "product-vision" || value.version !== 1 || !isRecord(value.descriptions)) return null;
+  const descriptions: Record<string, string> = {};
+  for (const [key, raw] of Object.entries(value.descriptions).slice(0, 12)) {
+    if (!ID_RE.test(key) || typeof raw !== "string") continue;
+    const text = raw.trim().slice(0, 220);
+    if (text) descriptions[key] = text;
+  }
+  return { kind: "product-vision", version: 1, descriptions };
+}
+
 export function parseOfferAnswer(value: unknown): OfferAnswer | null {
   if (!isRecord(value) || value.kind !== "offer" || value.version !== 1 || !Array.isArray(value.offerings)) return null;
   const offerings: ServiceOffering[] = [];
@@ -911,12 +1182,20 @@ export function parseOfferAnswer(value: unknown): OfferAnswer | null {
     offerings.push(row);
   }
   const availabilityExtra = optText(value.availabilityExtra, 80) ?? optText(value.availability_extra, 80);
+  const productFormats = Array.isArray(value.productFormats) ? idGroup(value.productFormats) : undefined;
+  const productFormatsExtra = optText(value.productFormatsExtra, 50);
+  const productUpgrades = Array.isArray(value.productUpgrades) ? idGroup(value.productUpgrades) : undefined;
+  const productUpgradesExtra = optText(value.productUpgradesExtra, 50);
   return {
     kind: "offer",
     version: 1,
     offerings,
     availability: idGroup(value.availability),
     ...(availabilityExtra ? { availabilityExtra } : {}),
+    ...(productFormats ? { productFormats } : {}),
+    ...(productFormatsExtra ? { productFormatsExtra } : {}),
+    ...(productUpgrades ? { productUpgrades } : {}),
+    ...(productUpgradesExtra ? { productUpgradesExtra } : {}),
   };
 }
 
@@ -998,6 +1277,11 @@ export function parseCompetitorAnswer(value: unknown): CompetitorAnswer | null {
   };
 }
 
+export function productVisionOf(answers: LaunchpadAnswers | undefined, key: string): ProductVisionAnswer | null {
+  const raw = answers?.[key];
+  return raw && raw.kind === "product-vision" ? raw : null;
+}
+
 export function offerOf(answers: LaunchpadAnswers | undefined, key: string): OfferAnswer | undefined {
   const a = answers?.[key];
   return a?.kind === "offer" ? a : undefined;
@@ -1070,10 +1354,10 @@ export function parseAgreeJobAnswer(value: unknown): AgreeJobAnswer | null {
     plans_change: false,
   };
   if (isRecord(value.understood)) {
-    for (const item of AGREE_ITEMS) understood[item.id] = value.understood[item.id] === true;
+    for (const id of AGREE_SECTION_IDS) understood[id] = value.understood[id] === true;
   } else {
-    const ticked = new Set(knownIds(value.ticked, AGREE_ITEMS));
-    for (const item of AGREE_ITEMS) if (ticked.has(item.id)) understood[item.id] = true;
+    const ticked = new Set(knownIds(value.ticked, AGREE_SECTION_IDS.map((id) => ({ id }))));
+    for (const id of AGREE_SECTION_IDS) if (ticked.has(id)) understood[id] = true;
   }
   return { kind: "agree-job", version: 1, understood };
 }

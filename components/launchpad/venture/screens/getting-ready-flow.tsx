@@ -1,15 +1,16 @@
 "use client";
 
+import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";
 import type { LaunchpadAnswers } from "@/lib/launchpad/content/answers";
 import type { LaunchpadFloor } from "@/lib/launchpad/content/types";
 import type { LaunchpadGettingReadyScreen } from "@/lib/launchpad/content/types";
-import { chosenServices } from "@/lib/launchpad/content/know-your-cost/logic";
+import { chosenServices, offerOptions } from "@/lib/launchpad/content/know-your-cost/logic";
 import {
   AFTER_HOW,
-  AGREE_ITEMS,
+  type AgreeSectionId,
   AGREE_UNDERSTOOD_EMPTY,
   BEFORE_HOW,
   CHANNELS,
@@ -169,7 +170,9 @@ export function GettingReadyFlow({
   const s = useSurfaceCopy();
   const services = useMemo(() => {
     const chosen = chosenServices(floors, answers, "l1-offer");
-    return chosen.length ? chosen : [{ id: "dog-walking", label: s.costs.dogWalking }];
+    if (chosen.length) return chosen;
+    const first = offerOptions(floors, "l1-offer")[0];
+    return first ? [first] : [{ id: REFERENCE_KIT_ID, label: s.costs.service1 }];
   }, [floors, answers]);
 
   if (screen.step === "find") return <FindStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
@@ -241,7 +244,7 @@ function FindStep({
   );
 }
 
-const AGREE_ICON: Record<(typeof AGREE_ITEMS)[number]["id"], ReactNode> = {
+const AGREE_ICON: Record<AgreeSectionId, ReactNode> = {
   collect_info: (
     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0CC1E0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="5" y="4" width="14" height="17" rx="2" />

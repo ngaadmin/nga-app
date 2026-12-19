@@ -27,7 +27,8 @@ describe("Level 4 sales bronzes", () => {
     expect(document.querySelector("[data-channel-art='heart']")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Flyers or posters" })).toBeNull();
     expect(screen.getByText("Flyers or posters").closest("li")?.className).toContain("before:bg-[#0CC1E0]");
-    expect(screen.queryByText(/Noticeboard/)).toBeNull();
+    // TEST COPY (Cath, 17 Dec 2026): the noticeboard channel is back.
+    expect(screen.getByText(/^Noticeboard in a public place/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onFinish).not.toHaveBeenCalled();
     expect(document.querySelector("[data-channel-playback]")).toBeNull();
@@ -47,10 +48,11 @@ describe("Level 4 sales bronzes", () => {
     expect(screen.getByText("Where would you share it?").className).toContain("text-[#19347D]");
     fireEvent.click(screen.getByRole("button", { name: "On an online community page" }));
     fireEvent.click(screen.getByRole("button", { name: "At a local shop or cafe" }));
+    fireEvent.click(screen.getByRole("button", { name: "A library" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({
-      selected: ["flyers", "friends", "online", "cards"],
-      where: expect.objectContaining({ flyers: ["school"], friends: ["see", "message"], online: ["page"], cards: ["cafe"] }),
+      selected: ["flyers", "friends", "online", "cards", "noticeboard"],
+      where: expect.objectContaining({ flyers: ["school"], friends: ["see", "message"], online: ["page"], cards: ["cafe"], noticeboard: ["library"] }),
     }));
   });
 
@@ -69,11 +71,13 @@ describe("Level 4 sales bronzes", () => {
     );
     expect(screen.getByText("Flyers or posters")).toBeTruthy();
     expect(screen.queryByText("Friends and family")).toBeNull();
-    expect(screen.queryByText(/Noticeboard/)).toBeNull();
+    expect(screen.getByText(/^Noticeboard in a public place/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(screen.getByRole("button", { name: "At school (with permission)" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ selected: ["flyers"] }));
+    fireEvent.click(screen.getByRole("button", { name: "A library" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ selected: ["flyers", "noticeboard"] }));
     expect(screen.queryByText("Friends and family")).toBeNull();
   });
 

@@ -126,17 +126,20 @@ export function TaskWorkbook(props: {
         </div>
       )}
       </div>
-      <div className="mx-5 mt-auto flex flex-none items-center justify-between gap-3 pb-4 pt-2 short:pb-3" data-workbook-nav="">
+      {/* Forward button sits in the middle column so it stays clear of the fixed bottom-right Feedback pill on a phone. */}
+      <div className="mx-5 mt-auto grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-3 pb-4 pt-2 short:pb-3" data-workbook-nav="">
+        <div className="justify-self-start">
         {showPrevious && (
           <button type="button" onClick={props.onPrevious} disabled={previousDisabled} className={BTN_CYAN_OUTLINE_COMPACT} data-workbook-previous="">
             ‹ Previous
           </button>
         )}
+        </div>
         {props.onSkip ? (
           <button
             type="button"
             onClick={props.onSkip}
-            className="ml-auto inline-flex h-11 flex-none items-center justify-center rounded-full bg-[#E7F8FC] px-5 font-heading text-[16px] font-bold leading-none text-[#0A8FA8]"
+            className="inline-flex h-11 flex-none items-center justify-center rounded-full bg-[#E7F8FC] px-5 font-heading text-[16px] font-bold leading-none text-[#0A8FA8]"
             data-skip-for-now=""
           >
             {s.chrome.skipForNow}
@@ -147,7 +150,7 @@ export function TaskWorkbook(props: {
             onClick={props.onNext}
             disabled={props.nextDisabled}
             aria-describedby={props.nextDisabled && props.nextHint ? "workbook-next-hint" : undefined}
-            className={`${BTN_CYAN_COMPACT} ml-auto disabled:opacity-50`}
+            className={`${BTN_CYAN_COMPACT} disabled:opacity-50`}
             data-workbook-next=""
           >
             {forward}

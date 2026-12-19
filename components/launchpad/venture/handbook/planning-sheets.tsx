@@ -1,16 +1,17 @@
 "use client";
 
+import { activeServiceIds } from "@/lib/launchpad/content/venture-labels";
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
-import { competitorOf, costsOf, customerOf, jobsOf, offerOf, priceOf, fundingOf } from "@/lib/launchpad/content/answers";
+import { competitorOf, costsOf, customerOf, jobsOf, offerOf, priceOf, fundingOf, productVisionOf } from "@/lib/launchpad/content/answers";
 import { JOBS_COVER_ANSWER_KEY, SET_PRICE_ANSWER_KEY } from "@/lib/launchpad/content/pricing/screens";
 import { COMPETITOR_ANSWER_KEY, CUSTOMER_ANSWER_KEY, OFFER_ANSWER_KEY } from "@/lib/launchpad/content/planning/screens";
 import { chipLabel, joinMid, joinPhrase, lowerFirst, playedBackTimes, WHEN_OPTIONS } from "@/lib/launchpad/content/planning/catalog";
 import { joinList } from "@/lib/launchpad/content/level-up/model";
-import type { LaunchpadFloor } from "@/lib/launchpad/content/types";
+import type { LaunchpadFloor, LaunchpadProductSellUpgradeScreen, LaunchpadProductVisionScreen, LaunchpadSilver } from "@/lib/launchpad/content/types";
 import { weeklyKeep } from "@/lib/launchpad/content/pricing/calc";
 import { FUNDING_ANSWER_KEY } from "@/lib/launchpad/content/planning/funding";
 import { formatWorkbookMoney } from "@/lib/dashboard/currency/format-money";
-import { formatStartupMoney, workbookView, chosenServices } from "@/lib/launchpad/content/know-your-cost/logic";
+import { formatStartupMoney, workbookView, chosenServices, offerOptions } from "@/lib/launchpad/content/know-your-cost/logic";
 import { readCurrencyPreference } from "@/lib/dashboard/currency/currency-storage";
 import { useLaunchpadAnswers } from "@/components/launchpad/venture/identity/answers-context";
 import { ChosenValue } from "@/components/launchpad/venture/handbook/chosen-value";
@@ -85,7 +86,7 @@ export function PriceSheet() {
       <p className={`mt-2 ${WORKBOOK_HINT}`}>{s.price.eachService}</p>
       {price.prices.map((row) => {
         const pkg = offer?.offerings.find((item) => item.serviceId === row.serviceId)?.packages[0];
-        const compared = row.serviceId === "dog-walking" || row.serviceId === competitor?.jobComparedId;
+        const compared = row.serviceId === activeServiceIds()[0] || row.serviceId === competitor?.jobComparedId;
         return (
         <div key={row.serviceId} className="mt-2 border-t border-dashed border-[#E4D3B4] pt-2">
           <div className={WORKBOOK_PRICE_ROW}>
@@ -264,13 +265,73 @@ export function PricingSummarySheet() {
   );
 }
 
-export function SellingCustomersPage() {
+export function SellingCustomersPage({ silver }: { silver?: LaunchpadSilver } = {}) {
   const s = useSurfaceCopy();
   const ctx = useLaunchpadAnswers();
   const templates = useTemplateBlanks();
   const offer = offerOf(ctx?.answers, OFFER_ANSWER_KEY);
   const customer = customerOf(ctx?.answers, CUSTOMER_ANSWER_KEY);
   const labels = chosenServices(ctx?.floors ?? [], ctx?.answers, "l1-offer");
+  const silverScreens = silver?.bronzes.flatMap((b) => b.tasks.flatMap((t) => t.screens)) ?? [];
+  const visionScreen = silverScreens.find((sc): sc is LaunchpadProductVisionScreen => sc.type === "product-vision");
+  const sellScreen = silverScreens.find((sc): sc is LaunchpadProductSellUpgradeScreen => sc.type === "product-sell-upgrade");
+
+  if (visionScreen || sellScreen) {
+    const vision = visionScreen ? productVisionOf(ctx?.answers, visionScreen.answerKey) : null;
+    const formatsList = offer?.productFormats
+      ? joinPhrase([...offer.productFormats.map(chipLabel), offer.productFormatsExtra ?? ""], s.list.comma, s.list.and)
+      : "";
+    const upgradesList = offer?.productUpgrades
+      ? joinPhrase([...offer.productUpgrades.map(chipLabel), offer.productUpgradesExtra ?? ""], s.list.comma, s.list.and)
+      : "";
+    return (
+      <div data-product-ideas-workbook="">
+        <AccentLabel>{visionScreen?.workbookTitle ?? s.sheets.selling}</AccentLabel>
+        {labels.map((item) => {
+          const text = vision?.descriptions[item.id]?.trim();
+          return (
+            <div key={item.id} className="mt-2.5" data-product-idea-row={item.id}>
+              <h3 className={WORKBOOK_ANSWER}>{item.label}</h3>
+              <p className={"mt-0.5 " + WORKBOOK_BODY}>
+                {text ? <ChosenValue>{text}</ChosenValue> : templates ? <BlankSlot /> : s.chrome.notAnswered}
+              </p>
+            </div>
+          );
+        })}
+        {sellScreen && (
+          <div className="mt-4" data-product-sell-summary="">
+            <AccentLabel>{sellScreen.workbookHeading}</AccentLabel>
+            <p className={"mt-1.5 " + WORKBOOK_BODY}>
+              {sellScreen.formatsHeading}: {formatsList ? <ChosenValue>{formatsList}</ChosenValue> : templates ? <BlankSlot /> : s.chrome.notAnswered}
+            </p>
+            {upgradesList ? (
+              <p className={"mt-1 " + WORKBOOK_BODY}>
+                {sellScreen.upgradesHeading}: <ChosenValue>{upgradesList}</ChosenValue>
+              </p>
+            ) : null}
+          </div>
+        )}
+        {customer && (
+          <div className="mt-4" data-product-customer-summary="">
+            <AccentLabel>{s.sheets.whoWants}</AccentLabel>
+            <p className={"mt-1.5 " + WORKBOOK_BODY}>
+              {s.sheets.iAsked} <ChosenValue>{customer.numberAsked}</ChosenValue> {s.sheets.peopleInterested}{" "}
+              <ChosenValue>
+                {joinMid(
+                  [...customer.interests.map((id) => nameFor(id, labels) || chipLabel(id)), customer.interestExtra ?? ""],
+                  s.list.comma,
+                  s.list.and,
+                )}
+              </ChosenValue>
+              .
+            </p>
+          </div>
+        )}
+        <LargeScribble name="trail" />
+      </div>
+    );
+  }
+
   return (
     <div>
       <AccentLabel>{s.sheets.selling}</AccentLabel>
@@ -306,7 +367,7 @@ export function SellingCustomersPage() {
           {playedBackTimes(customer.times ?? [], customer.timesExtra, s.list.comma, s.list.and, true) ? <> {s.sheets.wantedWalks} <ChosenValue>{playedBackTimes(customer.times ?? [], customer.timesExtra, s.list.comma, s.list.and, true)}</ChosenValue>.</> : null}
         </p>
       )}
-      <LargeScribble name="pawtrail" />
+      <LargeScribble name="trail" />
     </div>
   );
 }
@@ -412,14 +473,22 @@ export function TypicalWeekPage() {
   const currency = readCurrencyPreference();
   const templates = useTemplateBlanks();
   if (!jobs) return templates ? <p className={`mt-2 ${WORKBOOK_BODY}`}>{s.jobs.aTypicalWeek} <BlankSlot /></p> : null;
-  const rows = jobs.mode === "multi"
+  // Old saved answers can still name an item the kit no longer offers (for
+  // example custom-made-pieces). Leave those rows off rather than print the id.
+  const offered = new Set(offerOptions(ctx?.floors ?? [], "l1-offer").map((o) => o.id));
+  const rows = (jobs.mode === "multi"
     ? (jobs.typicalWeek ?? [])
     : jobs.jobsPerWeek
       ? [{ serviceId: labels[0]?.id ?? "", jobsPerWeek: jobs.jobsPerWeek, keptPerJob: jobs.keptPerJob ?? 0 }]
-      : [];
+      : []).filter((row) => offered.size === 0 || !row.serviceId || offered.has(row.serviceId));
+  // Optional payload hook: when the payload names item forms, the sentence
+  // lists items by their own singular or plural name and adds no job word.
+  const itemForms = (s.jobs as { itemForms?: Readonly<Record<string, { one: string; many: string }>> }).itemForms;
   const mix = joinList(
     rows.map((row) => {
       const count = row.jobsPerWeek;
+      const form = itemForms?.[row.serviceId];
+      if (itemForms) return `${count} ${form ? (count === 1 ? form.one : form.many) : nameFor(row.serviceId, labels).toLowerCase()}`;
       const word = count === 1 ? s.jobs.jobWord : s.jobs.jobsWord;
       return `${count} ${nameFor(row.serviceId, labels)} ${word}`.trim();
     }),

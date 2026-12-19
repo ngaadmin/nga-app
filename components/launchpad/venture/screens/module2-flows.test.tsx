@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseCompetitorAnswer, selectionAnswer } from "@/lib/launchpad/content/answers";
 import { launchpadTestVentureSeed } from "@/lib/launchpad/content/seed/launchpad-test-venture-seed";
@@ -142,8 +142,9 @@ describe("Research what competitors offer", () => {
     expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(counted, { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "They often include" }));
     expect(screen.getByRole("option", { name: "Walk one dog only" })).toBeTruthy();
-    expect((document.querySelector("[data-scribble-large='paw']") as HTMLElement).style.width).toBe("128px");
+    expect((document.querySelector("[data-scribble-large='motif']") as HTMLElement).style.width).toBe("128px");
     expect(screen.queryByRole("option", { name: "Solo walk (one dog only)" })).toBeNull();
     expect(screen.getByRole("button", { name: "Walk one dog at a time" })).toBeTruthy();
     const edited = structuredClone(competitorScreen());
@@ -162,6 +163,7 @@ describe("Research what competitors offer", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Average price 30-minute walk" }), { target: { value: "15" } });
     fireEvent.change(screen.getByLabelText("Walkers checked"), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "They often include" }));
     expect(screen.getByRole("option", { name: "A payload addon label" })).toBeTruthy();
     expect(screen.queryByRole("option", { name: "Walk one dog only" })).toBeNull();
   });
@@ -190,17 +192,19 @@ describe("Research what competitors offer", () => {
     fireEvent.change(walkers, { target: { value: "2" } });
     expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(true);
     const walks = screen.getByRole("combobox", { name: "My competitors all offer" });
-    expect(within(walks).getByRole("option", { name: "15-minute walk" })).toBeTruthy();
-    expect(within(walks).getByRole("option", { name: "30-minute walk" })).toBeTruthy();
-    expect(within(walks).getByRole("option", { name: "45-minute walk" })).toBeTruthy();
-    expect(within(walks).getByRole("option", { name: "60-minute walk" })).toBeTruthy();
-    fireEvent.change(walks, { target: { value: "60-minute-walk" } });
+    fireEvent.click(walks);
+    expect(screen.getByRole("option", { name: "15-minute walk" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "30-minute walk" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "45-minute walk" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "60-minute walk" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("option", { name: "60-minute walk" }));
     expect(screen.queryByRole("textbox", { name: "Average price 60-minute walk" })).toBeNull();
     fireEvent.change(screen.getByRole("textbox", { name: "Average price 30-minute walk" }), { target: { value: "15" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.queryByLabelText("Walkers checked")).toBeNull();
     expect(screen.getByText("My competitors all offer")).toBeTruthy();
-    expect(within(screen.getByRole("combobox", { name: "My competitors all offer" })).getByRole("option", { name: "Nail trim" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("combobox", { name: "My competitors all offer" }));
+    expect(screen.getByRole("option", { name: "Nail trim" })).toBeTruthy();
     fireEvent.change(screen.getByRole("textbox", { name: "Average price Bath" }), { target: { value: "25" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.queryByText("My competitors all offer")).toBeNull();
@@ -209,6 +213,40 @@ describe("Research what competitors offer", () => {
       { serviceId: "dog-walking", offers: ["30-minute-walk"], averages: { "30-minute-walk": 15 } },
       { serviceId: "grooming", offers: ["bath"], averages: { bath: 25 } },
     ]);
+  });
+
+  it("opens They often include from the keyboard and keeps the choice", () => {
+    render(
+      <CompetitorFlow
+        screen={competitorScreen()}
+        answers={{
+          "l2-offer": {
+            kind: "offer",
+            version: 1,
+            offerings: [{ serviceId: "dog-walking", packages: ["30-minute-walk"], addons: [] }],
+            availability: [],
+          },
+        }}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Walkers checked"), { target: { value: "4" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Average price 30-minute walk" }), { target: { value: "15" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    const box = screen.getByRole("combobox", { name: "They often include" });
+    expect(box.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("listbox", { name: "They often include" })).toBeNull();
+    box.focus();
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    expect(box.getAttribute("aria-expanded")).toBe("true");
+    const list = screen.getByRole("listbox", { name: "They often include" });
+    expect(list).toBeTruthy();
+    const first = screen.getByRole("option", { name: "Photo of the dog after every walk" });
+    expect(first.getAttribute("aria-selected")).toBe("false");
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(first.getAttribute("aria-selected")).toBe("true");
+    expect(box.textContent).toContain("Photo of the dog after every walk");
+    fireEvent.keyDown(box, { key: "Escape" });
+    expect(box.getAttribute("aria-expanded")).toBe("false");
   });
 });
 
@@ -239,7 +277,7 @@ describe("Know who your customers are", () => {
     expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(asked, { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByText("When did your customers want walks?")).toBeTruthy();
+    expect(screen.getByText("When did your customers want dog walking?")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("checkbox", { name: "Morning, Weekdays" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));

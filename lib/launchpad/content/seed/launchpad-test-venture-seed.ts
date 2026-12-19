@@ -5,6 +5,8 @@
  * titles. Know your cost, Set the price, and jobs are test builds.
  * Rows 15-17 are chip screens. L3-6 stay structure placeholders.
  */
+import { REFERENCE_KIT_ART } from "@/lib/launchpad/kits/own/dog-walking/art";
+import { REFERENCE_KIT_ID } from "@/lib/launchpad/kits/registry";
 import dogWalkingLoadJson from "@/content/launchpad/dog-walking.load.json";
 import {
   IDENTITY_ANSWER_KEY,
@@ -12,7 +14,7 @@ import {
   identitySilver,
 } from "@/lib/launchpad/content/seed/identity-silver";
 import { LAUNCHPAD_PAYLOAD_SCHEMA_VERSION } from "@/lib/launchpad/content/schema-version";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 import {
   BUDGETING_ROOFTOP_NOTE,
   SERVICE_FLOOR_STRUCTURE,
@@ -27,7 +29,7 @@ import type {
   LaunchpadTask,
   LaunchpadVenturePayload,
 } from "@/lib/launchpad/content/types";
-import { dogWalkingKnowYourCostBronze } from "@/lib/launchpad/content/know-your-cost/dog-walking-fixture";
+import { dogWalkingKnowYourCostBronze } from "@/lib/launchpad/kits/own/dog-walking/know-your-cost";
 import { dogWalkingJobsCoverBronze, dogWalkingSetPriceBronze } from "@/lib/launchpad/content/pricing/screens";
 import { competitorBronze, customerBronze, offerBronze } from "@/lib/launchpad/content/planning/screens";
 import { fundingBronze } from "@/lib/launchpad/content/planning/funding";
@@ -39,6 +41,8 @@ import { levelUpSilver } from "@/lib/launchpad/content/level-up/screens";
 import { overlayLoad } from "@/lib/launchpad/load/to-payload";
 import type { LaunchpadLoadFile } from "@/lib/launchpad/load/types";
 
+import { kitSeedPayload } from "@/lib/launchpad/kits/kit-seed";
+
 export { IDENTITY_ANSWER_KEY, SEED_LOCKED_IDENTITY_SILVER, identitySilver };
 
 /**
@@ -47,7 +51,7 @@ export { IDENTITY_ANSWER_KEY, SEED_LOCKED_IDENTITY_SILVER, identitySilver };
  */
 export const DOG_WALKING_LOAD = dogWalkingLoadJson as unknown as LaunchpadLoadFile;
 
-export const LAUNCHPAD_SEED_VENTURE_ID = "dog-walking";
+export const LAUNCHPAD_SEED_VENTURE_ID = REFERENCE_KIT_ID;
 
 /** Tasks per bronze for placeholder structure. Real Module 1/L2 counts come from the load. */
 export const PLACEHOLDER_TASKS_PER_BRONZE = 3;
@@ -180,9 +184,12 @@ function withPricingBuilds(payload: LaunchpadVenturePayload): LaunchpadVenturePa
 }
 
 export function launchpadTestVentureSeed(ventureId: string = LAUNCHPAD_SEED_VENTURE_ID): LaunchpadVenturePayload {
+  // TEST COPY: a venture with a bundled kit is the shared template filled from that kit.
+  const kit = ventureId === DOG_WALKING_LOAD.ventureId ? null : kitSeedPayload(ventureId);
+  if (kit) return kit;
   const base = launchpadSeedBase(ventureId);
   if (ventureId !== DOG_WALKING_LOAD.ventureId) return base;
-  return withPricingBuilds(overlayLoad(base, DOG_WALKING_LOAD));
+  return { ...withPricingBuilds(overlayLoad(base, DOG_WALKING_LOAD)), art: { ...REFERENCE_KIT_ART } };
 }
 
 export function launchpadSeedBase(ventureId: string = LAUNCHPAD_SEED_VENTURE_ID): LaunchpadVenturePayload {

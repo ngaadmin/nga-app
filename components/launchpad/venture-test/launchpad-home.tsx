@@ -48,14 +48,17 @@ function IdeaTile({
   pillOpacity,
   onOpen,
   onLocked,
+  openVentureIds,
 }: {
   tile: Extract<LaunchpadTile, { kind: "idea" }>;
   pill: string | null;
   pillOpacity: number;
   onOpen: (ventureId: string) => void;
   onLocked: (name: string) => void;
+  /** TEST COPY: when given, only these ventures open (the ones this page loaded). */
+  openVentureIds?: readonly string[];
 }) {
-  const live = tile.ventureId !== null;
+  const live = tile.ventureId !== null && (!openVentureIds || openVentureIds.includes(tile.ventureId));
   return (
     <button
       type="button"
@@ -252,8 +255,11 @@ export function LaunchpadHome({
   onOpenVenture,
   onOpenHandbook,
   onOpenTask,
+  openVentureIds,
 }: {
   inProgress: InProgressVenture[];
+  /** TEST COPY: ventures this page loaded. A live tile whose venture did not load shows as locked. */
+  openVentureIds?: readonly string[];
   onOpenVenture: (ventureId: string) => void;
   /** Go on an open task in the expanded tile: straight into that task. */
   onOpenTask?: (ventureId: string, taskId: string) => void;
@@ -302,6 +308,7 @@ export function LaunchpadHome({
                     pill={pill}
                     pillOpacity={op}
                     onOpen={onOpenVenture}
+                    openVentureIds={openVentureIds}
                     onLocked={(name) => setLockedNote(LAUNCHPAD_HOME_COPY.lockedNote(name))}
                   />
                 )}

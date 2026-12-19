@@ -80,9 +80,9 @@ export function deliveryLookups(
   floors: readonly LaunchpadFloor[],
   answers: LaunchpadAnswers | undefined,
 ): DeliveryLookups {
-  const deliver = readyScreen(floors, screen.deliverFrom);
+  const deliver = screen.deliverFrom ? readyScreen(floors, screen.deliverFrom) : undefined;
   const wrap = readyScreen(floors, screen.wrapFrom);
-  const deliverAnswer = deliverJobOf(answers, screen.deliverFrom);
+  const deliverAnswer = screen.deliverFrom ? deliverJobOf(answers, screen.deliverFrom) : null;
   const wrapAnswer = wrapJobOf(answers, screen.wrapFrom);
   const costs = costsOf(answers, screen.costsFrom);
   const price = priceOf(answers, screen.priceFrom);
@@ -103,7 +103,11 @@ export function deliveryLookups(
   };
 }
 
-export function deliverySample(screen: LaunchpadDeliveryScreen): GetReadyAnswer | WrapUpJobAnswer | RecordJobAnswer | null {
+export function deliverySample(
+  screen: LaunchpadDeliveryScreen,
+  /** TEST COPY: the venture's main Level 1 service for the sample job record. */
+  mainServiceId: string,
+): GetReadyAnswer | WrapUpJobAnswer | RecordJobAnswer | null {
   if (screen.step === "ready" && screen.ready) {
     const copy = screen.ready;
     const about = copy.aboutOptions[0]?.id;
@@ -122,7 +126,7 @@ export function deliverySample(screen: LaunchpadDeliveryScreen): GetReadyAnswer 
     return { kind: "wrap-up-job", version: 1, paymentWhen, feedbackQuestion, trackerWhen };
   }
   if (screen.step === "record") {
-    return { kind: "record-job", version: 1, jobs: [{ serviceId: "dog-walking", paid: 15 }] };
+    return { kind: "record-job", version: 1, jobs: [{ serviceId: mainServiceId, paid: 15 }] };
   }
   return null;
 }

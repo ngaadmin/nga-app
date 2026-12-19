@@ -82,7 +82,7 @@ describe("Budgeting picture screens", () => {
     expect(playStoryClipFromGesture).toHaveBeenLastCalledWith("/launchpad/budgeting/l6-s2-vo.mp3");
   });
 
-  it("locks the split only when the four rows add up to 100", () => {
+  it("locks the split only when the five rows add up to 100", () => {
     if (screenSpec.type !== "picture") throw new Error("expected a picture screen");
     const onFinish = vi.fn();
     render(<PictureFlow screen={screenSpec} onExit={() => {}} onFinish={onFinish} />);
@@ -94,17 +94,17 @@ describe("Budgeting picture screens", () => {
     expect(document.querySelector("[data-lesson-air='fitted']")?.className).toContain("pb-[30px]");
     expect(screen.getByText("Total 100%")).toBeTruthy();
     expect(lock.disabled).toBe(false);
-    fireEvent.click(screen.getByRole("button", { name: "Less Giving" }));
+    fireEvent.click(screen.getByRole("button", { name: "Less Give" }));
     expect(screen.getByText("Total 95%")).toBeTruthy();
     expect(lock.disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "More Giving" }));
+    fireEvent.click(screen.getByRole("button", { name: "More Give" }));
     expect(lock.disabled).toBe(false);
     fireEvent.click(lock);
-    expect(readBudgetSplit()).toEqual([5, 15, 40, 40]);
+    expect(readBudgetSplit()).toEqual([45, 30, 15, 5, 5]);
     expect(onFinish).toHaveBeenCalled();
   });
 
-  it("starts at 105 when Giving is 10 and enables the lock after one minus step", () => {
+  it("starts at the five-jar preset totalling 100 even when Module 1 Giving is 10", () => {
     if (screenSpec.type !== "picture") throw new Error("expected a picture screen");
     const floors = launchpadTestVentureSeed("dog-walking").floors;
     render(
@@ -124,16 +124,30 @@ describe("Budgeting picture screens", () => {
       fireEvent.click(continueButton());
     }
     const lock = screen.getByRole("button", { name: "Lock in my split" }) as HTMLButtonElement;
-    expect(screen.getByText("Total 105%")).toBeTruthy();
-    expect(lock.disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Less Emergencies" }));
+    const editor = document.querySelector("[data-budget-editor]")!;
+    const labels = [...editor.querySelectorAll("[data-split-rows] li")].map((li) => li.textContent ?? "");
+    expect(labels).toHaveLength(5);
+    expect(labels[0]).toContain("Save");
+    expect(labels[0]).toContain("45%");
+    expect(labels[1]).toContain("Spend");
+    expect(labels[1]).toContain("30%");
+    expect(labels[2]).toContain("Grow your business");
+    expect(labels[2]).toContain("15%");
+    expect(labels[3]).toContain("Give");
+    expect(labels[3]).toContain("5%");
+    expect(labels[4]).toContain("Emergencies");
+    expect(labels[4]).toContain("5%");
+    expect(editor.textContent).not.toContain("Pay yourself");
     expect(screen.getByText("Total 100%")).toBeTruthy();
     expect(lock.disabled).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Less Emergencies" }));
+    expect(screen.getByText("Total 95%")).toBeTruthy();
+    expect(lock.disabled).toBe(true);
   });
 
-  it("uses a saved split instead of the Giving default", () => {
+  it("uses a saved split instead of the preset", () => {
     if (screenSpec.type !== "picture") throw new Error("expected a picture screen");
-    writeBudgetSplit([12, 18, 30, 40]);
+    writeBudgetSplit([40, 30, 18, 7, 5]);
     const floors = launchpadTestVentureSeed("dog-walking").floors;
     render(
       <LaunchpadAnswersProvider
@@ -151,7 +165,8 @@ describe("Budgeting picture screens", () => {
       releaseContinue();
       fireEvent.click(continueButton());
     }
-    expect(screen.getByText("12%")).toBeTruthy();
+    expect(screen.getByText("40%")).toBeTruthy();
+    expect(screen.getByText("7%")).toBeTruthy();
     expect(screen.getByText("Total 100%")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Lock in my split" }) as HTMLButtonElement).disabled).toBe(false);
   });
@@ -169,7 +184,7 @@ describe("Budgeting picture screens", () => {
     const guidanceAt = text.indexOf(BUDGETING_SPLIT_GUIDANCE);
     const madeAt = text.indexOf(BUDGETING_SPLIT_MADE_ASK);
     const askAt = text.indexOf(BUDGETING_SPLIT_ASK);
-    const givingAt = text.indexOf("Giving");
+    const givingAt = text.indexOf("Save");
     expect(contextAt).toBeGreaterThanOrEqual(0);
     expect(contextAt).toBeLessThan(guidanceAt);
     expect(guidanceAt).toBeLessThan(madeAt);
@@ -178,8 +193,8 @@ describe("Budgeting picture screens", () => {
     expect(text).not.toContain("from your sales, so each budget item gets its share");
     expect(screen.getByRole("textbox", { name: BUDGETING_SPLIT_MADE_LABEL })).toBeTruthy();
     expect(screen.getByText(BUDGETING_SPLIT_MADE_HELP)).toBeTruthy();
-    expect(document.querySelector("[data-split-dollars='giving']")?.textContent).toBe("$5");
-    expect(document.querySelector("[data-split-dollars='pay']")?.textContent).toBe("$40");
+    expect(document.querySelector("[data-split-dollars='save']")?.textContent).toBe("$45");
+    expect(document.querySelector("[data-split-dollars='pay']")?.textContent).toBe("$30");
     const context = editor.querySelector("[data-split-copy='context']")!;
     expect(context.className).toContain("text-[18px]");
     expect(context.className).toContain("leading-[26px]");
@@ -205,9 +220,9 @@ describe("Budgeting picture screens", () => {
     expect(screen.queryByText(BUDGETING_SPLIT_MADE_ASK)).toBeNull();
     expect(screen.getByRole("button", { name: "Mute sound" })).toBeTruthy();
     fireEvent.change(screen.getByRole("textbox", { name: page.madeLabel }), { target: { value: "200" } });
-    expect(document.querySelector("[data-split-dollars='giving']")?.textContent).toBe("$10");
-    expect(document.querySelector("[data-split-dollars='emergencies']")?.textContent).toBe("$30");
-    expect(document.querySelector("[data-split-dollars='pay']")?.textContent).toBe("$80");
+    expect(document.querySelector("[data-split-dollars='save']")?.textContent).toBe("$90");
+    expect(document.querySelector("[data-split-dollars='emergencies']")?.textContent).toBe("$10");
+    expect(document.querySelector("[data-split-dollars='pay']")?.textContent).toBe("$60");
     expect(window.localStorage.getItem("lp-venture-test:budget-money-made")).toBe("200");
   });
 

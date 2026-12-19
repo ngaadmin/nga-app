@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_ITEMS, AGREE_PROMPT } from "@/lib/launchpad/content/getting-ready/copy";
+import { AGREE_ITEMS, AGREE_PROMPT } from "@/lib/launchpad/kits/own/dog-walking/getting-ready";
 import { gettingReadyScreen } from "@/lib/launchpad/content/getting-ready/screens";
 import type { LaunchpadGettingReadyScreen } from "@/lib/launchpad/content/types";
 import { GettingReadyFlow } from "@/components/launchpad/venture/screens/getting-ready-flow";

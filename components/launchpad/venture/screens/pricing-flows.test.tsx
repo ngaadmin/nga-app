@@ -55,7 +55,7 @@ describe("Set the price", () => {
     expect(screen.getAllByText("You keep nothing yet").length).toBeGreaterThan(0);
     expect(document.querySelector("[data-kept]")?.textContent).toBe("You keep nothing yet");
     expect(screen.getByText("Pricing")).toBeTruthy();
-    expect(screen.getByText(/a 30-minute walk at \$15/)).toBeTruthy();
+    expect(screen.getByText(/30 minutes of dog walking at \$15/)).toBeTruthy();
     expect(screen.queryByText("Voice created with Grok")).toBeNull();
     fireEvent.change(screen.getByRole("textbox", { name: "Price for Dog walking" }), { target: { value: "15" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Price for Dog training" }), { target: { value: "25" } });

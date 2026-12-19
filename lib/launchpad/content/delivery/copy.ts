@@ -1,3 +1,4 @@
+import { REFERENCE_COPY as REF } from "@/lib/launchpad/kits/own/dog-walking/copy";
 /**
  * Level 5 Delivery copy (framework rows 38-40). Screens and the workbook
  * read these strings from the payload. They do not repeat them.
@@ -13,10 +14,10 @@ export const GET_READY = {
   title: "Get ready for the job",
   silverTitle: "Do the job",
   question: "How will you get ready for the job?",
-  context: "A job goes well when it starts well. A quick reminder the day before and a little planning mean you arrive on time, with everything you need, and the owner knows what to expect.",
-  guidance: "Your reminder plan is already filled in from Deliver the job. Pick what you will remind the owner about, then plan how you will get there, when you will leave, and when you will pack.",
+  context: REF.delivery_AJobGoesWellWhen,
+  guidance: REF.delivery_YourReminderPlanIsAlready,
   emptyLabel: EMPTY,
-  remindBefore: "The day before, I will remind the owner what to expect by ",
+  remindBefore: REF.delivery_TheDayBeforeIWill,
   remindAfter: ".",
   aboutBefore: "I will remind them about ",
   aboutAfter: ".",
@@ -51,14 +52,14 @@ export const GET_READY = {
   packSep: ": ",
   packEmpty: "What to pack: check you have everything the job needs.",
   note: "Always tell a parent or trusted adult where you're going and when you'll be back.",
-  doodles: ["paw", "star", "treats"],
+  doodles: ["motif", "star", "motif-pack"],
   playbackTitle: "My plan before the job",
 } as const;
 
 export const WRAP_UP_JOB = {
   title: "Wrap up the job",
   question: "How will you wrap up the job?",
-  context: "The job is not finished when the work stops. Sending proof, getting paid and asking how it went shows the owner you care, and helps you do even better next time.",
+  context: REF.delivery_TheJobIsNotFinished,
   guidance: "Your proof, payment and feedback plans are already filled in. Choose when you will ask for payment, what you will ask for feedback, and when you will update your order tracker.",
   emptyLabel: EMPTY,
   proofBefore: "Straight after the job, I will show proof by sending ",
@@ -95,7 +96,7 @@ export const WRAP_UP_JOB = {
     { id: "same-evening", label: "the same evening" },
     { id: "next-morning", label: "the next morning" },
   ],
-  doodles: ["sparkle", "heart", "bone"],
+  doodles: ["sparkle", "heart", "motif-long"],
   playbackTitle: "My plan after the job",
 } as const;
 
@@ -123,7 +124,7 @@ export const RECORD_JOB = {
   trackerLine: "I will write what I was paid in the Price column and tick the Paid? column in My order tracker.",
   addJob: "+ Record another job",
   note: "This is a record only. No real money is handled in the app.",
-  doodles: ["paw", "coins", "growth"],
+  doodles: ["motif", "coins", "growth"],
   playbackTitle: "My job record",
   serviceSuffix: ": ",
   paidLead: "paid ",

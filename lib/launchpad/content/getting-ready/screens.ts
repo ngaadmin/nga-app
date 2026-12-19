@@ -1,10 +1,10 @@
+import { AGREE_ITEMS, AGREE_PROMPT } from "@/lib/launchpad/kits/own/dog-walking/getting-ready";
+import { REFERENCE_COPY as REF } from "@/lib/launchpad/kits/own/dog-walking/copy";
 import type { GettingReadyStep, LaunchpadBronze, LaunchpadGettingReadyScreen, LaunchpadSilver, LaunchpadTask } from "@/lib/launchpad/content/types";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 import {
   AFTER_HOW,
-  AGREE_ITEMS,
   AGREE_NOTE,
-  AGREE_PROMPT,
   BEFORE_HOW,
   CHANNELS,
   DELIVER_HINT,
@@ -67,7 +67,7 @@ function withCopy(step: GettingReadyStep, answerKey: string, id: string): Launch
       question: "How will you deliver a good job?",
       hint: DELIVER_HINT,
       deliverBlocks: [
-        { heading: "One day before the job", lead: "I will contact the owner to confirm the agreed details of the job {pick}.", slot: "before" },
+        { heading: "One day before the job", lead: REF.readyScreens_IWillContactTheOwner, slot: "before" },
         { heading: "Straight after I've delivered the service", lead: "I will show proof by sending {pick}.", slot: "after" },
       ],
       beforeOptions: BEFORE_HOW.map((row) => ({ id: row.id, label: howClause([row.id], BEFORE_HOW), sentence: row.sentence })),
@@ -83,7 +83,7 @@ function withCopy(step: GettingReadyStep, answerKey: string, id: string): Launch
       payment: { heading: "Taking payment, select all that apply", options: PAYMENT_HOW.map((row) => ({ ...row })) },
       feedback: {
         heading: "Getting feedback",
-        lead: "I will ask the owner for feedback or a short review by:",
+        lead: REF.readyScreens_IWillAskTheOwner,
         options: FEEDBACK_HOW.map((row) => ({ ...row })),
       },
       summaryBoth: "I will collect payment by {payment}, and ask for feedback {feedback}.",

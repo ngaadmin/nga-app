@@ -16,10 +16,19 @@ import {
 } from "@/components/launchpad/venture/identity/answers-context";
 import { ChosenValue } from "@/components/launchpad/venture/handbook/chosen-value";
 import { SummaryLines } from "@/components/launchpad/venture/summary-lines";
-import { AccentLabel, HandRule, PAPER_ACCENT, WORKBOOK_BODY, WORKBOOK_HINT, WORKBOOK_SUB } from "@/components/launchpad/venture/handbook/paper-art";
-import { LargeScribble, SCRIBBLE_SRC, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
+import { AccentLabel, HandRule, WORKBOOK_BODY, WORKBOOK_HINT, WORKBOOK_SUB } from "@/components/launchpad/venture/handbook/paper-art";
+import { LargeScribble, SCRIBBLE_SRC, scribbleSrc, type ScribbleName } from "@/components/launchpad/venture/handbook/scribble-mark";
+import { activeArtFile } from "@/lib/launchpad/content/venture-labels";
 import { orderSystemOf } from "@/lib/launchpad/content/answers";
 import { DeliveryWorkbook } from "@/components/launchpad/venture/handbook/delivery-workbook";
+import {
+  ProductFeedbackWorkbookPage,
+  ProductPlanWorkbookPage,
+  ProductProfitWorkbookPage,
+  ProductSalesDayWorkbookPage,
+  ProductSalesRecordWorkbookPage,
+  ProductStockTakeWorkbookPage,
+} from "@/components/launchpad/venture/handbook/product-sales-workbook";
 import type { OrderSystemCopy } from "@/lib/launchpad/content/types";
 import { GrowthPlanSheet, WeeklyFocusSheet, WhatWentWellSheet } from "@/components/launchpad/venture/handbook/weekly-focus-sheet";
 import { VisionBlock } from "@/components/launchpad/venture/handbook/vision-block";
@@ -46,50 +55,6 @@ import { BlankSlot, useTemplateBlanks } from "@/components/launchpad/venture/han
  * card, hand-drawn dividers, accent labels with an underline swash, product
  * tag chips and one doodle. The accent is the logo palette's light blue.
  */
-const ACCENT = PAPER_ACCENT;
-
-/** The page's one doodle: an outline paw (dog walking) or bead loop (bracelets). */
-export function Doodle({ ventureId }: { ventureId: string }) {
-  if (ventureId === "friendship-bracelets")
-    return (
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 100 100"
-        fill="none"
-        stroke={ACCENT}
-        strokeWidth="7"
-        aria-hidden="true"
-        className="mb-1.5 rotate-[14deg]"
-        data-doodle="bead"
-      >
-        <path d="M18 60C18 34 34 18 50 18S82 34 82 60" strokeLinecap="round" />
-        <circle cx="18" cy="70" r="9" />
-        <circle cx="50" cy="80" r="9" />
-        <circle cx="82" cy="70" r="9" />
-      </svg>
-    );
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 100 100"
-      fill="none"
-      stroke={ACCENT}
-      strokeWidth="7"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="mb-1.5 rotate-[14deg]"
-      data-doodle="paw"
-    >
-      <circle cx="27" cy="42" r="9" />
-      <circle cx="41" cy="25" r="9.5" />
-      <circle cx="60" cy="25" r="9.5" />
-      <circle cx="74" cy="42" r="9" />
-      <path d="M50 50C62 50 76 62 76 73C76 82 67 85 59 83C55 82 45 82 41 83C33 85 24 82 24 73C24 62 38 50 50 50Z" />
-    </svg>
-  );
-}
 
 /** Section lines from the saved answers (the same lines the wrap-up shows). */
 export function useSectionLines(sections: readonly LaunchpadSummarySection[]) {
@@ -253,7 +218,7 @@ const TEMPLATE_HINT = "font-sans text-[16px] font-normal leading-[26px] text-[#4
 const TEMPLATE_LINE = "border-b-[1.5px] border-[#8390AF] bg-transparent font-sans text-[16px] leading-[26px] text-[#19347D] outline-none";
 
 function templateScribble(name?: string): ScribbleName | undefined {
-  if (name === "beagle" || name === "wallet" || name === "calendar" || name === "growth" || name === "star" || name === "sparkle") return name;
+  if (name === "mascot" || name === "wallet" || name === "calendar" || name === "growth" || name === "star" || name === "sparkle") return name;
   return undefined;
 }
 
@@ -307,7 +272,12 @@ export function PosterTemplatePage({
 }) {
   const [file, setFile] = useState<"a4" | "letter" | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const src = file === "letter" ? poster.letterUrl : poster.a4Url;
+  // TEST COPY: a kit other than dog walking shows local placeholder files for its business-specific poster or tracker.
+  const tracker = embedMarker === "data-order-tracker";
+  const draftSrc = activeArtFile(tracker ? "tracker-example" : "poster-draft", poster.draftSrc);
+  const a4Url = activeArtFile(tracker ? "tracker-a4" : "poster-a4", poster.a4Url);
+  const letterUrl = activeArtFile(tracker ? "tracker-letter" : "poster-letter", poster.letterUrl);
+  const src = file === "letter" ? letterUrl : a4Url;
   const link = "inline-flex items-start gap-1.5 font-sans text-[16px] font-semibold leading-6 text-[#0CC1E0] underline decoration-[#0CC1E0] underline-offset-[3px]";
   const body = (
     <>
@@ -315,7 +285,7 @@ export function PosterTemplatePage({
       <AccentLabel as="h2">{poster.heading}</AccentLabel>
       {intro ? <p className={TEMPLATE_HINT}>{intro}</p> : null}
       {poster.draftSrc?.trim() ? (
-        <img src={poster.draftSrc} alt={poster.previewAlt ?? ""} width={290} data-draft-poster="" className="mx-auto mt-1.5 block h-auto w-[290px] border border-[#19347D] bg-white" />
+        <img src={draftSrc} alt={poster.previewAlt ?? ""} width={290} data-draft-poster="" className="mx-auto mt-1.5 block h-auto w-[290px] border border-[#19347D] bg-white" />
       ) : null}
       <button type="button" className={`mt-3 text-left ${link}`} data-poster-open="" onClick={() => setFile("a4")}>
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" className="mt-1 shrink-0">
@@ -370,7 +340,7 @@ export function WorkbookTemplatePage({ page, identity = true }: { page: Workbook
   const scribble = templateScribble(page.scribble);
   const compact = Boolean(page.ticks?.length);
   const art = scribble ? (
-    <img src={SCRIBBLE_SRC[scribble]} alt="" width={80} height={80} draggable={false} data-scribble-large={scribble} className="h-auto w-20 mix-blend-multiply" />
+    <img src={scribbleSrc(scribble)} alt="" width={80} height={80} draggable={false} data-scribble-large={scribble} className="h-auto w-20 mix-blend-multiply" />
   ) : null;
   return (
     <article data-handbook-page="templates" data-workbook-templates="" data-template-page={page.id} aria-label={page.title}>
@@ -567,14 +537,26 @@ export function HandbookPage({
       ) : page.sheet === "funding" ? (
         <FundingSheet />
       ) : page.silver.id === "l2-s1" ? (
-        <SellingCustomersPage />
-      ) : page.sheet === "ready-a" || page.sheet === "ready-b" || page.sheet === "ready-c" ? (
-        <ReadyWrapPage sheet={page.sheet} />
+        <SellingCustomersPage silver={page.silver} />
+      ) : page.sheet === "ready-a" || page.sheet === "ready-b" || page.sheet === "ready-c" || page.sheet === "ready-d" ? (
+        <ReadyWrapPage sheet={page.sheet} silver={page.silver} />
       ) : page.sheet === "order-system" ? (
         <OrderSystemWorkbook silver={page.silver} />
       ) : page.sheet === "order-tracker" ? (
         <OrderTrackerFromCopy />
-      ) : page.sheet === "ready-before" || page.sheet === "ready-after" || page.sheet === "job-record" ? (
+      ) : page.sheet === "product-plan-a" || page.sheet === "product-plan-b" ? (
+        <ProductPlanWorkbookPage silver={page.silver} part={page.sheet === "product-plan-b" ? "b" : "a"} />
+      ) : page.sheet === "product-profit" ? (
+        <ProductProfitWorkbookPage silver={page.silver} />
+      ) : page.sheet === "product-sales-day" ? (
+        <ProductSalesDayWorkbookPage silver={page.silver} />
+      ) : page.sheet === "product-sales-record" ? (
+        <ProductSalesRecordWorkbookPage silver={page.silver} />
+      ) : page.sheet === "product-stock-take" ? (
+        <ProductStockTakeWorkbookPage silver={page.silver} />
+      ) : page.sheet === "product-feedback" ? (
+        <ProductFeedbackWorkbookPage silver={page.silver} />
+      ) : page.sheet === "stall-plan" || page.sheet === "ready-before" || page.sheet === "ready-after" || page.sheet === "job-record" ? (
         <DeliveryWorkbook silver={page.silver} sheet={page.sheet} />
       ) : page.sheet?.startsWith("sales-") ? (
         <SalesWorkbookPage sheet={page.sheet} />
@@ -641,7 +623,7 @@ function SalesWorkbookPage({ sheet }: { sheet: string }) {
   return page ? <ScriptedSheetPage sheet={page} /> : null;
 }
 
-function ReadyWrapPage({ sheet }: { sheet: "ready-a" | "ready-b" | "ready-c" }) {
+function ReadyWrapPage({ sheet, silver }: { sheet: "ready-a" | "ready-b" | "ready-c" | "ready-d"; silver: HandbookPageView["silver"] }) {
   const ctx = useLaunchpadAnswers();
   const templates = useTemplateBlanks();
   const copy = useSurfaceCopy();
@@ -649,7 +631,7 @@ function ReadyWrapPage({ sheet }: { sheet: "ready-a" | "ready-b" | "ready-c" }) 
   const services = chosenServices(ctx?.floors ?? [], ctx?.answers, "l1-offer");
   const picked = (practice?.services ?? []).map((id) => services.find((row) => row.id === id)?.label ?? id);
   const serviceLabel = joinPhrase(picked.map((label) => label.charAt(0).toLowerCase() + label.slice(1)), copy.list.comma, copy.list.and);
-  const page = gettingReadyWorkbookSheets(ctx?.answers, serviceLabel, templates, copy.workbook.practiceServiceLead).find((item) => item.id === sheet);
+  const page = gettingReadyWorkbookSheets(ctx?.answers, serviceLabel, templates, copy.workbook.practiceServiceLead, silver).find((item) => item.id === sheet);
   return page ? <ScriptedSheetPage sheet={page} /> : null;
 }
 

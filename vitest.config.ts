@@ -31,6 +31,7 @@ export default defineConfig({
   plugins: [compileTsxForTests()],
   test: {
     environment: "node",
+    setupFiles: ["lib/test-support/launchpad-reference-payload.ts"],
     include: [
       "lib/**/*.test.ts",
       "lib/**/*.test.tsx",

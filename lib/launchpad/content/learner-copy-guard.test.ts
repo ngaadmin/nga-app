@@ -32,7 +32,7 @@ const PAYLOAD_FILES = new Set([
   "lib/launchpad/content/planning/funding.ts",
   "lib/launchpad/content/planning/catalog.ts",
   "lib/launchpad/content/pricing/screens.ts",
-  "lib/launchpad/content/know-your-cost/dog-walking-fixture.ts",
+  "lib/launchpad/kits/own/dog-walking/know-your-cost.ts",
   "lib/launchpad/content/service-level-outcomes.ts",
   "lib/launchpad/content/vision.ts",
   "lib/launchpad/content/identity-content.ts",

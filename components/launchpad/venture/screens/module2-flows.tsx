@@ -1,7 +1,7 @@
 "use client";
 
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";
 import type { CompetitorAnswer, CompetitorServicePrice, CustomerAnswer, LaunchpadAnswers, OfferAnswer, ServiceOffering } from "@/lib/launchpad/content/answers";
 import { competitorOf, customerOf, offerOf } from "@/lib/launchpad/content/answers";
@@ -15,7 +15,6 @@ import {
   catalogFor,
   chipLabel,
   isAvailabilitySlot,
-  ADDON_IDEA_BLOCKS,
   SOMETHING_ELSE_ID,
 } from "@/lib/launchpad/content/planning/catalog";
 import type { LaunchpadChip, LaunchpadCompetitorScreen, LaunchpadCustomerScreen, LaunchpadFloor, LaunchpadOfferLoopScreen } from "@/lib/launchpad/content/types";
@@ -202,6 +201,7 @@ export function OfferLoopFlow({
 
 export function CustomerCheckFlow({
   screen,
+  floors: floorsProp,
   answers: answersProp,
   setAnswer: setAnswerProp,
   onExit = () => {},
@@ -221,9 +221,15 @@ export function CustomerCheckFlow({
   const s = useSurfaceCopy();
   const saved = customerOf(answers, screen.answerKey);
   const chips: LaunchpadChip[] = [];
-  for (const row of offer?.offerings ?? []) {
-    for (const id of [...row.packages, ...row.addons]) {
-      if (!chips.some((item) => item.id === id) && !screen.times.some((time) => time.id === id)) chips.push({ id, label: chipLabel(id) });
+  if (screen.hideTimes) {
+    for (const svc of chosenServices(floorsProp ?? ctx?.floors ?? [], answers, screen.servicesFrom)) {
+      if (!chips.some((item) => item.id === svc.id)) chips.push({ id: svc.id, label: svc.label });
+    }
+  } else {
+    for (const row of offer?.offerings ?? []) {
+      for (const id of [...row.packages, ...row.addons]) {
+        if (!chips.some((item) => item.id === id) && !screen.times.some((time) => time.id === id)) chips.push({ id, label: chipLabel(id) });
+      }
     }
   }
   const [step, setStep] = useState<0 | 1>(0);
@@ -247,6 +253,10 @@ export function CustomerCheckFlow({
           disabled={step === 0 ? !(interestsReady && countReady) : !timesReady || !countReady}
           onClick={() => {
             if (step === 0) {
+              if (screen.hideTimes) {
+                if (interestsReady && countReady && draft.numberAsked !== undefined) onFinish({ ...draft, numberAsked: draft.numberAsked, times: [] });
+                return;
+              }
               if (interestsReady && countReady) setStep(1);
               return;
             }
@@ -347,32 +357,91 @@ function StackedMulti({
   joinWord: string;
   onChange: (next: string[]) => void;
 }) {
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const optionKey = options.map((option) => option.id).join("|");
+  useEffect(() => {
+    setOpen(false);
+    setActive(0);
+  }, [optionKey]);
   const chosen = options.filter((option) => selected.includes(option.id));
   const joined = joinList(chosen.map((option) => option.label), joinWord);
   const filled = joined.length > 0;
+  const activeOption = options[active];
+
+  function toggle(id: string) {
+    onChange(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
+  }
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") {
+      setOpen(false);
+      return;
+    }
+    if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      setOpen(true);
+      return;
+    }
+    if (!open) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActive((index) => Math.min(options.length - 1, index + 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive((index) => Math.max(0, index - 1));
+    } else if ((event.key === "Enter" || event.key === " ") && activeOption) {
+      event.preventDefault();
+      toggle(activeOption.id);
+    }
+  }
+
   return (
     <div className="relative">
-      <div className={`flex w-full min-h-8 items-start justify-between gap-2 border-b-[1.5px] py-1 text-left ${filled ? "border-[#0CC1E0]" : "border-[#8A94A8]"}`}>
+      <div
+        role="combobox"
+        tabIndex={0}
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-haspopup="listbox"
+        aria-activedescendant={open && activeOption ? `${listId}-${activeOption.id}` : undefined}
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={onKeyDown}
+        className={`flex w-full min-h-8 cursor-pointer items-start justify-between gap-2 border-b-[1.5px] py-1 text-left outline-none focus-visible:border-[#0CC1E0] ${filled ? "border-[#0CC1E0]" : "border-[#8A94A8]"}`}
+      >
         <span className={`min-w-0 flex-1 text-left font-sans text-[18px] font-semibold leading-[26px] ${filled ? "text-[#0CC1E0]" : "text-[#8A94A8]"}`}>{joined || emptyLabel}</span>
         <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true" className="ml-1 mt-2 inline-block shrink-0">
           <path d="M1 1l4 4 4-4" fill="none" stroke={filled ? "#0CC1E0" : "#8A94A8"} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
-      <select
-        aria-label={label}
-        value=""
-        onChange={(event) => {
-          const id = event.target.value;
-          if (!id) return;
-          onChange(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
-        }}
-        className="absolute inset-0 z-overlay h-full w-full cursor-pointer opacity-0"
-      >
-        <option value="">{emptyLabel}</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>{option.label}</option>
-        ))}
-      </select>
+      {open ? (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          aria-multiselectable="true"
+          className="absolute z-overlay mt-1 max-h-56 w-full overflow-auto rounded-xl bg-white p-1 shadow-[0_8px_30px_rgba(15,23,42,0.12)]"
+        >
+          {options.map((option, index) => (
+            <li key={option.id} role="presentation">
+              <button
+                type="button"
+                role="option"
+                id={`${listId}-${option.id}`}
+                aria-selected={selected.includes(option.id)}
+                tabIndex={-1}
+                className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left font-sans text-[16px] text-[#19347D] ${index === active ? "bg-[#E8F6FC]" : ""}`}
+                onMouseEnter={() => setActive(index)}
+                onClick={() => toggle(option.id)}
+              >
+                {option.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
@@ -398,11 +467,19 @@ export function CompetitorFlow({
   const offer = offerOf(answers, screen.offerFrom);
   const named = chosenServices(floors, answers, screen.servicesFrom);
   const services: { serviceId: string; label: string; packages: LaunchpadChip[] }[] = [];
-  for (const row of offer?.offerings ?? []) {
-    const catalog = catalogFor(row.serviceId);
-    const packages = [...(catalog?.packages ?? [])];
-    if (!packages.length) continue;
-    services.push({ serviceId: row.serviceId, label: named.find((item) => item.id === row.serviceId)?.label ?? "", packages });
+  const productFormats = offer?.productFormats;
+  if (productFormats && productFormats.length > 0) {
+    const formatChips = productFormats.map((id) => ({ id, label: chipLabel(id) }));
+    for (const svc of named) {
+      services.push({ serviceId: svc.id, label: svc.label, packages: formatChips });
+    }
+  } else {
+    for (const row of offer?.offerings ?? []) {
+      const catalog = catalogFor(row.serviceId);
+      const packages = [...(catalog?.packages ?? [])];
+      if (!packages.length) continue;
+      services.push({ serviceId: row.serviceId, label: named.find((item) => item.id === row.serviceId)?.label ?? "", packages });
+    }
   }
   const s = useSurfaceCopy();
   const saved = competitorOf(answers, screen.answerKey);
@@ -422,7 +499,8 @@ export function CompetitorFlow({
       priceLow: 12,
       priceHigh: 20,
       addons: [],
-      doDifferently: "walk-one-dog-at-a-time",
+      // TEST COPY: each kit names its starting idea in the payload; otherwise its first idea.
+      doDifferently: screen.defaultIdea ?? screen.ideas[0]?.id ?? SOMETHING_ELSE_ID,
       ...(seeded[0]?.offers[0] ? { jobComparedId: seeded[0].offers[0] } : {}),
     };
     return { ...base, servicePrices: base.servicePrices?.length ? base.servicePrices : seeded };
@@ -461,13 +539,13 @@ export function CompetitorFlow({
       : [...rows, next];
     write({ ...draft, servicePrices });
   };
-  const blockedIdeas = new Set(ADDON_IDEA_BLOCKS.filter((pair) => draft.addons.includes(pair.addonId)).map((pair) => pair.ideaId));
+  const blockedIdeas = new Set((screen.ideaBlocks ?? []).filter((pair) => draft.addons.includes(pair.addonId)).map((pair) => pair.ideaId));
   const ideaReady = !blockedIdeas.has(draft.doDifferently) && (draft.doDifferently !== SOMETHING_ELSE_ID || !!draft.doDifferentlyExtra?.trim());
   const walkersReady = typeof draft.walkersChecked === "number" && draft.walkersChecked >= 1 && draft.walkersChecked <= 20;
   const ready = extras ? ideaReady && walkersReady : priceReady(row) && (page === 0 ? walkersReady : true);
   return (
     <section className="relative flex min-h-0 flex-1 flex-col bg-white" data-task-screen="competitor-check" data-competitor-step={extras ? "extras" : service?.serviceId}>
-      {extras ? <AnchorDoodle name="paw" size={128} /> : null}
+      {extras ? <AnchorDoodle name="motif" size={128} /> : null}
       <LessonTopBar
         title={s.competitor.title}
         onBack={() => (page === 0 ? onExit() : setPage(page - 1))}

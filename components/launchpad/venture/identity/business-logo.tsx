@@ -35,11 +35,15 @@ export const LOGO_SHAPE_PATH: Record<LogoShapeId, string> = {
     "M40.47 4.50 Q50.00 -1.00 59.53 4.50 L84.64 19.00 Q94.17 24.50 94.17 35.50 L94.17 64.50 Q94.17 75.50 84.64 81.00 L59.53 95.50 Q50.00 101.00 40.47 95.50 L15.36 81.00 Q5.83 75.50 5.83 64.50 L5.83 35.50 Q5.83 24.50 15.36 19.00 Z",
 };
 
-/** Glyph placement: 56 units, centered at y=50 (y=47 in the shield). */
+/**
+ * Glyph placement: 90 units of the 100-unit glyph box, centered at y=50 (y=47 in the shield).
+ * Was 56 units (scale 0.56), which left the icon looking tiny inside the shape; 0.9 fills the
+ * shape generously while every icon on every shape keeps a clear margin to the edge (Cath, 19 Dec 2026).
+ */
 const GLYPH_TRANSFORM: Record<LogoShapeId, string> = {
-  circle: "translate(22 22) scale(0.56)",
-  shield: "translate(22 19) scale(0.56)",
-  hexagon: "translate(22 22) scale(0.56)",
+  circle: "translate(5 5) scale(0.9)",
+  shield: "translate(5 2) scale(0.9)",
+  hexagon: "translate(5 5) scale(0.9)",
 };
 
 /** Base color shown before a color is picked (the palette's navy, as in the builder's previews). */

@@ -35,7 +35,11 @@ export type CostWorkbookView = {
   grandTotal: number;
 };
 
-const lineFrom = (item: LaunchpadCostItem): CostLine => ({ id: item.id, label: item.label, amount: item.amount });
+/** Optional gear starts at $0, so it stays out of the starting total until the learner types a price. */
+const lineFrom = (item: LaunchpadCostItem): CostLine =>
+  item.optional
+    ? { id: item.id, label: `${item.label} (optional, about $${item.amount})`, amount: 0 }
+    : { id: item.id, label: item.label, amount: item.amount };
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((id, i) => id === b[i]);

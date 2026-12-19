@@ -31,11 +31,12 @@ import { ProductHandbook } from "@/components/launchpad/venture/handbook/module2
 import { PricingSummarySheet } from "@/components/launchpad/venture/handbook/planning-sheets";
 import { LaunchpadAnswersProvider } from "@/components/launchpad/venture/identity/answers-context";
 import { SurfaceCopyProvider } from "@/components/launchpad/venture/surface-copy";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/kits/own/dog-walking/surface-copy";
 import type { LaunchpadLevelUpScreen } from "@/lib/launchpad/content/types";
+import { activeArtFile } from "@/lib/launchpad/content/venture-labels";
 import { LaunchpadHome, type InProgressVenture } from "@/components/launchpad/venture-test/launchpad-home";
 import { GrowthPlanSheet } from "@/components/launchpad/venture/handbook/weekly-focus-sheet";
-import { levelUpContent } from "@/lib/launchpad/content/level-up/content";
+import { levelUpContent } from "@/lib/launchpad/kits/own/dog-walking/level-up";
 
 afterEach(cleanup);
 
@@ -709,20 +710,20 @@ describe("L7 weekly focus and the Templates tab", () => {
     expect(screen.queryByRole("heading", { name: "Here's your draft poster" })).toBeNull();
     const preview = document.querySelector("[data-draft-poster]") as HTMLImageElement | null;
     expect(preview?.getAttribute("width")).toBe("290");
-    expect(preview?.getAttribute("src")).toBe(poster.draftSrc);
+    expect(preview?.getAttribute("src")).toBe(activeArtFile("poster-draft", poster.draftSrc));
     expect(preview?.getAttribute("src")).not.toBe("");
     expect(screen.queryByRole("link")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: poster.blankLink }));
     const frame = document.querySelector("[data-poster-frame]") as HTMLIFrameElement;
-    expect(frame.getAttribute("src")).toBe(poster.a4Url);
+    expect(frame.getAttribute("src")).toBe(activeArtFile("poster-a4", poster.a4Url));
     fireEvent.click(screen.getByRole("button", { name: poster.openLetter }));
-    expect(frame.getAttribute("src")).toBe(poster.letterUrl);
+    expect(frame.getAttribute("src")).toBe(activeArtFile("poster-letter", poster.letterUrl));
     fireEvent.click(screen.getByRole("button", { name: poster.viewerClose }));
     expect(document.querySelector("[data-poster-viewer]")).toBeNull();
     expect(screen.getByRole("heading", { name: "Your poster draft" })).toBeTruthy();
-    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.a4Url).toBe("https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-A4.pdf");
-    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.letterUrl).toBe("https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-Letter.pdf");
-    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.a4Download).toBe("https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/launchpad-downloads/posters/blank-poster-A4.pdf?download=blank-poster-A4.pdf");
+    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.a4Url).toBe("/launchpad/placeholders/blank-poster-A4-art-tbc.pdf");
+    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.letterUrl).toBe("/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf");
+    expect(LAUNCHPAD_SURFACE_COPY.templates.poster.a4Download).toBe("/launchpad/placeholders/blank-poster-A4-art-tbc.pdf?download=blank-poster-A4.pdf");
     cleanup();
     const edited = "/launchpad/posters/payload-edit.png";
     render(<PosterTemplatePage poster={{ ...poster, draftSrc: edited }} />);
@@ -870,9 +871,9 @@ describe("L5 delivery workbook", () => {
     const print = LAUNCHPAD_SURFACE_COPY.templates.orderTracker;
     fireEvent.click(screen.getByRole("button", { name: print.blankLink }));
     const frame = document.querySelector("[data-poster-frame]") as HTMLIFrameElement;
-    expect(frame.getAttribute("src")).toBe(print.a4Url);
+    expect(frame.getAttribute("src")).toBe(activeArtFile("tracker-a4", print.a4Url));
     fireEvent.click(screen.getByRole("button", { name: print.openLetter }));
-    expect(frame.getAttribute("src")).toBe(print.letterUrl);
+    expect(frame.getAttribute("src")).toBe(activeArtFile("tracker-letter", print.letterUrl));
     fireEvent.click(screen.getByRole("button", { name: print.viewerClose }));
     expect(document.querySelector("[data-poster-viewer]")).toBeNull();
     expect(screen.getByRole("heading", { name: "My order tracker" })).toBeTruthy();
@@ -1261,5 +1262,58 @@ describe("<LaunchpadHome> book button", () => {
     rerender(<LaunchpadHome inProgress={[{ ...card(true), level: 2 }]} onOpenVenture={() => {}} onOpenHandbook={open} />);
     fireEvent.click(screen.getByRole("button", { name: "Open your workbook" }));
     expect(open).toHaveBeenLastCalledWith("dog-walking", 2);
+  });
+});
+
+describe("Level 6 My budget split workbook page", () => {
+  afterEach(() => window.localStorage.clear());
+
+  function renderBudgetPage(progress = withShortcutSampleAnswers(ALL, FLOORS, "dog-walking", "Happy Paws")) {
+    return render(
+      <Handbook
+        entry="building"
+        businessName="Happy Paws"
+        floors={FLOORS}
+        progress={progress}
+        iconVentureId="dog-walking"
+        setAnswer={() => {}}
+        onClose={() => {}}
+        initialSheet="budget-split"
+      />,
+    );
+  }
+
+  it("shows the five-jar page with intro, Money I made and the record-only note", () => {
+    window.localStorage.setItem("lp-venture-test:budget-money-made", "180");
+    renderBudgetPage();
+    const sheet = document.querySelector("[data-scripted-sheet='budget-split']")!;
+    expect(sheet).toBeTruthy();
+    expect(within(sheet as HTMLElement).getByRole("heading", { name: "My budget split" })).toBeTruthy();
+    expect(sheet.querySelector("[data-budget-intro]")?.textContent).toBe("How I chose to split every dollar I earned across my five jars.");
+    expect(sheet.querySelector("[data-money-made-playback]")?.textContent).toBe("Money I made: $180");
+    const text = sheet.textContent ?? "";
+    for (const label of ["Save", "Spend", "Grow your business", "Give", "Emergencies"]) expect(text).toContain(label);
+    expect(sheet.querySelector("[data-budget-amount='save']")?.textContent).toBe("$81");
+    expect(sheet.querySelector("[data-budget-record-only]")?.textContent).toBe("This is a plan only. No real money is moved in the app.");
+  });
+
+  it("shows the empty fallback when no Money made is known", () => {
+    const base = withShortcutSampleAnswers(ALL, FLOORS, "dog-walking", "Happy Paws");
+    renderBudgetPage({ ...base, answers: {} });
+    const sheet = document.querySelector("[data-scripted-sheet='budget-split']")!;
+    expect(sheet.querySelector("[data-money-made-empty]")?.textContent).toBe("Add how much you made to see your dollar amounts for each jar.");
+  });
+
+  it("starts Money I made from the Level 5 jobs recorded for a service kit", () => {
+    const progress = withShortcutSampleAnswers(ALL, FLOORS, "dog-walking", "Happy Paws");
+    const recorded = progress.answers?.["record_the_job"] as { jobs?: { paid: number }[] } | undefined;
+    renderBudgetPage(progress);
+    const sheet = document.querySelector("[data-scripted-sheet='budget-split']")!;
+    const total = recorded?.jobs?.reduce((sum, job) => sum + job.paid, 0) ?? 0;
+    if (total > 0) {
+      expect(sheet.querySelector("[data-money-made-playback]")?.textContent).toBe("Money I made: $" + Math.round(total));
+    } else {
+      expect(sheet.querySelector("[data-money-made-empty]")).toBeTruthy();
+    }
   });
 });

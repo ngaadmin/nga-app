@@ -1,19 +1,19 @@
+import { activeSurface } from "@/lib/launchpad/content/venture-labels";
 import type { LaunchpadAnswers } from "@/lib/launchpad/content/answers";
 import { offerOf, priceOf } from "@/lib/launchpad/content/answers";
 import { formatWorkbookMoney } from "@/lib/dashboard/currency/format-money";
-import { availabilityPhrase, chipLabel, lowerFirst } from "@/lib/launchpad/content/planning/catalog";
+import { availabilityPhrase, catalogFor, chipLabel, lowerFirst } from "@/lib/launchpad/content/planning/catalog";
+import { activeHookLabel, activeProofLabel, activeServiceLabel } from "@/lib/launchpad/content/venture-labels";
 import { OFFER_ANSWER_KEY } from "@/lib/launchpad/content/planning/screens";
 import { SET_PRICE_ANSWER_KEY } from "@/lib/launchpad/content/pricing/screens";
 import { readCurrencyPreference } from "@/lib/dashboard/currency/currency-storage";
 import type { ScriptedBlock, ScriptedSheet } from "@/lib/launchpad/content/scripted-sheet";
 import type { ScriptedPart } from "@/lib/launchpad/content/scripted-sheet";
-import { LAUNCHPAD_SURFACE_COPY } from "@/lib/launchpad/content/surface-copy";
+import type { LaunchpadSurfaceCopy } from "@/lib/launchpad/content/surface-copy";
 import {
   CHANNELS,
-  HOOKS,
   MARKETING_MATERIALS_KEY,
   PIECE_FIELDS,
-  PROOFS,
   SALES_CHANNELS_KEY,
   SHARE_TIMES,
   TELL_PEOPLE_KEY,
@@ -70,7 +70,9 @@ function emphasize(line: string, tokens: readonly string[]): ScriptedPart[] {
 }
 
 function jobPhrase(serviceId: string, packageId?: string): string {
-  if (serviceId === "grooming") return "a groom";
+  // TEST COPY: a kit can name one job of a service itself (catalog jobPhrase).
+  const own = catalogFor(serviceId)?.jobPhrase;
+  if (own) return own;
   const label = packageId ? chipLabel(packageId) : "";
   if (!label || label === packageId) return "a job";
   return `a ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
@@ -86,13 +88,13 @@ export function marketingLines(
   const offer = offerOf(answers, OFFER_ANSWER_KEY);
   const price = priceOf(answers, SET_PRICE_ANSWER_KEY);
   const currency = readCurrencyPreference();
-  const hookText = HOOKS.find((row) => row.id === marketing?.hook)?.label ?? "";
-  const proofText = PROOFS.find((row) => row.id === marketing?.proof)?.label ?? "";
+  const hookText = (marketing?.hook ? activeHookLabel(marketing.hook) : undefined) ?? "";
+  const proofText = (marketing?.proof ? activeProofLabel(marketing.proof) : undefined) ?? "";
   const services = (price?.prices ?? []).map((row) => {
     const offering = offer?.offerings.find((item) => item.serviceId === row.serviceId);
     return {
       id: row.serviceId,
-      name: row.serviceId === "dog-walking" ? "Dog walking" : row.serviceId === "grooming" ? "Grooming" : row.serviceId,
+      name: activeServiceLabel(row.serviceId) ?? chipLabel(row.serviceId),
       price: formatWorkbookMoney(row.price, currency),
       unit: jobPhrase(row.serviceId, offering?.packages[0]),
     };
@@ -166,11 +168,11 @@ const PIECE_META = [
 
 export type MarketingPieceId = (typeof PIECE_META)[number]["id"];
 
-type PieceHeadings = typeof LAUNCHPAD_SURFACE_COPY.sales.pieceHeadings;
-type SalesSurface = typeof LAUNCHPAD_SURFACE_COPY.sales;
+type PieceHeadings = LaunchpadSurfaceCopy["sales"]["pieceHeadings"];
+type SalesSurface = LaunchpadSurfaceCopy["sales"];
 
 /** Heading on the result screen for one channel. The same line is the workbook subhead. */
-export function marketingPieceHeading(id: MarketingPieceId, headings: PieceHeadings = LAUNCHPAD_SURFACE_COPY.sales.pieceHeadings): string {
+export function marketingPieceHeading(id: MarketingPieceId, headings: PieceHeadings = activeSurface().sales.pieceHeadings): string {
   return headings[id] ?? "";
 }
 
@@ -182,6 +184,8 @@ function activePieces(answers: LaunchpadAnswers | undefined): MarketingPieceId[]
   const friends = where.friends ?? [];
   const out: ("flyer" | "verbal" | "message" | "online" | "card")[] = [];
   if (selected.has("flyers") && marketing?.pieces["flyer-book"]) out.push("flyer");
+  // TEST COPY: the restored noticeboard channel uses the flyer words.
+  if (selected.has("noticeboard") && !selected.has("flyers") && marketing?.pieces["flyer-book"]) out.push("flyer");
   if (selected.has("friends") && friends.includes("see") && marketing?.pieces["verbal-close"]) out.push("verbal");
   if (selected.has("friends") && friends.includes("message") && marketing?.pieces["message-close"]) out.push("message");
   if (selected.has("online") && marketing?.pieces["online-close"]) out.push("online");
@@ -227,7 +231,7 @@ function blocksFor(piece: Piece): ScriptedBlock[] {
 export function salesWorkbookSheets(
   answers: LaunchpadAnswers | undefined,
   businessName: string,
-  salesCopy: SalesSurface = LAUNCHPAD_SURFACE_COPY.sales,
+  salesCopy: SalesSurface = activeSurface().sales,
 ): ScriptedSheet[] {
   const sales = salesChannelsOf(answers, SALES_CHANNELS_KEY);
   const sheets: ScriptedSheet[] = [];
@@ -245,7 +249,7 @@ export function salesWorkbookSheets(
           { kind: "section", text: "Where I'll use my channels" },
           ...lines.map((line): ScriptedBlock => ({ kind: "paragraph", parts: splitWhere(line) })),
         ],
-        largeScribble: "pawtrail",
+        largeScribble: "trail",
       });
     }
   }
@@ -299,7 +303,7 @@ export function tellLines(
   friendsWhere: readonly string[],
   counts: Readonly<Record<string, number>>,
   shareWhen?: string,
-  salesCopy: SalesSurface = LAUNCHPAD_SURFACE_COPY.sales,
+  salesCopy: SalesSurface = activeSurface().sales,
 ): (string | { value: string | null })[][] {
   const on = new Set(selected);
   const rows: { id: string; parts: (string | { value: string | null })[] }[] = [];
@@ -318,5 +322,6 @@ export function tellLines(
       parts: [`${salesCopy.iWillPrint} `, num("cards"), ` ${salesCopy.businessCards} `, num("stores"), ` ${salesCopy.storesLeave}`],
     });
   }
+  if (on.has("noticeboard")) rows.push({ id: "board", parts: [`${salesCopy.putUp} `, num("board"), ` ${salesCopy.posters}`] });
   return rows.map((row) => row.parts);
 }

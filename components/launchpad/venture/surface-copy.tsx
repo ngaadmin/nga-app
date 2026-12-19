@@ -1,10 +1,11 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import { LAUNCHPAD_SURFACE_COPY, type LaunchpadSurfaceCopy } from "@/lib/launchpad/content/surface-copy";
+import type { LaunchpadSurfaceCopy } from "@/lib/launchpad/content/surface-copy";
+import { NO_PAYLOAD_SURFACE } from "@/lib/launchpad/kits/registry";
 
-/** Bundled payload copy. VentureFlow replaces it with the loaded venture. */
-const SurfaceCopyContext = createContext<LaunchpadSurfaceCopy>(LAUNCHPAD_SURFACE_COPY);
+/** No-payload copy until VentureFlow provides the loaded venture's surface. */
+const SurfaceCopyContext = createContext<LaunchpadSurfaceCopy>(NO_PAYLOAD_SURFACE as LaunchpadSurfaceCopy);
 
 export function SurfaceCopyProvider({ value, children }: { value: LaunchpadSurfaceCopy; children: ReactNode }) {
   return <SurfaceCopyContext.Provider value={value}>{children}</SurfaceCopyContext.Provider>;

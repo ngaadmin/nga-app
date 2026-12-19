@@ -1,9 +1,12 @@
+import { REFERENCE_COPY as REF } from "@/lib/launchpad/kits/own/dog-walking/copy";
+import { COMPETITOR_DEFAULT_IDEA } from "@/lib/launchpad/kits/own/dog-walking/planning";
 /**
  * Module 2 task screens for rows 15-17 (framework md5 7da91427).
  * Chip menus plus one optional free-text field. No charity line.
  */
 import type { LaunchpadBronze, LaunchpadCompetitorScreen, LaunchpadCustomerScreen, LaunchpadOfferLoopScreen } from "@/lib/launchpad/content/types";
-import { COMPETITOR_ADDONS, DO_DIFFERENTLY, SERVICE_CATALOGS, WHEN_OPTIONS } from "@/lib/launchpad/content/planning/catalog";
+import { WHEN_OPTIONS } from "@/lib/launchpad/content/planning/catalog";
+import { COMPETITOR_ADDONS, COMPETITOR_IDEA_BLOCKS, DO_DIFFERENTLY, SERVICE_CATALOGS } from "@/lib/launchpad/kits/own/dog-walking/planning";
 
 export const OFFER_ANSWER_KEY = "l2-offer";
 export const CUSTOMER_ANSWER_KEY = "l2-customers";
@@ -14,7 +17,7 @@ export function offerLoopScreen(): LaunchpadOfferLoopScreen {
     id: "l2-s1-b1-t1-offer",
     type: "offer-loop",
     answerKey: OFFER_ANSWER_KEY,
-    context: "People choose a dog service because it fits their day. Decide what you will actually offer.",
+    context: REF.planning_PeopleChooseADogService,
     guidance: "Pick the packages and extras you will use. You can change them later.",
     servicesFrom: "l1-offer",
     times: WHEN_OPTIONS,
@@ -47,17 +50,17 @@ export function customerScreen(): LaunchpadCustomerScreen {
     servicesFrom: "l1-offer",
     times: WHEN_OPTIONS,
     /** {product} has no lookup. r4 uses this phrase. Not a guessed field. */
-    productPhrase: "my dog walking business",
+    productPhrase: REF.planning_MyDogWalkingBusiness,
     title: "Know who your customers are",
     sectionHeading: "From what you offer",
     sentence: "I asked {number} people about {product}. They said {yesNo} to my idea. They were specifically interested in:",
     yesLabel: "Yes",
     noLabel: "No",
-    timesTitle: "When did your customers want walks?",
+    timesTitle: REF.planning_WhenDidYourCustomersWant,
     timesHint: "Tick every time someone mentioned, even ones you can't do yet.",
     addTime: "Add another",
     copy: {
-      intro: "Ask three people you know who have dogs. Then pick what they were interested in, and add your own if needed.",
+      intro: REF.planning_AskThreePeopleYouKnow,
       addInterest: "Add another",
     },
   };
@@ -72,6 +75,8 @@ export function competitorScreen(): LaunchpadCompetitorScreen {
     servicesFrom: "l1-offer",
     addons: COMPETITOR_ADDONS,
     ideas: DO_DIFFERENTLY,
+    ideaBlocks: COMPETITOR_IDEA_BLOCKS,
+    defaultIdea: COMPETITOR_DEFAULT_IDEA,
     copy: {
       pricesIntro: "For each service you offer, choose what competitors include and enter the average price.",
       extrasIntro: "Choose the extras they often include, then pick one way you could stand out.",

@@ -177,7 +177,8 @@ export function levelUpContent(): LaunchpadLevelUpContent {
           statement: "I'll start offering {offer} {start} to existing customers. My experiment works if {count} customers give me more to do, and I'll check in on how it's going in {checkIn}.",
           successLine: "{count} customers give me more to do",
           options: [
-            { id: "lawn", label: "Lawn mowing", sentence: "lawn mowing", cohorts: ["pathfinder", "maverick"] },
+            // TEST COPY (Cath, 17 Dec 2026): Lawn Mowing is now called Yard Maintenance.
+            { id: "lawn", label: "Yard maintenance", sentence: "yard maintenance", cohorts: ["pathfinder", "maverick"] },
             { id: "bins", label: "Bin cleaning", sentence: "bin cleaning", cohorts: ["pathfinder", "maverick"] },
             { id: "curb", label: "Curb painting", sentence: "curb painting", cohorts: ["explorer", "pathfinder", "maverick"] },
             { id: "grocery", label: "Grocery delivery", sentence: "grocery delivery", cohorts: ["maverick"] },

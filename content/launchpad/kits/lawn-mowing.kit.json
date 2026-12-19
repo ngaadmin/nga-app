@@ -1,0 +1,902 @@
+{
+ "kitVersion": 1,
+ "ventureId": "lawn-mowing",
+ "name": "Yard Maintenance",
+ "source": "content/launchpad/kits/source/yard-maintenance-working-17-dec.xlsx (copy of Yard Maintenance WORKING (17 Dec).xlsx, column J)",
+ "tokens": {
+  "business_type": "yard maintenance",
+  "venture_noun": "yard maintenance service",
+  "product_phrase": "my yard maintenance business",
+  "customer_noun": "customer",
+  "care_for_noun": "yard maintenance",
+  "job_noun": "landscaping",
+  "competitor_noun": "yard maintenance services",
+  "pet_noun": "yard",
+  "finish_business_line": "Your yard maintenance business is ready.",
+  "workbook_scribble": "hedge",
+  "care_for_plural": "yards",
+  "job_noun_plural": "landscaping",
+  "competitor_short": "services",
+  "competitor_heading": "Services checked"
+ },
+ "slots": {
+  "l1-offer": [
+   {
+    "id": "lawn-mowing",
+    "label": "Lawn mowing"
+   },
+   {
+    "id": "edging-and-trimming",
+    "label": "Edging and trimming"
+   },
+   {
+    "id": "yard-tidy-up",
+    "label": "Yard tidy-up"
+   },
+   {
+    "id": "fertilising-weed-control",
+    "label": "Fertilizing and weed control"
+   },
+   {
+    "id": "hedging-pruning",
+    "label": "Hedging and pruning"
+   }
+  ],
+  "logo.icons": [
+   {
+    "id": "grass",
+    "label": "Grass"
+   },
+   {
+    "id": "leaf",
+    "label": "Leaf"
+   },
+   {
+    "id": "flower",
+    "label": "Flower"
+   }
+  ],
+  "l2-offer.catalogs": [
+   {
+    "extras": [
+     {
+      "id": "bag-and-remove-clippings",
+      "label": "Bag and remove clippings"
+     },
+     {
+      "id": "blow-paths-and-driveway-after-mowing",
+      "label": "Blow paths and driveway after mowing"
+     },
+     {
+      "id": "spot-mow-or-touch-up-on-a-smaller-area",
+      "label": "Spot mow or touch-up on a smaller area"
+     }
+    ],
+    "packages": [
+     {
+      "id": "standard-lawn-mow-regular-cut-clippings-mulched-or-left",
+      "label": "Standard lawn mow (regular cut, clippings mulched or left)"
+     },
+     {
+      "id": "overgrown-first-cut-mow-taller-grass-slower-job",
+      "label": "Overgrown / first-cut mow (taller grass, slower job)"
+     },
+     {
+      "id": "nature-strip-verge-mow-front-strip-only",
+      "label": "Front strip mow (the grass strip by the street)"
+     }
+    ],
+    "serviceId": "lawn-mowing"
+   },
+   {
+    "extras": [
+     {
+      "id": "extra-whipper-snipping-around-hard-to-reach-spots",
+      "label": "Extra string trimming around hard-to-reach spots"
+     },
+     {
+      "id": "trim-around-trees-posts-or-fences-only",
+      "label": "Trim around trees, posts or fences only"
+     }
+    ],
+    "packages": [
+     {
+      "id": "full-edging-driveway-paths-and-garden-beds",
+      "label": "Full edging (driveway, paths, and garden beds)"
+     },
+     {
+      "id": "whipper-snipping-line-trimming-around-trees-fences-posts-and",
+      "label": "String trimming (around trees, fences, posts, and edges)"
+     },
+     {
+      "id": "edging-whipper-snipping-package-both-together",
+      "label": "Edging + string trimming package (both together)"
+     }
+    ],
+    "serviceId": "edging-and-trimming"
+   },
+   {
+    "extras": [
+     {
+      "id": "green-waste-bagging-or-stacking",
+      "label": "Green waste bagging or stacking"
+     },
+     {
+      "id": "extra-raking-of-leaves-or-clippings",
+      "label": "Extra raking of leaves or clippings"
+     },
+     {
+      "id": "clear-and-tidy-garden-beds-only",
+      "label": "Clear and tidy garden beds only"
+     },
+     {
+      "id": "blow-hard-surfaces-paths-driveway-patio",
+      "label": "Blow hard surfaces (paths, driveway, patio)"
+     }
+    ],
+    "packages": [
+     {
+      "id": "basic-yard-tidy-rake-leaves-clippings-clear-paths-light-debr",
+      "label": "Basic yard tidy (rake leaves/clippings, clear paths, light debris pickup)"
+     },
+     {
+      "id": "garden-bed-tidy-weed-beds-tidy-edges",
+      "label": "Garden bed tidy (weed beds + tidy edges)"
+     },
+     {
+      "id": "full-tidy-up-mow-edge-rake-blow-paths-driveway",
+      "label": "Full tidy-up (mow + edge + rake + blow paths/driveway)"
+     },
+     {
+      "id": "green-waste-bagging-or-stacking-extra-if-they-have-to-remove",
+      "label": "Green waste bagging or stacking (extra if it needs to be taken away)"
+     }
+    ],
+    "serviceId": "yard-tidy-up"
+   },
+   {
+    "extras": [
+     {
+      "id": "extra-weed-spray-on-paths-or-driveways",
+      "label": "Extra weed spray on paths or driveways"
+     },
+     {
+      "id": "spot-treatment-for-stubborn-weeds",
+      "label": "Spot treatment for stubborn weeds"
+     },
+     {
+      "id": "second-fertiliser-application-later-in-the-season",
+      "label": "Second fertilizer application (later in the season)"
+     }
+    ],
+    "packages": [
+     {
+      "id": "lawn-fertiliser-application-one-treatment",
+      "label": "Lawn fertilizer application (one treatment)"
+     },
+     {
+      "id": "weed-spray-on-lawn-broadleaf-weeds",
+      "label": "Weed spray on lawn (broadleaf weeds)"
+     },
+     {
+      "id": "weed-spray-on-garden-beds-paths",
+      "label": "Weed spray on garden beds / paths"
+     },
+     {
+      "id": "fertiliser-weed-control-combo-same-visit",
+      "label": "Fertilizer + weed control combo (same visit)"
+     }
+    ],
+    "serviceId": "fertilising-weed-control"
+   },
+   {
+    "extras": [
+     {
+      "id": "remove-and-bag-clippings-from-hedges-shrubs",
+      "label": "Remove and bag clippings from hedges/shrubs"
+     },
+     {
+      "id": "extra-shrubs-or-plants-beyond-the-main-job",
+      "label": "Extra shrubs or plants beyond the main job"
+     },
+     {
+      "id": "light-shape-up-of-one-extra-hedge-or-bush",
+      "label": "Light shape-up of one extra hedge or bush"
+     }
+    ],
+    "packages": [
+     {
+      "id": "hedge-trim-one-hedge-or-section",
+      "label": "Hedge trim (one hedge or section)"
+     },
+     {
+      "id": "shrub-bush-prune",
+      "label": "Shrub / bush prune"
+     },
+     {
+      "id": "small-tree-or-palm-tidy-light-prune-only",
+      "label": "Small tree or palm tidy (light prune only)"
+     },
+     {
+      "id": "hedge-shrub-package-multiple-plants-on-same-visit",
+      "label": "Hedge + shrub package (multiple plants on same visit)"
+     }
+    ],
+    "serviceId": "hedging-pruning"
+   }
+  ],
+  "lookup.marketing": [
+   {
+    "amount": 15,
+    "id": "flyers",
+    "label": "Flyers or business cards"
+   },
+   {
+    "amount": 22,
+    "id": "logo-shirt",
+    "label": "T-shirt with your logo"
+   },
+   {
+    "amount": 5,
+    "id": "notes-book",
+    "label": "Notebook for customers' notes"
+   }
+  ],
+  "lookup.starter_gear": [
+   {
+    "amount": 12,
+    "id": "water",
+    "label": "Water bottle",
+    "serviceIds": [
+     "lawn-mowing",
+     "edging-and-trimming",
+     "yard-tidy-up",
+     "fertilising-weed-control",
+     "hedging-pruning"
+    ]
+   },
+   {
+    "amount": 8,
+    "id": "yard-bags",
+    "label": "Yard waste bags (big pack)",
+    "serviceIds": [
+     "lawn-mowing",
+     "edging-and-trimming",
+     "yard-tidy-up",
+     "fertilising-weed-control",
+     "hedging-pruning"
+    ]
+   },
+   {
+    "amount": 10,
+    "id": "gloves",
+    "label": "Work gloves",
+    "serviceIds": [
+     "lawn-mowing",
+     "edging-and-trimming",
+     "yard-tidy-up",
+     "fertilising-weed-control",
+     "hedging-pruning"
+    ]
+   },
+   {
+    "amount": 200,
+    "id": "lawn-mower",
+    "label": "Lawn mower",
+    "optional": true,
+    "serviceIds": [
+     "lawn-mowing"
+    ]
+   },
+   {
+    "amount": 8,
+    "id": "shears",
+    "label": "Hand shears",
+    "serviceIds": [
+     "edging-and-trimming",
+     "yard-tidy-up",
+     "fertilising-weed-control",
+     "hedging-pruning"
+    ]
+   },
+   {
+    "amount": 12,
+    "id": "pruning-shears",
+    "label": "Pruning shears",
+    "serviceIds": [
+     "edging-and-trimming",
+     "yard-tidy-up",
+     "fertilising-weed-control",
+     "hedging-pruning"
+    ]
+   },
+   {
+    "amount": 12,
+    "id": "knee-pads",
+    "label": "Knee pads",
+    "serviceIds": [
+     "edging-and-trimming",
+     "fertilising-weed-control"
+    ]
+   },
+   {
+    "amount": 10,
+    "id": "hand-edger",
+    "label": "Hand edger",
+    "serviceIds": [
+     "edging-and-trimming"
+    ]
+   },
+   {
+    "amount": 50,
+    "id": "edge-trimmer",
+    "label": "Edge trimmer",
+    "optional": true,
+    "serviceIds": [
+     "edging-and-trimming"
+    ]
+   },
+   {
+    "amount": 10,
+    "id": "trowel",
+    "label": "Garden trowel",
+    "serviceIds": [
+     "fertilising-weed-control"
+    ]
+   },
+   {
+    "amount": 10,
+    "id": "weeder",
+    "label": "Hand weeder",
+    "serviceIds": [
+     "fertilising-weed-control"
+    ]
+   },
+   {
+    "amount": 5,
+    "id": "bucket",
+    "label": "Bucket for weeds",
+    "serviceIds": [
+     "fertilising-weed-control",
+     "yard-tidy-up"
+    ]
+   }
+  ],
+  "lookup.restock": [
+   {
+    "items": [
+     {
+      "amount": 0.2,
+      "id": "yard-bag",
+      "label": "Yard waste bag"
+     },
+     {
+      "amount": 0.25,
+      "id": "sunscreen",
+      "label": "Sunscreen top-up"
+     }
+    ],
+    "serviceId": "lawn-mowing"
+   },
+   {
+    "items": [
+     {
+      "amount": 0.2,
+      "id": "yard-bag",
+      "label": "Yard waste bag"
+     }
+    ],
+    "serviceId": "edging-and-trimming"
+   },
+   {
+    "items": [
+     {
+      "amount": 0.2,
+      "id": "yard-bag",
+      "label": "Yard waste bag"
+     }
+    ],
+    "serviceId": "yard-tidy-up"
+   },
+   {
+    "items": [
+     {
+      "amount": 0.2,
+      "id": "yard-bag",
+      "label": "Yard waste bag"
+     }
+    ],
+    "serviceId": "fertilising-weed-control"
+   },
+   {
+    "items": [
+     {
+      "amount": 0.2,
+      "id": "yard-bag",
+      "label": "Yard waste bag"
+     }
+    ],
+    "serviceId": "hedging-pruning"
+   }
+  ],
+  "l2-competitors.addons": [
+   {
+    "id": "photo-of-finished-job-after-every-visit",
+    "label": "Photo of finished job after every visit"
+   },
+   {
+    "id": "short-note-of-what-was-done-anything-spotted",
+    "label": "Short note of what was done + anything spotted"
+   },
+   {
+    "id": "bag-and-take-clippings-away",
+    "label": "Bag and take clippings away"
+   },
+   {
+    "id": "blow-paths-and-driveway-after-mow",
+    "label": "Blow paths and driveway after mowing"
+   },
+   {
+    "id": "meet-and-greet-first-for-new-customers",
+    "label": "Meet and greet first for new customers"
+   },
+   {
+    "id": "same-person-every-visit",
+    "label": "Same person every visit"
+   },
+   {
+    "id": "flexible-weekend-or-after-school-slots",
+    "label": "Flexible weekend or after-school slots"
+   }
+  ],
+  "l2-competitors.ideas": [
+   {
+    "id": "send-photo-updates-after-each-job",
+    "label": "Send photo updates after each job"
+   },
+   {
+    "id": "offer-weekend-slots",
+    "label": "Offer weekend slots"
+   },
+   {
+    "id": "offer-before-school-or-after-school-times",
+    "label": "Offer before-school or after-school times"
+   },
+   {
+    "id": "include-bagging-the-clippings",
+    "label": "Include bagging the clippings"
+   },
+   {
+    "id": "mow-one-lawn-at-a-time",
+    "label": "Give each yard your full attention"
+   },
+   {
+    "id": "include-a-written-update",
+    "label": "Include a written update"
+   },
+   {
+    "id": "offer-a-longer-session",
+    "label": "Offer longer visits for bigger yards"
+   },
+   {
+    "id": "something-else",
+    "label": "Something else"
+   }
+  ],
+  "agree_the_job.sections": [
+   {
+    "bullets": [
+     "name,",
+     "address,",
+     "emergency contact,",
+     "preferred visit times,",
+     "things to watch for in the yard,",
+     "and what a usual job looks like."
+    ],
+    "id": "collect_info",
+    "lead": "What you need to look after the yard, and how to reach the customer:",
+    "title": "What information you'll collect from the customer"
+   },
+   {
+    "bullets": [
+     "Does the lawn have sprinkler heads or hoses to watch for?",
+     "Does the lawn have garden beds or flowers to avoid?",
+     "Should the lawn be cut short or left a bit longer?",
+     "Which main services does the customer want (lawn mowing, edging and trimming, yard tidy-up, fertilizing and weed control, hedging and pruning)?",
+     "Which optional extras should be added (bagging clippings, extra string trimming, green waste removal, blowing paths, or an extra shrub or hedge)?"
+    ],
+    "id": "confirm_dog",
+    "lead": "Ask the customer:",
+    "moreBullets": [
+     "Is there any part of the yard I should leave alone?",
+     "Is there anything else we need to know?"
+    ],
+    "moreLead": "Suggested additional questions:",
+    "title": "What you'll confirm about the lawn"
+   },
+   {
+    "bullets": [
+     "which days,",
+     "what time of day,",
+     "whether you'll do the front lawn, the back lawn, or both."
+    ],
+    "id": "when_where",
+    "lead": "The practical details:",
+    "title": "When and where"
+   },
+   {
+    "bullets": [
+     "price for the main services chosen plus any optional extras,",
+     "cash on the day,",
+     "a bank transfer,",
+     "or an app."
+    ],
+    "id": "cost_payment",
+    "lead": "What the job costs and how you will be paid:",
+    "title": "Cost and payment"
+   },
+   {
+    "bullets": [
+     "if the customer is not home,",
+     "you cannot make it,",
+     "the weather is too bad,",
+     "the grass is too wet to cut,",
+     "or you need to stop the work early."
+    ],
+    "id": "plans_change",
+    "lead": "What you will do if something comes up:",
+    "title": "What happens if plans change"
+   }
+  ],
+  "marketing_materials.hooks": [
+   {
+    "id": "rather-spend-the-weekend-on-free-time-than-pushing-a-mower",
+    "label": "Rather spend the weekend on free time than pushing a mower?"
+   },
+   {
+    "id": "keep-the-place-looking-lived-in-while-you-re-away",
+    "label": "Keep the yard looking cared for while you're away."
+   },
+   {
+    "id": "stop-weeds-from-taking-over-between-mows",
+    "label": "Stop weeds from taking over between mows."
+   },
+   {
+    "id": "no-mower-no-storage-no-problem",
+    "label": "No mower, no storage? No problem."
+   },
+   {
+    "id": "when-i-ll-just-do-it-myself-starts-sounding-like-a-bad-idea",
+    "label": "When \"I'll just do it myself\" starts sounding like a bad idea."
+   }
+  ],
+  "marketing_materials.proofs": [
+   {
+    "id": "i-send-a-photo-after-every-job",
+    "label": "I send a photo after every job"
+   },
+   {
+    "id": "same-person-every-visit-so-you-always-know-who-s-coming",
+    "label": "Same person every visit, so you always know who's coming"
+   },
+   {
+    "id": "careful-with-plants-sprinklers-and-edges",
+    "label": "Careful with plants, sprinklers, and edges"
+   },
+   {
+    "id": "reliable-on-the-day-and-time-we-agree",
+    "label": "Reliable on the day and time we agree"
+   },
+   {
+    "id": "happy-to-do-a-first-walk-through-so-you-can-show-me-the-yard",
+    "label": "Happy to do a first walk-through so you can show me the yard"
+   },
+   {
+    "id": "clear-price-before-i-start-so-no-surprises",
+    "label": "Clear price before I start, so no surprises"
+   },
+   {
+    "id": "local-and-available-for-regular-or-one-off-jobs",
+    "label": "Local and available for regular or one-off jobs"
+   }
+  ],
+  "marketing_materials.proof-pairs": [
+   {
+    "flyerExtraId": "same-visit",
+    "proofId": "same-person-every-visit-so-you-always-know-who-s-coming"
+   },
+   {
+    "flyerExtraId": "clear-price",
+    "proofId": "clear-price-before-i-start-so-no-surprises"
+   }
+  ],
+  "l7-grow.referral.options": [
+   {
+    "id": "free-mow-for-the-person-who-referred",
+    "label": "Free mow for the person who referred",
+    "sentence": "a free mow for the person who referred"
+   },
+   {
+    "id": "free-add-on-of-their-choice-on-their-next-visit",
+    "label": "Free add-on of their choice on their next visit",
+    "sentence": "a free add-on of their choice on their next visit"
+   },
+   {
+    "id": "priority-booking-for-their-preferred-time-slot",
+    "label": "Priority booking for their preferred time slot",
+    "sentence": "a priority booking for their preferred time slot"
+   }
+  ],
+  "l7-grow.bundle.options": [
+   {
+    "id": "basic-mow-package",
+    "label": "Basic Mow Package (mow + edge + string trim + blow paths)",
+    "sentence": "a basic mow package"
+   },
+   {
+    "id": "full-tidy-package",
+    "label": "Full Tidy Package (basic mow package + yard tidy-up)",
+    "sentence": "a full tidy package"
+   },
+   {
+    "id": "garden-care-package",
+    "label": "Garden Care Package (hedge/shrub trim + bed weed + light tidy)",
+    "sentence": "a garden care package"
+   }
+  ],
+  "l7-grow.new-service.options": [
+   {
+    "id": "lawn-mowing",
+    "label": "Lawn mowing",
+    "sentence": "lawn mowing"
+   },
+   {
+    "id": "edging-and-trimming",
+    "label": "Edging and trimming",
+    "sentence": "edging and trimming"
+   },
+   {
+    "id": "yard-tidy-up",
+    "label": "Yard tidy-up",
+    "sentence": "yard tidy-up"
+   },
+   {
+    "id": "fertilising-weed-control",
+    "label": "Fertilizing and weed control",
+    "sentence": "fertilizing and weed control"
+   },
+   {
+    "id": "hedging-pruning",
+    "label": "Hedging and pruning",
+    "sentence": "hedging and pruning"
+   }
+  ],
+  "l7-grow.expand.options": [
+   {
+    "cohorts": [
+     "explorer",
+     "pathfinder",
+     "maverick"
+    ],
+    "id": "dog-walking",
+    "label": "Dog walking",
+    "sentence": "dog walking"
+   },
+   {
+    "cohorts": [
+     "pathfinder",
+     "maverick"
+    ],
+    "id": "bin-cleaning",
+    "label": "Bin cleaning",
+    "sentence": "bin cleaning"
+   },
+   {
+    "cohorts": [
+     "explorer",
+     "pathfinder",
+     "maverick"
+    ],
+    "id": "curb-painting",
+    "label": "Curb painting",
+    "sentence": "curb painting"
+   },
+   {
+    "cohorts": [
+     "maverick"
+    ],
+    "id": "grocery-delivery",
+    "label": "Grocery delivery",
+    "sentence": "grocery delivery"
+   },
+   {
+    "cohorts": [
+     "pathfinder",
+     "maverick"
+    ],
+    "id": "cleaning",
+    "label": "Cleaning",
+    "sentence": "cleaning"
+   }
+  ],
+  "l7-reflect.statements": [
+   {
+    "id": "more-than-one-way",
+    "label": "Using more than one way to get my name out",
+    "section": "customers"
+   },
+   {
+    "id": "followed-up",
+    "label": "Following up with everyone who shows interest",
+    "section": "customers"
+   },
+   {
+    "id": "knew-someone",
+    "label": "Asking every customer for a referral to someone who needs my services",
+    "section": "customers"
+   },
+   {
+    "id": "book-again",
+    "label": "Asking every customer about booking me again",
+    "section": "customers"
+   },
+   {
+    "id": "kept-track",
+    "label": "Keeping track of every job that comes in",
+    "section": "ready"
+   },
+   {
+    "id": "confirmed",
+    "label": "Confirming each job with the customer beforehand",
+    "section": "ready"
+   },
+   {
+    "id": "slipped",
+    "label": "Nobody's appointment slipping my mind",
+    "section": "ready"
+   },
+   {
+    "id": "on-time",
+    "label": "Always showing up on time at each job",
+    "section": "job"
+   },
+   {
+    "id": "brought-everything",
+    "label": "Always bringing everything I need",
+    "section": "job"
+   },
+   {
+    "id": "enough-time",
+    "label": "Having enough time to deliver a good service",
+    "section": "job"
+   },
+   {
+    "id": "names",
+    "label": "Remembering all customer names and details about the job from previous visits",
+    "section": "happy"
+   },
+   {
+    "id": "feedback",
+    "label": "Asking every customer for feedback",
+    "section": "happy"
+   },
+   {
+    "id": "photo",
+    "label": "Always sending the customer a photo of the yard when the job is done",
+    "section": "happy"
+   },
+   {
+    "id": "expect",
+    "label": "The customer always knows what to expect from me",
+    "section": "happy"
+   }
+  ],
+  "workbook.taking-order.page-1": {
+   "id": "taking-order-1",
+   "title": "Taking a customer order",
+   "scribble": "mascot",
+   "lead": "What you need to look after the yard, and how to reach the customer:",
+   "subhead": "What information you'll collect from the customer",
+   "fields": [
+    {
+     "id": "name",
+     "label": "Name"
+    },
+    {
+     "id": "address",
+     "label": "Address"
+    },
+    {
+     "id": "emergencyContact",
+     "label": "Emergency contact"
+    },
+    {
+     "id": "preferredVisitTimes",
+     "label": "Preferred visit times",
+     "wide": true
+    },
+    {
+     "id": "thingsToWatchFor",
+     "label": "Things to watch for in the yard",
+     "wide": true
+    },
+    {
+     "id": "whatAUsualJob",
+     "label": "What a usual job looks like",
+     "wide": true
+    }
+   ]
+  },
+  "workbook.taking-order.page-2-fields": [
+   {
+    "id": "thingsToKnowAbout",
+    "label": "Things to know about the yard",
+    "wide": true
+   },
+   {
+    "id": "whenAndWhere",
+    "label": "When and where"
+   },
+   {
+    "id": "cost",
+    "label": "Cost"
+   },
+   {
+    "id": "whatHappensIfPlans",
+    "label": "What happens if plans change",
+    "wide": true
+   }
+  ],
+  "surface.service-names": [
+   "Lawn mowing",
+   "Edging and trimming",
+   "Yard tidy-up",
+   "Fertilizing and weed control",
+   "Hedging and pruning"
+  ],
+  "l2-competitors.idea-blocks": [
+   {
+    "addonId": "photo-of-finished-job-after-every-visit",
+    "ideaId": "send-photo-updates-after-each-job"
+   },
+   {
+    "addonId": "short-note-of-what-was-done-anything-spotted",
+    "ideaId": "include-a-written-update"
+   },
+   {
+    "addonId": "bag-and-take-clippings-away",
+    "ideaId": "include-bagging-the-clippings"
+   },
+   {
+    "addonId": "flexible-weekend-or-after-school-slots",
+    "ideaId": "offer-weekend-slots"
+   },
+   {
+    "addonId": "flexible-weekend-or-after-school-slots",
+    "ideaId": "offer-before-school-or-after-school-times"
+   }
+  ],
+  "l2-competitors.default-idea": "send-photo-updates-after-each-job"
+ },
+ "art": {
+  "motif": "art-tbc",
+  "motif-long": "art-tbc",
+  "motif-pack": "art-tbc",
+  "mascot": "art-tbc",
+  "trail": "art-tbc",
+  "kit": "art-tbc",
+  "poster-draft": "/launchpad/placeholders/poster-art-tbc.png",
+  "poster-a4": "/launchpad/placeholders/blank-poster-A4-art-tbc.pdf",
+  "poster-letter": "/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf",
+  "tracker-example": "/launchpad/placeholders/order-tracker-art-tbc.png",
+  "tracker-a4": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
+  "tracker-letter": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf"
+ },
+ "copyOverrides": [
+  {
+   "path": "floors[level=2]..copy.howTo",
+   "from": "so you keep $14.70. If what you keep is too small, try a higher price.",
+   "to": "so your profit is $14.70. If your profit is too small, try a higher price."
+  }
+ ]
+}

@@ -27,10 +27,13 @@ describe("Launchpad home shop fronts", () => {
   it("draws the 56px color icon on Dog walking and the grey icon on a locked tile", () => {
     render(<LaunchpadHome inProgress={[]} onOpenVenture={() => {}} />);
     const live = screen.getByRole("button", { name: "Dog walking. Open" });
-    const locked = screen.getByRole("button", { name: "Lawn mowing. Locked" });
+    const locked = screen.getByRole("button", { name: "Babysitting. Locked" });
     expect(live.querySelector("img")?.getAttribute("src")).toBe("/launchpad/shopfront/web/dog-walking-256.png");
     expect(live.querySelector("img")?.className).toContain("size-14");
-    expect(locked.querySelector("img")?.getAttribute("src")).toBe("/launchpad/shopfront/locked/lawn-mowing.png");
+    expect(locked.querySelector("img")?.getAttribute("src")).toBe("/launchpad/shopfront/locked/babysitting.png");
+    // Yard Maintenance stays locked pending final art; Handmade Jewelry is open.
+    expect(screen.getByRole("button", { name: "Yard Maintenance. Locked" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Handmade Jewelry. Open" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Bin cleaning. Locked" }).textContent).toContain("New");
     expect(screen.queryByRole("button", { name: /Writing a book/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Digital art shop/ })).toBeNull();

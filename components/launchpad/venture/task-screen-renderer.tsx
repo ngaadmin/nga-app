@@ -13,10 +13,12 @@ import { KnowYourCostFlow } from "@/components/launchpad/venture/screens/know-yo
 import { SetPriceFlow } from "@/components/launchpad/venture/screens/set-price-flow";
 import { JobsCoverFlow } from "@/components/launchpad/venture/screens/jobs-cover-flow";
 import { CompetitorFlow, CustomerCheckFlow, OfferLoopFlow } from "@/components/launchpad/venture/screens/module2-flows";
+import { ProductSellUpgradeFlow, ProductVisionFlow } from "@/components/launchpad/venture/screens/product-offer-flows";
 import { FundingFlow } from "@/components/launchpad/venture/screens/funding-flow";
 import { GettingReadyFlow } from "@/components/launchpad/venture/screens/getting-ready-flow";
 import { SalesFlow } from "@/components/launchpad/venture/screens/sales-flow";
 import { DeliveryFlow } from "@/components/launchpad/venture/screens/delivery-flow";
+import { ProductSalesFlow } from "@/components/launchpad/venture/screens/product-sales-flow";
 import { PictureFlow } from "@/components/launchpad/venture/screens/picture-flow";
 import { LevelUpFlow } from "@/components/launchpad/venture/screens/level-up-flow";
 
@@ -44,14 +46,17 @@ export const LAUNCHPAD_TASK_SCREEN_RENDERERS: Renderers = {
   "set-price": (screen) => <SetPriceFlow screen={screen} />,
   "jobs-to-cover": (screen) => <JobsCoverFlow screen={screen} />,
   "offer-loop": (screen) => <OfferLoopFlow screen={screen} />,
+  "product-vision": (screen) => <ProductVisionFlow screen={screen} />,
+  "product-sell-upgrade": (screen) => <ProductSellUpgradeFlow screen={screen} />,
   "customer-check": (screen) => <CustomerCheckFlow screen={screen} />,
   "competitor-check": (screen) => <CompetitorFlow screen={screen} />,
   "funding-start": (screen) => <FundingFlow screen={screen} />,
   "getting-ready": (screen) => (
-    <GettingReadyFlow screen={screen} floors={[]} businessName="Paws & Paths" onExit={() => {}} onFinish={() => {}} />
+    <GettingReadyFlow screen={screen} floors={[]} businessName="My business" onExit={() => {}} onFinish={() => {}} />
   ),
   sales: (screen) => <SalesFlow screen={screen} floors={[]} onExit={() => {}} onFinish={() => {}} />,
   delivery: (screen) => <DeliveryFlow screen={screen} floors={[]} onExit={() => {}} onFinish={() => {}} />,
+  "product-sales": (screen) => <ProductSalesFlow screen={screen} floors={[]} onExit={() => {}} onFinish={() => {}} />,
   picture: (screen) => <PictureFlow screen={screen} onExit={() => {}} onFinish={() => {}} />,
   "level-up": (screen) => <LevelUpFlow screen={screen} onExit={() => {}} onSave={() => {}} onFinish={() => {}} />,
 };

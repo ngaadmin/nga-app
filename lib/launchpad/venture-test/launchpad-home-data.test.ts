@@ -15,11 +15,11 @@ describe("Launchpad home data (r12)", () => {
       c.tiles.map((t) => (t.kind === "idea" ? t.name : "MORE")),
     ]);
     expect(names).toEqual([
-      ["Services", ["Dog walking", "Lawn mowing", "Babysitting", "Bin cleaning", "Curb numbers"]],
+      ["Services", ["Dog walking", "Yard Maintenance", "Babysitting", "Bin cleaning", "Curb numbers"]],
       [
         "Make and Sell: Physical",
         [
-          "Craft",
+          "Handmade Jewelry",
           "Lemonade stand",
           "Fixed-up secondhand items",
           LAUNCHPAD_HOME_COPY.nursery,
@@ -33,8 +33,8 @@ describe("Launchpad home data (r12)", () => {
     ]);
   });
 
-  it("has Dog walking as the only live, featured tile, backed by a blueprint", () => {
-    expect(liveVentureIds()).toEqual(["dog-walking"]);
+  it("has Dog walking as the featured tile and Handmade Jewelry open too, both backed by a blueprint", () => {
+    expect(liveVentureIds()).toEqual(["dog-walking", "handmade-jewelry"]);
     const featured = LAUNCHPAD_CATEGORIES.flatMap((c) => c.tiles).filter(
       (t) => t.kind === "idea" && t.featured,
     );

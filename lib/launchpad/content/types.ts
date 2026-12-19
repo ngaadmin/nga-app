@@ -37,12 +37,15 @@ export const LAUNCHPAD_TASK_SCREEN_TYPES = [
   "set-price",
   "jobs-to-cover",
   "offer-loop",
+  "product-vision",
+  "product-sell-upgrade",
   "customer-check",
   "competitor-check",
   "funding-start",
   "getting-ready",
   "sales",
   "delivery",
+  "product-sales",
   "picture",
   "level-up",
 ] as const;
@@ -275,6 +278,11 @@ export type LaunchpadCostItem = {
   amount: number;
   /** Offer option ids this row belongs to. Marketing rows omit this. */
   serviceIds?: readonly string[];
+  /**
+   * TEST COPY. Optional gear (the customer may already have one). It starts at
+   * $0 so it is left out of the starting total; the label shows the price.
+   */
+  optional?: boolean;
 };
 
 /** Restock presets for one service the learner can offer. */
@@ -398,6 +406,8 @@ export type LaunchpadServiceCatalog = {
   serviceId: string;
   packages: readonly LaunchpadChip[];
   extras: readonly LaunchpadChip[];
+  /** TEST COPY: how the order sheet names one job of this service ("a groom"). Default: "a <first package>". */
+  jobPhrase?: string;
 };
 
 /** Row 15: one page per offered service, then one When page. */
@@ -424,6 +434,47 @@ export type LaunchpadOfferLoopScreen = TaskScreenBase & {
   };
 };
 
+/** Product Level 2 Screen A: Picture your products (100% content-led). */
+export type LaunchpadProductVisionScreen = TaskScreenBase & {
+  type: "product-vision";
+  answerKey: string;
+  servicesFrom: string;
+  heading: string;
+  prompt: string;
+  context: string;
+  guidance: string;
+  placeholders: Readonly<Record<string, string>>;
+  fallbackPlaceholder: string;
+  nextLabel: string;
+  ctaLabel: string;
+  completionFeedback: string;
+  workbookTitle: string;
+  pageIndicator: string;
+};
+
+/** Product Level 2 Screen B: How you will sell and stand out (100% content-led). */
+export type LaunchpadProductSellUpgradeScreen = TaskScreenBase & {
+  type: "product-sell-upgrade";
+  answerKey: string;
+  servicesFrom: string;
+  heading: string;
+  prompt: string;
+  guidance: string;
+  formatsHeading: string;
+  formatsHint: string;
+  formats: readonly LaunchpadChip[];
+  addFormatLabel: string;
+  addFormatPlaceholder: string;
+  upgradesHeading: string;
+  upgradesHint: string;
+  upgrades: readonly LaunchpadChip[];
+  addUpgradeLabel: string;
+  addUpgradePlaceholder: string;
+  ctaLabel: string;
+  completionFeedback: string;
+  workbookHeading: string;
+};
+
 /** Row 16: number, yes/no, and interest chips, then the times table. */
 export type LaunchpadCustomerScreen = TaskScreenBase & {
   type: "customer-check";
@@ -443,6 +494,8 @@ export type LaunchpadCustomerScreen = TaskScreenBase & {
   timesTitle: string;
   timesHint: string;
   addTime: string;
+  /** Product kits hide the service-only availability step and pull interest chips from Level 1 categories. */
+  hideTimes?: boolean;
   copy: { intro: string; addInterest: string };
 };
 
@@ -454,6 +507,10 @@ export type LaunchpadCompetitorScreen = TaskScreenBase & {
   servicesFrom: string;
   addons: readonly LaunchpadChip[];
   ideas: readonly LaunchpadChip[];
+  /** TEST COPY: picking an add-on hides the idea that repeats it. Each kit declares its own; empty is fine. */
+  ideaBlocks?: readonly { addonId: string; ideaId: string }[];
+  /** TEST COPY: the idea a new answer starts on (default: the first idea). */
+  defaultIdea?: string;
   copy: {
     pricesIntro: string;
     extrasIntro: string;
@@ -630,8 +687,8 @@ export type LaunchpadDeliveryScreen = TaskScreenBase & {
   answerKey: string;
   title: string;
   question: string;
-  /** Earlier answers this door replays. Not stored again. */
-  deliverFrom: string;
+  /** Earlier answers this door replays. Not stored again. Absent on product kits where l3-s1-b3 is excluded. */
+  deliverFrom?: string;
   wrapFrom: string;
   costsFrom: string;
   priceFrom: string;
@@ -649,6 +706,7 @@ export type LaunchpadDeliveryScreen = TaskScreenBase & {
     travelBefore: string;
     travelAfter: string;
     travelOptions: readonly DeliveryOption[];
+    hideLeave?: boolean;
     leaveBefore: string;
     leaveAfter: string;
     leaveOptions: readonly DeliveryOption[];
@@ -662,6 +720,7 @@ export type LaunchpadDeliveryScreen = TaskScreenBase & {
   };
   wrap?: {
     emptyLabel: string;
+    hideProof?: boolean;
     proofBefore: string;
     proofAfter: string;
     paymentBefore: string;
@@ -700,7 +759,8 @@ export type LaunchpadDeliveryScreen = TaskScreenBase & {
     keptBefore: string;
     keptAfter: string;
     lowKeep: string;
-    trackerLine: string;
+    /** Absent when that sentence is not on this screen. */
+    trackerLine?: string;
     addJob: string;
     note: string;
     serviceSuffix: string;
@@ -779,6 +839,200 @@ export type LaunchpadFundingScreen = TaskScreenBase & {
   audio?: { src: string; durationMs: number };
 };
 
+
+export type ProductSalesStep =
+  | "checklist-pick"
+  | "pitch-builder"
+  | "pitch-playback"
+  | "send-off-checkin"
+  | "feedback-notes"
+  | "sales-log"
+  | "stock-take"
+  | "cash-check"
+  | "profit-summary";
+
+export type ProductSalesOption = { id: string; label: string };
+
+/** Level 5 Separate Product Branch screens (Screens 1–9A). Copy lives on the payload. */
+/** Workbook copy for the product-business Level 5 workbook pages (payload-driven). */
+export type ProductSalesWorkbookCopy = {
+  title: string;
+  heading?: string;
+  definition?: string;
+  emptyFallback?: string;
+  sections?: readonly { id: string; heading: string; emptyFallback: string }[];
+  checkIns?: readonly { id: string; label: string; line: string }[];
+  recapLabel?: string;
+  recapFrom?: string;
+  columns?: { product: string; sold: string; total: string; cash: string; digital: string };
+  totalLabel?: string;
+  fields?: { collected: string; logged: string };
+  /** My sales summary: the four summary lines. */
+  summaryFields?: { cashSales: string; digitalSales: string; cashFloat: string; totalRevenue: string };
+  summaryEmptyFallback?: string;
+  matchText?: string;
+  /** Mismatch status with {{diff}} replaced by the dollar difference. */
+  offTemplate?: string;
+  stockColumns?: { product: string; started: string; sold: string; left: string };
+  profitLabels?: { sales: string; supplyCosts: string; profit: string };
+  totalProfitLabel?: string;
+  footer?: string;
+};
+
+export type LaunchpadProductSalesScreen = TaskScreenBase & {
+  type: "product-sales";
+  step: ProductSalesStep;
+  answerKey: string;
+  title: string;
+  question?: string;
+  lead?: string;
+  note?: string;
+  handbookLabel?: string;
+  mode?: "single" | "multi";
+  perPage?: number;
+  options?: readonly ProductSalesOption[];
+  pitchPlayback?: {
+    pitchFrom: string;
+    deliveryText: string;
+    emptyFallback: string;
+  };
+  pitch?: {
+    before1: string;
+    after1: string;
+    after2: string;
+    after3: string;
+    defaultProduct: string;
+    emptyLabel: string;
+    blank2Label: string;
+    blank3Label: string;
+    blank4Label: string;
+    blank2Options: readonly ProductSalesOption[];
+    blank3Options: readonly ProductSalesOption[];
+    blank4Options: readonly ProductSalesOption[];
+  };
+  sendOff?: {
+    title: string;
+    lead: string;
+    helper: string;
+    buttonLabel: string;
+  };
+  checkIn?: {
+    title: string;
+    prompt: string;
+    options: readonly ProductSalesOption[];
+  };
+  feedbackFields?: readonly { id: string; label: string; placeholder: string }[];
+  salesLog?: {
+    productLabel: string;
+    productPlaceholder: string;
+    qtyLabel: string;
+    qtyPlaceholder: string;
+    paidLabel: string;
+    paidPrefix: string;
+    paidPlaceholder: string;
+    paymentMethodLabel: string;
+    paymentOptions: readonly ProductSalesOption[];
+    /** Level 1 answer key whose picked products pre-fill the starter tabs. */
+    productsFrom?: string;
+    cashLabel: string;
+    digitalLabel: string;
+    sliderLabel: string;
+    addAnotherLabel: string;
+    rowLabel: string;
+    removeLabel: string;
+    totalLabel: string;
+  };
+  stockTake?: {
+    productLabel: string;
+    productPlaceholder: string;
+    startedLabel: string;
+    leftOverLabel: string;
+    soldLabel: string;
+    addAnotherLabel: string;
+    rowLabel: string;
+    removeLabel: string;
+    section2Prompt: string;
+    section2Lead: string;
+    topSellerLabel: string;
+    topSellerPlaceholder: string;
+    restockLabel: string;
+    restockPlaceholder: string;
+    costsFrom?: string;
+    servicesFrom?: string;
+    addSupplyLabel?: string;
+    addSupplyPlaceholder?: string;
+    addSupplyButtonLabel?: string;
+    /** Log your sales answer key that supplies each product's Sold count. */
+    salesLogFrom?: string;
+    soldFromLogHint?: string;
+    startedBelowSoldHint?: string;
+    /** Section 2 top seller dropdown placeholder option. */
+    topSellerSelectPlaceholder?: string;
+    /** Section 2 categorized supplies toggle, shown when an unknown product was logged or added. */
+    supplyPickerLabel?: string;
+    /** Same toggle label with {count} replaced by the number of picked supplies. */
+    supplyPickerSelectedLabel?: string;
+    supplyPickerCloseLabel?: string;
+    supplyPickerContinueLabel?: string;
+    supplyCategories?: readonly { label: string; supplies: readonly string[] }[];
+    otherSupplyCategoryLabel?: string;
+  };
+  cashCheck?: {
+    salesLogFrom: string;
+    startingChangeLabel?: string;
+    cashInJarLabel?: string;
+    cashEarnedLabel?: string;
+    digitalPaymentsLabel?: string;
+    digitalPaymentsHint?: string;
+    totalCollectedLabel?: string;
+    loggedSalesLabel?: string;
+    matchExactText?: string;
+    matchOffBefore?: string;
+    matchOffAfter?: string;
+    currencyPrefix: string;
+    amountPlaceholder: string;
+    notesTotalLabel?: string;
+    notesTotalHint?: string;
+    matchQuestion?: string;
+    matchOptions?: readonly ProductSalesOption[];
+    /** Simplified two-figure summary (Cath, 19 Dec 2026). */
+    moneyHaveLabel?: string;
+    salesLoggedLabel?: string;
+    matchOkText?: string;
+    /** Directional mismatch copy with {amount} replaced by the difference. */
+    /** Directional mismatch copy, split around the dollar difference. */
+    offMoreBefore?: string;
+    offMoreAfter?: string;
+    offLessBefore?: string;
+    offLessAfter?: string;
+    editSalesLogLabel?: string;
+    /** Summary of sales results (Cath, 19 Dec 2026). */
+    cashSalesLabel?: string;
+    digitalSalesLabel?: string;
+    fromSalesLogTag?: string;
+    cashSalesNote?: string;
+    digitalSalesNote?: string;
+    cashFloatLabel?: string;
+    cashFloatNote?: string;
+    totalRevenueLabel?: string;
+    revenueNote?: string;
+  };
+  profitSummary?: {
+    salesLogFrom: string;
+    costsFrom: string;
+    servicesFrom: string;
+    salesLabel: string;
+    supplyCostsLabel: string;
+    profitLabel: string;
+    totalProfitLabel: string;
+    estimatedTag: string;
+    emptyFallback: string;
+    workbookTitle: string;
+  };
+  /** Workbook page copy for this screen's product Level 5 workbook page. */
+  workbook?: ProductSalesWorkbookCopy;
+};
+
 export type LaunchpadTaskScreen =
   | LaunchpadPlaceholderScreen
   | LaunchpadTextScreen
@@ -794,12 +1048,15 @@ export type LaunchpadTaskScreen =
   | LaunchpadSetPriceScreen
   | LaunchpadJobsCoverScreen
   | LaunchpadOfferLoopScreen
+  | LaunchpadProductVisionScreen
+  | LaunchpadProductSellUpgradeScreen
   | LaunchpadCustomerScreen
   | LaunchpadCompetitorScreen
   | LaunchpadFundingScreen
   | LaunchpadGettingReadyScreen
   | LaunchpadSalesScreen
   | LaunchpadDeliveryScreen
+  | LaunchpadProductSalesScreen
   | LaunchpadPictureScreen
   | LaunchpadLevelUpScreen;
 
@@ -959,4 +1216,12 @@ export type LaunchpadVenturePayload = {
   /** Shared learner-facing strings. Required on schema 4. */
   surface?: LaunchpadSurfaceCopy;
   floors: readonly LaunchpadFloor[];
+  /**
+   * TEST COPY. Optional art swap for a business that has no art of its own yet:
+   * dog walking art name (paw, bone, treats, beagle, pawtrail, paw-ticket) to
+   * the art to show instead. "art-tbc" is the placeholder.
+   */
+  art?: Readonly<Record<string, string>>;
+  /** TEST COPY: service or product business kind (missing means service). */
+  kind?: "service" | "product";
 };

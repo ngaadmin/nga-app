@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { VentureFlow } from "@/components/launchpad/venture-test/venture-flow";
 import { copyMatrix } from "@/constants/copyMatrix";
@@ -8,6 +8,7 @@ import { LaunchpadDashboard } from "@/components/dashboard/launchpad/launchpad-d
 import { loadDashboardLaunchpadVenture } from "@/lib/launchpad/content/dashboard-source";
 import type { LaunchpadVentureView } from "@/lib/launchpad/content/venture-view";
 import { VENTURE_BLUEPRINTS } from "@/lib/launchpad/venture-blueprints";
+import { liveVentureIds } from "@/lib/launchpad/venture-test/launchpad-home-data";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,6 @@ export const metadata: Metadata = {
   title: copyMatrix.dashboard.launchpad.title,
   description: copyMatrix.dashboard.launchpad.description,
 };
-
-const DOG_WALKING_ID = "dog-walking";
 
 /**
  * Launchpad route. Query shortcuts (?complete, ?level, ?rooftop, ?reset,
@@ -42,26 +41,27 @@ export default async function LaunchpadPage() {
     if (!guest) redirect(DASHBOARD_DEFAULT_HREF);
   }
 
-  const load = await loadDashboardLaunchpadVenture(DOG_WALKING_ID);
-  const view: LaunchpadVentureView = load.ok
-    ? {
-        ok: true,
-        payload: load.venture,
-        versionId: load.versionId,
-        contentHash: load.contentHash,
-        source: load.source,
-      }
-    : { ok: false };
-  const title = VENTURE_BLUEPRINTS.find((venture) => venture.id === DOG_WALKING_ID)?.title ?? DOG_WALKING_ID;
+  const ids = liveVentureIds();
+  const loads = await Promise.all(ids.map((id) => loadDashboardLaunchpadVenture(id)));
+  const ventures: Record<string, LaunchpadVentureView> = {};
+  const ventureTitles: Record<string, string> = {};
+  for (let i = 0; i < ids.length; i += 1) {
+    const id = ids[i]!;
+    const load = loads[i]!;
+    ventures[id] = load.ok
+      ? { ok: true, payload: load.venture, versionId: load.versionId, contentHash: load.contentHash, source: load.source }
+      : { ok: false };
+    ventureTitles[id] = VENTURE_BLUEPRINTS.find((v) => v.id === id)?.title ?? id;
+  }
 
   return (
     <VentureFlow
       live
       guest={guest}
       initialVentureId={null}
-      ventureTitles={{ [DOG_WALKING_ID]: title }}
-      ventures={{ [DOG_WALKING_ID]: view }}
       reset={false}
+      ventureTitles={ventureTitles}
+      ventures={ventures}
     />
   );
 }

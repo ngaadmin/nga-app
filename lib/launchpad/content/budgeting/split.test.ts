@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetPercents, earnedAmount, splitDollars, stepSplitPercent } from "@/lib/launchpad/content/budgeting/split";
+import { BUDGET_JARS, BUDGET_SPLIT_STEP, budgetPercents, earnedAmount, splitDollars, stepSplitPercent } from "@/lib/launchpad/content/budgeting/split";
 
 const DEFAULT = [5, 15, 40, 40];
 
@@ -37,11 +37,15 @@ describe("budget split dollars", () => {
     expect(stepSplitPercent(98, 1)).toBe(100);
   });
 
-  it("keeps Pay yourself at 40 when Giving is not 5", () => {
-    expect(budgetPercents(null)).toEqual([5, 15, 40, 40]);
-    expect(budgetPercents(5)).toEqual(DEFAULT);
-    expect(budgetPercents(10)).toEqual([10, 15, 40, 40]);
-    expect(budgetPercents(10).reduce((sum, value) => sum + value, 0)).toBe(105);
+  it("starts at the five-jar preset: Save 45, Spend 30, Grow 15, Give 5, Emergencies 5", () => {
+    expect(BUDGET_JARS.map((jar) => jar.id)).toEqual(["save", "pay", "grow", "giving", "emergencies"]);
+    expect(budgetPercents()).toEqual([45, 30, 15, 5, 5]);
+    expect(budgetPercents().reduce((sum, value) => sum + value, 0)).toBe(100);
+    expect(budgetPercents().every((value) => value % BUDGET_SPLIT_STEP === 0)).toBe(true);
+  });
+
+  it("splits $180 by the preset into $81, $54, $27, $9 and $9", () => {
+    expect(splitDollars(180, budgetPercents())).toEqual([81, 54, 27, 9, 9]);
   });
 });
 

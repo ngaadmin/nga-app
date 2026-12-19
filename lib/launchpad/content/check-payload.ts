@@ -257,6 +257,7 @@ type AnswerKind =
   | "costs"
   | "price"
   | "jobs"
+  | "product-vision"
   | "offer"
   | "customer"
   | "competitor"
@@ -274,6 +275,9 @@ type AnswerKind =
   | "get-ready"
   | "wrap-up-job"
   | "record-job"
+  | "product-sales-log"
+  | "product-stock-take"
+  | "product-cash-check"
   | "level-up";
 type Answers = Map<string, { kind: AnswerKind; screen: Obj }>;
 
@@ -543,6 +547,29 @@ function checkScreen(screen: unknown, where: string, id: (raw: unknown, where: s
     case "offer-loop":
       checkOfferLoop(screen, where, answers);
       return;
+    case "product-vision":
+      text(screen.heading, `${where} heading`);
+      text(screen.prompt, `${where} prompt`);
+      text(screen.context, `${where} context`);
+      text(screen.guidance, `${where} guidance`);
+      text(screen.ctaLabel, `${where} ctaLabel`);
+      text(screen.completionFeedback, `${where} completionFeedback`);
+      text(screen.workbookTitle, `${where} workbookTitle`);
+      saves(answers, screen, "product-vision", where);
+      return;
+    case "product-sell-upgrade":
+      text(screen.heading, `${where} heading`);
+      text(screen.prompt, `${where} prompt`);
+      text(screen.guidance, `${where} guidance`);
+      text(screen.formatsHeading, `${where} formatsHeading`);
+      text(screen.upgradesHeading, `${where} upgradesHeading`);
+      list(screen.formats, `${where} formats`, 1);
+      list(screen.upgrades, `${where} upgrades`, 1);
+      text(screen.ctaLabel, `${where} ctaLabel`);
+      text(screen.completionFeedback, `${where} completionFeedback`);
+      text(screen.workbookHeading, `${where} workbookHeading`);
+      saves(answers, screen, "offer", where);
+      return;
     case "customer-check":
       checkCustomer(screen, where, answers);
       return;
@@ -560,6 +587,9 @@ function checkScreen(screen: unknown, where: string, id: (raw: unknown, where: s
       return;
     case "delivery":
       checkDelivery(screen, where, answers);
+      return;
+    case "product-sales":
+      checkProductSales(screen, where, answers);
       return;
     case "level-up":
       text(screen.title, `${where} title`);
@@ -626,6 +656,7 @@ function checkCostItems(value: unknown, where: string, seen: Set<string>, tiedTo
     seen.add(raw.id);
     text(raw.label, `${iw} label`);
     checkCostAmount(raw.amount, iw, whole);
+    if (raw.optional !== undefined) bool(raw.optional, `${iw} optional`);
     if (tiedTo) {
       list(raw.serviceIds, `${iw} services`).forEach((id) => {
         if (typeof id !== "string" || !tiedTo.includes(id)) fail(`${iw} is tied to an unknown service ${String(id)}.`);
@@ -797,7 +828,7 @@ function checkDelivery(screen: Obj, where: string, answers: Answers): void {
   text(screen.guidance, `${where} guidance`);
   text(screen.playbackTitle, `${where} playbackTitle`);
   text(screen.joinWord, `${where} joinWord`);
-  reads(answers, screen.deliverFrom, ["deliver-job"], `${where} deliverFrom`);
+  if (screen.deliverFrom !== undefined) reads(answers, screen.deliverFrom, ["deliver-job"], `${where} deliverFrom`);
   reads(answers, screen.wrapFrom, ["wrap-job"], `${where} wrapFrom`);
   reads(answers, screen.costsFrom, ["costs"], `${where} costsFrom`);
   reads(answers, screen.priceFrom, ["price"], `${where} priceFrom`);
@@ -836,14 +867,168 @@ function checkDelivery(screen: Obj, where: string, answers: Answers): void {
     const block = screen.record;
     if (!isObj(block)) fail(`${where} record is missing.`);
     else {
-      for (const field of ["emptyLabel", "serviceBefore", "serviceAfter", "priceBefore", "priceAfter", "paidBefore", "paidPrefix", "paidAfter", "paidHint", "costBefore", "costAfter", "keptBefore", "keptAfter", "lowKeep", "trackerLine", "addJob", "note", "serviceSuffix", "paidLead", "costLead", "keptLead", "lineAfter"] as const) {
+      for (const field of ["emptyLabel", "serviceBefore", "serviceAfter", "priceBefore", "priceAfter", "paidBefore", "paidPrefix", "paidAfter", "paidHint", "costBefore", "costAfter", "keptBefore", "keptAfter", "lowKeep", "addJob", "note", "serviceSuffix", "paidLead", "costLead", "keptLead", "lineAfter"] as const) {
         text(block[field], `${where} record ${field}`);
       }
+      if (block.trackerLine !== undefined) text(block.trackerLine, `${where} record trackerLine`);
       if (typeof block.paidMax !== "number" || !Number.isInteger(block.paidMax) || block.paidMax < 1 || block.paidMax > 9999) {
         fail(`${where} record paidMax must be a whole number from 1 to 9999.`);
       }
     }
   }
+}
+
+
+function checkProductSales(screen: Obj, where: string, answers: Answers): void {
+  const step = screen.step;
+  text(screen.title, `${where} title`);
+  if (screen.handbookLabel !== undefined) text(screen.handbookLabel, `${where} handbookLabel`);
+  if (step === "checklist-pick") {
+    const mode = screen.mode === "single" ? "selection-single" : "selection-multi";
+    saves(answers, screen, mode, where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    checkDeliveryOptions(screen.options, `${where} options`);
+    return;
+  }
+  if (step === "pitch-builder") {
+    saves(answers, screen, "fields", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    if (!isObj(screen.pitch)) fail(`${where} pitch is missing.`);
+    else {
+      for (const f of ["before1", "after1", "after2", "after3", "defaultProduct", "emptyLabel", "blank2Label", "blank3Label", "blank4Label"] as const) {
+        text(screen.pitch[f], `${where} pitch ${f}`);
+      }
+      checkDeliveryOptions(screen.pitch.blank2Options, `${where} pitch blank2Options`);
+      checkDeliveryOptions(screen.pitch.blank3Options, `${where} pitch blank3Options`);
+      checkDeliveryOptions(screen.pitch.blank4Options, `${where} pitch blank4Options`);
+    }
+    return;
+  }
+  if (step === "send-off-checkin") {
+    saves(answers, screen, "selection-single", where);
+    if (!isObj(screen.sendOff) || !isObj(screen.checkIn)) fail(`${where} sendOff/checkIn is missing.`);
+    else {
+      for (const f of ["title", "lead", "helper", "buttonLabel"] as const) text(screen.sendOff[f], `${where} sendOff ${f}`);
+      text(screen.checkIn.title, `${where} checkIn title`);
+      text(screen.checkIn.prompt, `${where} checkIn prompt`);
+      checkDeliveryOptions(screen.checkIn.options, `${where} checkIn options`);
+    }
+    return;
+  }
+  if (step === "feedback-notes") {
+    saves(answers, screen, "fields", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    list(screen.feedbackFields, `${where} feedbackFields`, 1).forEach((raw, i) => {
+      if (!isObj(raw)) fail(`${where} feedbackFields ${i + 1} is malformed.`);
+      else {
+        text(raw.id, `${where} feedbackFields ${i + 1} id`);
+        text(raw.label, `${where} feedbackFields ${i + 1} label`);
+        text(raw.placeholder, `${where} feedbackFields ${i + 1} placeholder`);
+      }
+    });
+    return;
+  }
+  if (step === "sales-log") {
+    saves(answers, screen, "product-sales-log", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    text(screen.note, `${where} note`, true);
+    if (!isObj(screen.salesLog)) fail(`${where} salesLog is missing.`);
+    else {
+      for (const f of ["productLabel", "productPlaceholder", "qtyLabel", "qtyPlaceholder", "paidLabel", "paidPrefix", "paidPlaceholder", "paymentMethodLabel", "addAnotherLabel", "rowLabel", "removeLabel", "totalLabel"] as const) {
+        text(screen.salesLog[f], `${where} salesLog ${f}`);
+      }
+      checkDeliveryOptions(screen.salesLog.paymentOptions, `${where} salesLog paymentOptions`);
+      for (const f of ["cashLabel", "digitalLabel", "sliderLabel"] as const) text(screen.salesLog[f], `${where} salesLog ${f}`);
+      if (screen.salesLog.productsFrom !== undefined) {
+        reads(answers, screen.salesLog.productsFrom, ["selection-multi", "selection-single"], `${where} salesLog productsFrom`);
+      }
+    }
+    return;
+  }
+  if (step === "pitch-playback") {
+    saves(answers, screen, "fields", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    if (!isObj(screen.pitchPlayback)) fail(`${where} pitchPlayback is missing.`);
+    else {
+      reads(answers, screen.pitchPlayback.pitchFrom, ["fields"], `${where} pitchPlayback pitchFrom`);
+      text(screen.pitchPlayback.deliveryText, `${where} pitchPlayback deliveryText`);
+      text(screen.pitchPlayback.emptyFallback, `${where} pitchPlayback emptyFallback`);
+    }
+    return;
+  }
+  if (step === "stock-take") {
+    saves(answers, screen, "product-stock-take", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    if (!isObj(screen.stockTake)) fail(`${where} stockTake is missing.`);
+    else {
+      for (const f of ["productLabel", "productPlaceholder", "startedLabel", "leftOverLabel", "soldLabel", "addAnotherLabel", "rowLabel", "removeLabel", "section2Prompt", "section2Lead", "topSellerLabel", "topSellerPlaceholder", "restockLabel", "restockPlaceholder"] as const) {
+        text(screen.stockTake[f], `${where} stockTake ${f}`);
+      }
+      if (screen.stockTake.costsFrom !== undefined) reads(answers, screen.stockTake.costsFrom, ["costs"], `${where} stockTake costsFrom`);
+      if (screen.stockTake.servicesFrom !== undefined) reads(answers, screen.stockTake.servicesFrom, ["selection-multi", "selection-single"], `${where} stockTake servicesFrom`);
+      for (const f of ["addSupplyLabel", "addSupplyPlaceholder", "addSupplyButtonLabel"] as const) {
+        if (screen.stockTake[f] !== undefined) text(screen.stockTake[f], `${where} stockTake ${f}`);
+      }
+      if (screen.stockTake.salesLogFrom !== undefined) reads(answers, screen.stockTake.salesLogFrom, ["product-sales-log"], `${where} stockTake salesLogFrom`);
+      for (const f of ["soldFromLogHint", "startedBelowSoldHint"] as const) {
+        if (screen.stockTake[f] !== undefined) text(screen.stockTake[f], `${where} stockTake ${f}`);
+      }
+    }
+    return;
+  }
+  if (step === "cash-check") {
+    saves(answers, screen, "product-cash-check", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    text(screen.note, `${where} note`, true);
+    if (!isObj(screen.cashCheck)) fail(`${where} cashCheck is missing.`);
+    else {
+      reads(answers, screen.cashCheck.salesLogFrom, ["product-sales-log"], `${where} salesLogFrom`);
+      const summary = screen.cashCheck.cashSalesLabel !== undefined;
+      for (const f of ["startingChangeLabel", "cashInJarLabel", "cashEarnedLabel", "digitalPaymentsLabel", "digitalPaymentsHint", "totalCollectedLabel", "loggedSalesLabel", "matchExactText", "matchOffBefore", "matchOffAfter", "currencyPrefix", "amountPlaceholder"] as const) {
+        if (summary && f !== "currencyPrefix" && f !== "amountPlaceholder") {
+          if (screen.cashCheck[f] !== undefined) text(screen.cashCheck[f], `${where} cashCheck ${f}`);
+          continue;
+        }
+        text(screen.cashCheck[f], `${where} cashCheck ${f}`);
+      }
+      if (summary) {
+        for (const f of ["cashSalesLabel", "digitalSalesLabel", "fromSalesLogTag", "cashSalesNote", "digitalSalesNote", "cashFloatLabel", "cashFloatNote", "totalRevenueLabel", "revenueNote"] as const) {
+          text(screen.cashCheck[f], `${where} cashCheck ${f}`);
+        }
+      }
+      for (const f of ["moneyHaveLabel", "salesLoggedLabel", "matchOkText", "offMoreBefore", "offMoreAfter", "offLessBefore", "offLessAfter", "editSalesLogLabel"] as const) {
+        if (screen.cashCheck[f] !== undefined) text(screen.cashCheck[f], `${where} cashCheck ${f}`);
+      }
+      for (const f of ["cashSalesLabel", "digitalSalesLabel", "fromSalesLogTag", "cashSalesNote", "digitalSalesNote", "cashFloatLabel", "cashFloatNote", "totalRevenueLabel", "revenueNote"] as const) {
+        if (screen.cashCheck[f] !== undefined) text(screen.cashCheck[f], `${where} cashCheck ${f}`);
+      }
+    }
+    return;
+  }
+  if (step === "profit-summary") {
+    saves(answers, screen, "record-job", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    text(screen.note, `${where} note`, true);
+    if (!isObj(screen.profitSummary)) fail(`${where} profitSummary is missing.`);
+    else {
+      reads(answers, screen.profitSummary.salesLogFrom, ["product-sales-log"], `${where} profitSummary salesLogFrom`);
+      reads(answers, screen.profitSummary.costsFrom, ["costs"], `${where} profitSummary costsFrom`);
+      reads(answers, screen.profitSummary.servicesFrom, ["selection-multi", "selection-single"], `${where} profitSummary servicesFrom`);
+      for (const f of ["salesLabel", "supplyCostsLabel", "profitLabel", "totalProfitLabel", "estimatedTag", "emptyFallback", "workbookTitle"] as const) {
+        text(screen.profitSummary[f], `${where} profitSummary ${f}`);
+      }
+    }
+    return;
+  }
+  fail(`${where} has an unknown product-sales step.`);
 }
 
 function checkSales(screen: Obj, where: string, answers: Answers): void {

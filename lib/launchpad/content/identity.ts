@@ -1,3 +1,4 @@
+import { LEGACY_LOGO_ICONS as LEGACY_ICONS, LOGO_ICON_IDS } from "@/lib/launchpad/kits/registry";
 /**
  * "Build your identity" (Planning, L2 silver 2): the logo and business name
  * the learner builds with the picker task screens.
@@ -21,7 +22,7 @@ export type LogoShapeId = (typeof LOGO_SHAPES)[number];
  * Glyph ids (r8 logo system, svg-r2 glyphs; dog face is glyph-dogface-r2).
  * components/launchpad/venture/identity/logo-icons.tsx draws each one.
  */
-export const LOGO_ICON_IDS = ["paw", "bone", "dog-face", "bead-strand", "knot", "heart-loop"] as const;
+export { LOGO_ICON_IDS, PLACEHOLDER_LOGO_ICON_IDS } from "@/lib/launchpad/kits/registry";
 export type LogoIconId = (typeof LOGO_ICON_IDS)[number];
 
 /**
@@ -62,12 +63,6 @@ const LEGACY_COLORS: Readonly<Record<string, string>> = {
   "#E5484D": "#FFA503", // Coral red to Orange
   "#2E9E5B": "#BAC593", // Green to Pale olive
   "#7B4FD6": "#1D3F9A", // Purple to Navy
-};
-const LEGACY_ICONS: Readonly<Record<string, LogoIconId>> = {
-  leash: "dog-face",
-  bead: "bead-strand",
-  heart: "heart-loop",
-  braid: "knot",
 };
 
 /** Fonts the business name can be set in (loaded with next/font/google in identity-fonts.ts). */

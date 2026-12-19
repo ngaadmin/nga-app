@@ -24,6 +24,7 @@ import { readKitXlsx, type KitReaderChoices } from "@/lib/launchpad/kits/read-ki
 import { buildServiceTemplate, extractKitSlots, fillServiceTemplate, type LaunchpadKit } from "@/lib/launchpad/kits/template";
 import { kitWordSets } from "@/lib/launchpad/kits/business-word-check";
 import { kitReportMarkdown, validateKit } from "@/lib/launchpad/kits/validate";
+import { YARD_MAINTENANCE_ART } from "@/lib/launchpad/kits/own/lawn-mowing/art";
 import { keepYardMaintenanceIds, YARD_MAINTENANCE_COPY_OVERRIDES } from "@/lib/launchpad/kits/own/lawn-mowing/yard-maintenance-copy";
 
 const root = process.cwd();
@@ -90,6 +91,7 @@ const read = readKitXlsx(new Uint8Array(readFileSync(path.join(root, sheet))), {
 // MLD-83: relabelled options keep their earlier saved-answer ids.
 read.kit.slots = keepYardMaintenanceIds(read.kit.slots);
 read.kit.copyOverrides = YARD_MAINTENANCE_COPY_OVERRIDES;
+read.kit.art = { ...YARD_MAINTENANCE_ART };
 out("content/launchpad/kits/lawn-mowing.kit.json", `${JSON.stringify(read.kit, null, 1)}\n`);
 
 const words = kitWordSets(root);

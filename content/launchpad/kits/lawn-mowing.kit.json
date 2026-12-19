@@ -879,18 +879,18 @@
   "l2-competitors.default-idea": "send-photo-updates-after-each-job"
  },
  "art": {
-  "motif": "art-tbc",
-  "motif-long": "art-tbc",
-  "motif-pack": "art-tbc",
-  "mascot": "art-tbc",
-  "trail": "art-tbc",
-  "kit": "art-tbc",
-  "poster-draft": "/launchpad/placeholders/poster-art-tbc.png",
-  "poster-a4": "/launchpad/placeholders/blank-poster-A4-art-tbc.pdf",
-  "poster-letter": "/launchpad/placeholders/blank-poster-Letter-art-tbc.pdf",
-  "tracker-example": "/launchpad/placeholders/order-tracker-art-tbc.png",
-  "tracker-a4": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
-  "tracker-letter": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf"
+  "motif": "/launchpad/kits/lawn-mowing/scribbles/04-scribble-lawnmower-v1.png",
+  "motif-long": "/launchpad/kits/lawn-mowing/scribbles/05-scribble-shears-v1.png",
+  "motif-pack": "/launchpad/kits/lawn-mowing/scribbles/06-scribble-rake-bag-v1.png",
+  "mascot": "/launchpad/kits/lawn-mowing/scribbles/07-scribble-mascot-v1.png",
+  "trail": "/launchpad/kits/lawn-mowing/scribbles/08-scribble-leaves-pile-v1.png",
+  "kit": "/launchpad/kits/lawn-mowing/scribbles/09-scribble-starter-kit-v1.png",
+  "poster-draft": "/launchpad/kits/lawn-mowing/posters/10-draft-poster-v1.png",
+  "poster-a4": "/launchpad/kits/lawn-mowing/posters/blank-poster-A4-v1.pdf",
+  "poster-letter": "/launchpad/kits/lawn-mowing/posters/blank-poster-Letter-v1.pdf",
+  "tracker-example": "/launchpad/kits/lawn-mowing/order-tracker/11-job-tracker-v1.png",
+  "tracker-a4": "/launchpad/kits/lawn-mowing/order-tracker/blank-tracker-A4-v1.pdf",
+  "tracker-letter": "/launchpad/kits/lawn-mowing/order-tracker/blank-tracker-Letter-v1.pdf"
  },
  "copyOverrides": [
   {

@@ -35,7 +35,7 @@ export const LEGACY_LOGO_ICONS: Readonly<Record<string, (typeof LOGO_ICON_IDS)[n
 };
 
 /** Icons not drawn yet. They draw as a lettered placeholder. */
-export const PLACEHOLDER_LOGO_ICON_IDS: readonly (typeof LOGO_ICON_IDS)[number][] = ["grass", "leaf", "flower"];
+export const PLACEHOLDER_LOGO_ICON_IDS: readonly (typeof LOGO_ICON_IDS)[number][] = [];
 
 /** Art for a payload saved before kit art existed (every such payload is dog walking). */
 export const LEGACY_PAYLOAD_ART: Readonly<Record<string, string>> = REFERENCE_KIT_LEGACY_ART;

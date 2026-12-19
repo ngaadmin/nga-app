@@ -72,8 +72,7 @@ export const LAUNCHPAD_CATEGORIES: LaunchpadCategory[] = [
     name: "Services",
     tiles: [
       idea("dog-walking", "Dog walking", "dog-walking", nextAwning(), "dog-walking", true),
-      // Yard Maintenance stays locked until final art and logo icons replace art-tbc placeholders.
-      idea("lawn-mowing", "Yard Maintenance", "lawn-mowing", nextAwning()),
+      idea("lawn-mowing", "Yard Maintenance", "lawn-mowing", nextAwning(), "lawn-mowing"),
       idea("babysitting", "Babysitting", "babysitting", nextAwning()),
       idea("bin-cleaning", "Bin cleaning", "bin-cleaning", nextAwning(), null, false, true),
       idea("curb-numbers", "Curb numbers", "curb-numbers", nextAwning(), null, false, true),

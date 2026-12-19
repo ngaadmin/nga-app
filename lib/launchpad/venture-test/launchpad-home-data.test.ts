@@ -33,8 +33,8 @@ describe("Launchpad home data (r12)", () => {
     ]);
   });
 
-  it("has Dog walking as the featured tile and Handmade Jewelry open too, both backed by a blueprint", () => {
-    expect(liveVentureIds()).toEqual(["dog-walking", "handmade-jewelry"]);
+  it("has Dog walking as the featured tile and Yard Maintenance & Handmade Jewelry open too, all backed by blueprints", () => {
+    expect(liveVentureIds()).toEqual(["dog-walking", "lawn-mowing", "handmade-jewelry"]);
     const featured = LAUNCHPAD_CATEGORIES.flatMap((c) => c.tiles).filter(
       (t) => t.kind === "idea" && t.featured,
     );

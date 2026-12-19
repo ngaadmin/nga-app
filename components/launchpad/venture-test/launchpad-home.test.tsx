@@ -31,8 +31,8 @@ describe("Launchpad home shop fronts", () => {
     expect(live.querySelector("img")?.getAttribute("src")).toBe("/launchpad/shopfront/web/dog-walking-256.png");
     expect(live.querySelector("img")?.className).toContain("size-14");
     expect(locked.querySelector("img")?.getAttribute("src")).toBe("/launchpad/shopfront/locked/babysitting.png");
-    // Yard Maintenance stays locked pending final art; Handmade Jewelry is open.
-    expect(screen.getByRole("button", { name: "Yard Maintenance. Locked" })).toBeTruthy();
+    // Yard Maintenance and Handmade Jewelry are both open alongside Dog walking.
+    expect(screen.getByRole("button", { name: "Yard Maintenance. Open" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Handmade Jewelry. Open" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Bin cleaning. Locked" }).textContent).toContain("New");
     expect(screen.queryByRole("button", { name: /Writing a book/ })).toBeNull();

@@ -113,8 +113,11 @@ describe("Product L3, L5 Separate Product Branch, and L7 updates", () => {
     const f7 = hj.floors.find((f) => f.level === 7)!;
     const json = JSON.stringify(f7);
     expect(json).toContain("Making and selling");
-    expect(json).toContain("Prepaid holiday gift packs");
-    expect(json).toContain("Build product bundles");
+    // Level 7 Grow uses the kit's Cath-approved product Grow ideas (19 Dec 2026).
+    for (const label of ["Offer DIY craft kits", "Host a workshop or party session", "Build gift sets and bundles", "Add a new product line", "Sell in a new location"]) {
+      expect(json).toContain(label);
+    }
+    expect(json).not.toContain("Offer subscriptions and prepays");
   });
 
   it("parses and auto-calculates Screen 7, 8, and 9A answers cleanly", () => {

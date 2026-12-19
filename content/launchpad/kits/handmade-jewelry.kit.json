@@ -1183,5 +1183,197 @@
   "tracker-a4": "/launchpad/placeholders/blank-tracker-A4-art-tbc.pdf",
   "tracker-letter": "/launchpad/placeholders/blank-tracker-Letter-art-tbc.pdf"
  },
- "kind": "product"
+ "kind": "product",
+ "productGrowIdeas": [
+  {
+   "id": "prepaid",
+   "label": "Offer DIY craft kits",
+   "layout": "stacked",
+   "stacked": {
+    "offerLead": "I'll start offering",
+    "startLead": "starting",
+    "countLead": "My experiment works if",
+    "countAfter": "customers buy a DIY kit",
+    "checkInLead": "I'll check in on how it's going in",
+    "emptyLabel": "choose"
+   },
+   "context": "Bundle everything a buyer needs to make one at home: simple step-by-step instructions, design ideas, and pre-portioned supplies in matching colors.",
+   "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a DIY kit, and I'll check in on how it's going in {checkIn}.",
+   "successLine": "{count} customers buy a DIY kit",
+   "options": [
+    {
+     "id": "diy-jewelry-kits",
+     "label": "Make-at-home jewelry kits",
+     "sentence": "make-at-home jewelry kits"
+    },
+    {
+     "id": "diy-starter-kits",
+     "label": "Starter kits with step-by-step instructions",
+     "sentence": "starter kits with step-by-step instructions"
+    },
+    {
+     "id": "diy-themed-gift-kits",
+     "label": "Themed DIY gift kits",
+     "sentence": "themed DIY gift kits"
+    },
+    {
+     "id": "diy-refill-packs",
+     "label": "Refill supply packs for past buyers",
+     "sentence": "refill supply packs for past buyers"
+    }
+   ]
+  },
+  {
+   "id": "referral",
+   "label": "Host a workshop or party session",
+   "layout": "stacked",
+   "stacked": {
+    "offerLead": "I'll start offering",
+    "startLead": "starting",
+    "countLead": "My experiment works if",
+    "countAfter": "groups book a workshop or party",
+    "checkInLead": "I'll check in on how it's going in",
+    "emptyLabel": "choose"
+   },
+   "context": "Teach others how to make what you make! You bring the supplies and guide a small group step by step at home or at a party.",
+   "statement": "I'll start offering {offer} {start}. My experiment works if {count} groups book a workshop or party, and I'll check in on how it's going in {checkIn}.",
+   "successLine": "{count} groups book a workshop or party",
+   "options": [
+    {
+     "id": "home-workshops",
+     "label": "Small workshops at home (with an adult)",
+     "sentence": "small workshops at home (with an adult)"
+    },
+    {
+     "id": "birthday-party-sessions",
+     "label": "Birthday party craft sessions",
+     "sentence": "birthday party craft sessions"
+    },
+    {
+     "id": "holiday-craft-afternoons",
+     "label": "School-holiday craft afternoons",
+     "sentence": "school-holiday craft afternoons"
+    },
+    {
+     "id": "one-on-one-lessons",
+     "label": "One-on-one beginner lessons",
+     "sentence": "one-on-one beginner lessons"
+    }
+   ]
+  },
+  {
+   "id": "bundle",
+   "label": "Build gift sets and bundles",
+   "layout": "stacked",
+   "stacked": {
+    "offerLead": "I'll start offering",
+    "startLead": "starting",
+    "countLead": "My experiment works if",
+    "countAfter": "customers buy a bundle",
+    "checkInLead": "I'll check in on how it's going in",
+    "emptyLabel": "choose"
+   },
+   "context": "Pair two or three items together in one gift-ready set for a slightly better price than buying each piece on its own.",
+   "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a bundle, and I'll check in on how it's going in {checkIn}.",
+   "successLine": "{count} customers buy a bundle",
+   "options": [
+    {
+     "id": "bundle-matching-sets",
+     "label": "Matching jewelry sets",
+     "sentence": "matching jewelry sets"
+    },
+    {
+     "id": "bundle-three-pack-mystery",
+     "label": "Three-pack mystery bundles",
+     "sentence": "three-pack mystery bundles"
+    },
+    {
+     "id": "bundle-party-favor-packs",
+     "label": "Birthday party favor packs",
+     "sentence": "birthday party favor packs"
+    },
+    {
+     "id": "bundle-holiday-teacher-sets",
+     "label": "Gift-wrapped holiday or teacher sets",
+     "sentence": "gift-wrapped holiday or teacher sets"
+    }
+   ]
+  },
+  {
+   "id": "new-service",
+   "label": "Add a new product line",
+   "layout": "stacked",
+   "stacked": {
+    "offerLead": "I'll start offering",
+    "startLead": "starting",
+    "countLead": "My experiment works if",
+    "countAfter": "customers buy my new line",
+    "checkInLead": "I'll check in on how it's going in",
+    "emptyLabel": "choose"
+   },
+   "context": "A fresh product or custom option gives happy customers a brand-new reason to buy again.",
+   "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new line, and I'll check in on how it's going in {checkIn}.",
+   "successLine": "{count} customers buy my new line",
+   "options": [
+    {
+     "id": "custom-initial-pieces",
+     "label": "Custom initial or name pieces",
+     "sentence": "custom initial or name pieces"
+    },
+    {
+     "id": "limited-seasonal-editions",
+     "label": "Limited seasonal or holiday editions",
+     "sentence": "limited seasonal or holiday editions"
+    },
+    {
+     "id": "keychains-bag-charms-pins",
+     "label": "Keychains, bag charms, or pins",
+     "sentence": "keychains, bag charms, or pins"
+    },
+    {
+     "id": "styles-boys-and-girls",
+     "label": "Styles designed for boys and girls alike",
+     "sentence": "styles designed for boys and girls alike"
+    }
+   ]
+  },
+  {
+   "id": "expand",
+   "label": "Sell in a new location",
+   "layout": "stacked",
+   "stacked": {
+    "offerLead": "I'll start selling at",
+    "startLead": "starting",
+    "countLead": "My experiment works if",
+    "countAfter": "new customers buy at my new location",
+    "checkInLead": "I'll check in on how it's going in",
+    "emptyLabel": "choose"
+   },
+   "context": "Reach brand-new shoppers by putting your products somewhere you have never sold before, with an adult's help.",
+   "statement": "I'll start selling at {offer} {start}. My experiment works if {count} new customers buy at my new location, and I'll check in on how it's going in {checkIn}.",
+   "successLine": "{count} new customers buy at my new location",
+   "options": [
+    {
+     "id": "loc-local-market",
+     "label": "A local market or community fair",
+     "sentence": "a local market or community fair"
+    },
+    {
+     "id": "loc-shop-cafe-gallery",
+     "label": "A local shop, cafe, or gallery display (with an adult)",
+     "sentence": "a local shop, cafe, or gallery display (with an adult)"
+    },
+    {
+     "id": "loc-school-sports-event",
+     "label": "A school event or sports club day",
+     "sentence": "a school event or sports club day"
+    },
+    {
+     "id": "loc-online-page-group",
+     "label": "A simple online page or local group (with an adult)",
+     "sentence": "a simple online page or local group (with an adult)"
+    }
+   ]
+  }
+ ]
 }

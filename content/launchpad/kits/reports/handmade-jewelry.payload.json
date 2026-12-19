@@ -4354,75 +4354,84 @@
              "copyFailedHint": "Select the check-in text and copy it by hand.",
              "ideas": [
               {
-               "id": "referral",
-               "label": "Start a referral program",
-               "layout": "stacked",
-               "stacked": {
-                "offerLead": "I'll start a referral program, offering",
-                "offerNote": "to customers who send a new customer my way",
-                "startLead": "starting",
-                "countLead": "My experiment works if",
-                "countAfter": "new customers buy through a referral",
-                "checkInLead": "I'll check in on how it's going in",
-                "emptyLabel": "choose"
-               },
-               "context": "Reward customers who send a new customer your way, so your best customers help find the next ones.",
-               "statement": "I'll start a referral program {start}, offering {offer} to customers who send a new customer my way. My experiment works if {count} new customers buy through a referral, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} new customers buy through a referral",
-               "options": [
-                {
-                 "id": "mini-charm",
-                 "label": "Mini charm",
-                 "sentence": "a mini charm"
-                },
-                {
-                 "id": "free-glossy-finish",
-                 "label": "Free glossy finish upgrade",
-                 "sentence": "a free glossy finish upgrade"
-                },
-                {
-                 "id": "matching-set-matching-pair",
-                 "label": "Matching set with other jewelry",
-                 "sentence": "a matching set with other jewelry"
-                }
-               ]
-              },
-              {
                "id": "prepaid",
-               "label": "Offer subscriptions and prepays",
+               "label": "Offer DIY craft kits",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers sign up and pay upfront",
+                "countAfter": "customers buy a DIY kit",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "You get cash upfront. In return, you offer a discount, typically ten to twenty percent of the total.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers sign up and pay upfront, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers sign up and pay upfront",
+               "context": "Bundle everything a buyer needs to make one at home: simple step-by-step instructions, design ideas, and pre-portioned supplies in matching colors.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a DIY kit, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy a DIY kit",
                "options": [
                 {
-                 "id": "prepaid-multi",
-                 "label": "Prepaid multi-buy",
-                 "sentence": "a prepaid multi-buy"
+                 "id": "diy-jewelry-kits",
+                 "label": "Make-at-home jewelry kits",
+                 "sentence": "make-at-home jewelry kits"
                 },
                 {
-                 "id": "subscription",
-                 "label": "Subscription",
-                 "sentence": "a subscription"
+                 "id": "diy-starter-kits",
+                 "label": "Starter kits with step-by-step instructions",
+                 "sentence": "starter kits with step-by-step instructions"
                 },
                 {
-                 "id": "prepaid-holiday",
-                 "label": "Prepaid holiday gift packs",
-                 "sentence": "prepaid holiday gift packs"
+                 "id": "diy-themed-gift-kits",
+                 "label": "Themed DIY gift kits",
+                 "sentence": "themed DIY gift kits"
+                },
+                {
+                 "id": "diy-refill-packs",
+                 "label": "Refill supply packs for past buyers",
+                 "sentence": "refill supply packs for past buyers"
+                }
+               ]
+              },
+              {
+               "id": "referral",
+               "label": "Host a workshop or party session",
+               "layout": "stacked",
+               "stacked": {
+                "offerLead": "I'll start offering",
+                "startLead": "starting",
+                "countLead": "My experiment works if",
+                "countAfter": "groups book a workshop or party",
+                "checkInLead": "I'll check in on how it's going in",
+                "emptyLabel": "choose"
+               },
+               "context": "Teach others how to make what you make! You bring the supplies and guide a small group step by step at home or at a party.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} groups book a workshop or party, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} groups book a workshop or party",
+               "options": [
+                {
+                 "id": "home-workshops",
+                 "label": "Small workshops at home (with an adult)",
+                 "sentence": "small workshops at home (with an adult)"
+                },
+                {
+                 "id": "birthday-party-sessions",
+                 "label": "Birthday party craft sessions",
+                 "sentence": "birthday party craft sessions"
+                },
+                {
+                 "id": "holiday-craft-afternoons",
+                 "label": "School-holiday craft afternoons",
+                 "sentence": "school-holiday craft afternoons"
+                },
+                {
+                 "id": "one-on-one-lessons",
+                 "label": "One-on-one beginner lessons",
+                 "sentence": "one-on-one beginner lessons"
                 }
                ]
               },
               {
                "id": "bundle",
-               "label": "Build product bundles",
+               "label": "Build gift sets and bundles",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
@@ -4432,154 +4441,105 @@
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Combine two or three products in one bundle, with a small discount for buying the set.",
+               "context": "Pair two or three items together in one gift-ready set for a slightly better price than buying each piece on its own.",
                "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a bundle, and I'll check in on how it's going in {checkIn}.",
                "successLine": "{count} customers buy a bundle",
                "options": [
                 {
-                 "id": "pack-of-three",
-                 "label": "Pack of three rings",
-                 "sentence": "a pack of three rings"
+                 "id": "bundle-matching-sets",
+                 "label": "Matching jewelry sets",
+                 "sentence": "matching jewelry sets"
                 },
                 {
-                 "id": "bundle-matching-set",
-                 "label": "Matching set with other jewelry",
-                 "sentence": "a matching set with other jewelry"
+                 "id": "bundle-three-pack-mystery",
+                 "label": "Three-pack mystery bundles",
+                 "sentence": "three-pack mystery bundles"
                 },
                 {
-                 "id": "prepaid-multi-buy",
-                 "label": "Prepaid multi-buy",
-                 "sentence": "a prepaid multi-buy"
+                 "id": "bundle-party-favor-packs",
+                 "label": "Birthday party favor packs",
+                 "sentence": "birthday party favor packs"
                 },
                 {
-                 "id": "prepaid-party-pack",
-                 "label": "Prepaid party pack / team order",
-                 "sentence": "a prepaid party pack / team order"
-                },
-                {
-                 "id": "birthday-party-pack",
-                 "label": "Birthday party jewelry pack (with initials)",
-                 "sentence": "a birthday party jewelry pack (with initials)"
-                },
-                {
-                 "id": "teacher-present",
-                 "label": "End-of-school-year teacher present",
-                 "sentence": "an end-of-school-year teacher present"
+                 "id": "bundle-holiday-teacher-sets",
+                 "label": "Gift-wrapped holiday or teacher sets",
+                 "sentence": "gift-wrapped holiday or teacher sets"
                 }
                ]
               },
               {
                "id": "new-service",
-               "label": "Add a new product",
+               "label": "Add a new product line",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers buy my new product",
+                "countAfter": "customers buy my new line",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "A new product gives happy customers a fresh reason to buy again.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new product, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers buy my new product",
+               "context": "A fresh product or custom option gives happy customers a brand-new reason to buy again.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new line, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy my new line",
                "options": [
                 {
-                 "id": "earrings",
-                 "label": "Earrings",
-                 "sentence": "earrings"
+                 "id": "custom-initial-pieces",
+                 "label": "Custom initial or name pieces",
+                 "sentence": "custom initial or name pieces"
                 },
                 {
-                 "id": "necklace-with-pendant",
-                 "label": "Necklace with pendant",
-                 "sentence": "necklace with pendant"
+                 "id": "limited-seasonal-editions",
+                 "label": "Limited seasonal or holiday editions",
+                 "sentence": "limited seasonal or holiday editions"
                 },
                 {
-                 "id": "rings",
-                 "label": "Rings",
-                 "sentence": "rings"
+                 "id": "keychains-bag-charms-pins",
+                 "label": "Keychains, bag charms, or pins",
+                 "sentence": "keychains, bag charms, or pins"
                 },
                 {
-                 "id": "keychains-bag-charms",
-                 "label": "Keychains and bag charms",
-                 "sentence": "keychains and bag charms"
+                 "id": "styles-boys-and-girls",
+                 "label": "Styles designed for boys and girls alike",
+                 "sentence": "styles designed for boys and girls alike"
                 }
                ]
               },
               {
                "id": "expand",
-               "label": "Expand beyond your main business",
+               "label": "Sell in a new location",
                "layout": "stacked",
                "stacked": {
-                "offerLead": "I'll start offering",
+                "offerLead": "I'll start selling at",
                 "startLead": "starting",
-                "startNote": "to existing customers",
                 "countLead": "My experiment works if",
-                "countAfter": "customers give me more to do",
+                "countAfter": "new customers buy at my new location",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Grow past your main product line and offer new ideas to existing customers.",
-               "statement": "I'll start offering {offer} {start} to existing customers. My experiment works if {count} customers give me more to do, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers give me more to do",
+               "context": "Reach brand-new shoppers by putting your products somewhere you have never sold before, with an adult's help.",
+               "statement": "I'll start selling at {offer} {start}. My experiment works if {count} new customers buy at my new location, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} new customers buy at my new location",
                "options": [
                 {
-                 "id": "jewelry-making-workshop",
-                 "label": "Jewelry-making workshop",
-                 "sentence": "jewelry-making workshop",
-                 "cohorts": [
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-local-market",
+                 "label": "A local market or community fair",
+                 "sentence": "a local market or community fair"
                 },
                 {
-                 "id": "birthday-party-workshop",
-                 "label": "Birthday party workshop",
-                 "sentence": "birthday party workshop",
-                 "cohorts": [
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-shop-cafe-gallery",
+                 "label": "A local shop, cafe, or gallery display (with an adult)",
+                 "sentence": "a local shop, cafe, or gallery display (with an adult)"
                 },
                 {
-                 "id": "diy-clay-kits",
-                 "label": "DIY clay kits",
-                 "sentence": "diy clay kits",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-school-sports-event",
+                 "label": "A school event or sports club day",
+                 "sentence": "a school event or sports club day"
                 },
                 {
-                 "id": "3d-printed-charms",
-                 "label": "3D printed charms",
-                 "sentence": "3d printed charms",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
-                },
-                {
-                 "id": "painted-rocks",
-                 "label": "Painted rocks",
-                 "sentence": "painted rocks",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
-                },
-                {
-                 "id": "friendship-bracelets",
-                 "label": "Friendship bracelets",
-                 "sentence": "friendship bracelets",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-online-page-group",
+                 "label": "A simple online page or local group (with an adult)",
+                 "sentence": "a simple online page or local group (with an adult)"
                 }
                ]
               }
@@ -4793,75 +4753,84 @@
              "copyFailedHint": "Select the check-in text and copy it by hand.",
              "ideas": [
               {
-               "id": "referral",
-               "label": "Start a referral program",
-               "layout": "stacked",
-               "stacked": {
-                "offerLead": "I'll start a referral program, offering",
-                "offerNote": "to customers who send a new customer my way",
-                "startLead": "starting",
-                "countLead": "My experiment works if",
-                "countAfter": "new customers buy through a referral",
-                "checkInLead": "I'll check in on how it's going in",
-                "emptyLabel": "choose"
-               },
-               "context": "Reward customers who send a new customer your way, so your best customers help find the next ones.",
-               "statement": "I'll start a referral program {start}, offering {offer} to customers who send a new customer my way. My experiment works if {count} new customers buy through a referral, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} new customers buy through a referral",
-               "options": [
-                {
-                 "id": "mini-charm",
-                 "label": "Mini charm",
-                 "sentence": "a mini charm"
-                },
-                {
-                 "id": "free-glossy-finish",
-                 "label": "Free glossy finish upgrade",
-                 "sentence": "a free glossy finish upgrade"
-                },
-                {
-                 "id": "matching-set-matching-pair",
-                 "label": "Matching set with other jewelry",
-                 "sentence": "a matching set with other jewelry"
-                }
-               ]
-              },
-              {
                "id": "prepaid",
-               "label": "Offer subscriptions and prepays",
+               "label": "Offer DIY craft kits",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers sign up and pay upfront",
+                "countAfter": "customers buy a DIY kit",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "You get cash upfront. In return, you offer a discount, typically ten to twenty percent of the total.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers sign up and pay upfront, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers sign up and pay upfront",
+               "context": "Bundle everything a buyer needs to make one at home: simple step-by-step instructions, design ideas, and pre-portioned supplies in matching colors.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a DIY kit, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy a DIY kit",
                "options": [
                 {
-                 "id": "prepaid-multi",
-                 "label": "Prepaid multi-buy",
-                 "sentence": "a prepaid multi-buy"
+                 "id": "diy-jewelry-kits",
+                 "label": "Make-at-home jewelry kits",
+                 "sentence": "make-at-home jewelry kits"
                 },
                 {
-                 "id": "subscription",
-                 "label": "Subscription",
-                 "sentence": "a subscription"
+                 "id": "diy-starter-kits",
+                 "label": "Starter kits with step-by-step instructions",
+                 "sentence": "starter kits with step-by-step instructions"
                 },
                 {
-                 "id": "prepaid-holiday",
-                 "label": "Prepaid holiday gift packs",
-                 "sentence": "prepaid holiday gift packs"
+                 "id": "diy-themed-gift-kits",
+                 "label": "Themed DIY gift kits",
+                 "sentence": "themed DIY gift kits"
+                },
+                {
+                 "id": "diy-refill-packs",
+                 "label": "Refill supply packs for past buyers",
+                 "sentence": "refill supply packs for past buyers"
+                }
+               ]
+              },
+              {
+               "id": "referral",
+               "label": "Host a workshop or party session",
+               "layout": "stacked",
+               "stacked": {
+                "offerLead": "I'll start offering",
+                "startLead": "starting",
+                "countLead": "My experiment works if",
+                "countAfter": "groups book a workshop or party",
+                "checkInLead": "I'll check in on how it's going in",
+                "emptyLabel": "choose"
+               },
+               "context": "Teach others how to make what you make! You bring the supplies and guide a small group step by step at home or at a party.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} groups book a workshop or party, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} groups book a workshop or party",
+               "options": [
+                {
+                 "id": "home-workshops",
+                 "label": "Small workshops at home (with an adult)",
+                 "sentence": "small workshops at home (with an adult)"
+                },
+                {
+                 "id": "birthday-party-sessions",
+                 "label": "Birthday party craft sessions",
+                 "sentence": "birthday party craft sessions"
+                },
+                {
+                 "id": "holiday-craft-afternoons",
+                 "label": "School-holiday craft afternoons",
+                 "sentence": "school-holiday craft afternoons"
+                },
+                {
+                 "id": "one-on-one-lessons",
+                 "label": "One-on-one beginner lessons",
+                 "sentence": "one-on-one beginner lessons"
                 }
                ]
               },
               {
                "id": "bundle",
-               "label": "Build product bundles",
+               "label": "Build gift sets and bundles",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
@@ -4871,154 +4840,105 @@
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Combine two or three products in one bundle, with a small discount for buying the set.",
+               "context": "Pair two or three items together in one gift-ready set for a slightly better price than buying each piece on its own.",
                "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a bundle, and I'll check in on how it's going in {checkIn}.",
                "successLine": "{count} customers buy a bundle",
                "options": [
                 {
-                 "id": "pack-of-three",
-                 "label": "Pack of three rings",
-                 "sentence": "a pack of three rings"
+                 "id": "bundle-matching-sets",
+                 "label": "Matching jewelry sets",
+                 "sentence": "matching jewelry sets"
                 },
                 {
-                 "id": "bundle-matching-set",
-                 "label": "Matching set with other jewelry",
-                 "sentence": "a matching set with other jewelry"
+                 "id": "bundle-three-pack-mystery",
+                 "label": "Three-pack mystery bundles",
+                 "sentence": "three-pack mystery bundles"
                 },
                 {
-                 "id": "prepaid-multi-buy",
-                 "label": "Prepaid multi-buy",
-                 "sentence": "a prepaid multi-buy"
+                 "id": "bundle-party-favor-packs",
+                 "label": "Birthday party favor packs",
+                 "sentence": "birthday party favor packs"
                 },
                 {
-                 "id": "prepaid-party-pack",
-                 "label": "Prepaid party pack / team order",
-                 "sentence": "a prepaid party pack / team order"
-                },
-                {
-                 "id": "birthday-party-pack",
-                 "label": "Birthday party jewelry pack (with initials)",
-                 "sentence": "a birthday party jewelry pack (with initials)"
-                },
-                {
-                 "id": "teacher-present",
-                 "label": "End-of-school-year teacher present",
-                 "sentence": "an end-of-school-year teacher present"
+                 "id": "bundle-holiday-teacher-sets",
+                 "label": "Gift-wrapped holiday or teacher sets",
+                 "sentence": "gift-wrapped holiday or teacher sets"
                 }
                ]
               },
               {
                "id": "new-service",
-               "label": "Add a new product",
+               "label": "Add a new product line",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers buy my new product",
+                "countAfter": "customers buy my new line",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "A new product gives happy customers a fresh reason to buy again.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new product, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers buy my new product",
+               "context": "A fresh product or custom option gives happy customers a brand-new reason to buy again.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new line, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy my new line",
                "options": [
                 {
-                 "id": "earrings",
-                 "label": "Earrings",
-                 "sentence": "earrings"
+                 "id": "custom-initial-pieces",
+                 "label": "Custom initial or name pieces",
+                 "sentence": "custom initial or name pieces"
                 },
                 {
-                 "id": "necklace-with-pendant",
-                 "label": "Necklace with pendant",
-                 "sentence": "necklace with pendant"
+                 "id": "limited-seasonal-editions",
+                 "label": "Limited seasonal or holiday editions",
+                 "sentence": "limited seasonal or holiday editions"
                 },
                 {
-                 "id": "rings",
-                 "label": "Rings",
-                 "sentence": "rings"
+                 "id": "keychains-bag-charms-pins",
+                 "label": "Keychains, bag charms, or pins",
+                 "sentence": "keychains, bag charms, or pins"
                 },
                 {
-                 "id": "keychains-bag-charms",
-                 "label": "Keychains and bag charms",
-                 "sentence": "keychains and bag charms"
+                 "id": "styles-boys-and-girls",
+                 "label": "Styles designed for boys and girls alike",
+                 "sentence": "styles designed for boys and girls alike"
                 }
                ]
               },
               {
                "id": "expand",
-               "label": "Expand beyond your main business",
+               "label": "Sell in a new location",
                "layout": "stacked",
                "stacked": {
-                "offerLead": "I'll start offering",
+                "offerLead": "I'll start selling at",
                 "startLead": "starting",
-                "startNote": "to existing customers",
                 "countLead": "My experiment works if",
-                "countAfter": "customers give me more to do",
+                "countAfter": "new customers buy at my new location",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Grow past your main product line and offer new ideas to existing customers.",
-               "statement": "I'll start offering {offer} {start} to existing customers. My experiment works if {count} customers give me more to do, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers give me more to do",
+               "context": "Reach brand-new shoppers by putting your products somewhere you have never sold before, with an adult's help.",
+               "statement": "I'll start selling at {offer} {start}. My experiment works if {count} new customers buy at my new location, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} new customers buy at my new location",
                "options": [
                 {
-                 "id": "jewelry-making-workshop",
-                 "label": "Jewelry-making workshop",
-                 "sentence": "jewelry-making workshop",
-                 "cohorts": [
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-local-market",
+                 "label": "A local market or community fair",
+                 "sentence": "a local market or community fair"
                 },
                 {
-                 "id": "birthday-party-workshop",
-                 "label": "Birthday party workshop",
-                 "sentence": "birthday party workshop",
-                 "cohorts": [
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-shop-cafe-gallery",
+                 "label": "A local shop, cafe, or gallery display (with an adult)",
+                 "sentence": "a local shop, cafe, or gallery display (with an adult)"
                 },
                 {
-                 "id": "diy-clay-kits",
-                 "label": "DIY clay kits",
-                 "sentence": "diy clay kits",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-school-sports-event",
+                 "label": "A school event or sports club day",
+                 "sentence": "a school event or sports club day"
                 },
                 {
-                 "id": "3d-printed-charms",
-                 "label": "3D printed charms",
-                 "sentence": "3d printed charms",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
-                },
-                {
-                 "id": "painted-rocks",
-                 "label": "Painted rocks",
-                 "sentence": "painted rocks",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
-                },
-                {
-                 "id": "friendship-bracelets",
-                 "label": "Friendship bracelets",
-                 "sentence": "friendship bracelets",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-online-page-group",
+                 "label": "A simple online page or local group (with an adult)",
+                 "sentence": "a simple online page or local group (with an adult)"
                 }
                ]
               }
@@ -5232,75 +5152,84 @@
              "copyFailedHint": "Select the check-in text and copy it by hand.",
              "ideas": [
               {
-               "id": "referral",
-               "label": "Start a referral program",
-               "layout": "stacked",
-               "stacked": {
-                "offerLead": "I'll start a referral program, offering",
-                "offerNote": "to customers who send a new customer my way",
-                "startLead": "starting",
-                "countLead": "My experiment works if",
-                "countAfter": "new customers buy through a referral",
-                "checkInLead": "I'll check in on how it's going in",
-                "emptyLabel": "choose"
-               },
-               "context": "Reward customers who send a new customer your way, so your best customers help find the next ones.",
-               "statement": "I'll start a referral program {start}, offering {offer} to customers who send a new customer my way. My experiment works if {count} new customers buy through a referral, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} new customers buy through a referral",
-               "options": [
-                {
-                 "id": "mini-charm",
-                 "label": "Mini charm",
-                 "sentence": "a mini charm"
-                },
-                {
-                 "id": "free-glossy-finish",
-                 "label": "Free glossy finish upgrade",
-                 "sentence": "a free glossy finish upgrade"
-                },
-                {
-                 "id": "matching-set-matching-pair",
-                 "label": "Matching set with other jewelry",
-                 "sentence": "a matching set with other jewelry"
-                }
-               ]
-              },
-              {
                "id": "prepaid",
-               "label": "Offer subscriptions and prepays",
+               "label": "Offer DIY craft kits",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers sign up and pay upfront",
+                "countAfter": "customers buy a DIY kit",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "You get cash upfront. In return, you offer a discount, typically ten to twenty percent of the total.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers sign up and pay upfront, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers sign up and pay upfront",
+               "context": "Bundle everything a buyer needs to make one at home: simple step-by-step instructions, design ideas, and pre-portioned supplies in matching colors.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a DIY kit, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy a DIY kit",
                "options": [
                 {
-                 "id": "prepaid-multi",
-                 "label": "Prepaid multi-buy",
-                 "sentence": "a prepaid multi-buy"
+                 "id": "diy-jewelry-kits",
+                 "label": "Make-at-home jewelry kits",
+                 "sentence": "make-at-home jewelry kits"
                 },
                 {
-                 "id": "subscription",
-                 "label": "Subscription",
-                 "sentence": "a subscription"
+                 "id": "diy-starter-kits",
+                 "label": "Starter kits with step-by-step instructions",
+                 "sentence": "starter kits with step-by-step instructions"
                 },
                 {
-                 "id": "prepaid-holiday",
-                 "label": "Prepaid holiday gift packs",
-                 "sentence": "prepaid holiday gift packs"
+                 "id": "diy-themed-gift-kits",
+                 "label": "Themed DIY gift kits",
+                 "sentence": "themed DIY gift kits"
+                },
+                {
+                 "id": "diy-refill-packs",
+                 "label": "Refill supply packs for past buyers",
+                 "sentence": "refill supply packs for past buyers"
+                }
+               ]
+              },
+              {
+               "id": "referral",
+               "label": "Host a workshop or party session",
+               "layout": "stacked",
+               "stacked": {
+                "offerLead": "I'll start offering",
+                "startLead": "starting",
+                "countLead": "My experiment works if",
+                "countAfter": "groups book a workshop or party",
+                "checkInLead": "I'll check in on how it's going in",
+                "emptyLabel": "choose"
+               },
+               "context": "Teach others how to make what you make! You bring the supplies and guide a small group step by step at home or at a party.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} groups book a workshop or party, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} groups book a workshop or party",
+               "options": [
+                {
+                 "id": "home-workshops",
+                 "label": "Small workshops at home (with an adult)",
+                 "sentence": "small workshops at home (with an adult)"
+                },
+                {
+                 "id": "birthday-party-sessions",
+                 "label": "Birthday party craft sessions",
+                 "sentence": "birthday party craft sessions"
+                },
+                {
+                 "id": "holiday-craft-afternoons",
+                 "label": "School-holiday craft afternoons",
+                 "sentence": "school-holiday craft afternoons"
+                },
+                {
+                 "id": "one-on-one-lessons",
+                 "label": "One-on-one beginner lessons",
+                 "sentence": "one-on-one beginner lessons"
                 }
                ]
               },
               {
                "id": "bundle",
-               "label": "Build product bundles",
+               "label": "Build gift sets and bundles",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
@@ -5310,154 +5239,105 @@
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Combine two or three products in one bundle, with a small discount for buying the set.",
+               "context": "Pair two or three items together in one gift-ready set for a slightly better price than buying each piece on its own.",
                "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy a bundle, and I'll check in on how it's going in {checkIn}.",
                "successLine": "{count} customers buy a bundle",
                "options": [
                 {
-                 "id": "pack-of-three",
-                 "label": "Pack of three rings",
-                 "sentence": "a pack of three rings"
+                 "id": "bundle-matching-sets",
+                 "label": "Matching jewelry sets",
+                 "sentence": "matching jewelry sets"
                 },
                 {
-                 "id": "bundle-matching-set",
-                 "label": "Matching set with other jewelry",
-                 "sentence": "a matching set with other jewelry"
+                 "id": "bundle-three-pack-mystery",
+                 "label": "Three-pack mystery bundles",
+                 "sentence": "three-pack mystery bundles"
                 },
                 {
-                 "id": "prepaid-multi-buy",
-                 "label": "Prepaid multi-buy",
-                 "sentence": "a prepaid multi-buy"
+                 "id": "bundle-party-favor-packs",
+                 "label": "Birthday party favor packs",
+                 "sentence": "birthday party favor packs"
                 },
                 {
-                 "id": "prepaid-party-pack",
-                 "label": "Prepaid party pack / team order",
-                 "sentence": "a prepaid party pack / team order"
-                },
-                {
-                 "id": "birthday-party-pack",
-                 "label": "Birthday party jewelry pack (with initials)",
-                 "sentence": "a birthday party jewelry pack (with initials)"
-                },
-                {
-                 "id": "teacher-present",
-                 "label": "End-of-school-year teacher present",
-                 "sentence": "an end-of-school-year teacher present"
+                 "id": "bundle-holiday-teacher-sets",
+                 "label": "Gift-wrapped holiday or teacher sets",
+                 "sentence": "gift-wrapped holiday or teacher sets"
                 }
                ]
               },
               {
                "id": "new-service",
-               "label": "Add a new product",
+               "label": "Add a new product line",
                "layout": "stacked",
                "stacked": {
                 "offerLead": "I'll start offering",
                 "startLead": "starting",
                 "countLead": "My experiment works if",
-                "countAfter": "customers buy my new product",
+                "countAfter": "customers buy my new line",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "A new product gives happy customers a fresh reason to buy again.",
-               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new product, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers buy my new product",
+               "context": "A fresh product or custom option gives happy customers a brand-new reason to buy again.",
+               "statement": "I'll start offering {offer} {start}. My experiment works if {count} customers buy my new line, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} customers buy my new line",
                "options": [
                 {
-                 "id": "earrings",
-                 "label": "Earrings",
-                 "sentence": "earrings"
+                 "id": "custom-initial-pieces",
+                 "label": "Custom initial or name pieces",
+                 "sentence": "custom initial or name pieces"
                 },
                 {
-                 "id": "necklace-with-pendant",
-                 "label": "Necklace with pendant",
-                 "sentence": "necklace with pendant"
+                 "id": "limited-seasonal-editions",
+                 "label": "Limited seasonal or holiday editions",
+                 "sentence": "limited seasonal or holiday editions"
                 },
                 {
-                 "id": "rings",
-                 "label": "Rings",
-                 "sentence": "rings"
+                 "id": "keychains-bag-charms-pins",
+                 "label": "Keychains, bag charms, or pins",
+                 "sentence": "keychains, bag charms, or pins"
                 },
                 {
-                 "id": "keychains-bag-charms",
-                 "label": "Keychains and bag charms",
-                 "sentence": "keychains and bag charms"
+                 "id": "styles-boys-and-girls",
+                 "label": "Styles designed for boys and girls alike",
+                 "sentence": "styles designed for boys and girls alike"
                 }
                ]
               },
               {
                "id": "expand",
-               "label": "Expand beyond your main business",
+               "label": "Sell in a new location",
                "layout": "stacked",
                "stacked": {
-                "offerLead": "I'll start offering",
+                "offerLead": "I'll start selling at",
                 "startLead": "starting",
-                "startNote": "to existing customers",
                 "countLead": "My experiment works if",
-                "countAfter": "customers give me more to do",
+                "countAfter": "new customers buy at my new location",
                 "checkInLead": "I'll check in on how it's going in",
                 "emptyLabel": "choose"
                },
-               "context": "Grow past your main product line and offer new ideas to existing customers.",
-               "statement": "I'll start offering {offer} {start} to existing customers. My experiment works if {count} customers give me more to do, and I'll check in on how it's going in {checkIn}.",
-               "successLine": "{count} customers give me more to do",
+               "context": "Reach brand-new shoppers by putting your products somewhere you have never sold before, with an adult's help.",
+               "statement": "I'll start selling at {offer} {start}. My experiment works if {count} new customers buy at my new location, and I'll check in on how it's going in {checkIn}.",
+               "successLine": "{count} new customers buy at my new location",
                "options": [
                 {
-                 "id": "jewelry-making-workshop",
-                 "label": "Jewelry-making workshop",
-                 "sentence": "jewelry-making workshop",
-                 "cohorts": [
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-local-market",
+                 "label": "A local market or community fair",
+                 "sentence": "a local market or community fair"
                 },
                 {
-                 "id": "birthday-party-workshop",
-                 "label": "Birthday party workshop",
-                 "sentence": "birthday party workshop",
-                 "cohorts": [
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-shop-cafe-gallery",
+                 "label": "A local shop, cafe, or gallery display (with an adult)",
+                 "sentence": "a local shop, cafe, or gallery display (with an adult)"
                 },
                 {
-                 "id": "diy-clay-kits",
-                 "label": "DIY clay kits",
-                 "sentence": "diy clay kits",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-school-sports-event",
+                 "label": "A school event or sports club day",
+                 "sentence": "a school event or sports club day"
                 },
                 {
-                 "id": "3d-printed-charms",
-                 "label": "3D printed charms",
-                 "sentence": "3d printed charms",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
-                },
-                {
-                 "id": "painted-rocks",
-                 "label": "Painted rocks",
-                 "sentence": "painted rocks",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
-                },
-                {
-                 "id": "friendship-bracelets",
-                 "label": "Friendship bracelets",
-                 "sentence": "friendship bracelets",
-                 "cohorts": [
-                  "explorer",
-                  "pathfinder",
-                  "maverick"
-                 ]
+                 "id": "loc-online-page-group",
+                 "label": "A simple online page or local group (with an adult)",
+                 "sentence": "a simple online page or local group (with an adult)"
                 }
                ]
               }

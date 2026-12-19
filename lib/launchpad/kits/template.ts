@@ -29,6 +29,12 @@ export type LaunchpadKit = {
   art?: Record<string, string>;
   /** TEST COPY. What the business sells. Missing means "service" (every kit so far). */
   kind?: KitKind;
+  /**
+   * TEST COPY (MLD-106). Product kits only: the kit's own Level 7 Grow ideas
+   * (Cath-approved product Grow ideas, 19 Dec 2026). When present, they replace
+   * grow.ideas on every Level 7 level-up screen after the product swaps.
+   */
+  productGrowIdeas?: readonly unknown[];
 };
 
 export type KitKind = "service" | "product";
@@ -346,6 +352,22 @@ export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit
     productL5Transform(payload, kit.tokens.business_type || "handmade products", kit.slots["l5-product.restock.categories"]);
     // Level 7 product swaps (Reflect/Improve/Grow)
     productL7Transform(payload);
+    // Product kit's own Grow ideas (MLD-106), after the product swaps so they win.
+    if (Array.isArray(kit.productGrowIdeas) && kit.productGrowIdeas.length > 0) {
+      const f7 = ((payload.floors ?? []) as Obj[]).find((f) => f.level === 7);
+      const visit = (node: unknown): void => {
+        if (Array.isArray(node)) {
+          node.forEach(visit);
+          return;
+        }
+        if (!node || typeof node !== "object") return;
+        const obj = node as Obj;
+        const grow = obj.grow as Obj | undefined;
+        if (grow && typeof grow === "object" && Array.isArray(grow.ideas)) grow.ideas = clone(kit.productGrowIdeas) as Json;
+        for (const v of Object.values(obj)) visit(v);
+      };
+      if (f7) visit(f7);
+    }
   }
   return { payload: payload as unknown as LaunchpadVenturePayload, problems };
 }

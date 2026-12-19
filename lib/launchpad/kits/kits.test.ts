@@ -41,7 +41,7 @@ describe("service kit template (test copy)", () => {
 
   it("lists the five Level 1 services once each, and repeats no item in any Yard Maintenance list", () => {
     const kit = BUNDLED_KITS["lawn-mowing"]!;
-    expect(kit.slots["surface.service-names"]).toEqual(["Lawn mowing", "Edging and trimming", "Yard tidy-up", "Fertilising & Weed Control", "Hedging & Pruning"]);
+    expect(kit.slots["surface.service-names"]).toEqual(["Lawn mowing", "Edging and trimming", "Yard tidy-up", "Fertilizing and weed control", "Hedging and pruning"]);
     const repeats: string[] = [];
     const walk = (value: unknown, where: string) => {
       if (Array.isArray(value)) {

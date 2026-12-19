@@ -308,7 +308,7 @@
    "selling": "What I am selling",
    "whenWho": "When and who might want it",
    "service1": "Lawn mowing",
-   "service4": "Fertilising & Weed Control",
+   "service4": "Fertilizing and weed control",
    "addAnother": "+ Add another",
    "editTime": "Edit your own time",
    "ownTime": "Your own time",
@@ -371,7 +371,7 @@
      "id": "taking-order-1",
      "title": "Taking a customer order",
      "scribble": "mascot",
-     "lead": "What you need to look after the lawn and reach someone:",
+     "lead": "What you need to look after the yard, and how to reach the customer:",
      "subhead": "What information you'll collect from the customer",
      "fields": [
       {
@@ -621,11 +621,11 @@
             },
             {
              "id": "fertilising-weed-control",
-             "label": "Fertilising & Weed Control"
+             "label": "Fertilizing and weed control"
             },
             {
              "id": "hedging-pruning",
-             "label": "Hedging & Pruning"
+             "label": "Hedging and pruning"
             }
            ],
            "handbookLabel": "What my business will offer",
@@ -1435,7 +1435,7 @@
            "id": "l2-s1-b1-t1-offer",
            "type": "offer-loop",
            "answerKey": "l2-offer",
-           "context": "People choose a yard service because it fits their day. Decide what you will actually offer.",
+           "context": "People choose a yard maintenance service because it fits their day. Decide what you will actually offer.",
            "guidance": "Pick the packages and extras you will use. You can change them later.",
            "servicesFrom": "l1-offer",
            "times": [
@@ -1483,7 +1483,7 @@
               },
               {
                "id": "nature-strip-verge-mow-front-strip-only",
-               "label": "Nature strip / verge mow (front strip only)"
+               "label": "Front strip mow (the grass strip by the street)"
               }
              ],
              "serviceId": "lawn-mowing"
@@ -1492,7 +1492,7 @@
              "extras": [
               {
                "id": "extra-whipper-snipping-around-hard-to-reach-spots",
-               "label": "Extra whipper snipping around hard-to-reach spots"
+               "label": "Extra string trimming around hard-to-reach spots"
               },
               {
                "id": "trim-around-trees-posts-or-fences-only",
@@ -1506,11 +1506,11 @@
               },
               {
                "id": "whipper-snipping-line-trimming-around-trees-fences-posts-and",
-               "label": "Whipper snipping / line trimming (around trees, fences, posts, and edges)"
+               "label": "String trimming (around trees, fences, posts, and edges)"
               },
               {
                "id": "edging-whipper-snipping-package-both-together",
-               "label": "Edging + whipper snipping package (both together)"
+               "label": "Edging + string trimming package (both together)"
               }
              ],
              "serviceId": "edging-and-trimming"
@@ -1549,7 +1549,7 @@
               },
               {
                "id": "green-waste-bagging-or-stacking-extra-if-they-have-to-remove",
-               "label": "Green waste bagging or stacking (extra if they have to remove it)"
+               "label": "Green waste bagging or stacking (extra if it needs to be taken away)"
               }
              ],
              "serviceId": "yard-tidy-up"
@@ -1566,13 +1566,13 @@
               },
               {
                "id": "second-fertiliser-application-later-in-the-season",
-               "label": "Second fertiliser application (later in the season)"
+               "label": "Second fertilizer application (later in the season)"
               }
              ],
              "packages": [
               {
                "id": "lawn-fertiliser-application-one-treatment",
-               "label": "Lawn fertiliser application (one treatment)"
+               "label": "Lawn fertilizer application (one treatment)"
               },
               {
                "id": "weed-spray-on-lawn-broadleaf-weeds",
@@ -1584,7 +1584,7 @@
               },
               {
                "id": "fertiliser-weed-control-combo-same-visit",
-               "label": "Fertiliser + weed control combo (same visit)"
+               "label": "Fertilizer + weed control combo (same visit)"
               }
              ],
              "serviceId": "fertilising-weed-control"
@@ -1969,7 +1969,7 @@
             },
             {
              "id": "blow-paths-and-driveway-after-mow",
-             "label": "Blow paths and driveway after mow"
+             "label": "Blow paths and driveway after mowing"
             },
             {
              "id": "meet-and-greet-first-for-new-customers",
@@ -2003,7 +2003,7 @@
             },
             {
              "id": "mow-one-lawn-at-a-time",
-             "label": "Mow one lawn at a time"
+             "label": "Give each yard your full attention"
             },
             {
              "id": "include-a-written-update",
@@ -2011,7 +2011,7 @@
             },
             {
              "id": "offer-a-longer-session",
-             "label": "Offer a longer session"
+             "label": "Offer longer visits for bigger yards"
             },
             {
              "id": "something-else",
@@ -2075,7 +2075,7 @@
             "context": "The price you charge must cover your job costs and still leave something for you as profit. A fair price also has to make sense compared to what others charge for the same kind of job.",
             "guidance": "Start with the prices you found other businesses charge for the services you researched and the tool will tell you how much you will have left after you cover the costs to do that job. Then adjust your prices to what you want to charge your customers.",
             "later": "Later on, the tool will also help you calculate how many jobs you need to do at the prices you've set, in order to make back the money you invested to start your business.",
-            "howTo": "For example, 30 minutes of landscaping at $15: restock for that visit is $0.30, so you keep $14.70. If what you keep is too small, try a higher price. You can charge more if you offer something extra.",
+            "howTo": "For example, 30 minutes of landscaping at $15: restock for that visit is $0.30, so your profit is $14.70. If your profit is too small, try a higher price. You can charge more if you offer something extra.",
             "credit": "Voice created with Grok",
             "eyebrow": "Pricing",
             "othersMissing": "What others offer isn't in yet.",
@@ -2333,19 +2333,19 @@
               "and what a usual job looks like."
              ],
              "id": "collect_info",
-             "lead": "What you need to look after the lawn and reach someone:",
+             "lead": "What you need to look after the yard, and how to reach the customer:",
              "title": "What information you'll collect from the customer"
             },
             {
              "bullets": [
-              "has sprinkler heads or hoses to watch for",
-              "has garden beds or flowers to avoid",
-              "should be cut short or left a bit longer",
-              "which main services they want (lawn mowing, edging and trimming, yard tidy-up, fertilising & weed control, hedging & pruning)",
-              "and which optional extras to add (bagging clippings, extra whipper snipping, green waste removal, blow paths, or an extra shrub/hedge)."
+              "Does the lawn have sprinkler heads or hoses to watch for?",
+              "Does the lawn have garden beds or flowers to avoid?",
+              "Should the lawn be cut short or left a bit longer?",
+              "Which main services does the customer want (lawn mowing, edging and trimming, yard tidy-up, fertilizing and weed control, hedging and pruning)?",
+              "Which optional extras should be added (bagging clippings, extra string trimming, green waste removal, blowing paths, or an extra shrub or hedge)?"
              ],
              "id": "confirm_dog",
-             "lead": "Ask the customer if the lawn:",
+             "lead": "Ask the customer:",
              "moreBullets": [
               "Is there any part of the yard I should leave alone?",
               "Is there anything else we need to know?"
@@ -2357,8 +2357,7 @@
              "bullets": [
               "which days,",
               "what time of day,",
-              "whether you'll do the front lawn, the back lawn, or both,",
-              "and where the job will happen."
+              "whether you'll do the front lawn, the back lawn, or both."
              ],
              "id": "when_where",
              "lead": "The practical details:",
@@ -2916,7 +2915,7 @@
             },
             {
              "id": "keep-the-place-looking-lived-in-while-you-re-away",
-             "label": "Keep the place looking lived-in while you're away."
+             "label": "Keep the yard looking cared for while you're away."
             },
             {
              "id": "stop-weeds-from-taking-over-between-mows",
@@ -3657,12 +3656,12 @@
              },
              {
               "id": "knew-someone",
-              "label": "Asking every customer if they know someone who needs my services",
+              "label": "Asking every customer for a referral to someone who needs my services",
               "section": "customers"
              },
              {
               "id": "book-again",
-              "label": "Asking every customer if they'd like to book me again",
+              "label": "Asking every customer about booking me again",
               "section": "customers"
              },
              {
@@ -3880,7 +3879,7 @@
                "options": [
                 {
                  "id": "basic-mow-package",
-                 "label": "Basic Mow Package (mow + edge + whipper snip + blow paths)",
+                 "label": "Basic Mow Package (mow + edge + string trim + blow paths)",
                  "sentence": "a basic mow package"
                 },
                 {
@@ -3928,13 +3927,13 @@
                 },
                 {
                  "id": "fertilising-weed-control",
-                 "label": "Fertilising & Weed Control",
-                 "sentence": "fertilising & weed control"
+                 "label": "Fertilizing and weed control",
+                 "sentence": "fertilizing and weed control"
                 },
                 {
                  "id": "hedging-pruning",
-                 "label": "Hedging & Pruning",
-                 "sentence": "hedging & pruning"
+                 "label": "Hedging and pruning",
+                 "sentence": "hedging and pruning"
                 }
                ]
               },
@@ -4074,12 +4073,12 @@
              },
              {
               "id": "knew-someone",
-              "label": "Asking every customer if they know someone who needs my services",
+              "label": "Asking every customer for a referral to someone who needs my services",
               "section": "customers"
              },
              {
               "id": "book-again",
-              "label": "Asking every customer if they'd like to book me again",
+              "label": "Asking every customer about booking me again",
               "section": "customers"
              },
              {
@@ -4297,7 +4296,7 @@
                "options": [
                 {
                  "id": "basic-mow-package",
-                 "label": "Basic Mow Package (mow + edge + whipper snip + blow paths)",
+                 "label": "Basic Mow Package (mow + edge + string trim + blow paths)",
                  "sentence": "a basic mow package"
                 },
                 {
@@ -4345,13 +4344,13 @@
                 },
                 {
                  "id": "fertilising-weed-control",
-                 "label": "Fertilising & Weed Control",
-                 "sentence": "fertilising & weed control"
+                 "label": "Fertilizing and weed control",
+                 "sentence": "fertilizing and weed control"
                 },
                 {
                  "id": "hedging-pruning",
-                 "label": "Hedging & Pruning",
-                 "sentence": "hedging & pruning"
+                 "label": "Hedging and pruning",
+                 "sentence": "hedging and pruning"
                 }
                ]
               },
@@ -4491,12 +4490,12 @@
              },
              {
               "id": "knew-someone",
-              "label": "Asking every customer if they know someone who needs my services",
+              "label": "Asking every customer for a referral to someone who needs my services",
               "section": "customers"
              },
              {
               "id": "book-again",
-              "label": "Asking every customer if they'd like to book me again",
+              "label": "Asking every customer about booking me again",
               "section": "customers"
              },
              {
@@ -4714,7 +4713,7 @@
                "options": [
                 {
                  "id": "basic-mow-package",
-                 "label": "Basic Mow Package (mow + edge + whipper snip + blow paths)",
+                 "label": "Basic Mow Package (mow + edge + string trim + blow paths)",
                  "sentence": "a basic mow package"
                 },
                 {
@@ -4762,13 +4761,13 @@
                 },
                 {
                  "id": "fertilising-weed-control",
-                 "label": "Fertilising & Weed Control",
-                 "sentence": "fertilising & weed control"
+                 "label": "Fertilizing and weed control",
+                 "sentence": "fertilizing and weed control"
                 },
                 {
                  "id": "hedging-pruning",
-                 "label": "Hedging & Pruning",
-                 "sentence": "hedging & pruning"
+                 "label": "Hedging and pruning",
+                 "sentence": "hedging and pruning"
                 }
                ]
               },

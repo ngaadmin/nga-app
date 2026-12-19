@@ -19,6 +19,12 @@ export type LaunchpadKit = {
   source: string;
   tokens: Record<string, string>;
   slots: Record<string, unknown>;
+  /**
+   * TEST COPY (MLD-83). Kit-only changes to shared template text, applied after
+   * filling: each entry replaces `from` with `to` inside the string at `path`
+   * ("floors[level=N]..copy.<field>"). Absent for kits that change nothing.
+   */
+  copyOverrides?: readonly { path: string; from: string; to: string }[];
   /** Dog walking art name to this business's art (art-tbc is the placeholder). */
   art?: Record<string, string>;
   /** TEST COPY. What the business sells. Missing means "service" (every kit so far). */
@@ -199,6 +205,40 @@ function tokenValue(kit: LaunchpadKit, name: string): string | undefined {
 export type FillProblem = { kind: "missing-slot" | "unfilled-token" | "missing-variant"; detail: string };
 
 /** The template filled from a kit. Problems are listed, not thrown, so the validator can report them all. */
+/** TEST COPY (MLD-83). Apply a kit's copyOverrides to the filled payload. */
+function applyCopyOverrides(
+  payload: Obj,
+  overrides: readonly { path: string; from: string; to: string }[],
+  problems: FillProblem[],
+): void {
+  for (const rule of overrides) {
+    const match = /^floors\[level=(\d+)\]\.\.copy\.(.+)$/.exec(rule.path);
+    if (!match) {
+      problems.push({ kind: "missing-slot", detail: `copyOverrides path ${rule.path}` });
+      continue;
+    }
+    const level = Number(match[1]);
+    const field = match[2]!;
+    let hits = 0;
+    const visit = (node: unknown): void => {
+      if (Array.isArray(node)) {
+        node.forEach(visit);
+        return;
+      }
+      if (!node || typeof node !== "object") return;
+      const obj = node as Obj;
+      const copy = obj.copy as Obj | undefined;
+      if (copy && typeof copy === "object" && typeof copy[field] === "string" && (copy[field] as string).includes(rule.from)) {
+        copy[field] = (copy[field] as string).replace(rule.from, rule.to);
+        hits += 1;
+      }
+      for (const [k, v] of Object.entries(obj)) if (k !== "copy") visit(v);
+    };
+    for (const floor of (payload.floors ?? []) as Obj[]) if (floor.level === level) visit(floor);
+    if (hits === 0) problems.push({ kind: "missing-slot", detail: `copyOverrides ${rule.path}: "${rule.from}" not found` });
+  }
+}
+
 export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit): { payload: LaunchpadVenturePayload; problems: FillProblem[] } {
   const problems: FillProblem[] = [];
   const fill = (value: Json, key = ""): Json => {
@@ -248,6 +288,7 @@ export function fillServiceTemplate(template: ServiceTemplate, kit: LaunchpadKit
     return value;
   };
   const payload = fill(clone(template.payload) as Json) as unknown as Obj;
+  if (kit.copyOverrides?.length) applyCopyOverrides(payload, kit.copyOverrides, problems);
   if (kit.art && Object.keys(kit.art).length > 0) payload.art = clone(kit.art);
   if (kit.kind === "product") {
     payload.kind = "product";

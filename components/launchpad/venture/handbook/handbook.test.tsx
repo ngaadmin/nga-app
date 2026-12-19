@@ -1264,3 +1264,56 @@ describe("<LaunchpadHome> book button", () => {
     expect(open).toHaveBeenLastCalledWith("dog-walking", 2);
   });
 });
+
+describe("Level 6 My budget split workbook page", () => {
+  afterEach(() => window.localStorage.clear());
+
+  function renderBudgetPage(progress = withShortcutSampleAnswers(ALL, FLOORS, "dog-walking", "Happy Paws")) {
+    return render(
+      <Handbook
+        entry="building"
+        businessName="Happy Paws"
+        floors={FLOORS}
+        progress={progress}
+        iconVentureId="dog-walking"
+        setAnswer={() => {}}
+        onClose={() => {}}
+        initialSheet="budget-split"
+      />,
+    );
+  }
+
+  it("shows the five-jar page with intro, Money I made and the record-only note", () => {
+    window.localStorage.setItem("lp-venture-test:budget-money-made", "180");
+    renderBudgetPage();
+    const sheet = document.querySelector("[data-scripted-sheet='budget-split']")!;
+    expect(sheet).toBeTruthy();
+    expect(within(sheet as HTMLElement).getByRole("heading", { name: "My budget split" })).toBeTruthy();
+    expect(sheet.querySelector("[data-budget-intro]")?.textContent).toBe("How I chose to split every dollar I earned across my five jars.");
+    expect(sheet.querySelector("[data-money-made-playback]")?.textContent).toBe("Money I made: $180");
+    const text = sheet.textContent ?? "";
+    for (const label of ["Save", "Spend", "Grow your business", "Give", "Emergencies"]) expect(text).toContain(label);
+    expect(sheet.querySelector("[data-budget-amount='save']")?.textContent).toBe("$81");
+    expect(sheet.querySelector("[data-budget-record-only]")?.textContent).toBe("This is a plan only. No real money is moved in the app.");
+  });
+
+  it("shows the empty fallback when no Money made is known", () => {
+    const base = withShortcutSampleAnswers(ALL, FLOORS, "dog-walking", "Happy Paws");
+    renderBudgetPage({ ...base, answers: {} });
+    const sheet = document.querySelector("[data-scripted-sheet='budget-split']")!;
+    expect(sheet.querySelector("[data-money-made-empty]")?.textContent).toBe("Add how much you made to see your dollar amounts for each jar.");
+  });
+
+  it("starts Money I made from the Level 5 jobs recorded for a service kit", () => {
+    const progress = withShortcutSampleAnswers(ALL, FLOORS, "dog-walking", "Happy Paws");
+    const recorded = progress.answers?.["record_the_job"] as { jobs?: { paid: number }[] } | undefined;
+    renderBudgetPage(progress);
+    const sheet = document.querySelector("[data-scripted-sheet='budget-split']")!;
+    const total = recorded?.jobs?.reduce((sum, job) => sum + job.paid, 0) ?? 0;
+    if (total > 0) {
+      expect(sheet.querySelector("[data-money-made-playback]")?.textContent).toBe("Money I made: $" + Math.round(total));
+    } else {
+      expect(sheet.querySelector("[data-money-made-empty]")).toBeTruthy();
+    }
+  });
+});

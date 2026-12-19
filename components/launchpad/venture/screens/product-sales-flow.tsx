@@ -320,7 +320,8 @@ function SendOffCheckInStep({
   const sendOff = screen.sendOff;
   const checkIn = screen.checkIn;
   const saved = selectionOf(answers, screen.answerKey)?.selected[0] ?? "";
-  const [page, setPage] = useState<number>(() => (saved ? 1 : 0));
+  // Always open on Section 1 of 2 (the send-off); a saved check-in only pre-selects its pick on Section 2.
+  const [page, setPage] = useState<number>(0);
   const [pick, setPick] = useState<string>(saved);
   if (!sendOff || !checkIn) return null;
   const back = () => (page > 0 ? setPage(0) : onExit());

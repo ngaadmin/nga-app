@@ -147,7 +147,7 @@ describe("Product Level 5 workbook pages", () => {
   });
 
   it("My sales and cash check shows the off status with the difference", () => {
-    const off = { ...populated, "l5-product-cash-check": { ...(populated["l5-product-cash-check"] as object), cashInJar: 45, cashEarned: 35, difference: -5 } } as LaunchpadAnswers;
+    const off = { ...populated, "l5-product-cash-check": { ...(populated["l5-product-cash-check"] as object), cashInJar: 45, cashEarned: 35, difference: -5 } } as unknown as LaunchpadAnswers;
     expect(productPage("product-sales-record", off)).toContain("Off by $5. Worth a quick double-check.");
   });
 

@@ -17,7 +17,7 @@ import { AccentLabel, HandRule } from "@/components/launchpad/venture/handbook/p
 
 const WORKBOOK_BODY = "font-sans text-[18px] font-normal leading-[26px] text-[#19347D]";
 const WORKBOOK_ANSWER = "font-semibold text-[#0CC1E0]";
-const TIGHT_BODY = "font-sans text-[18px] font-normal leading-[24px] text-[#19347D]";
+const TIGHT_BODY = "font-sans text-[16px] font-normal leading-[21px] text-[#19347D]";
 const CELL = "px-1.5 py-1 text-right tabular-nums";
 const HEAD_CELL = "px-1.5 pb-1 text-right font-semibold";
 
@@ -84,12 +84,15 @@ export function ProductPlanWorkbookPage({ silver }: { silver: LaunchpadSilver })
 
   return (
     <div data-product-workbook="product-plan">
-      <PageTitle>{title}</PageTitle>
+      <AccentLabel as="h2" tight>
+        {title}
+      </AccentLabel>
+      <HandRule className="mb-1 mt-1" />
       {checklists.map((sc) => {
         const picked = selectionOf(ctx?.answers, sc.answerKey)?.selected ?? [];
         const labels = picked.map((id) => sc.options?.find((o) => o.id === id)?.label ?? id).filter(Boolean);
         return (
-          <div key={sc.id} className="mt-2">
+          <div key={sc.id} className="mt-1.5">
             <AccentLabel tight>{sc.handbookLabel}</AccentLabel>
             {labels.length ? (
               <p className={"mt-0.5 " + TIGHT_BODY}>
@@ -102,10 +105,10 @@ export function ProductPlanWorkbookPage({ silver }: { silver: LaunchpadSilver })
         );
       })}
       {pitchScreen && pitchScreen.handbookLabel ? (
-        <div className="mt-2">
+        <div className="mt-1.5">
           <AccentLabel tight>{pitchScreen.handbookLabel}</AccentLabel>
           {typeof pitchText === "string" && pitchText.trim() ? (
-            <p className={"mt-1 rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-1.5 " + TIGHT_BODY}>
+            <p className={"mt-1 rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-1 " + TIGHT_BODY}>
               <span className={WORKBOOK_ANSWER}>{pitchText.trim()}</span>
             </p>
           ) : (
@@ -356,14 +359,14 @@ export function ProductProfitWorkbookPage({ silver }: { silver: LaunchpadSilver 
   return (
     <div data-product-workbook="product-profit">
       <PageTitle>{wb?.title ?? cfg.workbookTitle}</PageTitle>
-      {wb?.definition ? <p className={"mb-2 " + WORKBOOK_BODY}>{wb.definition}</p> : null}
+      {wb?.definition ? <p className={"mb-1 " + WORKBOOK_BODY}>{wb.definition}</p> : null}
       {summary.rows.length === 0 ? (
         <Empty text={wb?.emptyFallback ?? cfg.emptyFallback} />
       ) : (
         <>
-          <div className="space-y-2">
+          <div className="space-y-1">
             {summary.rows.map((row, idx) => (
-              <div key={row.serviceId + "-" + idx} className="border-b border-dashed border-[#F4D5A7] pb-2">
+              <div key={row.serviceId + "-" + idx} className="border-b border-dashed border-[#F4D5A7] pb-1">
                 <p className={"font-semibold " + WORKBOOK_BODY}>{row.product}</p>
                 {labels ? (
                   <dl className={WORKBOOK_BODY}>
@@ -387,14 +390,14 @@ export function ProductProfitWorkbookPage({ silver }: { silver: LaunchpadSilver 
               </div>
             ))}
           </div>
-          <div className="mt-2 rounded-xl border border-[#0CC1E0] bg-[#F2FBFD] px-3 py-2">
+          <div className="mt-1.5 rounded-xl border border-[#0CC1E0] bg-[#F2FBFD] px-3 py-1">
             <p className={"font-semibold " + WORKBOOK_BODY}>
               {wb?.totalProfitLabel ?? cfg.totalProfitLabel} <span className={WORKBOOK_ANSWER}>{moneyText(summary.totalProfit)}</span>
             </p>
           </div>
         </>
       )}
-      {(wb?.footer ?? profitScreen.note) ? <p className={"mt-2 " + WORKBOOK_BODY}>{wb?.footer ?? profitScreen.note}</p> : null}
+      {(wb?.footer ?? profitScreen.note) ? <p className={"mt-1 " + WORKBOOK_BODY}>{wb?.footer ?? profitScreen.note}</p> : null}
     </div>
   );
 }

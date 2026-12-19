@@ -460,7 +460,7 @@ export type LaunchpadAnswers = Readonly<Record<string, LaunchpadAnswer>>;
 const STORED_TEXT_MAX = 2000;
 const STORED_LIST_MAX = 50;
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/;
-const FIELD_NAME_RE = /^[a-z][A-Za-z0-9]{0,47}$/;
+const FIELD_NAME_RE = /^[a-z][A-Za-z0-9-]{0,47}$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);

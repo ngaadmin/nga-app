@@ -13,6 +13,7 @@ import {
 } from "@/lib/onboarding/reserved-guest-username";
 import { BETA_TERMS_REQUIRED_ERROR } from "@/lib/legal/beta-terms";
 import { normalizeEmailAddress } from "@/lib/validation/email";
+import { decideLearnerAge } from "@/lib/onboarding/signup-age-check";
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_-]{2,20}$/;
 
@@ -40,9 +41,33 @@ export type BetaHouseholdField =
   | "terms"
   | "childUsername"
   | "childPassword"
-  | "cohort";
+  | "cohort"
+  | "birthYear";
 
-export type BetaLearnerInviteField = "email" | "childUsername" | "childPassword" | "cohort";
+export type BetaLearnerInviteField =
+  | "email"
+  | "childUsername"
+  | "childPassword"
+  | "cohort"
+  | "birthYear";
+
+export const BETA_BIRTH_YEAR_REQUIRED_ERROR = "Choose the year you were born.";
+export const BETA_PARENT_BIRTH_YEAR_REQUIRED_ERROR =
+  "Choose the year your learner was born.";
+export const BETA_PARENT_BIRTH_YEAR_PROMPT = "What year was your learner born?";
+
+export function parseBetaBirthYear(value: unknown): number | null {
+  const year = typeof value === "number" ? value : Number(value);
+  if (!Number.isInteger(year)) return null;
+  return decideLearnerAge(year) ? year : null;
+}
+
+function birthYearError(
+  value: unknown,
+  message: string,
+): string | undefined {
+  return parseBetaBirthYear(value) == null ? message : undefined;
+}
 
 export type ValidatedBetaHousehold = {
   parentEmail: string;
@@ -50,6 +75,7 @@ export type ValidatedBetaHousehold = {
   childUsername: string;
   childPassword: string;
   cohort: MasteryCohort;
+  birthYear: number;
   termsAccepted: true;
 };
 
@@ -60,6 +86,7 @@ export function betaHouseholdFieldErrors(input: {
   childUsername?: string;
   childPassword?: string;
   cohort?: string | null;
+  birthYear?: number | string | null;
 }): Partial<Record<BetaHouseholdField, string>> {
   const errors: Partial<Record<BetaHouseholdField, string>> = {};
 
@@ -103,6 +130,12 @@ export function betaHouseholdFieldErrors(input: {
     errors.cohort = "Pick a learning track.";
   }
 
+  const yearError = birthYearError(
+    input.birthYear,
+    BETA_PARENT_BIRTH_YEAR_REQUIRED_ERROR,
+  );
+  if (yearError) errors.birthYear = yearError;
+
   return errors;
 }
 
@@ -136,9 +169,12 @@ export function betaLearnerProfileFieldErrors(input: {
   childUsername?: string;
   childPassword?: string;
   cohort?: string | null;
-}): Partial<Record<"childUsername" | "childPassword" | "cohort", string>> {
-  const errors: Partial<Record<"childUsername" | "childPassword" | "cohort", string>> =
-    {};
+  birthYear?: number | string | null;
+  birthYearMessage?: string;
+}): Partial<Record<"childUsername" | "childPassword" | "cohort" | "birthYear", string>> {
+  const errors: Partial<
+    Record<"childUsername" | "childPassword" | "cohort" | "birthYear", string>
+  > = {};
 
   const username = input.childUsername?.trim() ?? "";
   if (!username) {
@@ -164,6 +200,12 @@ export function betaLearnerProfileFieldErrors(input: {
     errors.cohort = "Pick a learning track.";
   }
 
+  const yearError = birthYearError(
+    input.birthYear,
+    input.birthYearMessage ?? BETA_BIRTH_YEAR_REQUIRED_ERROR,
+  );
+  if (yearError) errors.birthYear = yearError;
+
   return errors;
 }
 
@@ -172,6 +214,7 @@ export function betaLearnerInviteFieldErrors(input: {
   childUsername?: string;
   childPassword?: string;
   cohort?: string | null;
+  birthYear?: number | string | null;
 }): Partial<Record<BetaLearnerInviteField, string>> {
   const errors: Partial<Record<BetaLearnerInviteField, string>> = {
     ...betaLearnerProfileFieldErrors(input),
@@ -187,6 +230,7 @@ export function validateBetaLearnerInviteInput(input: {
   childUsername?: string;
   childPassword?: string;
   cohort?: string | null;
+  birthYear?: number | string | null;
 }):
   | {
       ok: true;
@@ -195,12 +239,13 @@ export function validateBetaLearnerInviteInput(input: {
         childUsername: string;
         childPassword: string;
         cohort: MasteryCohort;
+        birthYear: number;
       };
     }
   | { ok: false; error: string } {
   const errors = betaLearnerInviteFieldErrors(input);
   const first = (
-    ["childUsername", "childPassword", "cohort", "email"] as const
+    ["childUsername", "childPassword", "cohort", "birthYear", "email"] as const
   )
     .map((field) => errors[field])
     .find(Boolean);
@@ -208,7 +253,8 @@ export function validateBetaLearnerInviteInput(input: {
 
   const cohort = parseMasteryCohort(input.cohort);
   const parentEmail = normalizeEmailAddress(input.parentEmail);
-  if (!cohort || !parentEmail) {
+  const birthYear = parseBetaBirthYear(input.birthYear);
+  if (!cohort || !parentEmail || birthYear == null) {
     return { ok: false, error: "Check the form and try again." };
   }
 
@@ -219,6 +265,7 @@ export function validateBetaLearnerInviteInput(input: {
       childUsername: input.childUsername?.trim() ?? "",
       childPassword: input.childPassword ?? "",
       cohort,
+      birthYear,
     },
   };
 }
@@ -230,16 +277,18 @@ export function validateBetaHouseholdInput(input: {
   childUsername?: string;
   childPassword?: string;
   cohort?: string | null;
+  birthYear?: number | string | null;
 }): { ok: true; value: ValidatedBetaHousehold } | { ok: false; error: string } {
   const errors = betaHouseholdFieldErrors(input);
   const first = (
-    ["email", "parentPassword", "terms", "childUsername", "childPassword", "cohort"] as const
+    ["email", "parentPassword", "terms", "childUsername", "childPassword", "cohort", "birthYear"] as const
   ).map((field) => errors[field]).find(Boolean);
   if (first) return { ok: false, error: first };
 
   const cohort = parseMasteryCohort(input.cohort);
   const parentEmail = normalizeEmailAddress(input.parentEmail);
-  if (!cohort || !parentEmail) {
+  const birthYear = parseBetaBirthYear(input.birthYear);
+  if (!cohort || !parentEmail || birthYear == null) {
     return { ok: false, error: "Check the form and try again." };
   }
 
@@ -251,6 +300,7 @@ export function validateBetaHouseholdInput(input: {
       childUsername: input.childUsername?.trim() ?? "",
       childPassword: input.childPassword ?? "",
       cohort,
+      birthYear,
       termsAccepted: true,
     },
   };

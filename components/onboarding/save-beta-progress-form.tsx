@@ -20,11 +20,17 @@ import {
 } from "@/lib/auth/password-policy";
 import { handoffBetaSaveToChild } from "@/lib/onboarding/beta-save-handoff";
 import {
+  BETA_PARENT_BIRTH_YEAR_PROMPT,
+  BETA_PARENT_BIRTH_YEAR_REQUIRED_ERROR,
   betaLearnerInviteFieldErrors,
   betaLearnerProfileFieldErrors,
   betaParentAdultFieldErrors,
   type BetaHouseholdField,
 } from "@/lib/onboarding/beta-household-input";
+import {
+  BIRTH_YEAR_HELPER,
+  BIRTH_YEAR_PROMPT,
+} from "@/lib/onboarding/signup-age-check";
 import {
   clearStoredBetaParentEmail,
   readStoredBetaParentEmail,
@@ -87,6 +93,7 @@ export function SaveBetaProgressForm() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [guestCohort, setGuestCohort] = useState<MasteryCohort | null>(null);
   const [pickedCohort, setPickedCohort] = useState<MasteryCohort | null>(null);
+  const [birthYear, setBirthYear] = useState<number | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [focusInvalid, setFocusInvalid] = useState(false);
@@ -192,6 +199,8 @@ export function SaveBetaProgressForm() {
         childUsername,
         childPassword,
         cohort,
+        birthYear,
+        birthYearMessage: BETA_PARENT_BIRTH_YEAR_REQUIRED_ERROR,
       }),
       ...confirmPasswordErrors("learner"),
     };
@@ -212,6 +221,7 @@ export function SaveBetaProgressForm() {
         childUsername,
         childPassword,
         cohort: cohort ?? "",
+        birthYear: birthYear ?? Number.NaN,
         progress: collectAccountProgress(),
       });
 
@@ -253,6 +263,7 @@ export function SaveBetaProgressForm() {
         childUsername,
         childPassword,
         cohort,
+        birthYear,
       }),
       ...confirmPasswordErrors("learner"),
     };
@@ -274,6 +285,7 @@ export function SaveBetaProgressForm() {
         childUsername,
         childPassword,
         cohort,
+        birthYear,
       }),
     };
     if (Object.values(next).some(Boolean)) {
@@ -291,6 +303,7 @@ export function SaveBetaProgressForm() {
         childUsername,
         childPassword,
         cohort: cohort ?? "",
+        birthYear: birthYear ?? Number.NaN,
         progress: collectAccountProgress(),
       });
 
@@ -467,6 +480,8 @@ export function SaveBetaProgressForm() {
             confirmChildPassword={confirmChildPassword}
             guestCohort={guestCohort}
             pickedCohort={pickedCohort}
+            birthYear={birthYear}
+            birthYearPrompt={BETA_PARENT_BIRTH_YEAR_PROMPT}
             errors={errors}
             onUsername={(value) => {
               setChildUsername(value);
@@ -483,6 +498,10 @@ export function SaveBetaProgressForm() {
             onCohort={(next) => {
               setPickedCohort(next);
               clearField("cohort");
+            }}
+            onBirthYear={(year) => {
+              setBirthYear(year);
+              clearField("birthYear");
             }}
           />
           <Button type="submit" variant="cta" fullWidth disabled={isSubmitting}>
@@ -511,6 +530,8 @@ export function SaveBetaProgressForm() {
             confirmChildPassword={confirmChildPassword}
             guestCohort={guestCohort}
             pickedCohort={pickedCohort}
+            birthYear={birthYear}
+            birthYearPrompt={BIRTH_YEAR_PROMPT}
             errors={errors}
             onUsername={(value) => {
               setChildUsername(value);
@@ -527,6 +548,10 @@ export function SaveBetaProgressForm() {
             onCohort={(next) => {
               setPickedCohort(next);
               clearField("cohort");
+            }}
+            onBirthYear={(year) => {
+              setBirthYear(year);
+              clearField("birthYear");
             }}
           />
           <Button type="submit" variant="cta" fullWidth disabled={isSubmitting}>
@@ -700,28 +725,42 @@ function PasswordField({
   );
 }
 
+function birthYearOptions(referenceYear = new Date().getFullYear()): number[] {
+  const newest = referenceYear - 9;
+  const oldest = referenceYear - 31;
+  const years: number[] = [];
+  for (let year = newest; year >= oldest; year -= 1) years.push(year);
+  return years;
+}
+
 function LearnerFields({
   childUsername,
   childPassword,
   confirmChildPassword,
   guestCohort,
   pickedCohort,
+  birthYear,
+  birthYearPrompt,
   errors,
   onUsername,
   onPassword,
   onConfirm,
   onCohort,
+  onBirthYear,
 }: {
   childUsername: string;
   childPassword: string;
   confirmChildPassword: string;
   guestCohort: MasteryCohort | null;
   pickedCohort: MasteryCohort | null;
+  birthYear: number | null;
+  birthYearPrompt: string;
   errors: FormErrors;
   onUsername: (value: string) => void;
   onPassword: (value: string) => void;
   onConfirm: (value: string) => void;
   onCohort: (cohort: MasteryCohort) => void;
+  onBirthYear: (year: number | null) => void;
 }) {
   return (
     <>
@@ -770,6 +809,49 @@ function LearnerFields({
         error={errors.confirmChildPassword}
         onChange={onConfirm}
       />
+
+      <div className="space-y-2">
+        <label
+          htmlFor="learner-birth-year"
+          className="block font-heading text-sm font-bold text-nga-primary"
+        >
+          {birthYearPrompt}
+        </label>
+        <p id="learner-birth-year-help" className="font-sans text-sm text-nga-slate">
+          {BIRTH_YEAR_HELPER}
+        </p>
+        <select
+          id="learner-birth-year"
+          className={pillClass(Boolean(errors.birthYear))}
+          name="birthYear"
+          autoComplete="off"
+          value={birthYear ?? ""}
+          onChange={(event) => {
+            const nextYear = Number(event.target.value);
+            onBirthYear(
+              Number.isInteger(nextYear) && event.target.value !== ""
+                ? nextYear
+                : null,
+            );
+          }}
+          aria-invalid={errors.birthYear ? true : undefined}
+          aria-describedby={
+            errors.birthYear
+              ? "learner-birth-year-help learner-birth-year-error"
+              : "learner-birth-year-help"
+          }
+        >
+          <option value="">Select a year</option>
+          {birthYearOptions().map((year) => (
+            <option key={year} value={year}>
+              {year}
+            </option>
+          ))}
+        </select>
+        {errors.birthYear ? (
+          <FieldError id="learner-birth-year-error">{errors.birthYear}</FieldError>
+        ) : null}
+      </div>
 
       {guestCohort ? (
         <div

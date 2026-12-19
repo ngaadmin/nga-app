@@ -19,7 +19,7 @@ describe("parentEmailReachView", () => {
     });
   });
 
-  it("shows the parent password on Settings and Level 4 once a parent is linked", () => {
+  it("asks for the parent password on Settings once a parent is linked", () => {
     const linked = {
       bucket: "teen_13_17" as const,
       hasParent: true,
@@ -31,16 +31,25 @@ describe("parentEmailReachView", () => {
       canResend: false,
     });
     expect(parentEmailReachView({ ...linked, placement: "approval" })).toMatchObject({
-      requirePassword: true,
+      requirePassword: false,
       canResend: false,
     });
     expect(parentEmailReachView({ ...linked, placement: "academy" })).toBeNull();
   });
 
-  it("keeps the password when a linked parent already has an unverified email", () => {
+  it("never asks for a parent password on the Level 4 stop", () => {
     expect(
       parentEmailReachView({
         placement: "approval",
+        bucket: "under_13",
+        hasParent: true,
+        rowStatus: "unverified",
+        resendAvailableAt: null,
+      }),
+    ).toMatchObject({ requirePassword: false, canResend: true, status: "unverified" });
+    expect(
+      parentEmailReachView({
+        placement: "settings",
         bucket: "under_13",
         hasParent: true,
         rowStatus: "unverified",

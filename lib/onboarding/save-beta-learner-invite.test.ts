@@ -131,6 +131,7 @@ function input(overrides: Record<string, unknown> = {}) {
     childUsername: CHILD_USER,
     childPassword: CHILD_PASS,
     cohort: "pathfinder",
+    birthYear: new Date().getFullYear() - 16 - 1,
     progress: {
       schemaVersion: 1,
       academyProgress: [{ id: 1, status: "completed" }],
@@ -178,10 +179,23 @@ describe("saveBetaLearnerInvite", () => {
     );
     expect(state.progress).toEqual([{ userId: CHILD_ID }]);
     expect(state.session?.id).toBe(CHILD_ID);
+    expect(state.profileUpdates[0]).toMatchObject({
+      age_bucket: "teen_13_17",
+      parent_approval_required: false,
+    });
+    expect(state.profileUpdates[0]).not.toHaveProperty("birth_year");
+    expect(JSON.stringify(state.profileUpdates[0])).not.toContain(
+      String(new Date().getFullYear() - 16 - 1),
+    );
   });
 
-  it("holds Explorer accounts for parent approval and still sends the invite", async () => {
-    const result = await saveBetaLearnerInvite(input({ cohort: "explorer" }));
+  it("holds under 13 accounts for parent approval and still sends the invite", async () => {
+    const result = await saveBetaLearnerInvite(
+      input({
+        cohort: "explorer",
+        birthYear: new Date().getFullYear() - 12 - 1,
+      }),
+    );
     expect(result.success).toBe(true);
     if (!result.success) return;
     expect(result.account.accountStatus).toBe("pending_consent");
@@ -190,7 +204,34 @@ describe("saveBetaLearnerInvite", () => {
       consent: "vpc",
       inviteParent: true,
     });
+    expect(state.profileUpdates[0]).toMatchObject({
+      age_bucket: "under_13",
+      parent_approval_required: true,
+      account_status: "pending_consent",
+    });
     expect(state.progress).toEqual([]);
+  });
+
+  it("keeps a 16 year old active even on the Explorer track, and Level 4 still uses teen_13_17", async () => {
+    const result = await saveBetaLearnerInvite(
+      input({
+        cohort: "explorer",
+        birthYear: new Date().getFullYear() - 16 - 1,
+      }),
+    );
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.account.accountStatus).toBe("active");
+    expect(state.profileUpdates[0]).toMatchObject({
+      age_bucket: "teen_13_17",
+      parent_approval_required: false,
+    });
+  });
+
+  it("rejects a missing birth year before creating anyone", async () => {
+    const result = await saveBetaLearnerInvite(input({ birthYear: undefined }));
+    expect(result.success).toBe(false);
+    expect(state.created).toEqual([]);
   });
 
   it("rejects a missing parent email before creating anyone", async () => {

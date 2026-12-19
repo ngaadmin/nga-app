@@ -17,6 +17,10 @@ describe("ParentApprovalStop", () => {
     renderStop("pending");
     expect(screen.getByText(copy.title)).toBeTruthy();
     expect(screen.getByText(copy.waitingBody)).toBeTruthy();
+    expect(copy.waitingBody).toBe(
+      "Your account needs verification by an adult. We've sent them an email to approve. If they haven't received it, you can request a new email to be sent to them here.",
+    );
+    expect(document.querySelector('input[name="parentPassword"]')).toBeNull();
     expect(screen.getByText(copy.waitingChip)).toBeTruthy();
     expect(screen.getByRole("button", { name: copy.back })).toBeTruthy();
     expect(screen.queryByRole("button", { name: copy.retry })).toBeNull();
@@ -38,9 +42,11 @@ describe("ParentApprovalStop", () => {
   it("shows the sent line after the parent email goes out, not the ask line", () => {
     renderStop("invited");
     expect(screen.getByText(copy.inviteWaitingBody)).toBeTruthy();
+    expect(copy.inviteWaitingBody).toBe(copy.waitingBody);
+    expect(document.querySelector('input[name="parentPassword"]')).toBeNull();
     expect(screen.queryByText(copy.needEmailTitle)).toBeNull();
     expect(screen.queryByText(copy.needEmailBody)).toBeNull();
-    expect(screen.queryByText(copy.waitingBody)).toBeNull();
+    expect(screen.getByText(copy.waitingBody)).toBeTruthy();
     expect(screen.getByText(copy.waitingChip)).toBeTruthy();
   });
 

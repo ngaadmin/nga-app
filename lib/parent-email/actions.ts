@@ -294,6 +294,7 @@ async function sendTeenInvite(
 export async function submitParentEmail(input: {
   email: string;
   parentPassword?: string;
+  placement?: "academy" | "settings" | "approval";
 }): Promise<{ ok: true; notice: string } | { ok: false; error: string }> {
   const childId = await signedInUserId();
   if (!childId) return { ok: false, error: copy.resendFailed };
@@ -307,9 +308,48 @@ export async function submitParentEmail(input: {
     failedTries: ctx.row?.attempt_count ?? 0,
     lockedUntil: ctx.row?.locked_until ?? null,
   };
-  if (passwordChangeLocked(attempts, now)) return { ok: false, error: copy.lockedError };
+  const approvalEmailOnly = input.placement === "approval";
+  if (!approvalEmailOnly && passwordChangeLocked(attempts, now)) {
+    return { ok: false, error: copy.lockedError };
+  }
 
   if (ctx.parentId && ctx.parentEmail) {
+    const verified = ctx.row?.status === "verified";
+    if (approvalEmailOnly) {
+      if (verified && email !== ctx.parentEmail) {
+        return { ok: false, error: copy.verifiedLocked };
+      }
+      if (verified) {
+        return { ok: true, notice: copy.sameVerified };
+      }
+      const ready = resendReadyAt(ctx.row?.last_sent_at, now);
+      if (ready) {
+        return { ok: false, error: copy.resendWait.replace("{seconds}", String(Math.ceil((ready - now) / 1000))) };
+      }
+      if (email !== ctx.parentEmail) {
+        const taken = await findAuthUserIdByEmail(email);
+        if (taken && taken !== ctx.parentId) return { ok: false, error: copy.takenError };
+      }
+      const token = generateParentEmailToken();
+      const sent = await sendVerify(email, token);
+      const patch = {
+        parent_id: ctx.parentId,
+        child_id: null,
+        email,
+        status: "unverified" as const,
+        token_hash: hashParentEmailToken(token),
+        token_expires_at: new Date(now + PARENT_EMAIL_TOKEN_TTL_MS).toISOString(),
+        last_sent_at: sent.ok ? new Date(now).toISOString() : ctx.row?.last_sent_at ?? null,
+        bounced_at: null,
+        updated_at: new Date(now).toISOString(),
+      };
+      const saved = ctx.row
+        ? await admin.from("parent_email_reach").update(patch).eq("id", ctx.row.id).select("id").maybeSingle()
+        : await admin.from("parent_email_reach").insert(patch).select("id").maybeSingle();
+      if (saved.data?.id) await recordSend(admin, saved.data.id, email, sent.id);
+      return { ok: true, notice: sent.ok ? copy.saved : copy.savedSendFailed };
+    }
+
     const matches = await parentPasswordMatches(ctx.parentEmail, input.parentPassword ?? "");
     if (!matches) {
       const next = nextFailedPasswordAttempt(attempts, now);
@@ -330,7 +370,7 @@ export async function submitParentEmail(input: {
         email_confirm: true,
       });
       if (error) return { ok: false, error: copy.resendFailed };
-    } else if (ctx.row?.status === "verified") {
+    } else if (verified) {
       return { ok: true, notice: copy.sameVerified };
     }
     const token = generateParentEmailToken();

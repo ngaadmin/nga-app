@@ -710,7 +710,7 @@ export const copyMatrix = {
     learner: {
       title: "Time to check in with a parent",
       waitingBody:
-        "Before you start telling people about your business, a parent needs to say OK. We sent them a message in the Parent Hub.",
+        "Your account needs verification by an adult. We've sent them an email to approve. If they haven't received it, you can request a new email to be sent to them here.",
       waitingChip: "Waiting for a parent's OK",
       notNowBody:
         "Your parent said not right now. You can keep building the rest of your business while you wait.",
@@ -723,7 +723,7 @@ export const copyMatrix = {
       needEmailBody:
         "Before you tell people about your business, a parent needs to know. Type their email and we will send them a link.",
       inviteWaitingBody:
-        "We've emailed your parent. Ask them to check their inbox.",
+        "Your account needs verification by an adult. We've sent them an email to approve. If they haven't received it, you can request a new email to be sent to them here.",
       errorBody: "We couldn't check on that just now. Try again in a moment.",
       retry: "Try again",
       back: "Go back",
@@ -835,7 +835,11 @@ export const copyMatrix = {
     settingsVerifiedBody:
       "Need a different parent email? Type the new one. Your parent enters their password.",
     approvalHint:
-      "Wrong email? Type the full one below. Your parent enters their password.",
+      "Your account needs verification by an adult. We've sent them an email to approve. If they haven't received it, you can request a new email to be sent to them here.",
+    approvalVerifiedHint:
+      "This parent email is already confirmed. A parent can change it in Settings.",
+    verifiedLocked:
+      "This parent email is already confirmed. A parent can change it in Settings.",
     resend: "Send again",
     resendSending: "Sending...",
     resendWait: "Send again in {seconds}s.",

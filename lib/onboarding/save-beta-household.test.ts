@@ -232,6 +232,7 @@ function input(overrides: Record<string, unknown> = {}) {
     childUsername: CHILD_USER,
     childPassword: CHILD_PASS,
     cohort: "explorer",
+    birthYear: new Date().getFullYear() - 12 - 1,
     progress,
     ...overrides,
   };
@@ -291,6 +292,14 @@ describe("saveBetaHousehold", () => {
         ),
     );
     expect(childProfile).toBeTruthy();
+    const childWrite = childProfile?.ops.find((op) => op.method === "update")
+      ?.args[0] as Record<string, unknown>;
+    expect(childWrite.age_bucket).toBe("under_13");
+    expect(childWrite).not.toHaveProperty("birth_year");
+    expect(childWrite).not.toHaveProperty("birthYear");
+    expect(JSON.stringify(childWrite)).not.toContain(
+      String(new Date().getFullYear() - 12 - 1),
+    );
     const link = state.calls.find(
       (call) =>
         call.table === "parent_child" &&
@@ -452,5 +461,24 @@ describe("saveBetaHousehold", () => {
     const result = await saveBetaHousehold(input({ termsAccepted: false }));
     expect(result.success).toBe(false);
     expect(state.created).toEqual([]);
+  });
+
+  it("rejects a missing learner birth year before creating anyone", async () => {
+    const result = await saveBetaHousehold(input({ birthYear: undefined }));
+    expect(result.success).toBe(false);
+    expect(state.created).toEqual([]);
+  });
+
+  it("stores teen_13_17 for a 16 year old and still does not keep the birth year", async () => {
+    const birthYear = new Date().getFullYear() - 16 - 1;
+    const result = await saveBetaHousehold(input({ birthYear, cohort: "maverick" }));
+    expect(result.success).toBe(true);
+    const childWrite = state.calls
+      .filter((call) => call.table === "profiles")
+      .flatMap((call) => call.ops.filter((op) => op.method === "update"))
+      .map((op) => op.args[0] as Record<string, unknown>)
+      .find((row) => row.account_role === "child");
+    expect(childWrite?.age_bucket).toBe("teen_13_17");
+    expect(JSON.stringify(childWrite)).not.toContain(String(birthYear));
   });
 });

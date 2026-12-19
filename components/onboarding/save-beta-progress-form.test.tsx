@@ -96,6 +96,7 @@ async function fillParentAdult(password = "parentpass1") {
 async function fillLearnerFields(
   username = "kidstar",
   password = "learner1",
+  birthYear = String(new Date().getFullYear() - 12 - 1),
 ) {
   fireEvent.change(await screen.findByLabelText("Learner username"), {
     target: { value: username },
@@ -105,6 +106,9 @@ async function fillLearnerFields(
   });
   fireEvent.change(screen.getByLabelText("Confirm learner password"), {
     target: { value: password },
+  });
+  fireEvent.change(screen.getByLabelText(/year w/i), {
+    target: { value: birthYear },
   });
 }
 
@@ -196,6 +200,7 @@ describe("SaveBetaProgressForm", () => {
         parentEmail: "parent+beta@example.com",
         childUsername: "kidstar",
         cohort: "explorer",
+        birthYear: new Date().getFullYear() - 12 - 1,
         termsAccepted: true,
       }),
     );
@@ -228,7 +233,10 @@ describe("SaveBetaProgressForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save progress" }));
     await waitFor(() => {
       expect(saveBetaHousehold).toHaveBeenCalledWith(
-        expect.objectContaining({ cohort: "pathfinder" }),
+        expect.objectContaining({
+          cohort: "pathfinder",
+          birthYear: new Date().getFullYear() - 12 - 1,
+        }),
       );
     });
   });
@@ -288,10 +296,56 @@ describe("SaveBetaProgressForm", () => {
           childUsername: "Pinda1",
           childPassword: "learner1",
           cohort: "pathfinder",
+          birthYear: new Date().getFullYear() - 12 - 1,
         }),
       );
     });
     expect(saveBetaHousehold).not.toHaveBeenCalled();
     expect(handoffBetaSaveToChild).toHaveBeenCalled();
+  });
+
+  it("asks for a learner birth year on the parent path and shows a red inline error", async () => {
+    startGuest("explorer");
+    render(<SaveBetaProgressForm />);
+    await chooseParent();
+    fireEvent.change(await screen.findByLabelText("Parent email"), {
+      target: { value: "parent@example.com" },
+    });
+    await fillParentAdult();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    const year = (await screen.findByLabelText(
+      "What year was your learner born?",
+    )) as HTMLSelectElement;
+    expect(year).toBeTruthy();
+    await fillLearnerFields("kidstar", "learner1", "");
+    fireEvent.click(screen.getByRole("button", { name: "Save progress" }));
+
+    const error = await screen.findByText("Choose the year your learner was born.");
+    expect(error.getAttribute("role")).toBe("alert");
+    expect(error.getAttribute("aria-live")).toBe("polite");
+    expect(year.getAttribute("aria-invalid")).toBe("true");
+    expect(year.className).toContain("border-[#E11D48]");
+    expect(saveBetaHousehold).not.toHaveBeenCalled();
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it("asks for a learner birth year on the learner path and shows a red inline error", async () => {
+    startGuest("pathfinder");
+    render(<SaveBetaProgressForm />);
+    await chooseLearner();
+    const year = (await screen.findByLabelText(
+      "What year were you born?",
+    )) as HTMLSelectElement;
+    await fillLearnerFields("Pinda1", "learner1", "");
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    const error = await screen.findByText("Choose the year you were born.");
+    expect(error.getAttribute("role")).toBe("alert");
+    expect(error.getAttribute("aria-live")).toBe("polite");
+    expect(year.getAttribute("aria-invalid")).toBe("true");
+    expect(year.className).toContain("border-[#E11D48]");
+    expect(saveBetaLearnerInvite).not.toHaveBeenCalled();
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   });
 });

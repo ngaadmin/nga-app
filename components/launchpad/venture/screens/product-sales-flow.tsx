@@ -465,10 +465,10 @@ function SalesLogStep({
     setRows((list) => [...list, { product: "", qty: "", totalPaid: "", digitalShare: 0 }]);
     setAt(rows.length);
   };
-  const removeRow = () => {
+  const removeRowAt = (index: number) => {
     if (rows.length <= 1) return;
-    setRows((list) => list.filter((_, i) => i !== at));
-    setAt((i) => Math.max(0, i - 1));
+    setRows((list) => list.filter((_, i) => i !== index));
+    setAt((cur) => (index < cur ? cur - 1 : index === cur ? Math.max(0, index - 1) : cur));
   };
   const finish = () => {
     if (!ready) return;
@@ -487,31 +487,47 @@ function SalesLogStep({
     onFinish({ kind: "product-sales-log", version: 1, rows: parsed, totalPaid: total });
   };
   const sliderValue = Math.round(Math.min(1, Math.max(0, row.digitalShare)) * SLIDER_STEPS);
-  const showTabs = rows.length > 1;
   return (
     <LessonSurface title={screen.title} onBack={onExit} air="plain" footer={<LessonContinue disabled={!ready} onClick={finish} />}>
       <div data-task-screen="product-sales" data-product-step="sales-log">
         <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
-        {showTabs || rows.length > 1 ? (
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            {rows.map((r, i) => (
-              <button
+        <div className="mb-2 flex flex-wrap items-center gap-2" data-sales-pill-bar="">
+          {rows.map((r, i) => {
+            const name = r.product.trim() || `${cfg.rowLabel} ${i + 1}`;
+            const on = i === at;
+            return (
+              <span
                 key={i}
-                type="button"
-                onClick={() => setAt(i)}
-                aria-pressed={i === at}
-                className={`max-w-[150px] truncate rounded-full border px-3 py-0.5 font-sans text-[16px] font-semibold ${i === at ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]" : "border-[#D5DAE3] bg-white text-[#64748B]"}`}
+                className={`inline-flex max-w-[170px] items-center rounded-full border ${on ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]" : "border-[#D5DAE3] bg-white text-[#64748B]"}`}
               >
-                {r.product.trim() || `${cfg.rowLabel} ${i + 1}`}
-              </button>
-            ))}
-            {rows.length > 1 ? (
-              <button type="button" onClick={removeRow} className="ml-auto font-sans text-[16px] font-semibold text-[#8A94A8]">
-                {cfg.removeLabel}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
+                <button
+                  type="button"
+                  onClick={() => setAt(i)}
+                  aria-pressed={on}
+                  className={`min-w-0 truncate py-0.5 pl-3 font-sans text-[16px] font-semibold ${rows.length > 1 ? "pr-1" : "pr-3"}`}
+                >
+                  {name}
+                </button>
+                {rows.length > 1 ? (
+                  <button
+                    type="button"
+                    aria-label={`${cfg.removeLabel} ${name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeRowAt(i);
+                    }}
+                    className="flex h-7 w-7 flex-none items-center justify-center rounded-full font-sans text-[18px] font-semibold leading-none text-[#8A94A8]"
+                  >
+                    <span aria-hidden="true">{"\u00d7"}</span>
+                  </button>
+                ) : null}
+              </span>
+            );
+          })}
+          <button type="button" onClick={addRow} className="ml-auto font-sans text-[16px] font-semibold text-[#0CC1E0]">
+            {cfg.addAnotherLabel}
+          </button>
+        </div>
         <div className="space-y-2.5">
           <div>
             <label htmlFor="ps-sale-product" className={LABEL_CLASS}>{cfg.productLabel}</label>
@@ -573,13 +589,10 @@ function SalesLogStep({
             />
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between border-t border-dashed border-[#F4D5A7] pt-2">
+        <div className="mt-3 border-t border-dashed border-[#F4D5A7] pt-2">
           <p className={`${FREDOKA_CLASS} text-[18px] font-semibold text-[#19347D]`}>
             {cfg.totalLabel} <span className="text-[#0CC1E0]">{moneyText(total)}</span>
           </p>
-          <button type="button" onClick={addRow} className="font-sans text-[16px] font-semibold text-[#0CC1E0]">
-            {cfg.addAnotherLabel}
-          </button>
         </div>
         {screen.note ? <p className={`mt-1 ${LESSON_HINT}`}>{screen.note}</p> : null}
       </div>

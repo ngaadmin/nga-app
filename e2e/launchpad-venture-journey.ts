@@ -642,7 +642,7 @@ export async function runJourney(page: Page, info: TestInfo, group: string) {
     expect(saved).toContain("TEST a new bike");
     // Level 1's cover is outside this level's pages. Open the full workbook from the building to check it.
     await page.getByRole("button", { name: "Close workbook" }).click();
-    await page.locator('[data-in-progress="dog-walking"]').getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Dog walking. Open" }).click();
     await page.getByRole("button", { name: "Open workbook" }).first().click();
     const full = page.getByRole("dialog");
     await full.getByRole("button", { name: "Level 1, Vision and Goals" }).click();
@@ -668,7 +668,7 @@ export async function runJourney(page: Page, info: TestInfo, group: string) {
     });
     await page.goto(ROUTE); // not reload: the URL still carries ?reset=1
     // The home card is scoped to the current level, so the cover is opened from the building workbook.
-    await page.locator('[data-in-progress="dog-walking"]').getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Dog walking. Open" }).click();
     await page.getByRole("button", { name: "Open workbook" }).first().click();
     const fullBook = page.getByRole("dialog");
     await fullBook.getByRole("button", { name: "Level 1, Vision and Goals" }).click();

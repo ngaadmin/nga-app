@@ -50,7 +50,9 @@ test("reload keeps progress, ?reset=1 clears it", async ({ page }, info) => {
 
   await step(t, "Continue: doors keep their Done marks and saved answers", async () => {
     await page.locator('[data-in-progress="dog-walking"]').getByRole("button", { name: "Continue" }).click();
-    await main.getByRole("button", { name: "Go to Level 1" }).click();
+    await expect(main).toContainText("Make money");
+    await page.getByRole("button", { name: /Exit/ }).click();
+    await page.getByRole("button", { name: /Level 1 corridor/ }).click();
     await page.getByRole("button", { name: /Define the business/ }).click();
     for (const d of ["Pick what kind of business you'll run", "Find the why", "Know your impact"])
       await expect(main.getByRole("button", { name: new RegExp(d) })).toContainText("Done");
@@ -65,9 +67,6 @@ test("reload keeps progress, ?reset=1 clears it", async ({ page }, info) => {
   await step(t, "Set your goals keeps goal 1's half-filled answer", async () => {
     await page.goto(ROUTE);
     await page.locator('[data-in-progress="dog-walking"]').getByRole("button", { name: "Continue" }).click();
-    await main.getByRole("button", { name: "Go to Level 1" }).click();
-    await page.getByRole("button", { name: /Set your goals, up next/ }).click();
-    await main.getByRole("button", { name: /Set your goals/ }).click();
     await expect(main).toContainText("Goal 1 of 6", { ignoreCase: true });
     await expect(main).toContainText("Make money");
     await expect(main.getByLabel("Amount")).toHaveValue(/250/);

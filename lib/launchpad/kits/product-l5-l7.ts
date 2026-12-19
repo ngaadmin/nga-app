@@ -601,7 +601,9 @@ export function productL7Transform(payload: Obj): void {
           const improve = content.improve as Obj | undefined;
           if (improve) {
             improve.context = "Every business can get a little better. Choosing one small fix in each area keeps it simple, and each fix makes your next sale go even better.";
-            improve.planContext = "You can't give all your focus areas equal attention at once, so we suggest one focus per week. Choose the order you want to tackle each focus.";
+            improve.planContext = "You can't give all your focus areas equal attention, so we suggest one focus at a time. Choose the order you want to tackle each focus.";
+            // Product focus order uses First..Fourth instead of Week 1..Week 4 (Cath, 19 Dec 2026).
+            if (Array.isArray(improve.weekLabels)) improve.weekLabels = ["First", "Second", "Third", "Fourth"];
           }
           if (Array.isArray(content.workbookPages) && content.workbookPages[1] && typeof content.workbookPages[1] === "object") {
             (content.workbookPages[1] as Obj).lead = "Work on each focus over the next three months.";

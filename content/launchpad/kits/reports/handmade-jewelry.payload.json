@@ -4286,12 +4286,12 @@
              "nailedTitle": "You nailed this one!",
              "nailedLine": "Everything in {section} is already a win. Keep it up.",
              "planHeader": "You've selected your focus areas.",
-             "planContext": "You can't give all your focus areas equal attention at once, so we suggest one focus per week. Choose the order you want to tackle each focus.",
+             "planContext": "You can't give all your focus areas equal attention, so we suggest one focus at a time. Choose the order you want to tackle each focus.",
              "weekLabels": [
-              "Week 1",
-              "Week 2",
-              "Week 3",
-              "Week 4"
+              "First",
+              "Second",
+              "Third",
+              "Fourth"
              ]
             },
             "grow": {
@@ -4725,12 +4725,12 @@
              "nailedTitle": "You nailed this one!",
              "nailedLine": "Everything in {section} is already a win. Keep it up.",
              "planHeader": "You've selected your focus areas.",
-             "planContext": "You can't give all your focus areas equal attention at once, so we suggest one focus per week. Choose the order you want to tackle each focus.",
+             "planContext": "You can't give all your focus areas equal attention, so we suggest one focus at a time. Choose the order you want to tackle each focus.",
              "weekLabels": [
-              "Week 1",
-              "Week 2",
-              "Week 3",
-              "Week 4"
+              "First",
+              "Second",
+              "Third",
+              "Fourth"
              ]
             },
             "grow": {
@@ -5164,12 +5164,12 @@
              "nailedTitle": "You nailed this one!",
              "nailedLine": "Everything in {section} is already a win. Keep it up.",
              "planHeader": "You've selected your focus areas.",
-             "planContext": "You can't give all your focus areas equal attention at once, so we suggest one focus per week. Choose the order you want to tackle each focus.",
+             "planContext": "You can't give all your focus areas equal attention, so we suggest one focus at a time. Choose the order you want to tackle each focus.",
              "weekLabels": [
-              "Week 1",
-              "Week 2",
-              "Week 3",
-              "Week 4"
+              "First",
+              "Second",
+              "Third",
+              "Fourth"
              ]
             },
             "grow": {

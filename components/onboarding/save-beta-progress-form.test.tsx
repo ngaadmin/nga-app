@@ -6,6 +6,7 @@ import type { LearnerAccountSnapshot } from "@/lib/onboarding/learner-account";
 const replace = vi.hoisted(() => vi.fn());
 const refresh = vi.hoisted(() => vi.fn());
 const saveBetaHousehold = vi.hoisted(() => vi.fn());
+const saveBetaLearnerInvite = vi.hoisted(() => vi.fn());
 const handoffBetaSaveToChild = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
@@ -14,6 +15,10 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/lib/onboarding/save-beta-household", () => ({
   saveBetaHousehold,
+}));
+
+vi.mock("@/lib/onboarding/save-beta-learner-invite", () => ({
+  saveBetaLearnerInvite,
 }));
 
 vi.mock("@/lib/onboarding/beta-save-handoff", () => ({
@@ -46,47 +51,105 @@ beforeEach(() => {
   replace.mockClear();
   refresh.mockClear();
   saveBetaHousehold.mockReset();
+  saveBetaLearnerInvite.mockReset();
   handoffBetaSaveToChild.mockReset();
   handoffBetaSaveToChild.mockResolvedValue({
     accessMode: "registered",
     accountRole: "child",
     supabaseUserId: "child-id",
   });
+  Element.prototype.scrollIntoView = vi.fn();
 });
 
 afterEach(() => {
   cleanup();
 });
 
-async function fillPasswords() {
+function startGuest(cohort: "explorer" | "pathfinder" | "maverick" = "explorer") {
+  saveUserSession(
+    createGuestAccessSession({
+      username: "penny1001",
+      genericProfileId: "guest-1",
+      curriculumCohort: cohort,
+    }),
+  );
+}
+
+async function chooseParent() {
+  fireEvent.click(await screen.findByRole("button", { name: "Parent" }));
+}
+
+async function chooseLearner() {
+  fireEvent.click(await screen.findByRole("button", { name: "Learner" }));
+}
+
+async function fillParentAdult(password = "parentpass1") {
   fireEvent.change(await screen.findByLabelText("Parent password"), {
-    target: { value: "parentpass1" },
+    target: { value: password },
   });
   fireEvent.change(screen.getByLabelText("Confirm parent password"), {
-    target: { value: "parentpass1" },
-  });
-  fireEvent.change(screen.getByLabelText("Learner username"), {
-    target: { value: "kidstar" },
-  });
-  fireEvent.change(screen.getByLabelText("Learner password"), {
-    target: { value: "learner1" },
-  });
-  fireEvent.change(screen.getByLabelText("Confirm learner password"), {
-    target: { value: "learner1" },
+    target: { value: password },
   });
   fireEvent.click(screen.getByRole("checkbox"));
 }
 
+async function fillLearnerFields(
+  username = "kidstar",
+  password = "learner1",
+) {
+  fireEvent.change(await screen.findByLabelText("Learner username"), {
+    target: { value: username },
+  });
+  fireEvent.change(screen.getByLabelText("Learner password"), {
+    target: { value: password },
+  });
+  fireEvent.change(screen.getByLabelText("Confirm learner password"), {
+    target: { value: password },
+  });
+}
+
 describe("SaveBetaProgressForm", () => {
+  it("asks parent or learner first for an unauthenticated guest", async () => {
+    startGuest("pathfinder");
+    render(<SaveBetaProgressForm />);
+    expect(await screen.findByRole("heading", { name: "Parent or learner?" })).toBeTruthy();
+    expect(screen.queryByLabelText("Parent password")).toBeNull();
+    expect(screen.queryByLabelText("Learner username")).toBeNull();
+  });
+
+  it("shows a red inline error when the parent password is too short or mismatched", async () => {
+    storeBetaParentEmail("parent@example.com");
+    startGuest("pathfinder");
+    render(<SaveBetaProgressForm />);
+    await chooseParent();
+
+    const password = (await screen.findByLabelText("Parent password")) as HTMLInputElement;
+    expect(password.getAttribute("aria-describedby")).toContain("parent-password-help");
+    expect(screen.getByText("Use at least 10 characters for your password.")).toBeTruthy();
+
+    fireEvent.change(password, { target: { value: "12345678" } });
+    fireEvent.change(screen.getByLabelText("Confirm parent password"), {
+      target: { value: "123456789" },
+    });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    const help = screen.getByText("Use at least 10 characters for your password.");
+    expect(help.getAttribute("role")).toBe("alert");
+    expect(help.getAttribute("aria-live")).toBe("polite");
+    expect(password.getAttribute("aria-invalid")).toBe("true");
+    expect(password.className).toContain("border-[#E11D48]");
+    expect(screen.getByText("Passwords don't match.")).toBeTruthy();
+    const confirm = screen.getByLabelText("Confirm parent password");
+    expect(confirm.getAttribute("aria-invalid")).toBe("true");
+    expect(confirm.className).toContain("border-[#E11D48]");
+    expect(saveBetaHousehold).not.toHaveBeenCalled();
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+
   it("prefills the stored email, keeps the guest track, and hands the browser to the child", async () => {
     storeBetaParentEmail("Parent+beta@Example.com");
-    saveUserSession(
-      createGuestAccessSession({
-        username: "penny1001",
-        genericProfileId: "guest-1",
-        curriculumCohort: "explorer",
-      }),
-    );
+    startGuest("explorer");
     saveBetaHousehold.mockResolvedValue({
       success: true,
       progressSaved: true,
@@ -94,6 +157,7 @@ describe("SaveBetaProgressForm", () => {
     });
 
     render(<SaveBetaProgressForm />);
+    await chooseParent();
     const email = (await screen.findByLabelText("Parent email")) as HTMLInputElement;
     expect(email.value).toBe("parent+beta@example.com");
     expect(email.readOnly).toBe(false);
@@ -112,11 +176,15 @@ describe("SaveBetaProgressForm", () => {
     expect(screen.getByRole("checkbox").closest("[data-terms-consent]")?.textContent).toBe(
       "The parent agrees to the Beta Terms, the Terms and Conditions and the Privacy Policy.",
     );
-    expect(screen.getByText("Explorer")).toBeTruthy();
+
+    await fillParentAdult();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(await screen.findByText("Explorer")).toBeTruthy();
     expect(screen.getByText("Ages 10 to 13")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Pathfinder/ })).toBeNull();
 
-    await fillPasswords();
+    await fillLearnerFields();
     fireEvent.click(screen.getByRole("button", { name: "Save progress" }));
 
     await waitFor(() => {
@@ -148,12 +216,15 @@ describe("SaveBetaProgressForm", () => {
       account: { ...child, curriculumCohort: "pathfinder" },
     });
     render(<SaveBetaProgressForm />);
-    expect(await screen.findByText("Pick the track that matches your child's age.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Pathfinder/ }));
-    fireEvent.change(screen.getByLabelText("Parent email"), {
+    await chooseParent();
+    fireEvent.change(await screen.findByLabelText("Parent email"), {
       target: { value: "parent@example.com" },
     });
-    await fillPasswords();
+    await fillParentAdult();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText("Pick the track that matches your child's age.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Pathfinder/ }));
+    await fillLearnerFields();
     fireEvent.click(screen.getByRole("button", { name: "Save progress" }));
     await waitFor(() => {
       expect(saveBetaHousehold).toHaveBeenCalledWith(
@@ -176,7 +247,10 @@ describe("SaveBetaProgressForm", () => {
       error: "We saved the parent login but not the learner profile. Submit this form again with the same parent password to finish.",
     });
     render(<SaveBetaProgressForm />);
-    await fillPasswords();
+    await chooseParent();
+    await fillParentAdult();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await fillLearnerFields();
     fireEvent.click(screen.getByRole("button", { name: "Save progress" }));
     expect(
       await screen.findByText(/Submit this form again with the same parent password/),
@@ -184,5 +258,40 @@ describe("SaveBetaProgressForm", () => {
     expect(handoffBetaSaveToChild).not.toHaveBeenCalled();
     expect(readStoredBetaParentEmail()).toBe("parent@example.com");
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("lets a learner save without a parent password and sends the parent invite", async () => {
+    storeBetaParentEmail("parent@example.com");
+    startGuest("pathfinder");
+    saveBetaLearnerInvite.mockResolvedValue({
+      success: true,
+      progressSaved: true,
+      account: { ...child, username: "Pinda1", curriculumCohort: "pathfinder" },
+    });
+
+    render(<SaveBetaProgressForm />);
+    await chooseLearner();
+    expect(screen.queryByLabelText("Parent password")).toBeNull();
+    expect(await screen.findByText("Pathfinder")).toBeTruthy();
+    await fillLearnerFields("Pinda1", "learner1");
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    const email = (await screen.findByLabelText("Parent email")) as HTMLInputElement;
+    expect(email.value).toBe("parent@example.com");
+    expect(screen.queryByLabelText("Parent password")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Save progress" }));
+
+    await waitFor(() => {
+      expect(saveBetaLearnerInvite).toHaveBeenCalledWith(
+        expect.objectContaining({
+          parentEmail: "parent@example.com",
+          childUsername: "Pinda1",
+          childPassword: "learner1",
+          cohort: "pathfinder",
+        }),
+      );
+    });
+    expect(saveBetaHousehold).not.toHaveBeenCalled();
+    expect(handoffBetaSaveToChild).toHaveBeenCalled();
   });
 });

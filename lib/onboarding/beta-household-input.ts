@@ -42,6 +42,8 @@ export type BetaHouseholdField =
   | "childPassword"
   | "cohort";
 
+export type BetaLearnerInviteField = "email" | "childUsername" | "childPassword" | "cohort";
+
 export type ValidatedBetaHousehold = {
   parentEmail: string;
   parentPassword: string;
@@ -102,6 +104,123 @@ export function betaHouseholdFieldErrors(input: {
   }
 
   return errors;
+}
+
+export function betaParentAdultFieldErrors(input: {
+  parentEmail?: string;
+  parentPassword?: string;
+  termsAccepted?: boolean;
+}): Partial<Record<"email" | "parentPassword" | "terms", string>> {
+  const errors: Partial<Record<"email" | "parentPassword" | "terms", string>> = {};
+
+  if (!normalizeEmailAddress(input.parentEmail)) {
+    errors.email = "Please enter a valid email address.";
+  }
+
+  const parentPassword = input.parentPassword ?? "";
+  if (!parentPassword) {
+    errors.parentPassword = "Create a password for the parent login.";
+  } else {
+    const tooShort = newPasswordLengthError(parentPassword, ADULT_PASSWORD_MIN_LENGTH);
+    if (tooShort) errors.parentPassword = tooShort;
+  }
+
+  if (input.termsAccepted !== true) {
+    errors.terms = BETA_TERMS_REQUIRED_ERROR;
+  }
+
+  return errors;
+}
+
+export function betaLearnerProfileFieldErrors(input: {
+  childUsername?: string;
+  childPassword?: string;
+  cohort?: string | null;
+}): Partial<Record<"childUsername" | "childPassword" | "cohort", string>> {
+  const errors: Partial<Record<"childUsername" | "childPassword" | "cohort", string>> =
+    {};
+
+  const username = input.childUsername?.trim() ?? "";
+  if (!username) {
+    errors.childUsername = "Pick a username for your learner.";
+  } else if (!USERNAME_PATTERN.test(username)) {
+    errors.childUsername = BETA_USERNAME_PATTERN_ERROR;
+  } else if (isReservedGuestUsername(username)) {
+    errors.childUsername = RESERVED_GUEST_USERNAME_ERROR;
+  }
+
+  const childPassword = input.childPassword ?? "";
+  if (!childPassword) {
+    errors.childPassword = "Create a password for the learner.";
+  } else {
+    const tooShort = newPasswordLengthError(
+      childPassword,
+      LEARNER_PASSWORD_MIN_LENGTH,
+    );
+    if (tooShort) errors.childPassword = tooShort;
+  }
+
+  if (!parseMasteryCohort(input.cohort)) {
+    errors.cohort = "Pick a learning track.";
+  }
+
+  return errors;
+}
+
+export function betaLearnerInviteFieldErrors(input: {
+  parentEmail?: string;
+  childUsername?: string;
+  childPassword?: string;
+  cohort?: string | null;
+}): Partial<Record<BetaLearnerInviteField, string>> {
+  const errors: Partial<Record<BetaLearnerInviteField, string>> = {
+    ...betaLearnerProfileFieldErrors(input),
+  };
+  if (!normalizeEmailAddress(input.parentEmail)) {
+    errors.email = "Please enter a valid email address.";
+  }
+  return errors;
+}
+
+export function validateBetaLearnerInviteInput(input: {
+  parentEmail?: string;
+  childUsername?: string;
+  childPassword?: string;
+  cohort?: string | null;
+}):
+  | {
+      ok: true;
+      value: {
+        parentEmail: string;
+        childUsername: string;
+        childPassword: string;
+        cohort: MasteryCohort;
+      };
+    }
+  | { ok: false; error: string } {
+  const errors = betaLearnerInviteFieldErrors(input);
+  const first = (
+    ["childUsername", "childPassword", "cohort", "email"] as const
+  )
+    .map((field) => errors[field])
+    .find(Boolean);
+  if (first) return { ok: false, error: first };
+
+  const cohort = parseMasteryCohort(input.cohort);
+  const parentEmail = normalizeEmailAddress(input.parentEmail);
+  if (!cohort || !parentEmail) {
+    return { ok: false, error: "Check the form and try again." };
+  }
+
+  return {
+    ok: true,
+    value: {
+      parentEmail,
+      childUsername: input.childUsername?.trim() ?? "",
+      childPassword: input.childPassword ?? "",
+      cohort,
+    },
+  };
 }
 
 export function validateBetaHouseholdInput(input: {

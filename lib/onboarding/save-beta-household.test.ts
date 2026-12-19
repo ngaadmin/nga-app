@@ -317,6 +317,7 @@ describe("saveBetaHousehold", () => {
     ).toBe(1);
     expect(state.emails).toEqual([
       expect.objectContaining({ type: "PARENT_WELCOME", recipientEmail: PARENT_EMAIL }),
+      expect.objectContaining({ type: "PARENT_EMAIL_VERIFY", recipientEmail: PARENT_EMAIL }),
     ]);
     expect(state.deleted).toEqual([]);
     const flagged = state.calls.filter(
@@ -372,7 +373,9 @@ describe("saveBetaHousehold", () => {
     expect(state.signIns.at(-1)).toMatch(/^linked\+/);
     expect(state.session?.id).toBe(CHILD_ID);
     expect(state.progress[0]).toMatchObject({ userId: CHILD_ID, sessionId: CHILD_ID });
-    expect(state.emails).toEqual([]);
+    expect(state.emails).toEqual([
+      expect.objectContaining({ type: "PARENT_EMAIL_VERIFY", recipientEmail: PARENT_EMAIL }),
+    ]);
     expect(historyInserts()).toEqual([
       expect.objectContaining({
         profile_id: PARENT_ID,

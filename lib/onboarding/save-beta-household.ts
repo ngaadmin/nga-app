@@ -22,6 +22,7 @@ import type { LearnerAccountSnapshot } from "@/lib/onboarding/learner-account";
 import { saveLearnerProgressForUser } from "@/lib/onboarding/learner-progress";
 import { findAuthUserIdByEmail } from "@/lib/onboarding/parent-master-lookup";
 import { provisionParentMaster } from "@/lib/onboarding/provision-parent-master";
+import { issueSignupParentEmailVerification } from "@/lib/parent-email/actions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { MasteryCohort } from "@/lib/dashboard/mastery-cohort";
@@ -192,6 +193,12 @@ export async function saveBetaHousehold(
       } catch {
         // Welcome mail must not block the learner session.
       }
+    }
+
+    try {
+      await issueSignupParentEmailVerification(childUserId, value.parentEmail);
+    } catch {
+      // Parent email verification must not block the learner session.
     }
 
     const signedIn = await signInAsChild(

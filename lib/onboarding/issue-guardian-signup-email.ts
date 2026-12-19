@@ -23,6 +23,11 @@ export type GuardianSignupEmailInput = {
    * link, including when the learner picked Pathfinder or Maverick.
    */
   consent?: "vpc";
+  /**
+   * Beta learner save still invites a parent on Maverick, using the existing
+   * parent-claim email. Ordinary Maverick self sign-up leaves this unset.
+   */
+  inviteParent?: boolean;
 };
 
 /**
@@ -49,7 +54,7 @@ export async function issueGuardianSignupEmail(
     });
   }
 
-  if (input.cohort === "pathfinder") {
+  if (input.cohort === "pathfinder" || (input.cohort === "maverick" && input.inviteParent)) {
     return issuePathfinderParentEmail({
       childId: input.childId,
       username: input.username,

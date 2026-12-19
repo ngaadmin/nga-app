@@ -67,7 +67,7 @@ export function PictureFlow({
     elapsedMs: beatElapsedMs,
   });
   const splitTotal = split?.reduce((sum, value) => sum + value, 0) ?? 100;
-  const canContinue = continueEnabled && (!current.split || splitTotal === 100);
+  const canContinue = continueEnabled && (!current.split || Math.abs(splitTotal - 100) < 0.01);
   const last = page >= total - 1;
   const leave = (go: () => void) => {
     stopStoryAudio();

@@ -82,11 +82,13 @@ describe("Level 6 Set your own split: Money made from Level 5", () => {
   it("pre-fills Money made with the Check your sales total money collected and updates the split dollars", () => {
     const box = openSplit({ "l5-product-sales-log": salesLog, "l5-product-cash-check": cashCheck } as unknown as LaunchpadAnswers);
     expect(box.value).toBe("108");
-    // 108 at 5 / 15 / 40 / 40 = 5.40, 16.20, 43.20, 43.20 -> 6, 16, 43, 43
+    // 108 at 45 / 30 / 15 / 5 / 5 = 48.60, 32.40, 16.20, 5.40, 5.40 -> 49, 32, 16, 6, 5
+    expect(dollars("save")).toBe("$49");
+    // Floating point makes Give's 5.40 remainder edge past Spend's 32.40, so the spare dollar goes to Give.
+    expect(dollars("pay")).toBe("$32");
+    expect(dollars("grow")).toBe("$16");
     expect(dollars("giving")).toBe("$6");
-    expect(dollars("emergencies")).toBe("$16");
-    expect(dollars("pay")).toBe("$43");
-    expect(dollars("grow")).toBe("$43");
+    expect(dollars("emergencies")).toBe("$5");
     expect(window.localStorage.getItem(MONEY_KEY)).toBe("108");
   });
 
@@ -120,7 +122,8 @@ describe("Level 6 Set your own split: Money made from Level 5", () => {
     expect(box.value).toBe("108");
     fireEvent.change(box, { target: { value: "150" } });
     expect(box.value).toBe("150");
-    expect(dollars("pay")).toBe("$60");
+    expect(dollars("save")).toBe("$68");
+    expect(dollars("pay")).toBe("$45");
     expect(window.localStorage.getItem(MONEY_KEY)).toBe("150");
     cleanup();
     expect(openSplit(answers).value).toBe("150");
@@ -137,7 +140,7 @@ describe("Level 6 Set your own split: Money made from Level 5", () => {
     const box = openSplit({});
     expect(box.value).toBe("");
     // Blank still calculates like the old 100 default.
-    expect(dollars("pay")).toBe("$40");
+    expect(dollars("pay")).toBe("$30");
   });
 
   it("starts a service kit from the jobs recorded in Level 5 Record the job", () => {
@@ -157,7 +160,7 @@ describe("Level 6 Set your own split: Money made from Level 5", () => {
   it("moves every split jar by 5% per tap", () => {
     openSplit({});
     const pct = (label: string) => screen.getByRole("button", { name: label }).parentElement!.textContent ?? "";
-    for (const jar of ["Giving", "Emergencies", "Pay yourself", "Grow your business"]) {
+    for (const jar of ["Save", "Spend", "Grow your business", "Give", "Emergencies"]) {
       const before = Number((pct(`More ${jar}`).match(/(\d+)%/) ?? [])[1]);
       fireEvent.click(screen.getByRole("button", { name: `More ${jar}` }));
       const up = Number((pct(`More ${jar}`).match(/(\d+)%/) ?? [])[1]);
@@ -167,7 +170,7 @@ describe("Level 6 Set your own split: Money made from Level 5", () => {
       const down = Number((pct(`More ${jar}`).match(/(\d+)%/) ?? [])[1]);
       expect(up - down, jar).toBe(10);
     }
-    expect(screen.getByText("Total 80%")).toBeTruthy();
+    expect(screen.getByText("Total 75%")).toBeTruthy();
   });
 });
 

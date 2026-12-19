@@ -168,9 +168,10 @@ export const LAUNCHPAD_SURFACE_COPY = {
     logoParts: "Logo parts",
   },
   jars: {
-    giving: "Giving",
+    save: "Save",
+    pay: "Spend",
+    giving: "Give",
     emergencies: "Emergencies",
-    pay: "Pay yourself",
     grow: "Grow your business",
   },
   funding: {

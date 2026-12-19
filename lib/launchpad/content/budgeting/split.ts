@@ -1,25 +1,25 @@
 import {
-  fieldsOf,
   parseProductCashCheckAnswer,
   parseProductSalesLogAnswer,
   parseRecordJobAnswer,
   salesLogSplit,
   type LaunchpadAnswers,
 } from "@/lib/launchpad/content/answers";
-import type { LaunchpadFloor } from "@/lib/launchpad/content/types";
 
 /** Default jars until screen 7 ("Now set your own split") exists. */
 export const BUDGET_JARS = [
-  { id: "giving", icon: "/launchpad/budgeting/jar-giving.webp" },
-  { id: "emergencies", icon: "/launchpad/budgeting/jar-emergencies.webp" },
+  { id: "save", icon: "/launchpad/budgeting/l6-jar.webp" },
   { id: "pay", icon: "/launchpad/budgeting/jar-pay-yourself.webp" },
   { id: "grow", icon: "/launchpad/budgeting/jar-grow.webp" },
+  { id: "giving", icon: "/launchpad/budgeting/jar-giving.webp" },
+  { id: "emergencies", icon: "/launchpad/budgeting/jar-emergencies.webp" },
 ] as const;
+
+/** Preset split (Cath, 19 Dec 2026): Save 45, Spend 30, Grow your business 15, Give 5, Emergencies 5. */
+export const BUDGET_PRESET_SPLIT: readonly number[] = [45, 30, 15, 5, 5];
 
 export type BudgetJarId = (typeof BUDGET_JARS)[number]["id"];
 
-const GIVING_BASE = 5;
-const PAY_BASE = 40;
 /** Each + or − moves one row by this many percentage points. */
 export const BUDGET_SPLIT_STEP = 5;
 const SPLIT_KEY = "lp-venture-test:budget-split";
@@ -172,27 +172,11 @@ export function initialBudgetMoneyMade(answers: LaunchpadAnswers | undefined): {
 }
 
 /**
- * Giving is the Module 1 percent when it is above 0, otherwise 5.
- * Emergencies, Pay yourself, and Grow your business stay 15, 40, and 40.
- * The four numbers do not have to add up to 100.
+ * The starting split on Set your own split: Save 45, Spend 30, Grow your
+ * business 15, Give 5, Emergencies 5. They add up to 100.
  */
-export function budgetPercents(givingPercent: number | null): number[] {
-  const giving = givingPercent != null && Number.isFinite(givingPercent) && givingPercent > 0 ? givingPercent : GIVING_BASE;
-  return [giving, 15, PAY_BASE, 40];
-}
-
-/** Module 1 "Support a cause" percent, when the learner stored one above 0. */
-export function storedGivingPercent(floors: readonly LaunchpadFloor[], answers: LaunchpadAnswers | undefined): number | null {
-  for (const floor of floors) {
-    for (const silver of floor.silvers) {
-      const vision = silver.wrapUp?.type === "identity-wrap-up" ? silver.wrapUp.vision : undefined;
-      if (!vision) continue;
-      const raw = fieldsOf(answers, vision.causeGoalKey)?.values[vision.causePercentField];
-      const pct = typeof raw === "number" ? raw : Number(String(raw ?? "").trim());
-      if (Number.isFinite(pct) && pct > 0) return pct;
-    }
-  }
-  return null;
+export function budgetPercents(): number[] {
+  return [...BUDGET_PRESET_SPLIT];
 }
 
 /**

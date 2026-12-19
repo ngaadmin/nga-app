@@ -14,17 +14,18 @@ afterEach(() => {
 describe("My budget split", () => {
   it("has no Money I earned box", () => {
     writeBudgetMoneyMade("200");
-    render(<BudgetSplit percents={[10, 15, 35, 40]} />);
+    render(<BudgetSplit percents={[40, 35, 15, 5, 5]} />);
     expect(screen.queryByRole("textbox", { name: "Money I earned" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Edit money I earned" })).toBeNull();
     expect(document.querySelector("#budget-earned")).toBeNull();
     expect(screen.queryByText("Money I earned")).toBeNull();
     expect(document.querySelector("[data-money-made-playback]")?.textContent).toContain("Money made");
     expect(document.querySelector("[data-money-made-playback]")?.textContent).toContain("$200");
-    expect(document.querySelector("[data-budget-amount='giving']")?.textContent).toBe("$20");
-    expect(document.querySelector("[data-budget-amount='emergencies']")?.textContent).toBe("$30");
+    expect(document.querySelector("[data-budget-amount='save']")?.textContent).toBe("$80");
     expect(document.querySelector("[data-budget-amount='pay']")?.textContent).toBe("$70");
-    expect(document.querySelector("[data-budget-amount='grow']")?.textContent).toBe("$80");
+    expect(document.querySelector("[data-budget-amount='grow']")?.textContent).toBe("$30");
+    expect(document.querySelector("[data-budget-amount='giving']")?.textContent).toBe("$10");
+    expect(document.querySelector("[data-budget-amount='emergencies']")?.textContent).toBe("$10");
   });
 
   it("keeps the jar dollars on Money made", () => {
@@ -37,26 +38,35 @@ describe("My budget split", () => {
   });
 
   it("leaves the bronze percents on the jars", () => {
-    writeBudgetSplit([10, 20, 30, 40]);
+    writeBudgetSplit([50, 20, 20, 5, 5]);
     writeBudgetMoneyMade("200");
     render(<BudgetSplit />);
-    expect(screen.getByText("10%")).toBeTruthy();
-    expect(screen.getByText("20%")).toBeTruthy();
-    expect(screen.getByText("30%")).toBeTruthy();
-    expect(screen.getByText("40%")).toBeTruthy();
-    expect(screen.getByText("$20")).toBeTruthy();
-    expect(screen.getByText("$40")).toBeTruthy();
-    expect(screen.getByText("$60")).toBeTruthy();
-    expect(screen.getByText("$80")).toBeTruthy();
+    expect(screen.getByText("50%")).toBeTruthy();
+    expect(screen.getAllByText("20%")).toHaveLength(2);
+    expect(screen.getAllByText("5%")).toHaveLength(2);
+    expect(screen.getByText("$100")).toBeTruthy();
+    expect(screen.getAllByText("$40")).toHaveLength(2);
+    expect(screen.getAllByText("$10")).toHaveLength(2);
+  });
+
+  it("shows the five preset jars with Save, Spend and Give labels", () => {
+    writeBudgetMoneyMade("180");
+    render(<BudgetSplit />);
+    const text = document.body.textContent ?? "";
+    for (const label of ["Save", "Spend", "Grow your business", "Give", "Emergencies"]) expect(text).toContain(label);
+    expect(text).not.toContain("Pay yourself");
+    expect(document.querySelector("[data-budget-amount='save']")?.textContent).toBe("$81");
+    expect(document.querySelector("[data-budget-amount='pay']")?.textContent).toBe("$54");
+    expect(document.querySelector("[data-budget-amount='grow']")?.textContent).toBe("$27");
   });
 
   it("rounds $200 at 0/15/40/40 to $0, $30, $80 and $80", () => {
     writeBudgetMoneyMade("200");
-    render(<BudgetSplit percents={[0, 15, 40, 40]} />);
-    expect(document.querySelector("[data-budget-amount='giving']")?.textContent).toBe("$0");
-    expect(document.querySelector("[data-budget-amount='emergencies']")?.textContent).toBe("$30");
-    expect(document.querySelector("[data-budget-amount='pay']")?.textContent).toBe("$80");
-    expect(document.querySelector("[data-budget-amount='grow']")?.textContent).toBe("$80");
+    render(<BudgetSplit percents={[0, 0, 15, 40, 40]} />);
+    expect(document.querySelector("[data-budget-amount='save']")?.textContent).toBe("$0");
+    expect(document.querySelector("[data-budget-amount='grow']")?.textContent).toBe("$30");
+    expect(document.querySelector("[data-budget-amount='giving']")?.textContent).toBe("$80");
+    expect(document.querySelector("[data-budget-amount='emergencies']")?.textContent).toBe("$80");
   });
 
   it("shows a payload edit of Money made", () => {

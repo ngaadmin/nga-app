@@ -822,72 +822,72 @@
    {
     "id": "more-than-one-way",
     "section": "customers",
-    "label": "Using a stall at a school fair or market, a pop-up table, and a noticeboard or online community group"
+    "label": "Trying more than one place to sell, like a school fair, market, or table outside"
    },
    {
     "id": "followed-up",
     "section": "customers",
-    "label": "Following up with every customer and shopper who shows interest"
+    "label": "Greeting shoppers with a smile and sharing my pitch with confidence"
    },
    {
     "id": "knew-someone",
     "section": "customers",
-    "label": "Asking if a customer knew someone looking for a birthday present / gift"
+    "label": "Handing out flyers and telling friends and family about my products"
    },
    {
     "id": "book-again",
     "section": "customers",
-    "label": "Asking every customer about a Pre-order / custom order or Prepaid multi-buy"
+    "label": "Suggesting a gift idea or bundle when a shopper is browsing"
    },
    {
     "id": "kept-track",
     "section": "ready",
-    "label": "Keeping track of every order and my stock batch"
+    "label": "Packing all my products, price signs, cash box, and notebook before sales day"
    },
    {
     "id": "confirmed",
     "section": "ready",
-    "label": "Confirming design colors and details before baking"
+    "label": "Practicing my pitch and prices out loud before sales day"
    },
    {
     "id": "slipped",
     "section": "ready",
-    "label": "Meeting make-by and ready-by dates for every order"
+    "label": "Doing a stock take after sales day to see what sold fast"
    },
    {
     "id": "on-time",
     "section": "job",
-    "label": "Being ready on time for pickup and handover"
+    "label": "Setting up a neat, welcoming table before buyers arrive"
    },
    {
     "id": "brought-everything",
     "section": "job",
-    "label": "Bringing display stands and neat packaging"
+    "label": "Bringing clear price signs, small change, and neat bags for buyers"
    },
    {
     "id": "enough-time",
     "section": "job",
-    "label": "Planning enough time to make and bake every piece"
+    "label": "Planning enough time to make and check every item before sales day"
    },
    {
     "id": "names",
     "section": "happy",
-    "label": "Remembering customer preferences and design colors"
+    "label": "Writing down customer feedback and new product ideas after sales day"
    },
    {
     "id": "feedback",
     "section": "happy",
-    "label": "Checking every piece for cracks, chips, or rough edges"
+    "label": "Checking every finished item to make sure it is neat and undamaged"
    },
    {
     "id": "photo",
     "section": "happy",
-    "label": "Finishing every piece with a smooth glossy finish"
+    "label": "Staying calm and offering a swap or refund if something goes wrong"
    },
    {
     "id": "expect",
     "section": "happy",
-    "label": "Making sure shoppers know the price of every item clearly"
+    "label": "Making sure shoppers can see the price of every item clearly"
    }
   ],
   "workbook.taking-order.page-1": {

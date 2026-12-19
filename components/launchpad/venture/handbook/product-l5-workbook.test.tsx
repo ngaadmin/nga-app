@@ -29,7 +29,7 @@ const l5Sheets = (p: LaunchpadVenturePayload, answers: LaunchpadAnswers = {}) =>
   return handbookPages(progress, p.floors).filter((page) => page.level === 5);
 };
 
-const PRODUCT_SHEETS = ["product-plan", "product-sales-day", "product-sales-record", "product-stock-take", "product-feedback", "product-profit"];
+const PRODUCT_SHEETS = ["product-plan-a", "product-plan-b", "product-sales-day", "product-sales-record", "product-stock-take", "product-feedback", "product-profit"];
 const SERVICE_SHEETS = ["ready-before", "ready-after", "order-tracker", "job-record"];
 
 const populated: LaunchpadAnswers = {
@@ -99,7 +99,7 @@ describe("Product Level 5 workbook pages", () => {
     for (const p of [dog, lawn]) {
       const sheets = l5Sheets(p).map((page) => page.sheet);
       expect(sheets).toEqual(SERVICE_SHEETS);
-      for (const sheet of PRODUCT_SHEETS.filter((s) => s !== "product-plan")) expect(sheets).not.toContain(sheet);
+      for (const sheet of PRODUCT_SHEETS.filter((s) => s !== "product-plan-a")) expect(sheets).not.toContain(sheet);
     }
   });
 
@@ -116,16 +116,27 @@ describe("Product Level 5 workbook pages", () => {
     expect(withCopy).toHaveLength(10);
   });
 
-  it("My sales plan shows the payload title, headings and saved answers", () => {
-    const text = productPage("product-plan", populated);
-    for (const t of ["My sales plan", "Where I chose to sell", "A school fair or local market", "What I packed and prepped", "How I planned my setup", "My sales pitch", "Would you like to take a closer look?"]) {
+  it("My sales plan page A shows the payload title, the first two headings and saved answers", () => {
+    const text = productPage("product-plan-a", populated);
+    for (const t of ["My sales plan", "Where I chose to sell", "A school fair or local market", "What I packed and prepped"]) {
       expect(text).toContain(t);
     }
+    for (const t of ["How I planned my setup", "My sales pitch"]) expect(text).not.toContain(t);
   });
 
-  it("My sales plan shows the payload empty fallbacks", () => {
-    const text = productPage("product-plan", {});
-    for (const t of ["No locations picked yet.", "No prep items checked yet.", "No setup items checked yet.", "No pitch saved yet."]) expect(text).toContain(t);
+  it("My sales plan page B shows the setup heading, the pitch and saved answers", () => {
+    const text = productPage("product-plan-b", populated);
+    for (const t of ["My sales plan", "How I planned my setup", "My sales pitch", "Would you like to take a closer look?"]) {
+      expect(text).toContain(t);
+    }
+    for (const t of ["Where I chose to sell", "What I packed and prepped"]) expect(text).not.toContain(t);
+  });
+
+  it("My sales plan pages show the payload empty fallbacks", () => {
+    const a = productPage("product-plan-a", {});
+    for (const t of ["No locations picked yet.", "No prep items checked yet."]) expect(a).toContain(t);
+    const b = productPage("product-plan-b", {});
+    for (const t of ["No setup items checked yet.", "No pitch saved yet."]) expect(b).toContain(t);
   });
 
   it("My sales day shows the check-in label, tailored line and location recap", () => {

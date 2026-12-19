@@ -544,8 +544,8 @@ export function HandbookPage({
         <OrderSystemWorkbook silver={page.silver} />
       ) : page.sheet === "order-tracker" ? (
         <OrderTrackerFromCopy />
-      ) : page.sheet === "product-plan" ? (
-        <ProductPlanWorkbookPage silver={page.silver} />
+      ) : page.sheet === "product-plan-a" || page.sheet === "product-plan-b" ? (
+        <ProductPlanWorkbookPage silver={page.silver} part={page.sheet === "product-plan-b" ? "b" : "a"} />
       ) : page.sheet === "product-profit" ? (
         <ProductProfitWorkbookPage silver={page.silver} />
       ) : page.sheet === "product-sales-day" ? (

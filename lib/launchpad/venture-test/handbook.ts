@@ -173,7 +173,9 @@ function expandSheets(progress: VentureTestProgress, pages: HandbookPageView[], 
     } else if (page.silver.id === "l4-s2") {
       out.push({ ...page, kind: "summary", sheet: "order-system" });
     } else if (page.silver.id === "l5-s1" && hasProductSalesScreens(page.silver)) {
-      out.push({ ...page, kind: "summary", sheet: "product-plan" });
+      // Jasper (Cath-approved 19 Dec 2026): "My sales plan" is two pages so all answer text stays 18px.
+      out.push({ ...page, kind: "summary", sheet: "product-plan-a" });
+      out.push({ ...page, kind: "summary", sheet: "product-plan-b" });
     } else if (page.silver.id === "l5-s2") {
       const hasDeliveryReady = page.silver.bronzes.some((b) => b.tasks.some((t) => t.screens.some((sc) => sc.type === "delivery" && sc.step === "ready")));
       if (hasProductSalesScreens(page.silver)) {

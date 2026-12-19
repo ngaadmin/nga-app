@@ -185,6 +185,150 @@ export function layoutWorkbookDoodles(scroll: HTMLElement, pageNumber: number, s
   }
   if (sheet === "growth-plan") parkGrowthPlanDoodles(card, scroll);
   if (punch) settleDoodles(card, scroll);
+  if (sheet in PRODUCT_L5_DOODLE_SHEETS) parkProductL5Doodles(card, scroll, sheet);
+}
+
+/**
+ * TEST COPY: Handmade Jewelry Level 5 workbook pages (Jasper, Cath-approved 19 Dec 2026).
+ * Rhythm doodles are placed beside paragraphs, which put them on dollar figures, teal
+ * underlines and the Total profit pill. Any doodle that touches text, a heading underline
+ * or the profit pill moves into that page's open space. Dog Walking and Yard Maintenance
+ * never use these product sheets, so their pages are untouched.
+ */
+const PRODUCT_L5_DOODLE_SHEETS: Record<string, "lower-right" | "beside-restock" | "lower-half" | "bottom-right"> = {
+  "product-plan-a": "lower-right",
+  "product-plan-b": "lower-right",
+  "product-sales-record": "lower-right",
+  "product-stock-take": "beside-restock",
+  "product-feedback": "lower-half",
+  "product-profit": "bottom-right",
+};
+
+function overlaps(a: DOMRect, b: DOMRect, pad = 2): boolean {
+  return a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
+}
+
+function parkProductL5Doodles(card: HTMLElement, scroll: HTMLElement, sheet: string) {
+  const doodles = [
+    ...([...scroll.querySelectorAll("[data-rhythm-doodle]")] as HTMLImageElement[]),
+    ...([...card.querySelectorAll(":scope > [data-pinned-doodle]")] as HTMLImageElement[]),
+  ];
+  const cardBox = card.getBoundingClientRect();
+  const mode = PRODUCT_L5_DOODLE_SHEETS[sheet];
+  // Pages whose rhythm placed no doodle still get their small motif in the open space.
+  if (!doodles.length && (mode === "lower-right" || mode === "lower-half" || mode === "bottom-right")) {
+    const img = document.createElement("img");
+    img.src = scribbleSrc("motif");
+    img.alt = "";
+    img.dataset.rhythmDoodle = "motif";
+    img.dataset.addedDoodle = sheet;
+    img.className = "pointer-events-none absolute z-raised mix-blend-multiply";
+    img.style.left = "-999px";
+    img.style.top = "-999px";
+    img.style.width = "32px";
+    img.style.height = "32px";
+    card.appendChild(img);
+    doodles.push(img);
+  }
+  if (!doodles.length) return;
+  const targets: DOMRect[] = [];
+  const walker = document.createTreeWalker(scroll, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node) {
+    if ((node.textContent ?? "").trim()) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of boxList(range)) if (rect.width > 0 && rect.height > 0) targets.push(rect);
+    }
+    node = walker.nextNode();
+  }
+  for (const el of scroll.querySelectorAll("svg, [data-total-profit-pill], [data-plan-pitch]")) targets.push(el.getBoundingClientRect());
+  const moving = doodles.filter((img) => {
+    if (img.dataset.addedDoodle) return true;
+    const box = img.getBoundingClientRect();
+    return targets.some((t) => overlaps(box, t));
+  });
+  // Stock take: every doodle on the page moves beside the restock list, so none stays on the underline.
+  // Profit: the sparkle stays up by the definition; only scribbles go to the bottom-right corner.
+  const group = mode === "beside-restock" ? doodles : mode === "bottom-right" ? moving.filter((img) => (img.dataset.rhythmDoodle ?? img.dataset.pinnedDoodle) !== "sparkle" && (img.dataset.rhythmDoodle ?? img.dataset.pinnedDoodle) !== "star") : moving;
+  if (!group.length) return;
+  const staying = doodles.filter((d) => !group.includes(d)).map((d) => d.getBoundingClientRect());
+  // Bottom limit: keep clear of the "Page N" marker in the card's bottom-right corner.
+  const bottomLimit = cardBox.bottom - 34;
+  let lastBottom = cardBox.top;
+  for (const t of targets) lastBottom = Math.max(lastBottom, t.bottom);
+  const marker = card.querySelector(":scope > p");
+  const markerLeft = marker ? marker.getBoundingClientRect().left : cardBox.right - 60;
+  const markerTop = marker ? marker.getBoundingClientRect().top : cardBox.bottom - 28;
+  const placed: DOMRect[] = [...staying];
+  const profitHeights: number[] = [];
+  group.forEach((img, i) => {
+    const r = img.getBoundingClientRect();
+    const w = img.dataset.addedDoodle ? 32 : r.width || 32;
+    const h = img.dataset.addedDoodle ? 32 : r.height || 32;
+    img.className = "pointer-events-none absolute z-raised mix-blend-multiply";
+    img.style.right = "";
+    img.style.transform = "";
+    img.dataset.pinnedDoodle = img.dataset.rhythmDoodle ?? img.dataset.pinnedDoodle ?? "";
+    img.dataset.productL5Parked = sheet;
+    let left = cardBox.right - w - 16;
+    let top: number;
+    if (mode === "beside-restock") {
+      const list = scroll.querySelector("[data-product-workbook='product-stock-take'] ul");
+      const lb = list?.getBoundingClientRect();
+      if (lb) {
+        let widest = lb.left;
+        const lw = document.createTreeWalker(list!, NodeFilter.SHOW_TEXT);
+        let n = lw.nextNode();
+        while (n) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const rect of boxList(range)) widest = Math.max(widest, rect.right);
+          n = lw.nextNode();
+        }
+        // Open space to the right of the short restock list; extra doodles stack downward.
+        left = Math.min(cardBox.right - w - 16, Math.max(widest + 28, cardBox.right - w - 40));
+        top = lb.top + Math.max(0, (lb.height - h) / 2) + i * (h + 10);
+      } else {
+        top = Math.min(bottomLimit - h, lastBottom + 20) + i * (h + 10);
+      }
+    } else if (mode === "lower-half") {
+      const mid = cardBox.top + cardBox.height / 2;
+      top = Math.min(Math.max(mid, lastBottom + 24) + i * (h + 10), bottomLimit - h);
+    } else if (mode === "bottom-right") {
+      // Open bottom-right corner: right of the footer's lines, above the page marker.
+      const band = targets.filter((t) => t.bottom > lastBottom - 56 && t.bottom <= lastBottom + 1);
+      const textRight = band.length ? Math.max(...band.map((t) => t.right)) : cardBox.left;
+      left = Math.max(textRight + 10, cardBox.right - w - 16);
+      if (left + w > cardBox.right - 8) left = cardBox.right - 8 - w;
+      // Stack upward from just above the page marker; shrink a little when two scribbles share the corner.
+      const scale = group.length > 1 ? 0.78 : 1;
+      const sw = Math.round(w * scale);
+      const sh = Math.round(h * scale);
+      img.style.width = `${sw}px`;
+      img.style.height = `${sh}px`;
+      left = Math.max(textRight + 8, cardBox.right - sw - 14);
+      if (left + sw > cardBox.right - 6) left = cardBox.right - 6 - sw;
+      let below = markerTop - 4;
+      for (let k = 0; k < i; k += 1) below -= profitHeights[k]! + 4;
+      top = below - sh;
+      profitHeights.push(sh);
+    } else {
+      // lower-right: open space below the last line of content, left of the page marker.
+      left = Math.min(cardBox.right - w - 16, markerLeft - w - 10);
+      top = lastBottom + 6;
+      if (top + h > cardBox.bottom - 4) top = cardBox.bottom - 4 - h;
+      if (i > 0) left = left - i * (w + 10);
+    }
+    img.style.left = `${Math.max(0, left - cardBox.left)}px`;
+    img.style.top = `${Math.max(0, top - cardBox.top)}px`;
+    if (mode !== "bottom-right" || !img.style.width) {
+      img.style.width = `${w}px`;
+      img.style.height = `${h}px`;
+    }
+    card.appendChild(img);
+    placed.push(img.getBoundingClientRect());
+  });
 }
 
 function placeAnchorDoodle(card: HTMLElement, scroll: HTMLElement, anchor: string, name: ScribbleName, size: number) {

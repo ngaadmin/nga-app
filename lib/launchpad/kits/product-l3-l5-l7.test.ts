@@ -193,7 +193,7 @@ describe("Product L3, L5 Separate Product Branch, and L7 updates", () => {
       floors.flatMap((f) => f.silvers.flatMap((s) => s.bronzes.flatMap((b) => b.tasks.map((t) => t.id))));
     const hjDone = { ...EMPTY_VENTURE_TEST_PROGRESS, completedTaskIds: allTasks(hj.floors) };
     const hjL5Sheets = handbookPages(hjDone, hj.floors).filter((p) => p.level === 5).map((p) => p.sheet);
-    expect(hjL5Sheets).toEqual(["product-plan", "product-sales-day", "product-sales-record", "product-stock-take", "product-feedback", "product-profit"]);
+    expect(hjL5Sheets).toEqual(["product-plan-a", "product-plan-b", "product-sales-day", "product-sales-record", "product-stock-take", "product-feedback", "product-profit"]);
 
     const dogDone = { ...EMPTY_VENTURE_TEST_PROGRESS, completedTaskIds: allTasks(dog.floors) };
     const dogL5Sheets = handbookPages(dogDone, dog.floors).filter((p) => p.level === 5).map((p) => p.sheet);

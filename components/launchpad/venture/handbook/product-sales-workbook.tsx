@@ -20,7 +20,6 @@ import { FREDOKA_HEADING_CLASS } from "@/components/launchpad/venture/identity/i
 
 const WORKBOOK_BODY = "font-sans text-[18px] font-normal leading-[26px] text-[#19347D]";
 const WORKBOOK_ANSWER = "font-semibold text-[#0CC1E0]";
-const TIGHT_BODY = "font-sans text-[16px] font-normal leading-[21px] text-[#19347D]";
 const CELL = "px-1.5 py-1 text-right tabular-nums";
 const HEAD_CELL = "px-1.5 pb-1 text-right font-semibold";
 

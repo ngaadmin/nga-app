@@ -73,10 +73,10 @@ export function SplitEditor({ copy, onChange }: { copy: SplitCopy; onChange: (pe
       <ScreenPrompt tone="question" flush>{copy.ask}</ScreenPrompt>
       <ul className="mt-1 flex flex-col gap-1" data-split-rows="">
         {BUDGET_JARS.map((jar, index) => (
-          <li key={jar.id} className="flex items-center gap-2">
+          <li key={jar.id} className="flex items-center gap-1.5">
             <img src={SPLIT_JAR_SRC} alt="" width={32} height={48} className="h-9 w-6 flex-none bg-transparent object-contain shadow-none" />
             <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
-              <span className="font-sans text-[17px] font-normal leading-[23px] text-[#19347D]">{s.jars[jar.id]}</span>
+              <span className="font-sans text-[16px] font-normal leading-[22px] text-[#19347D]">{s.jars[jar.id]}</span>
               <span className="font-sans text-[16px] font-normal leading-[22px] text-[#8A94A8]" data-split-dollars={jar.id}>{symbol}{dollars[index] ?? 0}</span>
             </span>
             <button type="button" aria-label={`Less ${s.jars[jar.id]}`} className="flex size-11 items-center justify-center rounded-full font-sans text-[16px] font-semibold leading-none text-[#19347D] shadow-[inset_0_0_0_1.5px_#D5DAE3]" onClick={() => set(rows.map((value, i) => (i === index ? stepSplitPercent(value, -1) : value)))}>−</button>

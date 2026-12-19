@@ -31,6 +31,7 @@ import {
 import { bonusRunUnitForScreen } from "@/lib/academy/lessons/bonus-run";
 import { cn } from "@/lib/utils/cn";
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { useEntryCash } from "@/components/academy/lesson/lesson-cash";
 import { LessonShuffleScope } from "@/components/academy/lesson/hooks/use-play-seed";
 import { LessonImagePreload } from "@/components/academy/lesson/lesson-image-preload";
 import { StoryAudioPlayer } from "@/components/academy/lesson/story-audio-player";
@@ -98,6 +99,8 @@ export function LessonRunner({
     setLockKey(beatKey);
     setBeatElapsedMs(0);
   }
+
+  useEntryCash(activeScreen?.entryCashUpdate, screenIndex);
 
   useLayoutEffect(() => {
     if (!activeScreen || activeScreen.type === "spotlight-rounds") return;

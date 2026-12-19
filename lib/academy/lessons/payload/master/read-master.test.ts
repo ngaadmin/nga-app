@@ -89,21 +89,23 @@ describe("master workbook reader", () => {
     expect(master.byCohort.pathfinder).toHaveLength(9);
     expect(master.byCohort.maverick).toHaveLength(9);
     const sheetNames = readWorkbookSheets(readFileSync(MASTER_WORKBOOK_PATH)).map((sheet) => sheet.name);
-    expect(sheetNames).toEqual([
-      "M1 Explorer",
-      "M1 Pathfinder",
-      "M1 Maverick",
-      "M2 Explorer",
-      "M2 Pathfinder",
-      "M2 Maverick",
-      "Lesson Details",
-    ]);
+    expect(sheetNames).toEqual(["Lesson Details", "M1 Explorer", "M1 Pathfinder", "M1 Maverick"]);
     expect(master.issues).toEqual([]);
-    expect(
-      master.byCohort.explorer[0]?.screens.some((screen) =>
-        screen.settings.explorer.includes("explorer-m1-intro-beat1-3cb1a9a8.mp3"),
-      ),
-    ).toBe(true);
+    for (const cohort of ["explorer", "pathfinder", "maverick"] as const) {
+      expect(master.byCohort[cohort].map((lesson) => lesson.screens.length)).toEqual([
+        12, 13, 12, 12, 12, 13, 13, 20, 9,
+      ]);
+    }
+    // The module opener ends on the follow line, and plays with no narration.
+    const opener = master.byCohort.explorer[0]?.screens[0];
+    expect(opener?.gameType).toBe("scenario-beat");
+    expect(opener?.image.explorer).toBe("explorer-m1-l1-intro-lars-family-r3.webp");
+    expect(opener?.settings.explorer).toContain("FOLLOW: Are you ready? Let's go!");
+    expect(opener?.settings.explorer).not.toContain("AUDIO:");
+    // Lesson 1 Screen 7 savings goal.
+    const savings = master.byCohort.explorer[0]?.screens.find((screen) => screen.gameType === "savings-goal");
+    expect(savings?.settings.explorer).toContain("TARGET: 18");
+    expect(savings?.settings.explorer).toContain("LABEL: Savings");
   });
 
   it("uses Lesson Details for Maverick titles and Senna", () => {
@@ -127,9 +129,9 @@ describe("master workbook reader", () => {
     const header = explorer?.rows[0]?.values ?? [];
     const imageCol = header.findIndex((name) => name.trim() === "Explorer Image");
     const expected: Record<number, string> = {
-      91: "/assets/illustrations/pairs/lars-mia-chatting.webp",
-      92: "/assets/illustrations/pairs/lars-mia-sidebyside.webp",
-      93: "/assets/illustrations/concepts/concept-piggy-bank-r2.webp",
+      91: "/assets/illustrations/characters/pairs/em1-16-l7r73-lars-wallet-mall-r1.webp",
+      92: "/assets/illustrations/concepts/concept-piggy-bank-r2.webp",
+      93: "/assets/illustrations/pairs/lars-mason-chatting.webp",
     };
     for (const [rowNumber, path] of Object.entries(expected)) {
       const row = explorer?.rows.find((entry) => entry.row === Number(rowNumber));
@@ -140,17 +142,28 @@ describe("master workbook reader", () => {
 
   it("names a picture on every M1 row and still drops a blank or not allowed cell", () => {
     const sheets = readWorkbookSheets(readFileSync(MASTER_WORKBOOK_PATH));
+    // Rows whose template shows no top picture (tap-reveal, bucket-sort,
+    // link-match, and the Lesson 1 to 6 spotlight-rounds) say "not allowed".
+    const noPictureRows = [4, 10, 16, 17, 29, 31, 42, 45, 56, 66, 68];
     for (const sheetName of M1_SHEETS) {
       const sheet = sheets.find((entry) => entry.name === sheetName);
       const header = sheet?.rows[0]?.values ?? [];
       const imageCol = header.findIndex(
         (name) => /image$/i.test(name.trim()) && !/name$/i.test(name.trim()),
       );
-      expect(sheet?.rows.slice(1).length ?? 0).toBe(110);
+      const gameCol = header.findIndex((name) => name.trim() === "Game Type");
+      expect(sheet?.rows.slice(1).length ?? 0).toBe(116);
       for (const row of sheet?.rows.slice(1) ?? []) {
         const value = row.values[imageCol]?.trim() ?? "";
         expect(value, `${sheetName} row ${row.row}`).not.toBe("");
-        expect(value.toLowerCase(), `${sheetName} row ${row.row}`).not.toBe("not allowed");
+        if (noPictureRows.includes(row.row)) {
+          expect(value.toLowerCase(), `${sheetName} row ${row.row}`).toBe("not allowed");
+          expect(row.values[gameCol]?.trim(), `${sheetName} row ${row.row}`).toMatch(
+            /^(tap-reveal|bucket-sort|link-match|spotlight-rounds)$/,
+          );
+        } else {
+          expect(value.toLowerCase(), `${sheetName} row ${row.row}`).not.toBe("not allowed");
+        }
       }
     }
     expect(master.missing.filter((item) => item.kind === "image")).toEqual([]);
@@ -284,13 +297,14 @@ describe("master workbook reader", () => {
     expect(maverickLesson).toBeDefined();
     expect(pathfinderLesson).toBeDefined();
     if (!maverickLesson || !pathfinderLesson) return;
+    // The new workbook gives Senna's Lesson 2 gift to Max (not drawn yet, see below).
     const maverickDrag = resolvePayloadLesson(maverickLesson, "maverick", 2).screens.find(
-      (screen) => screen.type === "drag-to-target" && screen.targetImageFile === "aiden19-celebrating",
+      (screen) => screen.type === "drag-to-target" && screen.targetImageFile === "max-celebrating",
     );
     const pathfinderDrag = resolvePayloadLesson(pathfinderLesson, "pathfinder", 2).screens.find(
       (screen) => screen.type === "drag-to-target" && screen.targetImageFile === "pippa-celebrating",
     );
-    expect(maverickDrag).toMatchObject({ targetLabel: "Aiden", sourceLabel: "Gift box" });
+    expect(maverickDrag).toMatchObject({ targetLabel: "Max", sourceLabel: "Gift box" });
     expect(pathfinderDrag).toMatchObject({ targetLabel: "Pippa", sourceLabel: "Gift box" });
     expect(JSON.stringify(maverickDrag)).not.toContain("piggy");
     expect(JSON.stringify(pathfinderDrag)).not.toContain("piggy");
@@ -313,19 +327,32 @@ describe("master workbook reader", () => {
       planMediaUploads([...master.media.images, ...master.media.audio]),
       readMediaReleases(),
     ).plan;
-    const problems = plan.filter((item) => item.status === "no-source" || item.status === "too-large");
-    // Not drawn yet: the Pathfinder Lesson 2 target. Stays pending, so promote refuses it.
-    expect(problems).toEqual([{ objectPath: "images/pippa-celebrating-512.webp", status: "no-source" }]);
+    const problems = plan
+      .filter((item) => item.status === "no-source" || item.status === "too-large")
+      .map((item) => ({ objectPath: item.objectPath, status: item.status }));
+    expect(problems).toEqual([
+      // Existing 200KB file the new workbook names (Pathfinder row 67). Needs a
+      // smaller approved file under a new name before upload.
+      { objectPath: "images/holly-immi-chatting.webp", status: "too-large" },
+      // Not drawn yet: the Maverick and Pathfinder Lesson 2 targets. They stay
+      // pending, so promote refuses them.
+      { objectPath: "images/max-celebrating-512.webp", status: "no-source" },
+      { objectPath: "images/pippa-celebrating-512.webp", status: "no-source" },
+    ]);
     expect(plan.filter((item) => item.status === "held").every((item) => isHeldLarsMedia(item.objectPath))).toBe(true);
     expect(master.media.images.length).toBeGreaterThan(50);
-    expect(master.media.audio.length).toBeGreaterThan(50);
+    // Audio is left out of this module build.
+    expect(master.media.audio).toEqual([]);
   });
 
   it("points every picture and clip at the academy-media bucket", () => {
     expect(master.mediaBase).toBe("https://test-project.supabase.co/storage/v1/object/public/academy-media");
     const text = JSON.stringify(master.byCohort);
     expect(text).not.toMatch(/"\/academy-audio\//);
-    expect(text).toContain("https://test-project.supabase.co/storage/v1/object/public/academy-media/audio/");
+    // No clip is named, so no screen points at an audio file anywhere.
+    expect(text).not.toContain("/audio/");
+    expect(text).not.toContain("AUDIO:");
+    for (const image of master.media.images) expect(image).toMatch(/^images\/[A-Za-z0-9._-]+$/);
   });
 
   it("rejects a bad row with the sheet name and row number and does not publish", async () => {

@@ -943,7 +943,7 @@ function StockTakeStep({
                           ))}
                         </div>
                         {cfg.supplyPickerContinueLabel ? (
-                          <div className="flex justify-center border-t border-[#DCE5F0] px-2 py-2">
+                          <div className="flex justify-start border-t border-[#DCE5F0] px-3 py-2">
                             <button
                               type="button"
                               data-supply-picker-continue=""

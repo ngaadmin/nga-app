@@ -778,7 +778,7 @@ function StockTakeStep({
       onBack={back}
       progress={{ index: page + 1, total: 2 }}
       air="plain"
-      footer={<LessonContinue disabled={!ready} onClick={next} />}
+      footer={showPicker && pickerOpen ? undefined : <LessonContinue disabled={!ready} onClick={next} />}
     >
       <div data-task-screen="product-sales" data-product-step="stock-take" data-order-page={page + 1}>
         {page === 0 ? (
@@ -909,7 +909,7 @@ function StockTakeStep({
                     </button>
                     {pickerOpen ? (
                       <div id="ps-stock-supply-panel" data-supply-picker-panel="" className="mt-1.5 rounded-xl border-[1.5px] border-[#DCE5F0] bg-white">
-                        <div className="max-h-[300px] overflow-y-auto px-2 py-1" data-supply-picker-list="">
+                        <div className="max-h-[236px] overflow-y-auto px-2 py-1" data-supply-picker-list="">
                           {pickerGroups.map((group) => (
                             <div key={group.label || "other"} className="py-1" data-supply-group={group.label}>
                               {group.label ? (

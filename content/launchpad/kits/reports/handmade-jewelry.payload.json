@@ -4288,10 +4288,10 @@
              "planHeader": "You've selected your focus areas.",
              "planContext": "You can't give all your focus areas equal attention, so we suggest one focus at a time. Choose the order you want to tackle each focus.",
              "weekLabels": [
-              "First",
-              "Second",
-              "Third",
-              "Fourth"
+              "1",
+              "2",
+              "3",
+              "4"
              ]
             },
             "grow": {
@@ -4727,10 +4727,10 @@
              "planHeader": "You've selected your focus areas.",
              "planContext": "You can't give all your focus areas equal attention, so we suggest one focus at a time. Choose the order you want to tackle each focus.",
              "weekLabels": [
-              "First",
-              "Second",
-              "Third",
-              "Fourth"
+              "1",
+              "2",
+              "3",
+              "4"
              ]
             },
             "grow": {
@@ -5166,10 +5166,10 @@
              "planHeader": "You've selected your focus areas.",
              "planContext": "You can't give all your focus areas equal attention, so we suggest one focus at a time. Choose the order you want to tackle each focus.",
              "weekLabels": [
-              "First",
-              "Second",
-              "Third",
-              "Fourth"
+              "1",
+              "2",
+              "3",
+              "4"
              ]
             },
             "grow": {

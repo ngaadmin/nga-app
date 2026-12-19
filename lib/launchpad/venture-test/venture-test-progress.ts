@@ -356,6 +356,12 @@ export function advanceAfterTask(
   bronze: VentureTestBronze,
   taskIndex: number,
 ): WorkbookAdvance {
+  if (isBronzeDone(progress, bronze) && taskIndex < bronze.tasks.length - 1) {
+    // Reviewing a finished bronze (the door reopens its first task): keep
+    // stepping through the later tasks in order, so a two-task bronze such as
+    // Level 5 "Count your money and check your profit" still shows task 2.
+    return { kind: "task", taskIndex: taskIndex + 1 };
+  }
   if (!isBronzeDone(progress, bronze)) {
     // Tasks left open are skipped: the learner comes back to them from the door.
     const next = bronze.tasks.findIndex((t, i) => i > taskIndex && !isTaskSettled(progress, t.id));

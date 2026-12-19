@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseProductSalesLogAnswer, salesLogSplit } from "@/lib/launchpad/content/answers";
-import { splitFromShare, splitLeadingStop } from "@/components/launchpad/venture/screens/product-sales-flow";
+import { assemblePitch, splitFromShare, splitLeadingStop } from "@/components/launchpad/venture/screens/product-sales-flow";
 import { fillServiceTemplate, type LaunchpadKit, type ServiceTemplate } from "@/lib/launchpad/kits/template";
 
 const root = process.cwd();
@@ -14,6 +14,12 @@ describe("Level 5 product tweaks: pitch punctuation and sales log slider", () =>
     expect(splitLeadingStop(". Every item is")).toEqual({ stop: ".", rest: "Every item is" });
     expect(splitLeadingStop(".")).toEqual({ stop: ".", rest: "" });
     expect(splitLeadingStop(", and I started because")).toEqual({ stop: "", rest: ", and I started because" });
+  });
+
+  it("assembles the saved pitch into clean sentences", () => {
+    expect(
+      assemblePitch(["Hi! I make ", "handmade jewelry", ", and I started because", "I love making things by hand", ". Every item is", "made by hand with care", ".", "Would you like to take one home today?"]),
+    ).toBe("Hi! I make handmade jewelry, and I started because I love making things by hand. Every item is made by hand with care. Would you like to take one home today?");
   });
 
   it("splits the total between cash and digital so both always add up to the total", () => {

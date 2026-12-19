@@ -44,7 +44,7 @@ function floorsProductSalesScreens(floors: readonly LaunchpadFloor[] | undefined
 }
 
 
-const PLAN_BODY = "font-sans text-[15px] font-normal leading-[18px] text-[#19347D]";
+const PLAN_BODY = "font-sans text-[14px] font-normal leading-[17px] text-[#19347D]";
 
 /** Compact plan-page heading: same Fredoka aqua label and swash, with no extra top gap, so the pitch fits on 390x844. */
 function PlanHeading({ children, as: Tag = "h3" }: { children: ReactNode; as?: "h2" | "h3" }) {
@@ -102,12 +102,12 @@ export function ProductPlanWorkbookPage({ silver }: { silver: LaunchpadSilver })
   return (
     <div data-product-workbook="product-plan">
       <PlanHeading as="h2">{title}</PlanHeading>
-      <HandRule className="mb-1 mt-1" />
+      <HandRule className="mb-0.5 mt-0.5" />
       {checklists.map((sc) => {
         const picked = selectionOf(ctx?.answers, sc.answerKey)?.selected ?? [];
         const labels = picked.map((id) => sc.options?.find((o) => o.id === id)?.label ?? id).filter(Boolean);
         return (
-          <div key={sc.id} className="mt-1">
+          <div key={sc.id} className="mt-0.5">
             <PlanHeading>{sc.handbookLabel}</PlanHeading>
             {labels.length ? (
               <p className={"mt-0.5 " + PLAN_BODY}>
@@ -120,7 +120,7 @@ export function ProductPlanWorkbookPage({ silver }: { silver: LaunchpadSilver })
         );
       })}
       {pitchScreen && pitchScreen.handbookLabel ? (
-        <div className="mt-1">
+        <div className="mt-0.5">
           <PlanHeading>{pitchScreen.handbookLabel}</PlanHeading>
           {typeof pitchText === "string" && pitchText.trim() ? (
             <p className={"mt-1 rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-1 " + PLAN_BODY}>

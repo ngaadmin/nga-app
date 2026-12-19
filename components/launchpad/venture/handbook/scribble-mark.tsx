@@ -104,7 +104,7 @@ export function layoutWorkbookDoodles(scroll: HTMLElement, pageNumber: number, s
   const card = scroll.closest("[data-paper-card]") as HTMLElement | null;
   card?.querySelectorAll("[data-pinned-doodle]").forEach((node) => node.remove());
   const paras = [...scroll.querySelectorAll("p, li")].filter((el) => {
-    if (el.closest("[data-scribble-large], [data-weekly-focus], [data-workbook-templates], button, [data-inline-editor], [data-cost-workbook], [data-price-sheet], [data-jobs-sheet], [data-cost-row], [data-budget-sheet]")) return false;
+    if (el.closest("[data-scribble-large], [data-weekly-focus], [data-workbook-templates], button, [data-inline-editor], [data-cost-workbook], [data-price-sheet], [data-jobs-sheet], [data-cost-row], [data-budget-sheet], [data-no-rhythm-doodle]")) return false;
     return (el.textContent ?? "").trim().length > 0;
   });
   scroll.querySelectorAll("[data-doodle-spacer]").forEach((node) => node.remove());

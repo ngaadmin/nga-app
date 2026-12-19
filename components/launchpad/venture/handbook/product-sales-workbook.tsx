@@ -100,7 +100,9 @@ export function ProductPlanWorkbookPage({ silver }: { silver: LaunchpadSilver })
   const title = screens.find((sc) => sc.workbook?.title)?.workbook?.title ?? silver.title;
 
   return (
-    <div data-product-workbook="product-plan">
+    // pb: when every checklist item is picked the pitch runs past the paper bottom; the extra
+    // scroll room lets the learner scroll the full pitch clear of "Page 21" and the level tabs.
+    <div className="pb-12" data-product-workbook="product-plan">
       <PlanHeading as="h2">{title}</PlanHeading>
       <HandRule className="mb-0.5 mt-0.5" />
       {checklists.map((sc) => {
@@ -123,7 +125,7 @@ export function ProductPlanWorkbookPage({ silver }: { silver: LaunchpadSilver })
         <div className="mt-0.5">
           <PlanHeading>{pitchScreen.handbookLabel}</PlanHeading>
           {typeof pitchText === "string" && pitchText.trim() ? (
-            <p className={"mt-1 rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-1 " + PLAN_BODY}>
+            <p data-no-rhythm-doodle="" className={"mt-1 rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-1 " + PLAN_BODY}>
               <span className={WORKBOOK_ANSWER}>{pitchText.trim()}</span>
             </p>
           ) : (

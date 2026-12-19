@@ -372,7 +372,7 @@ export function OrderedSlots({
   const compactLabels = slotLabels.length > 0 && slotLabels.every((slot) => /^\d{1,2}$/.test(slot.trim()));
   return (
     <div data-week-order="" data-compact-labels={compactLabels ? "" : undefined}>
-      <ol className={`mt-4 flex flex-col ${compactLabels ? "gap-1.5" : "gap-2"}`}>
+      <ol className={`mt-4 flex flex-col ${compactLabels ? "gap-1" : "gap-2"}`}>
         {seq.map((id, index) => {
           const dragging = ghostId === id;
           return (
@@ -410,7 +410,7 @@ export function OrderedSlots({
                 });
               }}
               style={{ touchAction: "none" }}
-              className={`flex min-h-11 cursor-grab select-none items-center ${compactLabels ? "gap-1.5 py-1" : "gap-2 py-1.5"} rounded-2xl border-2 border-[#C5D4EA] bg-white pl-2.5 pr-3 outline-none focus-visible:ring-2 focus-visible:ring-nga-ink ${dragging ? "border-dashed [&>*]:opacity-0" : ""}`}
+              className={`flex min-h-11 cursor-grab select-none items-center ${compactLabels ? "gap-1 py-0.5" : "gap-2 py-1.5"} rounded-2xl border-2 border-[#C5D4EA] bg-white pl-2.5 pr-3 outline-none focus-visible:ring-2 focus-visible:ring-nga-ink ${dragging ? "border-dashed [&>*]:opacity-0" : ""}`}
               data-week-slot={index + 1}
             >
               <span className={`${compactLabels ? "w-6 text-center" : "w-[4.5rem]"} flex-none font-sans text-[18px] font-semibold leading-[26px] text-[#19347D]`}>{slotLabels[index]}</span>

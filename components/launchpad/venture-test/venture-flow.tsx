@@ -69,6 +69,7 @@ import { FundingFlow } from "@/components/launchpad/venture/screens/funding-flow
 import { GettingReadyFlow } from "@/components/launchpad/venture/screens/getting-ready-flow";
 import { SalesFlow } from "@/components/launchpad/venture/screens/sales-flow";
 import { DeliveryFlow } from "@/components/launchpad/venture/screens/delivery-flow";
+import { ProductSalesFlow } from "@/components/launchpad/venture/screens/product-sales-flow";
 import { PictureFlow } from "@/components/launchpad/venture/screens/picture-flow";
 import { LevelUpFlow } from "@/components/launchpad/venture/screens/level-up-flow";
 import { SurfaceCopyProvider } from "@/components/launchpad/venture/surface-copy";
@@ -1163,6 +1164,19 @@ export function VentureFlow({
             screen={pictureScreen}
             onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
             onFinish={() => settle(completeTask(progress, taskId))}
+          />
+        );
+        break;
+      }
+      const productSalesScreen = current?.screens.find((s) => s.type === "product-sales");
+      if (productSalesScreen && productSalesScreen.type === "product-sales" && current) {
+        body = (
+          <ProductSalesFlow
+            key={productSalesScreen.id}
+            screen={productSalesScreen}
+            answers={answers}
+            onExit={() => go({ screen: "doors", level: floor.level, silverId: silver.id })}
+            onFinish={(answer) => settle(completeTask(setProgressAnswer(progress, productSalesScreen.answerKey, answer), current.id))}
           />
         );
         break;

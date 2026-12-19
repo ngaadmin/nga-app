@@ -347,7 +347,7 @@ function RecordScreens({
           <Replay tight before={copy.costBefore} value={cost === null ? "" : moneyText(cost)} after={copy.costAfter} />
           <Replay tight before={copy.keptBefore} value={kept === null ? "" : moneyText(kept)} after={copy.keptAfter} />
           {kept !== null && kept <= 0 ? <p className={LESSON_HINT}>{copy.lowKeep}</p> : null}
-          <Replay tight before={copy.trackerLine} value="" after="" />
+          {copy.trackerLine ? <Replay tight before={copy.trackerLine} value="" after="" /> : null}
           <button type="button" onClick={addJob} className="mb-1 font-sans text-[16px] font-semibold leading-6 text-[#0CC1E0]">
             {copy.addJob}
           </button>

@@ -45,6 +45,7 @@ export const LAUNCHPAD_TASK_SCREEN_TYPES = [
   "getting-ready",
   "sales",
   "delivery",
+  "product-sales",
   "picture",
   "level-up",
 ] as const;
@@ -758,7 +759,8 @@ export type LaunchpadDeliveryScreen = TaskScreenBase & {
     keptBefore: string;
     keptAfter: string;
     lowKeep: string;
-    trackerLine: string;
+    /** Absent when that sentence is not on this screen. */
+    trackerLine?: string;
     addJob: string;
     note: string;
     serviceSuffix: string;
@@ -837,6 +839,101 @@ export type LaunchpadFundingScreen = TaskScreenBase & {
   audio?: { src: string; durationMs: number };
 };
 
+
+export type ProductSalesStep =
+  | "checklist-pick"
+  | "pitch-builder"
+  | "send-off-checkin"
+  | "feedback-notes"
+  | "sales-log"
+  | "stock-take"
+  | "cash-check";
+
+export type ProductSalesOption = { id: string; label: string };
+
+/** Level 5 Separate Product Branch screens (Screens 1–9A). Copy lives on the payload. */
+export type LaunchpadProductSalesScreen = TaskScreenBase & {
+  type: "product-sales";
+  step: ProductSalesStep;
+  answerKey: string;
+  title: string;
+  question?: string;
+  lead?: string;
+  note?: string;
+  mode?: "single" | "multi";
+  perPage?: number;
+  options?: readonly ProductSalesOption[];
+  pitch?: {
+    before1: string;
+    after1: string;
+    after2: string;
+    after3: string;
+    defaultProduct: string;
+    emptyLabel: string;
+    blank2Label: string;
+    blank3Label: string;
+    blank4Label: string;
+    blank2Options: readonly ProductSalesOption[];
+    blank3Options: readonly ProductSalesOption[];
+    blank4Options: readonly ProductSalesOption[];
+  };
+  sendOff?: {
+    title: string;
+    lead: string;
+    helper: string;
+    buttonLabel: string;
+  };
+  checkIn?: {
+    title: string;
+    prompt: string;
+    options: readonly ProductSalesOption[];
+  };
+  feedbackFields?: readonly { id: string; label: string; placeholder: string }[];
+  salesLog?: {
+    productLabel: string;
+    productPlaceholder: string;
+    qtyLabel: string;
+    qtyPlaceholder: string;
+    paidLabel: string;
+    paidPrefix: string;
+    paidPlaceholder: string;
+    paymentMethodLabel: string;
+    paymentOptions: readonly ProductSalesOption[];
+    addAnotherLabel: string;
+    rowLabel: string;
+    removeLabel: string;
+    totalLabel: string;
+  };
+  stockTake?: {
+    productLabel: string;
+    productPlaceholder: string;
+    startedLabel: string;
+    leftOverLabel: string;
+    soldLabel: string;
+    addAnotherLabel: string;
+    rowLabel: string;
+    removeLabel: string;
+    section2Prompt: string;
+    section2Lead: string;
+    topSellerLabel: string;
+    topSellerPlaceholder: string;
+    restockLabel: string;
+    restockPlaceholder: string;
+  };
+  cashCheck?: {
+    salesLogFrom: string;
+    startingChangeLabel: string;
+    cashInJarLabel: string;
+    cashEarnedLabel: string;
+    notesTotalLabel: string;
+    notesTotalHint: string;
+    currencyPrefix: string;
+    amountPlaceholder: string;
+    matchQuestion: string;
+    matchOptions: readonly ProductSalesOption[];
+  };
+};
+
 export type LaunchpadTaskScreen =
   | LaunchpadPlaceholderScreen
   | LaunchpadTextScreen
@@ -860,6 +957,7 @@ export type LaunchpadTaskScreen =
   | LaunchpadGettingReadyScreen
   | LaunchpadSalesScreen
   | LaunchpadDeliveryScreen
+  | LaunchpadProductSalesScreen
   | LaunchpadPictureScreen
   | LaunchpadLevelUpScreen;
 

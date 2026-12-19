@@ -275,6 +275,9 @@ type AnswerKind =
   | "get-ready"
   | "wrap-up-job"
   | "record-job"
+  | "product-sales-log"
+  | "product-stock-take"
+  | "product-cash-check"
   | "level-up";
 type Answers = Map<string, { kind: AnswerKind; screen: Obj }>;
 
@@ -585,6 +588,9 @@ function checkScreen(screen: unknown, where: string, id: (raw: unknown, where: s
     case "delivery":
       checkDelivery(screen, where, answers);
       return;
+    case "product-sales":
+      checkProductSales(screen, where, answers);
+      return;
     case "level-up":
       text(screen.title, `${where} title`);
       if (screen.step !== "reflect" && screen.step !== "improve" && screen.step !== "grow") fail(`${where} step is missing.`);
@@ -861,14 +867,111 @@ function checkDelivery(screen: Obj, where: string, answers: Answers): void {
     const block = screen.record;
     if (!isObj(block)) fail(`${where} record is missing.`);
     else {
-      for (const field of ["emptyLabel", "serviceBefore", "serviceAfter", "priceBefore", "priceAfter", "paidBefore", "paidPrefix", "paidAfter", "paidHint", "costBefore", "costAfter", "keptBefore", "keptAfter", "lowKeep", "trackerLine", "addJob", "note", "serviceSuffix", "paidLead", "costLead", "keptLead", "lineAfter"] as const) {
+      for (const field of ["emptyLabel", "serviceBefore", "serviceAfter", "priceBefore", "priceAfter", "paidBefore", "paidPrefix", "paidAfter", "paidHint", "costBefore", "costAfter", "keptBefore", "keptAfter", "lowKeep", "addJob", "note", "serviceSuffix", "paidLead", "costLead", "keptLead", "lineAfter"] as const) {
         text(block[field], `${where} record ${field}`);
       }
+      if (block.trackerLine !== undefined) text(block.trackerLine, `${where} record trackerLine`);
       if (typeof block.paidMax !== "number" || !Number.isInteger(block.paidMax) || block.paidMax < 1 || block.paidMax > 9999) {
         fail(`${where} record paidMax must be a whole number from 1 to 9999.`);
       }
     }
   }
+}
+
+
+function checkProductSales(screen: Obj, where: string, answers: Answers): void {
+  const step = screen.step;
+  text(screen.title, `${where} title`);
+  if (step === "checklist-pick") {
+    const mode = screen.mode === "single" ? "selection-single" : "selection-multi";
+    saves(answers, screen, mode, where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    checkDeliveryOptions(screen.options, `${where} options`);
+    return;
+  }
+  if (step === "pitch-builder") {
+    saves(answers, screen, "fields", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    if (!isObj(screen.pitch)) fail(`${where} pitch is missing.`);
+    else {
+      for (const f of ["before1", "after1", "after2", "after3", "defaultProduct", "emptyLabel", "blank2Label", "blank3Label", "blank4Label"] as const) {
+        text(screen.pitch[f], `${where} pitch ${f}`);
+      }
+      checkDeliveryOptions(screen.pitch.blank2Options, `${where} pitch blank2Options`);
+      checkDeliveryOptions(screen.pitch.blank3Options, `${where} pitch blank3Options`);
+      checkDeliveryOptions(screen.pitch.blank4Options, `${where} pitch blank4Options`);
+    }
+    return;
+  }
+  if (step === "send-off-checkin") {
+    saves(answers, screen, "selection-single", where);
+    if (!isObj(screen.sendOff) || !isObj(screen.checkIn)) fail(`${where} sendOff/checkIn is missing.`);
+    else {
+      for (const f of ["title", "lead", "helper", "buttonLabel"] as const) text(screen.sendOff[f], `${where} sendOff ${f}`);
+      text(screen.checkIn.title, `${where} checkIn title`);
+      text(screen.checkIn.prompt, `${where} checkIn prompt`);
+      checkDeliveryOptions(screen.checkIn.options, `${where} checkIn options`);
+    }
+    return;
+  }
+  if (step === "feedback-notes") {
+    saves(answers, screen, "fields", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    list(screen.feedbackFields, `${where} feedbackFields`, 1).forEach((raw, i) => {
+      if (!isObj(raw)) fail(`${where} feedbackFields ${i + 1} is malformed.`);
+      else {
+        text(raw.id, `${where} feedbackFields ${i + 1} id`);
+        text(raw.label, `${where} feedbackFields ${i + 1} label`);
+        text(raw.placeholder, `${where} feedbackFields ${i + 1} placeholder`);
+      }
+    });
+    return;
+  }
+  if (step === "sales-log") {
+    saves(answers, screen, "product-sales-log", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    text(screen.note, `${where} note`, true);
+    if (!isObj(screen.salesLog)) fail(`${where} salesLog is missing.`);
+    else {
+      for (const f of ["productLabel", "productPlaceholder", "qtyLabel", "qtyPlaceholder", "paidLabel", "paidPrefix", "paidPlaceholder", "paymentMethodLabel", "addAnotherLabel", "rowLabel", "removeLabel", "totalLabel"] as const) {
+        text(screen.salesLog[f], `${where} salesLog ${f}`);
+      }
+      checkDeliveryOptions(screen.salesLog.paymentOptions, `${where} salesLog paymentOptions`);
+    }
+    return;
+  }
+  if (step === "stock-take") {
+    saves(answers, screen, "product-stock-take", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    if (!isObj(screen.stockTake)) fail(`${where} stockTake is missing.`);
+    else {
+      for (const f of ["productLabel", "productPlaceholder", "startedLabel", "leftOverLabel", "soldLabel", "addAnotherLabel", "rowLabel", "removeLabel", "section2Prompt", "section2Lead", "topSellerLabel", "topSellerPlaceholder", "restockLabel", "restockPlaceholder"] as const) {
+        text(screen.stockTake[f], `${where} stockTake ${f}`);
+      }
+    }
+    return;
+  }
+  if (step === "cash-check") {
+    saves(answers, screen, "product-cash-check", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    text(screen.note, `${where} note`, true);
+    if (!isObj(screen.cashCheck)) fail(`${where} cashCheck is missing.`);
+    else {
+      reads(answers, screen.cashCheck.salesLogFrom, ["product-sales-log"], `${where} salesLogFrom`);
+      for (const f of ["startingChangeLabel", "cashInJarLabel", "cashEarnedLabel", "notesTotalLabel", "notesTotalHint", "currencyPrefix", "amountPlaceholder", "matchQuestion"] as const) {
+        text(screen.cashCheck[f], `${where} cashCheck ${f}`);
+      }
+      checkDeliveryOptions(screen.cashCheck.matchOptions, `${where} cashCheck matchOptions`);
+    }
+    return;
+  }
+  fail(`${where} has an unknown product-sales step.`);
 }
 
 function checkSales(screen: Obj, where: string, answers: Answers): void {

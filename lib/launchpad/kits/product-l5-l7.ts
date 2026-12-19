@@ -1,22 +1,12 @@
-import type { LaunchpadBronze, LaunchpadPickerOption } from "@/lib/launchpad/content/types";
-
 /**
  * TEST COPY (cursor/launchpad-payload-test-yard).
- * Product-path transforms for Level 3 (l3-s1-b2 title, l3-s1-b3 exclusion, l3-s1-b4 wording),
- * Level 5 (Entry 35 + STO-18 build-first stall screens + order-first delivery swaps),
- * and Level 7 (Entry 36 Reflect/Improve/Grow product swaps).
+ * Product-path transforms for:
+ * - Level 3 (l3-s1-b2 title, l3-s1-b3 exclusion, l3-s1-b4 wording)
+ * - Level 5 Separate Product Branch (3 Silvers, 9 Bronzes, 11 screens; service branch untouched)
+ * - Level 7 (Entry 36 Reflect/Improve/Grow product swaps)
  * Service businesses (Dog Walking, Yard Maintenance) remain 100% untouched.
  */
 type Obj = Record<string, unknown>;
-
-export type ProductL5StallSlots = {
-  displayOption1: string;
-  displayOption2: string;
-  displayOption6: string;
-  specialFeatures: readonly LaunchpadPickerOption[];
-  saleStepPack: string;
-  saleStepAsk: string;
-};
 
 export function productL3Transform(payload: Obj): void {
   const floors = (payload.floors ?? []) as Obj[];
@@ -58,275 +48,472 @@ export function productL3Transform(payload: Obj): void {
   }
 }
 
-export function productL5StallBronze(slots: ProductL5StallSlots, careForNoun: string, careForPlural: string): LaunchpadBronze {
-  const noun = careForNoun || "piece";
-  const plural = careForPlural || "pieces";
-  return {
-    id: "l5-s2-b0",
-    title: "Sell at a spot",
+/**
+ * Level 5 Separate Product Branch (3 Silvers, 9 Bronzes, 11 screens).
+ * Spec: /workspace/launchpad-level5-product-branch-detail.md (Cath approved 19 Dec 2026).
+ * Screen 9B reuses the live delivery "record" screen under answerKey "record_the_job"
+ * so it merges straight into shared Level 6 Budgeting.
+ */
+export function productL5Transform(payload: Obj, businessType: string): void {
+  const floors = (payload.floors ?? []) as Obj[];
+  const f5 = floors.find((f) => f.level === 5);
+  if (!f5 || !Array.isArray(f5.silvers)) return;
+
+  // Corridor tagline (Product branch only; Service keeps "Do the job well, get paid, and know what you earned.")
+  if (f5.gold && typeof f5.gold === "object") {
+    (f5.gold as Obj).title = "Make your first sales, serve buyers well, and know what you earned.";
+  }
+
+  // Pull wiring keys + doodles from the existing Level 5 record screen so 9B stays 100% wired to L1/L2/L6.
+  const oldS3 = (f5.silvers as Obj[]).find((sv) => sv.id === "l5-s3");
+  const oldRecordScreen = ((oldS3?.bronzes as Obj[] | undefined) ?? [])
+    .flatMap((b) => (b.tasks as Obj[] | undefined) ?? [])
+    .flatMap((t) => (t.screens as Obj[] | undefined) ?? [])
+    .find((sc) => sc.type === "delivery" && sc.step === "record") as Obj | undefined;
+
+  const productLabel = businessType.trim().toLowerCase() || "handmade products";
+
+  const recordScreen9B: Obj = {
+    ...(oldRecordScreen ? JSON.parse(JSON.stringify(oldRecordScreen)) : {}),
+    id: "l5-s3-b4-t2-s1",
+    type: "delivery",
+    step: "record",
+    answerKey: "record_the_job",
+    title: "See what you kept",
+    question: "How much did you keep from your sales?",
+    context: "See what you really kept after supply costs.",
+    guidance: "Pick a product you sold and type what you were paid. Your supply cost is filled in from Know your cost. The app works out what you kept.",
+    servicesFrom: oldRecordScreen?.servicesFrom ?? "l1-offer",
+    costsFrom: oldRecordScreen?.costsFrom ?? "l2-costs",
+    priceFrom: oldRecordScreen?.priceFrom ?? "l2-price",
+    doodles: oldRecordScreen?.doodles ?? ["motif", "motif-pack", "motif"],
+    record: {
+      ...((oldRecordScreen?.record as Obj | undefined) ?? {}),
+      emptyLabel: "choose",
+      serviceBefore: "The product I sold was ",
+      serviceAfter: ".",
+      priceBefore: "My price was ",
+      priceAfter: ".",
+      paidBefore: "I was paid ",
+      paidPrefix: "$",
+      paidAfter: " for this sale.",
+      paidHint: "number",
+      paidMax: 9999,
+      costBefore: "Supplies cost me ",
+      costAfter: ".",
+      keptBefore: "I kept ",
+      keptAfter: ".",
+      lowKeep: "This sale cost more in supplies than you were paid. Check your price before your next sale.",
+      addJob: "+ Record another sale",
+      note: "This is a record only. No real money is handled in the app.",
+      serviceSuffix: ": ",
+      paidLead: "Paid ",
+      costLead: ", supply cost ",
+      keptLead: ", kept ",
+      lineAfter: ".",
+    },
+  };
+  delete recordScreen9B.deliverFrom;
+  delete (recordScreen9B.record as Obj).trackerLine;
+
+  const silver1: Obj = {
+    id: "l5-s1",
+    title: "Plan your sales",
     placeholder: false,
-    tasks: [
+    bronzes: [
       {
-        id: "l5-s2-b0-t1",
-        title: "Sell at a spot",
-        paged: true,
+        id: "l5-s1-b1",
+        title: "Decide on a location",
         placeholder: false,
-        screens: [
+        tasks: [
           {
-            id: "l5-s2-b0-t1-s1",
-            type: "choice-capture",
-            mode: "multi",
-            answerKey: "l5-selling-spot",
-            handbookLabel: "My selling spot",
-            summaryLabel: "My selling spot",
-            prompt: "Where will you sell first?",
-            context: "Pick where you will set up and sell your stock. You can start close to home or grab a spot in your neighborhood.",
-            options: [
-              { id: "house-table", label: "A table outside my house" },
-              { id: "market-stall", label: "A local market stall" },
-              { id: "school-fair", label: "A school fair or festival" },
-              { id: "community-event", label: "A local sports club or community event" },
-              { id: "local-shop", label: "A local shop or cafe shelf" },
-              { id: "friends-family", label: "Friends, family and neighbors" },
-            ],
-          },
-          {
-            id: "l5-s2-b0-t1-s2",
-            type: "choice-capture",
-            mode: "multi",
-            answerKey: "l5-lock-spot",
-            handbookLabel: "Lock in your spot",
-            summaryLabel: "To lock in my spot, I will",
-            prompt: "What do you need to lock in your spot?",
-            context: "A few quick checks now make selling day run smoothly.",
-            options: [
-              { id: "adult-permission", label: "Ask Mom, Dad, or an adult for permission" },
-              { id: "book-stall", label: "Check if I need to book a stall or pay a stall fee" },
-              { id: "what-to-bring", label: "Check what I need to bring (table, chairs, shade)" },
-              { id: "date-hours", label: "Pick the date and selling hours" },
-              { id: "who-coming", label: "Ask who is coming so I bring the right stock" },
-            ],
-          },
-          {
-            id: "l5-s2-b0-t1-s3",
-            type: "choice-capture",
-            mode: "multi",
-            answerKey: "l5_stall_setup",
-            handbookLabel: "My stall plan",
-            summaryLabel: "My spot setup",
-            prompt: "How will you set up your spot so shoppers can see and buy your products?",
-            context: `Your first batch of ${plural} is made, checked and packed. Now get your spot ready, so every ${noun} is easy to see, choose and buy.`,
-            guidance: "Pick everything you will set up at your stall, pop-up table, school fair or local shop spot.",
-            options: [
-              { id: "display", label: slots.displayOption1 },
-              { id: "group", label: slots.displayOption2 },
-              { id: "price-sign", label: "A clear price sign for each product" },
-              { id: "name-sign", label: "A big, colorful sign with my business name" },
-              { id: "change", label: "Cash for change and a cash jar" },
-              { id: "spare-bags", label: slots.displayOption6 },
-            ],
-          },
-          {
-            id: "l5-s2-b0-t1-s4",
-            type: "short-text",
-            mode: "paragraph",
-            answerKey: "l5_stall_pitch",
-            handbookLabel: "My stall pitch",
-            prompt: "Finish your stall pitch.",
-            context: "A friendly hello and a few words about what makes your product special help a shopper stop, look and decide.",
-            guidance: "Fill in each blank. Pick from the list, or type your own words.",
-            parts: [
-              { kind: "text", text: 'When a shopper stops by, I will say, "' },
-              { kind: "field", field: "opening" },
-              { kind: "text", text: `" Then I will show what makes my ${plural} special: ` },
-              { kind: "field", field: "special" },
-              { kind: "text", text: '. To invite a purchase without being pushy, I will say, "' },
-              { kind: "field", field: "closing" },
-              { kind: "text", text: '"' },
-            ],
-            fields: [
+            id: "l5-s1-b1-t1",
+            title: "Decide on a location",
+            placeholder: false,
+            screens: [
               {
-                name: "opening",
-                input: "choice",
-                label: "Opening line",
+                id: "l5-s1-b1-t1-s1",
+                type: "product-sales",
+                step: "checklist-pick",
+                mode: "multi",
+                perPage: 4,
+                answerKey: "l5-product-location",
+                title: "Decide on a location",
+                question: "Where will you sell first?",
+                lead: "Start simple, then grow into bigger events. Pick every place you would like to try.",
                 options: [
-                  { id: "welcome", label: "Hi, welcome!" },
-                  { id: "look-around", label: "Hi! Have a look around." },
-                  { id: "closer-look", label: "Hello! Let me know if you want a closer look." },
-                ],
-              },
-              {
-                name: "special",
-                input: "choice",
-                label: "What makes it special",
-                options: [...slots.specialFeatures],
-              },
-              {
-                name: "closing",
-                input: "choice",
-                label: "Closing line",
-                options: [
-                  { id: "take-home", label: "Would you like to take one home?" },
-                  { id: "any-questions", label: "Let me know if you have any questions." },
-                  { id: "take-time", label: "Take your time looking." },
+                  { id: "home-friends", label: "Friends and family at home" },
+                  { id: "before-after-school", label: "Before or after school" },
+                  { id: "table-outside", label: "A table outside my house" },
+                  { id: "school-fair-market", label: "A school fair or local market" },
+                  { id: "sports-community", label: "A local sports club or community event" },
+                  { id: "shop-gallery", label: "A local shop or gallery (with an adult)" },
+                  { id: "online-adult", label: "Online (with an adult)" },
                 ],
               },
             ],
           },
+        ],
+      },
+      {
+        id: "l5-s1-b2",
+        title: "Get ready for sales day",
+        placeholder: false,
+        tasks: [
           {
-            id: "l5-s2-b0-t1-s5",
-            type: "choice-capture",
-            mode: "multi",
-            answerKey: "l5_stall_sale_steps",
-            handbookLabel: "My steps for each sale",
-            summaryLabel: "My steps for each sale",
-            prompt: "What will you do for each sale at your spot?",
-            context: `When a shopper picks a ${noun}, a smooth, friendly handover makes the sale feel great, and noting what sold shows you what to make next.`,
-            guidance: "Pick every step you will take for each sale at your spot.",
-            options: [
-              { id: "price", label: "Check the price sign and say the price clearly" },
-              { id: "pay", label: "Give change, or confirm the payment with a parent or guardian if needed" },
-              { id: "pack", label: slots.saleStepPack },
-              { id: "tracker", label: "Mark each sale in my order tracker" },
-              { id: "ask", label: slots.saleStepAsk },
-              { id: "thanks", label: "Say thank you and invite the shopper to come back" },
+            id: "l5-s1-b2-t1",
+            title: "Get ready for sales day",
+            placeholder: false,
+            screens: [
+              {
+                id: "l5-s1-b2-t1-s1",
+                type: "product-sales",
+                step: "checklist-pick",
+                mode: "multi",
+                perPage: 4,
+                answerKey: "l5-product-prep",
+                title: "Get ready for sales day",
+                question: "What will you pack and prep?",
+                lead: "A few quick checks now make your day run smoothly. Check off what you will pack and prep.",
+                options: [
+                  { id: "finished-products", label: "Finished products, checked and undamaged" },
+                  { id: "table-display", label: "Table, cloth, or display stand" },
+                  { id: "price-cause-signs", label: "Big, clear price signs (and my cause sign, if I have one)" },
+                  { id: "cash-box", label: "Cash box or jar with small change" },
+                  { id: "packaging", label: "Bags or packaging for buyers" },
+                  { id: "pen-notebook", label: "Pen and notebook to jot down sales and feedback on paper" },
+                  { id: "extra-flyers", label: "Extra flyers to hand out" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "l5-s1-b3",
+        title: "Plan your table setup",
+        placeholder: false,
+        tasks: [
+          {
+            id: "l5-s1-b3-t1",
+            title: "Plan your table setup",
+            placeholder: false,
+            screens: [
+              {
+                id: "l5-s1-b3-t1-s1",
+                type: "product-sales",
+                step: "checklist-pick",
+                mode: "multi",
+                perPage: 3,
+                answerKey: "l5-product-table",
+                title: "Plan your table setup",
+                question: "How will you set up your table?",
+                lead: "Decide how your stand will look before buyers arrive, so it is neat, welcoming, and easy to shop.",
+                options: [
+                  { id: "lay-out-neatly", label: "Lay out products neatly so every item is easy to see" },
+                  { id: "clear-price-signs", label: "Place clear price signs where every price is easy to read" },
+                  { id: "cause-sign-flyers", label: "Set up my cause sign (if I have one) and extra flyers" },
+                  { id: "cash-within-reach", label: "Keep my cash box, small change, notebook, and bags within reach" },
+                  { id: "stand-back-check", label: "Stand back and check how the table looks to a buyer" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "l5-s1-b4",
+        title: "Practice talking to customers",
+        placeholder: false,
+        tasks: [
+          {
+            id: "l5-s1-b4-t1",
+            title: "Build your pitch",
+            placeholder: false,
+            screens: [
+              {
+                id: "l5-s1-b4-t1-s1",
+                type: "product-sales",
+                step: "pitch-builder",
+                answerKey: "l5-product-pitch",
+                title: "Build your pitch",
+                question: "Put together a short pitch you can say out loud on sales day.",
+                lead: "Pick one option in each blank to build your pitch, then read it out loud.",
+                pitch: {
+                  before1: "Hi! I make ",
+                  after1: ", and I started because",
+                  after2: ". Every item is",
+                  after3: ".",
+                  defaultProduct: productLabel,
+                  emptyLabel: "Choose an option",
+                  blank2Label: "Why I started",
+                  blank3Label: "What makes it special",
+                  blank4Label: "Closing invitation",
+                  blank2Options: [
+                    { id: "love-making", label: "I love making things by hand" },
+                    { id: "small-business", label: "I wanted to start my own small business" },
+                    { id: "big-goal", label: "I am saving for a big goal" },
+                    { id: "raise-cause", label: "I want to raise money for a cause I care about" },
+                    { id: "share-fun", label: "I wanted to share something fun with my community" },
+                  ],
+                  blank3Options: [
+                    { id: "by-hand", label: "made by hand with care" },
+                    { id: "boys-wear", label: "made in styles that boys love to wear too" },
+                    { id: "custom-order", label: "custom-made to order" },
+                    { id: "gift-wrapped", label: "gift-wrapped and ready to give" },
+                    { id: "one-of-kind", label: "designed to be one of a kind" },
+                  ],
+                  blank4Options: [
+                    { id: "closer-look", label: "Would you like to take a closer look?" },
+                    { id: "catches-eye", label: "Which one catches your eye?" },
+                    { id: "see-prices", label: "Would you like to see my prices?" },
+                    { id: "help-pick", label: "Can I help you pick one out?" },
+                    { id: "take-home", label: "Would you like to take one home today?" },
+                  ],
+                },
+              },
+            ],
+          },
+          {
+            id: "l5-s1-b4-t2",
+            title: "Practice your customer habits",
+            placeholder: false,
+            screens: [
+              {
+                id: "l5-s1-b4-t2-s1",
+                type: "product-sales",
+                step: "checklist-pick",
+                mode: "multi",
+                perPage: 4,
+                answerKey: "l5-product-habits",
+                title: "Practice your customer habits",
+                question: "What will you practice before sales day?",
+                lead: "Practice your pitch and customer habits before sales day, so you feel confident. Practice a couple of times and you will sound calm and cool.",
+                options: [
+                  { id: "short-opener", label: "Write a short opener: who I am, what I made, and why (plus my cause, if I have one)" },
+                  { id: "say-prices", label: "Practice saying my prices clearly and answering questions out loud" },
+                  { id: "smile-hello", label: "Remember to smile, say hello, and look people in the eye" },
+                  { id: "ask-buyers", label: 'Practice asking buyers: "What do you think of my products?"' },
+                  { id: "collect-change", label: "Remember to collect payment, give the right change, and thank the buyer" },
+                  { id: "jot-paper", label: "Remember to jot down sales and buyer ideas on paper" },
+                  { id: "stay-calm", label: "If something goes wrong, stay calm and offer a swap or refund" },
+                ],
+              },
             ],
           },
         ],
       },
     ],
   };
-}
 
-export function productL5Transform(payload: Obj, stallBronze?: LaunchpadBronze): void {
-  const floors = (payload.floors ?? []) as Obj[];
-  const f5 = floors.find((f) => f.level === 5);
-  if (!f5 || !Array.isArray(f5.silvers)) return;
+  const silver2: Obj = {
+    id: "l5-s2",
+    title: "Make the sale",
+    placeholder: false,
+    bronzes: [
+      {
+        id: "l5-s2-b1",
+        title: "Go make your sales",
+        placeholder: false,
+        tasks: [
+          {
+            id: "l5-s2-b1-t1",
+            title: "Go make your sales",
+            placeholder: false,
+            screens: [
+              {
+                id: "l5-s2-b1-t1-s1",
+                type: "product-sales",
+                step: "send-off-checkin",
+                answerKey: "l5-product-checkin",
+                title: "Go make your sales",
+                sendOff: {
+                  title: "Go make your sales",
+                  lead: "This is your moment to rock it! Put your device down and go sell in the real world. Set up your stand, talk to buyers, and jot down your sales and buyer ideas on paper.",
+                  helper: "Come back here once your sales event is finished.",
+                  buttonLabel: "See you after sales day!",
+                },
+                checkIn: {
+                  title: "Welcome back!",
+                  prompt: "Done with your sales day? How did it go?",
+                  options: [
+                    { id: "awesome", label: "Awesome! I made sales and had fun" },
+                    { id: "good-start", label: "Good start! I learned a lot for next time" },
+                    { id: "tough-day", label: "Tough day, but I showed up and learned" },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
 
-  const s2 = (f5.silvers as Obj[]).find((sv) => sv.id === "l5-s2");
-  if (s2 && Array.isArray(s2.bronzes)) {
-    s2.title = "Make the sale";
-    const bronzes = s2.bronzes as Obj[];
+  const silver3: Obj = {
+    id: "l5-s3",
+    title: "Track your sales",
+    placeholder: false,
+    bronzes: [
+      {
+        id: "l5-s3-b1",
+        title: "Capture customer feedback and ideas",
+        placeholder: false,
+        tasks: [
+          {
+            id: "l5-s3-b1-t1",
+            title: "Capture customer feedback and ideas",
+            placeholder: false,
+            screens: [
+              {
+                id: "l5-s3-b1-t1-s1",
+                type: "product-sales",
+                step: "feedback-notes",
+                answerKey: "l5-product-feedback",
+                title: "Capture customer feedback and ideas",
+                question: "What did buyers tell you?",
+                lead: "Now that your sales event is over, save the best buyer feedback and ideas from your notebook while it is still fresh.",
+                feedbackFields: [
+                  { id: "liked-most", label: "What buyers liked most", placeholder: "for example: the bright colors" },
+                  { id: "asked-next", label: "What buyers asked for next", placeholder: "for example: a matching keychain" },
+                  { id: "next-idea", label: "One idea to try next time", placeholder: "for example: add a smaller size" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "l5-s3-b2",
+        title: "Log your sales",
+        placeholder: false,
+        tasks: [
+          {
+            id: "l5-s3-b2-t1",
+            title: "Log your sales",
+            placeholder: false,
+            screens: [
+              {
+                id: "l5-s3-b2-t1-s1",
+                type: "product-sales",
+                step: "sales-log",
+                answerKey: "l5-product-sales-log",
+                title: "Log your sales",
+                question: "What did you sell?",
+                lead: "Copy your paper sales notes into the app. Your sales save straight to your workbook.",
+                note: "This is a record only. No real money is handled in the app.",
+                salesLog: {
+                  productLabel: "What sold",
+                  productPlaceholder: "for example: my top item",
+                  qtyLabel: "How many",
+                  qtyPlaceholder: "0",
+                  paidLabel: "Total paid ($)",
+                  paidPrefix: "$",
+                  paidPlaceholder: "0",
+                  paymentMethodLabel: "How buyers paid",
+                  paymentOptions: [
+                    { id: "cash", label: "Cash" },
+                    { id: "digital-adult", label: "Digital (with an adult)" },
+                  ],
+                  addAnotherLabel: "+ Add another product",
+                  rowLabel: "Product",
+                  removeLabel: "Remove",
+                  totalLabel: "Total from my sales:",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "l5-s3-b3",
+        title: "Do your stock take",
+        placeholder: false,
+        tasks: [
+          {
+            id: "l5-s3-b3-t1",
+            title: "Do your stock take",
+            placeholder: false,
+            screens: [
+              {
+                id: "l5-s3-b3-t1-s1",
+                type: "product-sales",
+                step: "stock-take",
+                answerKey: "l5-product-stock-take",
+                title: "Do your stock take",
+                question: "What do you have left to sell?",
+                lead: "A stock take is a quick count of what you still have left to sell. It shows what sold fast and what supplies you need before next time.",
+                stockTake: {
+                  productLabel: "Product name",
+                  productPlaceholder: "for example: my top item",
+                  startedLabel: "Started with",
+                  leftOverLabel: "Left over now",
+                  soldLabel: "Sold:",
+                  addAnotherLabel: "+ Add another product",
+                  rowLabel: "Product",
+                  removeLabel: "Remove",
+                  section2Prompt: "What sold fast and what needs restocking?",
+                  section2Lead: "Note your top seller and any supplies you need before your next sales day.",
+                  topSellerLabel: "Top seller to make more of",
+                  topSellerPlaceholder: "for example: my best seller",
+                  restockLabel: "Supplies I need to restock",
+                  restockPlaceholder: "for example: my main supplies",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "l5-s3-b4",
+        title: "Count your money and check your profit",
+        placeholder: false,
+        tasks: [
+          {
+            id: "l5-s3-b4-t1",
+            title: "Check your cash against your notes",
+            placeholder: false,
+            screens: [
+              {
+                id: "l5-s3-b4-t1-s1",
+                type: "product-sales",
+                step: "cash-check",
+                answerKey: "l5-product-cash-check",
+                title: "Check your cash against your notes",
+                question: "Does your cash match your sales notes?",
+                lead: "Business builders always check that the money on hand matches what is written down. First take out your starting change, then compare what is left to your sales notes total.",
+                note: "This is a record only. No real money is handled in the app.",
+                cashCheck: {
+                  salesLogFrom: "l5-product-sales-log",
+                  startingChangeLabel: "Starting change I brought ($)",
+                  cashInJarLabel: "Total cash in my jar now ($)",
+                  cashEarnedLabel: "Cash earned from sales:",
+                  notesTotalLabel: "Total from my sales notes ($)",
+                  notesTotalHint: "Filled in from Log your sales; you can change it.",
+                  currencyPrefix: "$",
+                  amountPlaceholder: "0",
+                  matchQuestion: "Do the totals match?",
+                  matchOptions: [
+                    { id: "exact", label: "Yes, exact match" },
+                    { id: "close", label: "Close, within a dollar or two" },
+                    { id: "recheck", label: "No, I will double-check my notes" },
+                  ],
+                },
+              },
+            ],
+          },
+          {
+            id: "l5-s3-b4-t2",
+            title: "See what you kept",
+            placeholder: false,
+            screens: [recordScreen9B],
+          },
+        ],
+      },
+    ],
+  };
 
-    // Order-first b1: Get the order ready
-    const b1 = bronzes.find((b) => b.id === "l5-s2-b1");
-    if (b1) {
-      b1.title = "Get the order ready";
-      for (const t of (b1.tasks ?? []) as Obj[]) {
-        t.title = "Get the order ready";
-        for (const sc of (t.screens ?? []) as Obj[]) {
-          if (sc.id === "l5-s2-b1-t1-s1") {
-            delete sc.deliverFrom;
-            sc.title = "Get the order ready";
-            sc.question = "How will you get the order ready?";
-            sc.context = "A smooth handover starts before the customer arrives. A quick message and a final check mean the order is packed, right on time, and ready to go.";
-            sc.guidance = "Pick how you will let the customer know the order is ready, what you will share, and when you will pack.";
-            sc.playbackTitle = "My plan before handover";
-            const ready = sc.ready as Obj | undefined;
-            if (ready) {
-              ready.hideLeave = true;
-              ready.travelBefore = "Before handover, I will let the customer know the order is ready by ";
-              ready.travelOptions = [
-                { id: "text", label: "text" },
-                { id: "message", label: "message" },
-                { id: "phone-call", label: "phone call" },
-                { id: "in-person", label: "in person" },
-              ];
-              ready.aboutBefore = "I will remind the customer about ";
-              ready.aboutOptions = [
-                { id: "day-time", label: "the ready-by date and pickup spot" },
-                { id: "included", label: "what is inside the order" },
-                { id: "price", label: "the pickup details and total price" },
-              ];
-              ready.packBefore = "I will pack and double-check the order ";
-              ready.packOptions = [
-                { id: "night-before", label: "the night before" },
-                { id: "morning-of", label: "the morning of handover" },
-                { id: "as-finished", label: "as soon as it is finished" },
-              ];
-              ready.packEmpty = "What to pack: check every item, packaging, and change.";
-              ready.note = "Always check with a parent or trusted adult before handing over an order.";
-            }
-          }
-        }
-      }
-    }
-
-    // Order-first b2: Hand over and wrap up the sale
-    const b2 = bronzes.find((b) => b.id === "l5-s2-b2");
-    if (b2) {
-      b2.title = "Hand over and wrap up the sale";
-      for (const t of (b2.tasks ?? []) as Obj[]) {
-        t.title = "Hand over and wrap up the sale";
-        for (const sc of (t.screens ?? []) as Obj[]) {
-          if (sc.id === "l5-s2-b2-t1-s1") {
-            delete sc.deliverFrom;
-            sc.title = "Hand over and wrap up the sale";
-            sc.question = "How will you hand over the order and wrap up the sale?";
-            sc.context = "A great sale does not end at the handover. Taking payment clearly, thanking the buyer, and asking how the product turned out helps bring customers back.";
-            sc.guidance = "Your payment and feedback plans are already filled in. Choose when you will ask for payment, what you will ask for feedback, and when you will check off the sale.";
-            sc.playbackTitle = "My plan after the sale";
-            const wrap = sc.wrap as Obj | undefined;
-            if (wrap) {
-              wrap.hideProof = true;
-              wrap.askPayOptions = [
-                { id: "up-front", label: "up front when ordered" },
-                { id: "at-handover", label: "when I hand over the order" },
-                { id: "bank-transfer", label: "by bank transfer before pickup" },
-              ];
-              wrap.askOptions = [
-                { id: "love-it", label: "Did you love it?" },
-                { id: "recommend", label: "Would you recommend it to a friend?" },
-                { id: "make-next", label: "What should I make next?" },
-              ];
-              wrap.whenBefore = "I will check off the sale in My order tracker ";
-              wrap.whenOptions = [
-                { id: "after-handover", label: "right after handover" },
-                { id: "same-evening", label: "that evening" },
-              ];
-            }
-          }
-        }
-      }
-    }
-
-    if (stallBronze) {
-      s2.bronzes = [stallBronze as unknown as Obj, ...bronzes];
-    }
-  }
-
-  // Silver l5-s3: Record your sales and see what's left
-  const s3 = (f5.silvers as Obj[]).find((sv) => sv.id === "l5-s3");
-  if (s3 && Array.isArray(s3.bronzes)) {
-    const b1 = (s3.bronzes as Obj[]).find((b) => b.id === "l5-s3-b1");
-    if (b1) {
-      b1.title = "Record your sales and see what's left";
-      for (const t of (b1.tasks ?? []) as Obj[]) {
-        t.title = "Record your sales and see what's left";
-        for (const sc of (t.screens ?? []) as Obj[]) {
-          if (sc.id === "l5-s3-b1-t1-s1") {
-            delete sc.deliverFrom;
-            sc.title = "Record your sales and see what's left";
-            sc.question = "How much did you keep from your sales?";
-            sc.context = "Getting paid feels great, and some of that money already paid for supplies. Taking off your supply cost shows what you really kept, so you know your profit.";
-            sc.guidance = "Pick a product you sold and type what you were paid. Your supply cost is filled in from Know your cost. The app works out what you kept.";
-            sc.playbackTitle = "My sales record";
-            const rec = sc.record as Obj | undefined;
-            if (rec) {
-              rec.serviceBefore = "The product I sold was ";
-              rec.priceBefore = "My price was ";
-              rec.paidAfter = " for this sale.";
-              rec.costBefore = "Supplies cost me ";
-              rec.costAfter = ".";
-              rec.costLead = ", supply cost ";
-              rec.lowKeep = "This sale cost more in supplies than you were paid. Check your price before your next sale.";
-              rec.addJob = "+ Record another sale";
-            }
-          }
-        }
-      }
-    }
-  }
+  f5.silvers = [silver1, silver2, silver3];
 }
 
 export function productL7Transform(payload: Obj): void {

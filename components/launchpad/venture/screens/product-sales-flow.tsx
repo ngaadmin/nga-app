@@ -1,0 +1,726 @@
+"use client";
+
+import { useState } from "react";
+import type { LaunchpadProductSalesScreen } from "@/lib/launchpad/content/types";
+import {
+  fieldsOf,
+  productCashCheckOf,
+  productSalesLogOf,
+  productStockTakeOf,
+  selectionAnswer,
+  selectionOf,
+  type LaunchpadAnswer,
+  type LaunchpadAnswers,
+} from "@/lib/launchpad/content/answers";
+import { moneyText } from "@/lib/launchpad/content/delivery/logic";
+import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";
+import { Chip } from "@/components/launchpad/venture/screens/lesson-controls";
+import {
+  BronzeFirstLead,
+  LESSON_BODY,
+  LESSON_HINT,
+  LessonContinue,
+  LessonSurface,
+} from "@/components/launchpad/venture/screens/screen-ui";
+
+const QUESTION_CLASS = `${FREDOKA_CLASS} text-[21px] font-semibold leading-[28px] text-[#0CC1E0]`;
+const LABEL_CLASS = `mb-1 block ${FREDOKA_CLASS} text-[18px] font-semibold leading-[24px] text-[#19347D]`;
+const INPUT_CLASS =
+  "w-full rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-3 py-2 font-sans text-[18px] leading-[25px] text-[#19347D] outline-none focus:border-[#0CC1E0] placeholder:text-[16px] placeholder:text-[#8A94A8]";
+const SELECT_CLASS =
+  "my-1 w-full rounded-xl border-[1.5px] border-[#0CC1E0] bg-[#F2FBFD] px-3 py-2 font-sans text-[18px] font-semibold leading-[25px] text-[#19347D] outline-none";
+
+function parseNonNeg(raw: string, max: number): number | null {
+  const cleaned = raw.trim().replace(/^\$/, "");
+  if (!cleaned) return null;
+  const n = Number(cleaned);
+  if (!Number.isFinite(n) || n < 0 || n > max) return null;
+  return Math.round(n * 100) / 100;
+}
+
+function parseNonNegInt(raw: string, max: number): number | null {
+  const cleaned = raw.trim();
+  if (!cleaned || !/^\d+$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  if (!Number.isFinite(n) || n < 0 || n > max) return null;
+  return n;
+}
+
+export function ProductSalesFlow({
+  screen,
+  answers,
+  onExit,
+  onFinish,
+}: {
+  screen: LaunchpadProductSalesScreen;
+  answers?: LaunchpadAnswers;
+  onExit: () => void;
+  onFinish: (answer: LaunchpadAnswer) => void;
+}) {
+  switch (screen.step) {
+    case "checklist-pick":
+      return <ChecklistPickStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+    case "pitch-builder":
+      return <PitchBuilderStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+    case "send-off-checkin":
+      return <SendOffCheckInStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+    case "feedback-notes":
+      return <FeedbackNotesStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+    case "sales-log":
+      return <SalesLogStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+    case "stock-take":
+      return <StockTakeStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+    case "cash-check":
+      return <CashCheckStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+  }
+}
+
+function ChecklistPickStep({
+  screen,
+  answers,
+  onExit,
+  onFinish,
+}: {
+  screen: LaunchpadProductSalesScreen;
+  answers?: LaunchpadAnswers;
+  onExit: () => void;
+  onFinish: (answer: LaunchpadAnswer) => void;
+}) {
+  const options = screen.options ?? [];
+  const perPage = Math.max(1, screen.perPage ?? options.length);
+  const pages: (typeof options)[] = [];
+  for (let i = 0; i < options.length; i += perPage) pages.push(options.slice(i, i + perPage));
+  const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState<string[]>(() => [...(selectionOf(answers, screen.answerKey)?.selected ?? [])]);
+  const mode = screen.mode ?? "multi";
+  const toggle = (id: string) => {
+    setSelected((prev) => (mode === "single" ? [id] : prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+  const isLast = page >= pages.length - 1;
+  const ready = !isLast || selected.length > 0;
+  const next = () => {
+    if (!isLast) {
+      setPage((p) => p + 1);
+      return;
+    }
+    if (selected.length === 0) return;
+    onFinish(selectionAnswer(selected));
+  };
+  const back = () => (page > 0 ? setPage((p) => p - 1) : onExit());
+  return (
+    <LessonSurface
+      title={screen.title}
+      onBack={back}
+      progress={pages.length > 1 ? { index: page + 1, total: pages.length } : undefined}
+      footer={<LessonContinue disabled={!ready} onClick={next} />}
+    >
+      <div data-task-screen="product-sales" data-product-step="checklist-pick" data-order-page={page + 1}>
+        <BronzeFirstLead flush tight question={screen.question} context={page === 0 ? screen.lead : undefined} />
+        <div className="mt-1">
+          {(pages[page] ?? []).map((opt) => (
+            <Chip key={opt.id} variant="lined" selected={selected.includes(opt.id)} label={opt.label} onClick={() => toggle(opt.id)} />
+          ))}
+        </div>
+      </div>
+    </LessonSurface>
+  );
+}
+
+function PitchBuilderStep({
+  screen,
+  answers,
+  onExit,
+  onFinish,
+}: {
+  screen: LaunchpadProductSalesScreen;
+  answers?: LaunchpadAnswers;
+  onExit: () => void;
+  onFinish: (answer: LaunchpadAnswer) => void;
+}) {
+  const pitch = screen.pitch;
+  const saved = fieldsOf(answers, screen.answerKey)?.values;
+  const [blank2, setBlank2] = useState<string>(() => (typeof saved?.blank2 === "string" ? saved.blank2 : ""));
+  const [blank3, setBlank3] = useState<string>(() => (typeof saved?.blank3 === "string" ? saved.blank3 : ""));
+  const [blank4, setBlank4] = useState<string>(() => (typeof saved?.blank4 === "string" ? saved.blank4 : ""));
+  if (!pitch) return null;
+  const b2Text = pitch.blank2Options.find((o) => o.id === blank2)?.label ?? "";
+  const b3Text = pitch.blank3Options.find((o) => o.id === blank3)?.label ?? "";
+  const b4Text = pitch.blank4Options.find((o) => o.id === blank4)?.label ?? "";
+  const ready = Boolean(b2Text && b3Text && b4Text);
+  const finish = () => {
+    if (!ready) return;
+    const assembled = `${pitch.before1}${pitch.defaultProduct}${pitch.after1}${b2Text}${pitch.after2}${b3Text}${pitch.after3}${b4Text}`;
+    onFinish({
+      kind: "fields",
+      version: 1,
+      values: { blank1: pitch.defaultProduct, blank2, blank3, blank4, pitch: assembled },
+    });
+  };
+  return (
+    <LessonSurface title={screen.title} onBack={onExit} footer={<LessonContinue disabled={!ready} onClick={finish} />}>
+      <div data-task-screen="product-sales" data-product-step="pitch-builder">
+        <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
+        <div className="mt-2 rounded-2xl border border-[#DCE5F0] bg-white p-3.5">
+          <p className={LESSON_BODY}>
+            {pitch.before1}
+            <strong className="font-semibold text-[#0CC1E0]">{pitch.defaultProduct}</strong>
+            {pitch.after1}
+          </p>
+          <select aria-label={pitch.blank2Label} value={blank2} onChange={(e) => setBlank2(e.target.value)} className={SELECT_CLASS}>
+            <option value="">{pitch.emptyLabel}</option>
+            {pitch.blank2Options.map((o) => (
+              <option key={o.id} value={o.id}>{o.label}</option>
+            ))}
+          </select>
+          <p className={LESSON_BODY}>{pitch.after2}</p>
+          <select aria-label={pitch.blank3Label} value={blank3} onChange={(e) => setBlank3(e.target.value)} className={SELECT_CLASS}>
+            <option value="">{pitch.emptyLabel}</option>
+            {pitch.blank3Options.map((o) => (
+              <option key={o.id} value={o.id}>{o.label}</option>
+            ))}
+          </select>
+          <p className={LESSON_BODY}>{pitch.after3}</p>
+          <select aria-label={pitch.blank4Label} value={blank4} onChange={(e) => setBlank4(e.target.value)} className={SELECT_CLASS}>
+            <option value="">{pitch.emptyLabel}</option>
+            {pitch.blank4Options.map((o) => (
+              <option key={o.id} value={o.id}>{o.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </LessonSurface>
+  );
+}
+
+function SendOffCheckInStep({
+  screen,
+  answers,
+  onExit,
+  onFinish,
+}: {
+  screen: LaunchpadProductSalesScreen;
+  answers?: LaunchpadAnswers;
+  onExit: () => void;
+  onFinish: (answer: LaunchpadAnswer) => void;
+}) {
+  const sendOff = screen.sendOff;
+  const checkIn = screen.checkIn;
+  const saved = selectionOf(answers, screen.answerKey)?.selected[0] ?? "";
+  const [page, setPage] = useState<number>(() => (saved ? 1 : 0));
+  const [pick, setPick] = useState<string>(saved);
+  if (!sendOff || !checkIn) return null;
+  const back = () => (page > 0 ? setPage(0) : onExit());
+  const next = () => {
+    if (page === 0) {
+      setPage(1);
+      return;
+    }
+    if (!pick) return;
+    onFinish(selectionAnswer([pick]));
+  };
+  return (
+    <LessonSurface
+      title={page === 0 ? sendOff.title : checkIn.title}
+      onBack={back}
+      progress={{ index: page + 1, total: 2 }}
+      footer={
+        page === 0 ? (
+          <LessonContinue onClick={next}>{sendOff.buttonLabel}</LessonContinue>
+        ) : (
+          <LessonContinue disabled={!pick} onClick={next} />
+        )
+      }
+    >
+      <div data-task-screen="product-sales" data-product-step="send-off-checkin" data-order-page={page + 1}>
+        {page === 0 ? (
+          <div className="mt-2 space-y-4">
+            <p className={LESSON_BODY}>{sendOff.lead}</p>
+            <p className={LESSON_HINT}>{sendOff.helper}</p>
+          </div>
+        ) : (
+          <>
+            <h2 className={`mb-3 ${QUESTION_CLASS}`}>{checkIn.prompt}</h2>
+            <div>
+              {checkIn.options.map((opt) => (
+                <Chip key={opt.id} variant="lined" selected={pick === opt.id} label={opt.label} onClick={() => setPick(opt.id)} />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </LessonSurface>
+  );
+}
+
+function FeedbackNotesStep({
+  screen,
+  answers,
+  onExit,
+  onFinish,
+}: {
+  screen: LaunchpadProductSalesScreen;
+  answers?: LaunchpadAnswers;
+  onExit: () => void;
+  onFinish: (answer: LaunchpadAnswer) => void;
+}) {
+  const fields = screen.feedbackFields ?? [];
+  const saved = fieldsOf(answers, screen.answerKey)?.values;
+  const [values, setValues] = useState<Record<string, string>>(() => {
+    const init: Record<string, string> = {};
+    for (const f of fields) init[f.id] = typeof saved?.[f.id] === "string" ? String(saved[f.id]) : "";
+    return init;
+  });
+  const ready = fields.some((f) => (values[f.id] ?? "").trim().length > 0);
+  const finish = () => {
+    if (!ready) return;
+    onFinish({ kind: "fields", version: 1, values });
+  };
+  return (
+    <LessonSurface title={screen.title} onBack={onExit} footer={<LessonContinue disabled={!ready} onClick={finish} />}>
+      <div data-task-screen="product-sales" data-product-step="feedback-notes">
+        <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
+        <div className="mt-2 space-y-3">
+          {fields.map((f) => (
+            <div key={f.id}>
+              <label htmlFor={`${screen.id}-${f.id}`} className={LABEL_CLASS}>
+                {f.label}
+              </label>
+              <input
+                id={`${screen.id}-${f.id}`}
+                type="text"
+                value={values[f.id] ?? ""}
+                placeholder={f.placeholder}
+                onChange={(e) => setValues((prev) => ({ ...prev, [f.id]: e.target.value }))}
+                className={INPUT_CLASS}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </LessonSurface>
+  );
+}
+
+type DraftSaleRow = { product: string; qty: string; totalPaid: string; paymentMethod: string };
+
+function SalesLogStep({
+  screen,
+  answers,
+  onExit,
+  onFinish,
+}: {
+  screen: LaunchpadProductSalesScreen;
+  answers?: LaunchpadAnswers;
+  onExit: () => void;
+  onFinish: (answer: LaunchpadAnswer) => void;
+}) {
+  const cfg = screen.salesLog;
+  const saved = productSalesLogOf(answers, screen.answerKey);
+  const defaultPay = cfg?.paymentOptions[0]?.id ?? "";
+  const [rows, setRows] = useState<DraftSaleRow[]>(() =>
+    saved?.rows.length
+      ? saved.rows.map((r) => ({ product: r.product, qty: String(r.qty), totalPaid: String(r.totalPaid), paymentMethod: r.paymentMethod }))
+      : [{ product: "", qty: "", totalPaid: "", paymentMethod: defaultPay }],
+  );
+  const [at, setAt] = useState(0);
+  if (!cfg) return null;
+  const row = rows[at] ?? rows[0]!;
+  const update = (next: DraftSaleRow) => setRows((list) => list.map((r, i) => (i === at ? next : r)));
+  const rowValid = (r: DraftSaleRow) =>
+    Boolean(r.product.trim() && parseNonNegInt(r.qty, 9999) !== null && parseNonNeg(r.totalPaid, 99999) !== null && r.paymentMethod);
+  const ready = rows.every(rowValid);
+  const total = Math.round(rows.reduce((sum, r) => sum + (parseNonNeg(r.totalPaid, 99999) ?? 0), 0) * 100) / 100;
+  const addRow = () => {
+    if (!ready) return;
+    setRows((list) => [...list, { product: "", qty: "", totalPaid: "", paymentMethod: defaultPay }]);
+    setAt(rows.length);
+  };
+  const removeRow = () => {
+    if (rows.length <= 1) return;
+    setRows((list) => list.filter((_, i) => i !== at));
+    setAt((i) => Math.max(0, i - 1));
+  };
+  const finish = () => {
+    if (!ready) return;
+    const parsed = rows.map((r) => ({
+      product: r.product.trim(),
+      qty: parseNonNegInt(r.qty, 9999) ?? 0,
+      totalPaid: parseNonNeg(r.totalPaid, 99999) ?? 0,
+      paymentMethod: r.paymentMethod,
+    }));
+    onFinish({ kind: "product-sales-log", version: 1, rows: parsed, totalPaid: total });
+  };
+  return (
+    <LessonSurface title={screen.title} onBack={onExit} air="plain" footer={<LessonContinue disabled={!ready} onClick={finish} />}>
+      <div data-task-screen="product-sales" data-product-step="sales-log">
+        <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
+        {rows.length > 1 ? (
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            {rows.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setAt(i)}
+                className={`rounded-full border px-3 py-0.5 font-sans text-[16px] font-semibold ${i === at ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]" : "border-[#D5DAE3] bg-white text-[#64748B]"}`}
+              >
+                {cfg.rowLabel} {i + 1}
+              </button>
+            ))}
+            <button type="button" onClick={removeRow} className="ml-auto font-sans text-[16px] font-semibold text-[#8A94A8]">
+              {cfg.removeLabel}
+            </button>
+          </div>
+        ) : null}
+        <div className="space-y-2.5">
+          <div>
+            <label htmlFor="ps-sale-product" className={LABEL_CLASS}>{cfg.productLabel}</label>
+            <input
+              id="ps-sale-product"
+              type="text"
+              value={row.product}
+              placeholder={cfg.productPlaceholder}
+              onChange={(e) => update({ ...row, product: e.target.value })}
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="ps-sale-qty" className={LABEL_CLASS}>{cfg.qtyLabel}</label>
+              <input
+                id="ps-sale-qty"
+                inputMode="numeric"
+                value={row.qty}
+                placeholder={cfg.qtyPlaceholder}
+                onChange={(e) => update({ ...row, qty: e.target.value })}
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label htmlFor="ps-sale-paid" className={LABEL_CLASS}>{cfg.paidLabel}</label>
+              <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
+                <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.paidPrefix}</span>
+                <input
+                  id="ps-sale-paid"
+                  inputMode="decimal"
+                  value={row.totalPaid}
+                  placeholder={cfg.paidPlaceholder}
+                  onChange={(e) => update({ ...row, totalPaid: e.target.value })}
+                  className="w-full min-w-0 bg-transparent py-2 pl-1 font-sans text-[18px] leading-[25px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
+                />
+              </div>
+            </div>
+          </div>
+          <div>
+            <span className={LABEL_CLASS}>{cfg.paymentMethodLabel}</span>
+            <div className="flex flex-wrap gap-2">
+              {cfg.paymentOptions.map((opt) => (
+                <Chip key={opt.id} selected={row.paymentMethod === opt.id} label={opt.label} onClick={() => update({ ...row, paymentMethod: opt.id })} />
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 flex items-center justify-between border-t border-dashed border-[#F4D5A7] pt-2">
+          <p className={`${FREDOKA_CLASS} text-[18px] font-semibold text-[#19347D]`}>
+            {cfg.totalLabel} <span className="text-[#0CC1E0]">{moneyText(total)}</span>
+          </p>
+          <button type="button" onClick={addRow} className="font-sans text-[16px] font-semibold text-[#0CC1E0]">
+            {cfg.addAnotherLabel}
+          </button>
+        </div>
+        {screen.note ? <p className={`mt-1 ${LESSON_HINT}`}>{screen.note}</p> : null}
+      </div>
+    </LessonSurface>
+  );
+}
+
+type DraftStockRow = { product: string; started: string; leftOver: string };
+
+function StockTakeStep({
+  screen,
+  answers,
+  onExit,
+  onFinish,
+}: {
+  screen: LaunchpadProductSalesScreen;
+  answers?: LaunchpadAnswers;
+  onExit: () => void;
+  onFinish: (answer: LaunchpadAnswer) => void;
+}) {
+  const cfg = screen.stockTake;
+  const saved = productStockTakeOf(answers, screen.answerKey);
+  const [page, setPage] = useState(0);
+  const [rows, setRows] = useState<DraftStockRow[]>(() =>
+    saved?.rows.length
+      ? saved.rows.map((r) => ({ product: r.product, started: String(r.started), leftOver: String(r.leftOver) }))
+      : [{ product: "", started: "", leftOver: "" }],
+  );
+  const [at, setAt] = useState(0);
+  const [topSeller, setTopSeller] = useState(saved?.topSeller ?? "");
+  const [restock, setRestock] = useState(saved?.restock ?? "");
+  if (!cfg) return null;
+  const row = rows[at] ?? rows[0]!;
+  const update = (next: DraftStockRow) => setRows((list) => list.map((r, i) => (i === at ? next : r)));
+  const rowValid = (r: DraftStockRow) =>
+    Boolean(r.product.trim() && parseNonNegInt(r.started, 9999) !== null && parseNonNegInt(r.leftOver, 9999) !== null);
+  const rowsReady = rows.every(rowValid);
+  const startedNum = parseNonNegInt(row.started, 9999);
+  const leftNum = parseNonNegInt(row.leftOver, 9999);
+  const soldNum = startedNum !== null && leftNum !== null ? Math.max(0, startedNum - leftNum) : null;
+  const addRow = () => {
+    if (!rowsReady) return;
+    setRows((list) => [...list, { product: "", started: "", leftOver: "" }]);
+    setAt(rows.length);
+  };
+  const removeRow = () => {
+    if (rows.length <= 1) return;
+    setRows((list) => list.filter((_, i) => i !== at));
+    setAt((i) => Math.max(0, i - 1));
+  };
+  const back = () => (page > 0 ? setPage(0) : onExit());
+  const next = () => {
+    if (page === 0) {
+      if (!rowsReady) return;
+      setPage(1);
+      return;
+    }
+    if (!rowsReady) return;
+    const parsed = rows.map((r) => {
+      const s = parseNonNegInt(r.started, 9999) ?? 0;
+      const l = parseNonNegInt(r.leftOver, 9999) ?? 0;
+      return { product: r.product.trim(), started: s, leftOver: l, sold: Math.max(0, s - l) };
+    });
+    onFinish({ kind: "product-stock-take", version: 1, rows: parsed, topSeller: topSeller.trim(), restock: restock.trim() });
+  };
+  const ready = page === 0 ? rowsReady : Boolean(topSeller.trim() || restock.trim());
+  return (
+    <LessonSurface
+      title={screen.title}
+      onBack={back}
+      progress={{ index: page + 1, total: 2 }}
+      air="plain"
+      footer={<LessonContinue disabled={!ready} onClick={next} />}
+    >
+      <div data-task-screen="product-sales" data-product-step="stock-take" data-order-page={page + 1}>
+        {page === 0 ? (
+          <>
+            <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
+            {rows.length > 1 ? (
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                {rows.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setAt(i)}
+                    className={`rounded-full border px-3 py-0.5 font-sans text-[16px] font-semibold ${i === at ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]" : "border-[#D5DAE3] bg-white text-[#64748B]"}`}
+                  >
+                    {cfg.rowLabel} {i + 1}
+                  </button>
+                ))}
+                <button type="button" onClick={removeRow} className="ml-auto font-sans text-[16px] font-semibold text-[#8A94A8]">
+                  {cfg.removeLabel}
+                </button>
+              </div>
+            ) : null}
+            <div className="space-y-2.5">
+              <div>
+                <label htmlFor="ps-stock-product" className={LABEL_CLASS}>{cfg.productLabel}</label>
+                <input
+                  id="ps-stock-product"
+                  type="text"
+                  value={row.product}
+                  placeholder={cfg.productPlaceholder}
+                  onChange={(e) => update({ ...row, product: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="ps-stock-started" className={LABEL_CLASS}>{cfg.startedLabel}</label>
+                  <input
+                    id="ps-stock-started"
+                    inputMode="numeric"
+                    value={row.started}
+                    onChange={(e) => update({ ...row, started: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="ps-stock-left" className={LABEL_CLASS}>{cfg.leftOverLabel}</label>
+                  <input
+                    id="ps-stock-left"
+                    inputMode="numeric"
+                    value={row.leftOver}
+                    onChange={(e) => update({ ...row, leftOver: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+              <div className="flex items-center justify-between border-t border-dashed border-[#F4D5A7] pt-2">
+                <p className={`${FREDOKA_CLASS} text-[18px] font-semibold text-[#19347D]`}>
+                  {cfg.soldLabel} <span className="text-[#0CC1E0]">{soldNum === null ? "" : soldNum}</span>
+                </p>
+                <button type="button" onClick={addRow} className="font-sans text-[16px] font-semibold text-[#0CC1E0]">
+                  {cfg.addAnotherLabel}
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <BronzeFirstLead flush tight question={cfg.section2Prompt} guidance={cfg.section2Lead} />
+            <div className="mt-2 space-y-3">
+              <div>
+                <label htmlFor="ps-stock-top" className={LABEL_CLASS}>{cfg.topSellerLabel}</label>
+                <input
+                  id="ps-stock-top"
+                  type="text"
+                  value={topSeller}
+                  placeholder={cfg.topSellerPlaceholder}
+                  onChange={(e) => setTopSeller(e.target.value)}
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label htmlFor="ps-stock-restock" className={LABEL_CLASS}>{cfg.restockLabel}</label>
+                <input
+                  id="ps-stock-restock"
+                  type="text"
+                  value={restock}
+                  placeholder={cfg.restockPlaceholder}
+                  onChange={(e) => setRestock(e.target.value)}
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </LessonSurface>
+  );
+}
+
+function CashCheckStep({
+  screen,
+  answers,
+  onExit,
+  onFinish,
+}: {
+  screen: LaunchpadProductSalesScreen;
+  answers?: LaunchpadAnswers;
+  onExit: () => void;
+  onFinish: (answer: LaunchpadAnswer) => void;
+}) {
+  const cfg = screen.cashCheck;
+  const saved = productCashCheckOf(answers, screen.answerKey);
+  const logTotal = cfg ? productSalesLogOf(answers, cfg.salesLogFrom)?.totalPaid : undefined;
+  const [page, setPage] = useState(0);
+  const [startingChange, setStartingChange] = useState(() => (saved ? String(saved.startingChange) : ""));
+  const [cashInJar, setCashInJar] = useState(() => (saved ? String(saved.cashInJar) : ""));
+  const [notesTotal, setNotesTotal] = useState(() =>
+    saved ? String(saved.notesTotal) : logTotal !== undefined ? String(logTotal) : "",
+  );
+  const [match, setMatch] = useState(() => saved?.match ?? "");
+  if (!cfg) return null;
+  const startNum = parseNonNeg(startingChange, 99999);
+  const jarNum = parseNonNeg(cashInJar, 99999);
+  const notesNum = parseNonNeg(notesTotal, 99999);
+  const earned = startNum !== null && jarNum !== null ? Math.round((jarNum - startNum) * 100) / 100 : null;
+  const page0Ready = startNum !== null && jarNum !== null && notesNum !== null;
+  const back = () => (page > 0 ? setPage(0) : onExit());
+  const next = () => {
+    if (page === 0) {
+      if (!page0Ready) return;
+      setPage(1);
+      return;
+    }
+    if (!page0Ready || !match || startNum === null || jarNum === null || notesNum === null) return;
+    onFinish({
+      kind: "product-cash-check",
+      version: 1,
+      startingChange: startNum,
+      cashInJar: jarNum,
+      cashEarned: Math.round((jarNum - startNum) * 100) / 100,
+      notesTotal: notesNum,
+      match,
+    });
+  };
+  return (
+    <LessonSurface
+      title={screen.title}
+      onBack={back}
+      progress={{ index: page + 1, total: 2 }}
+      air="plain"
+      footer={<LessonContinue disabled={page === 0 ? !page0Ready : !match} onClick={next} />}
+    >
+      <div data-task-screen="product-sales" data-product-step="cash-check" data-order-page={page + 1}>
+        {page === 0 ? (
+          <>
+            <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
+            <div className="mt-1 space-y-2.5">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="ps-cash-start" className={LABEL_CLASS}>{cfg.startingChangeLabel}</label>
+                  <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
+                    <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.currencyPrefix}</span>
+                    <input
+                      id="ps-cash-start"
+                      inputMode="decimal"
+                      value={startingChange}
+                      placeholder={cfg.amountPlaceholder}
+                      onChange={(e) => setStartingChange(e.target.value)}
+                      className="w-full min-w-0 bg-transparent py-2 pl-1 font-sans text-[18px] leading-[25px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="ps-cash-jar" className={LABEL_CLASS}>{cfg.cashInJarLabel}</label>
+                  <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
+                    <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.currencyPrefix}</span>
+                    <input
+                      id="ps-cash-jar"
+                      inputMode="decimal"
+                      value={cashInJar}
+                      placeholder={cfg.amountPlaceholder}
+                      onChange={(e) => setCashInJar(e.target.value)}
+                      className="w-full min-w-0 bg-transparent py-2 pl-1 font-sans text-[18px] leading-[25px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-2">
+                <p className={`${FREDOKA_CLASS} text-[18px] font-semibold text-[#19347D]`}>
+                  {cfg.cashEarnedLabel} <span className="text-[#0CC1E0]">{earned === null ? "" : moneyText(earned)}</span>
+                </p>
+              </div>
+              <div>
+                <label htmlFor="ps-cash-notes" className={LABEL_CLASS}>{cfg.notesTotalLabel}</label>
+                <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
+                  <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.currencyPrefix}</span>
+                  <input
+                    id="ps-cash-notes"
+                    inputMode="decimal"
+                    value={notesTotal}
+                    placeholder={cfg.amountPlaceholder}
+                    onChange={(e) => setNotesTotal(e.target.value)}
+                    className="w-full min-w-0 bg-transparent py-2 pl-1 font-sans text-[18px] leading-[25px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
+                  />
+                </div>
+                <p className={`mt-1 ${LESSON_HINT}`}>{cfg.notesTotalHint}</p>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className={`mb-3 ${QUESTION_CLASS}`}>{cfg.matchQuestion}</h2>
+            <div>
+              {cfg.matchOptions.map((opt) => (
+                <Chip key={opt.id} variant="lined" selected={match === opt.id} label={opt.label} onClick={() => setMatch(opt.id)} />
+              ))}
+            </div>
+            {screen.note ? <p className={`mt-4 ${LESSON_HINT}`}>{screen.note}</p> : null}
+          </>
+        )}
+      </div>
+    </LessonSurface>
+  );
+}

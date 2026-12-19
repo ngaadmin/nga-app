@@ -344,6 +344,37 @@ export type LevelUpAnswer = {
   growPlans: readonly GrowPlan[];
 };
 
+
+/** Level 5 Product Branch: Log your sales (Screen 7). */
+export type ProductSalesLogRow = { product: string; qty: number; totalPaid: number; paymentMethod: string };
+export type ProductSalesLogAnswer = {
+  kind: "product-sales-log";
+  version: 1;
+  rows: readonly ProductSalesLogRow[];
+  totalPaid: number;
+};
+
+/** Level 5 Product Branch: Do your stock take (Screen 8). */
+export type ProductStockTakeRow = { product: string; started: number; leftOver: number; sold: number };
+export type ProductStockTakeAnswer = {
+  kind: "product-stock-take";
+  version: 1;
+  rows: readonly ProductStockTakeRow[];
+  topSeller: string;
+  restock: string;
+};
+
+/** Level 5 Product Branch: Check your cash against your notes (Screen 9A). */
+export type ProductCashCheckAnswer = {
+  kind: "product-cash-check";
+  version: 1;
+  startingChange: number;
+  cashInJar: number;
+  cashEarned: number;
+  notesTotal: number;
+  match: string;
+};
+
 export type LaunchpadAnswer =
   | BusinessIdentityAnswer
   | SelectionAnswer
@@ -370,6 +401,9 @@ export type LaunchpadAnswer =
   | GetReadyAnswer
   | WrapUpJobAnswer
   | RecordJobAnswer
+  | ProductSalesLogAnswer
+  | ProductStockTakeAnswer
+  | ProductCashCheckAnswer
   | LevelUpAnswer
   | OrderTrackerAnswer;
 
@@ -681,6 +715,77 @@ export function wrapUpJobOf(answers: LaunchpadAnswers | undefined, key: string):
   return parseWrapUpJobAnswer(answers?.[key]) ?? undefined;
 }
 
+
+export function parseProductSalesLogAnswer(value: unknown): ProductSalesLogAnswer | null {
+  if (!isRecord(value) || value.kind !== "product-sales-log" || value.version !== 1 || !Array.isArray(value.rows)) return null;
+  const rows: ProductSalesLogRow[] = [];
+  for (const raw of value.rows.slice(0, 30)) {
+    if (!isRecord(raw)) continue;
+    const product = typeof raw.product === "string" ? raw.product.trim().slice(0, 120) : "";
+    const qty = typeof raw.qty === "number" ? raw.qty : Number(raw.qty);
+    const totalPaid = typeof raw.totalPaid === "number" ? raw.totalPaid : Number(raw.totalPaid);
+    const paymentMethod = typeof raw.paymentMethod === "string" && ID_RE.test(raw.paymentMethod) ? raw.paymentMethod : "";
+    if (!product || !Number.isFinite(qty) || qty < 0 || qty > 9999 || !Number.isFinite(totalPaid) || totalPaid < 0 || totalPaid > 99999 || !paymentMethod) continue;
+    rows.push({ product, qty: Math.round(qty), totalPaid: Math.round(totalPaid * 100) / 100, paymentMethod });
+  }
+  if (rows.length === 0) return null;
+  const totalPaid = Math.round(rows.reduce((sum, r) => sum + r.totalPaid, 0) * 100) / 100;
+  return { kind: "product-sales-log", version: 1, rows, totalPaid };
+}
+
+export function parseProductStockTakeAnswer(value: unknown): ProductStockTakeAnswer | null {
+  if (!isRecord(value) || value.kind !== "product-stock-take" || value.version !== 1 || !Array.isArray(value.rows)) return null;
+  const rows: ProductStockTakeRow[] = [];
+  for (const raw of value.rows.slice(0, 30)) {
+    if (!isRecord(raw)) continue;
+    const product = typeof raw.product === "string" ? raw.product.trim().slice(0, 120) : "";
+    const started = typeof raw.started === "number" ? raw.started : Number(raw.started);
+    const leftOver = typeof raw.leftOver === "number" ? raw.leftOver : Number(raw.leftOver);
+    if (!product || !Number.isFinite(started) || started < 0 || started > 9999 || !Number.isFinite(leftOver) || leftOver < 0 || leftOver > 9999) continue;
+    const s = Math.round(started);
+    const l = Math.round(leftOver);
+    rows.push({ product, started: s, leftOver: l, sold: Math.max(0, s - l) });
+  }
+  if (rows.length === 0) return null;
+  const topSeller = typeof value.topSeller === "string" ? value.topSeller.trim().slice(0, 160) : "";
+  const restock = typeof value.restock === "string" ? value.restock.trim().slice(0, 200) : "";
+  return { kind: "product-stock-take", version: 1, rows, topSeller, restock };
+}
+
+export function parseProductCashCheckAnswer(value: unknown): ProductCashCheckAnswer | null {
+  if (!isRecord(value) || value.kind !== "product-cash-check" || value.version !== 1) return null;
+  const num = (v: unknown) => (typeof v === "number" ? v : Number(v));
+  const startingChange = num(value.startingChange);
+  const cashInJar = num(value.cashInJar);
+  const notesTotal = num(value.notesTotal);
+  const match = typeof value.match === "string" && ID_RE.test(value.match) ? value.match : "";
+  if (![startingChange, cashInJar, notesTotal].every((n) => Number.isFinite(n) && n >= 0 && n <= 99999) || !match) return null;
+  const s = Math.round(startingChange * 100) / 100;
+  const j = Math.round(cashInJar * 100) / 100;
+  const n = Math.round(notesTotal * 100) / 100;
+  return {
+    kind: "product-cash-check",
+    version: 1,
+    startingChange: s,
+    cashInJar: j,
+    cashEarned: Math.round((j - s) * 100) / 100,
+    notesTotal: n,
+    match,
+  };
+}
+
+export function productSalesLogOf(answers: LaunchpadAnswers | undefined, key: string): ProductSalesLogAnswer | undefined {
+  return parseProductSalesLogAnswer(answers?.[key]) ?? undefined;
+}
+
+export function productStockTakeOf(answers: LaunchpadAnswers | undefined, key: string): ProductStockTakeAnswer | undefined {
+  return parseProductStockTakeAnswer(answers?.[key]) ?? undefined;
+}
+
+export function productCashCheckOf(answers: LaunchpadAnswers | undefined, key: string): ProductCashCheckAnswer | undefined {
+  return parseProductCashCheckAnswer(answers?.[key]) ?? undefined;
+}
+
 export function recordJobOf(answers: LaunchpadAnswers | undefined, key: string): RecordJobAnswer | undefined {
   return parseRecordJobAnswer(answers?.[key]) ?? undefined;
 }
@@ -842,6 +947,12 @@ export function parseLaunchpadAnswer(value: unknown): LaunchpadAnswer | null {
       return parseWrapUpJobAnswer(value);
     case "record-job":
       return parseRecordJobAnswer(value);
+    case "product-sales-log":
+      return parseProductSalesLogAnswer(value);
+    case "product-stock-take":
+      return parseProductStockTakeAnswer(value);
+    case "product-cash-check":
+      return parseProductCashCheckAnswer(value);
     case "level-up":
       return parseLevelUpAnswer(value);
     case "order-tracker":

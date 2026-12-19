@@ -18,6 +18,7 @@ import { FundingFlow } from "@/components/launchpad/venture/screens/funding-flow
 import { GettingReadyFlow } from "@/components/launchpad/venture/screens/getting-ready-flow";
 import { SalesFlow } from "@/components/launchpad/venture/screens/sales-flow";
 import { DeliveryFlow } from "@/components/launchpad/venture/screens/delivery-flow";
+import { ProductSalesFlow } from "@/components/launchpad/venture/screens/product-sales-flow";
 import { PictureFlow } from "@/components/launchpad/venture/screens/picture-flow";
 import { LevelUpFlow } from "@/components/launchpad/venture/screens/level-up-flow";
 
@@ -55,6 +56,7 @@ export const LAUNCHPAD_TASK_SCREEN_RENDERERS: Renderers = {
   ),
   sales: (screen) => <SalesFlow screen={screen} floors={[]} onExit={() => {}} onFinish={() => {}} />,
   delivery: (screen) => <DeliveryFlow screen={screen} floors={[]} onExit={() => {}} onFinish={() => {}} />,
+  "product-sales": (screen) => <ProductSalesFlow screen={screen} onExit={() => {}} onFinish={() => {}} />,
   picture: (screen) => <PictureFlow screen={screen} onExit={() => {}} onFinish={() => {}} />,
   "level-up": (screen) => <LevelUpFlow screen={screen} onExit={() => {}} onSave={() => {}} onFinish={() => {}} />,
 };

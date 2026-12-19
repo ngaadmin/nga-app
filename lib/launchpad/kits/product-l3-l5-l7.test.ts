@@ -1,109 +1,124 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { kitSeedPayload } from "@/lib/launchpad/kits/kit-seed";
-import { launchpadTestVentureSeed } from "@/lib/launchpad/content/seed/launchpad-test-venture-seed";
-import { gettingReadyWorkbookSheets } from "@/lib/launchpad/content/getting-ready/workbook-sheets";
+import {
+  parseProductCashCheckAnswer,
+  parseProductSalesLogAnswer,
+  parseProductStockTakeAnswer,
+} from "@/lib/launchpad/content/answers";
+import { fillServiceTemplate, type LaunchpadKit, type ServiceTemplate } from "@/lib/launchpad/kits/template";
+import { checkLaunchpadVenturePayload } from "@/lib/launchpad/content/check-payload";
 
-const jewelry = kitSeedPayload("handmade-jewelry")!;
-const dog = launchpadTestVentureSeed("dog-walking");
-const lawn = kitSeedPayload("lawn-mowing")!;
+const root = process.cwd();
+const template = JSON.parse(readFileSync(path.join(root, "content/launchpad/kits/service-template.json"), "utf8")) as ServiceTemplate;
+const hjKit = JSON.parse(readFileSync(path.join(root, "content/launchpad/kits/handmade-jewelry.kit.json"), "utf8")) as LaunchpadKit;
+const lawnKit = JSON.parse(readFileSync(path.join(root, "content/launchpad/kits/lawn-mowing.kit.json"), "utf8")) as LaunchpadKit;
+const dogKit = JSON.parse(readFileSync(path.join(root, "content/launchpad/kits/dog-walking.kit.json"), "utf8")) as LaunchpadKit;
 
-describe("Product L3, L5, L7 test-preview updates (TEST COPY)", () => {
-  it("Level 3: Handmade Jewelry updates b2, excludes b3 on screen & workbook, rewords b4; services untouched", () => {
-    const hjL3S1 = jewelry.floors.find((f) => f.level === 3)!.silvers.find((s) => s.id === "l3-s1")!;
-    expect(hjL3S1.bronzes.map((b) => b.id)).toEqual(["l3-s1-b1", "l3-s1-b2", "l3-s1-b4"]);
-    const b2 = hjL3S1.bronzes.find((b) => b.id === "l3-s1-b2")!;
-    expect(b2.title).toBe("Agree the order");
-    const b2Screen = b2.tasks[0]!.screens[0]!;
-    expect(b2Screen.type).toBe("getting-ready");
-    if (b2Screen.type === "getting-ready") {
-      expect(b2Screen.title).toBe("Agree the order");
-      const costSec = b2Screen.agreeSections?.find((s) => s.id === "cost_payment");
-      expect(costSec?.bullets).toEqual([
-        "The price for each item",
-        "Any bundle deal when a buyer picks more than one item",
-        "When payment happens for a custom order (with a parent's help if needed)",
-      ]);
-      expect(JSON.stringify(b2Screen.agreeSections)).not.toContain("Restock for one piece");
-      expect(JSON.stringify(b2Screen.agreeSections)).not.toContain("Prepaid party pack");
-    }
+describe("Product L3, L5 Separate Product Branch, and L7 updates", () => {
+  const { payload: hj, problems: hjProblems } = fillServiceTemplate(template, hjKit);
+  const { payload: dog } = fillServiceTemplate(template, dogKit);
+  const { payload: lawn } = fillServiceTemplate(template, lawnKit);
 
-    const b4 = hjL3S1.bronzes.find((b) => b.id === "l3-s1-b4")!;
-    expect(b4.title).toBe("Finishing up a sale");
-    const b4Screen = b4.tasks[0]!.screens[0]!;
-    if (b4Screen.type === "getting-ready") {
-      expect(b4Screen.title).toBe("Finishing up a sale");
-      expect(b4Screen.question).toBe("How will you wrap up a sale?");
-      expect(b4Screen.payment?.options.map((o) => o.label)).toEqual(["Cash on the day", "Bank transfer", "An app"]);
-      expect(b4Screen.feedback?.options.map((o) => o.label)).toEqual(["In person", "Text", "Email", "A short note"]);
-    }
-
-    const wb = gettingReadyWorkbookSheets({}, "Earrings", false, undefined, hjL3S1);
-    const readyB = wb.find((s) => s.id === "ready-b")!;
-    expect(JSON.stringify(readyB)).not.toContain("How I'll deliver the job");
-    expect(JSON.stringify(readyB)).toContain("How I'll wrap up a sale");
-
-    // Services untouched
-    const dogL3S1 = dog.floors.find((f) => f.level === 3)!.silvers.find((s) => s.id === "l3-s1")!;
-    expect(dogL3S1.bronzes.map((b) => b.id)).toEqual(["l3-s1-b1", "l3-s1-b2", "l3-s1-b3", "l3-s1-b4"]);
-    expect(dogL3S1.bronzes.find((b) => b.id === "l3-s1-b2")!.title).toBe("Agree the job");
-    expect(dogL3S1.bronzes.find((b) => b.id === "l3-s1-b4")!.title).toBe("Finishing up a job");
-    const dogWb = gettingReadyWorkbookSheets({}, "Dog walking", false, undefined, dogL3S1);
-    expect(JSON.stringify(dogWb.find((s) => s.id === "ready-b"))).toContain("How I'll deliver the job");
+  it("fills Handmade Jewelry with zero problems and passes full payload validation", () => {
+    expect(hjProblems).toEqual([]);
+    expect(() => checkLaunchpadVenturePayload(hj)).not.toThrow();
   });
 
-  it("Level 5: Handmade Jewelry has Make the sale, 5 build-first screens, order-first swaps without deliverFrom; services untouched", () => {
-    const hjL5 = jewelry.floors.find((f) => f.level === 5)!;
-    const s2 = hjL5.silvers.find((s) => s.id === "l5-s2")!;
-    expect(s2.title).toBe("Make the sale");
-    expect(s2.bronzes.map((b) => b.id)).toEqual(["l5-s2-b0", "l5-s2-b1", "l5-s2-b2"]);
-    expect(s2.bronzes[0]!.tasks[0]!.screens.map((sc) => sc.id)).toEqual([
-      "l5-s2-b0-t1-s1",
-      "l5-s2-b0-t1-s2",
-      "l5-s2-b0-t1-s3",
-      "l5-s2-b0-t1-s4",
-      "l5-s2-b0-t1-s5",
+  it("applies Level 3 product updates (Agree the order, excludes l3-s1-b3, Finishing up a sale)", () => {
+    const l3s1 = hj.floors.find((f) => f.level === 3)!.silvers.find((s) => s.id === "l3-s1")!;
+    expect(l3s1.bronzes.map((b) => b.id)).toEqual(["l3-s1-b1", "l3-s1-b2", "l3-s1-b4"]);
+    expect(l3s1.bronzes.find((b) => b.id === "l3-s1-b2")!.title).toBe("Agree the order");
+    expect(l3s1.bronzes.find((b) => b.id === "l3-s1-b4")!.title).toBe("Finishing up a sale");
+  });
+
+  it("builds the finalized Level 5 Separate Product Branch (3 Silvers, 9 Bronzes, 11 screens)", () => {
+    const f5 = hj.floors.find((f) => f.level === 5)!;
+    expect(f5.gold.title).toBe("Make your first sales, serve buyers well, and know what you earned.");
+    expect(f5.silvers.map((s) => ({ id: s.id, title: s.title }))).toEqual([
+      { id: "l5-s1", title: "Plan your sales" },
+      { id: "l5-s2", title: "Make the sale" },
+      { id: "l5-s3", title: "Track your sales" },
     ]);
-    const b1Screen = s2.bronzes[1]!.tasks[0]!.screens[0]!;
-    if (b1Screen.type === "delivery") {
-      expect(b1Screen.deliverFrom).toBeUndefined();
-      expect(b1Screen.title).toBe("Get the order ready");
-      expect(b1Screen.ready?.hideLeave).toBe(true);
-      expect(b1Screen.ready?.aboutBefore).toBe("I will remind the customer about ");
-    }
-    const b2Screen = s2.bronzes[2]!.tasks[0]!.screens[0]!;
-    if (b2Screen.type === "delivery") {
-      expect(b2Screen.deliverFrom).toBeUndefined();
-      expect(b2Screen.title).toBe("Hand over and wrap up the sale");
-      expect(b2Screen.wrap?.hideProof).toBe(true);
-    }
-    const s3Screen = hjL5.silvers.find((s) => s.id === "l5-s3")!.bronzes[0]!.tasks[0]!.screens[0]!;
-    if (s3Screen.type === "delivery") {
-      expect(s3Screen.deliverFrom).toBeUndefined();
-      expect(s3Screen.title).toBe("Record your sales and see what's left");
-      expect(s3Screen.record?.addJob).toBe("+ Record another sale");
+
+    const bronzes = f5.silvers.flatMap((s) => s.bronzes);
+    expect(bronzes).toHaveLength(9);
+    const screens = bronzes.flatMap((b) => b.tasks.flatMap((t) => t.screens));
+    expect(screens).toHaveLength(11);
+
+    // Screen 1: Online (with an adult) stays visible for all cohorts
+    const s1 = screens[0]!;
+    expect(s1.type === "product-sales" && s1.options?.some((o) => o.label === "Online (with an adult)")).toBe(true);
+
+    // Screen 4A: 4-blank pitch builder with boys option + take home option
+    const s4a = screens[3]!;
+    expect(s4a.type === "product-sales" && s4a.step === "pitch-builder").toBe(true);
+    if (s4a.type === "product-sales" && s4a.pitch) {
+      expect(s4a.pitch.defaultProduct).toBe("handmade jewelry");
+      expect(s4a.pitch.blank3Options.some((o) => o.label === "made in styles that boys love to wear too")).toBe(true);
+      expect(s4a.pitch.blank4Options.some((o) => o.label === "Would you like to take one home today?")).toBe(true);
     }
 
-    // Services untouched
-    const dogL5S2 = dog.floors.find((f) => f.level === 5)!.silvers.find((s) => s.id === "l5-s2")!;
-    expect(dogL5S2.title).toBe("Do the job");
-    expect(dogL5S2.bronzes.map((b) => b.id)).toEqual(["l5-s2-b1", "l5-s2-b2"]);
+    // Screen 9B: reuses delivery record under record_the_job with trackerLine dropped
+    const s9b = screens[10]!;
+    expect(s9b.type === "delivery" && s9b.step === "record" && s9b.answerKey === "record_the_job").toBe(true);
+    if (s9b.type === "delivery" && s9b.record) {
+      expect(s9b.record.trackerLine).toBeUndefined();
+      expect(s9b.title).toBe("See what you kept");
+    }
+
+    // Zero em dashes and zero they/them/their across the entire Level 5 product branch
+    const l5Json = JSON.stringify(f5);
+    expect(l5Json.includes("\u2014")).toBe(false);
+    expect(l5Json).not.toMatch(/\b(they|them|their|theirs|themselves)\b/i);
   });
 
-  it("Level 7: Handmade Jewelry applies Entry 36 product swaps; services untouched", () => {
-    const hjL7 = JSON.stringify(jewelry.floors.find((f) => f.level === 7));
-    expect(hjL7).toContain("Making and selling");
-    expect(hjL7).not.toContain("Doing the job");
-    expect(hjL7).toContain("makes your next sale go even better");
-    expect(hjL7).toContain("Choose the order you want to tackle each focus.");
-    expect(hjL7).toContain("Work on each focus over the next three months.");
-    expect(hjL7).toContain("Each goal you set has its own timeline.");
-    expect(hjL7).toContain("Build product bundles");
-    expect(hjL7).toContain("Add a new product");
-    expect(hjL7).toContain("Prepaid holiday gift packs");
-    expect(hjL7).toContain("new customers buy through a referral");
+  it("leaves Level 5 service businesses (Dog Walking & Lawn Mowing) 100% frozen and untouched", () => {
+    for (const svc of [dog, lawn]) {
+      const f5 = svc.floors.find((f) => f.level === 5)!;
+      expect(f5.gold.title).toBe("Do the job well, get paid, and know what you earned.");
+      expect(f5.silvers.map((s) => s.id)).toEqual(["l5-s2", "l5-s3"]);
+      expect(f5.silvers[0]!.title).toBe("Do the job");
+      expect(f5.silvers[0]!.bronzes.map((b) => b.id)).toEqual(["l5-s2-b1", "l5-s2-b2"]);
+    }
+  });
 
-    const lawnL7 = JSON.stringify(lawn.floors.find((f) => f.level === 7));
-    expect(lawnL7).toContain("Doing the job");
-    expect(lawnL7).toContain("Build service bundles");
+  it("keeps Level 7 product swaps intact", () => {
+    const f7 = hj.floors.find((f) => f.level === 7)!;
+    const json = JSON.stringify(f7);
+    expect(json).toContain("Making and selling");
+    expect(json).toContain("Prepaid holiday gift packs");
+    expect(json).toContain("Build product bundles");
+  });
+
+  it("parses and auto-calculates Screen 7, 8, and 9A answers cleanly", () => {
+    const log = parseProductSalesLogAnswer({
+      kind: "product-sales-log",
+      version: 1,
+      rows: [
+        { product: "Clay earrings", qty: 4, totalPaid: 32, paymentMethod: "cash" },
+        { product: "Keychains", qty: 3, totalPaid: 18, paymentMethod: "digital-adult" },
+      ],
+    });
+    expect(log?.totalPaid).toBe(50);
+
+    const stock = parseProductStockTakeAnswer({
+      kind: "product-stock-take",
+      version: 1,
+      rows: [{ product: "Clay earrings", started: 10, leftOver: 6 }],
+      topSeller: "Clay earrings",
+      restock: "Hooks",
+    });
+    expect(stock?.rows[0]?.sold).toBe(4);
+
+    const cash = parseProductCashCheckAnswer({
+      kind: "product-cash-check",
+      version: 1,
+      startingChange: 20,
+      cashInJar: 70,
+      notesTotal: 50,
+      match: "exact",
+    });
+    expect(cash?.cashEarned).toBe(50);
   });
 });

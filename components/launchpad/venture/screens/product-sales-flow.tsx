@@ -16,6 +16,7 @@ import {
 } from "@/lib/launchpad/content/answers";
 import { moneyText } from "@/lib/launchpad/content/delivery/logic";
 import { chosenServices } from "@/lib/launchpad/content/know-your-cost/logic";
+import { computeProductProfit, restockSupplyOptions } from "@/lib/launchpad/content/product-sales/profit";
 import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";
 import { Chip } from "@/components/launchpad/venture/screens/lesson-controls";
 import {
@@ -98,6 +99,8 @@ export function ProductSalesFlow({
       return <ChecklistPickStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
     case "pitch-builder":
       return <PitchBuilderStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+    case "pitch-playback":
+      return <PitchPlaybackStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
     case "send-off-checkin":
       return <SendOffCheckInStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
     case "feedback-notes":
@@ -105,9 +108,11 @@ export function ProductSalesFlow({
     case "sales-log":
       return <SalesLogStep screen={screen} answers={answers} floors={floors} onExit={onExit} onFinish={onFinish} />;
     case "stock-take":
-      return <StockTakeStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+      return <StockTakeStep screen={screen} answers={answers} floors={floors} onExit={onExit} onFinish={onFinish} />;
     case "cash-check":
       return <CashCheckStep screen={screen} answers={answers} onExit={onExit} onFinish={onFinish} />;
+    case "profit-summary":
+      return <ProfitSummaryStep screen={screen} answers={answers} floors={floors} onExit={onExit} onFinish={onFinish} />;
   }
 }
 
@@ -263,6 +268,39 @@ function PitchBuilderStep({
             onChange={setBlank4}
           />
         </div>
+      </div>
+    </LessonSurface>
+  );
+}
+
+function PitchPlaybackStep({
+  screen,
+  answers,
+  onExit,
+  onFinish,
+}: {
+  screen: LaunchpadProductSalesScreen;
+  answers?: LaunchpadAnswers;
+  onExit: () => void;
+  onFinish: (answer: LaunchpadAnswer) => void;
+}) {
+  const cfg = screen.pitchPlayback;
+  if (!cfg) return null;
+  const savedPitch = fieldsOf(answers, cfg.pitchFrom)?.values?.pitch;
+  const pitchText = typeof savedPitch === "string" && savedPitch.trim() ? savedPitch.trim() : "";
+  const finish = () => {
+    onFinish({ kind: "fields", version: 1, values: { practiced: "yes" } });
+  };
+  return (
+    <LessonSurface title={screen.title} onBack={onExit} footer={<LessonContinue disabled={false} onClick={finish} />}>
+      <div data-task-screen="product-sales" data-product-step="pitch-playback">
+        <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
+        <div className="mt-2 rounded-2xl border-2 border-[#0CC1E0] bg-[#F2FBFD] p-4">
+          <p className="font-sans text-[18px] font-semibold leading-[26px] text-[#19347D]">
+            {pitchText || cfg.emptyFallback}
+          </p>
+        </div>
+        <p className={"mt-4 " + LESSON_BODY}>{cfg.deliveryText}</p>
       </div>
     </LessonSurface>
   );
@@ -553,16 +591,19 @@ type DraftStockRow = { product: string; started: string; leftOver: string };
 function StockTakeStep({
   screen,
   answers,
+  floors,
   onExit,
   onFinish,
 }: {
   screen: LaunchpadProductSalesScreen;
   answers?: LaunchpadAnswers;
+  floors: readonly LaunchpadFloor[];
   onExit: () => void;
   onFinish: (answer: LaunchpadAnswer) => void;
 }) {
   const cfg = screen.stockTake;
   const saved = productStockTakeOf(answers, screen.answerKey);
+  const baseSupplies = cfg ? restockSupplyOptions(floors, answers, { costsFrom: cfg.costsFrom, servicesFrom: cfg.servicesFrom }) : [];
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState<DraftStockRow[]>(() =>
     saved?.rows.length
@@ -572,7 +613,36 @@ function StockTakeStep({
   const [at, setAt] = useState(0);
   const [topSeller, setTopSeller] = useState(saved?.topSeller ?? "");
   const [restock, setRestock] = useState(saved?.restock ?? "");
+  const [pickedSupplies, setPickedSupplies] = useState<string[]>(() => {
+    if (saved?.restockPicked?.length) return [...saved.restockPicked];
+    if (saved?.restock && baseSupplies.length) {
+      const parts = saved.restock.split(",").map((s) => s.trim()).filter(Boolean);
+      return parts;
+    }
+    return [];
+  });
+  const [extraSupplies, setExtraSupplies] = useState<string[]>(() => {
+    const baseLower = new Set(baseSupplies.map((s) => s.label.toLowerCase()));
+    return (saved?.restockPicked ?? []).filter((lbl) => !baseLower.has(lbl.toLowerCase()));
+  });
+  const [addingSupply, setAddingSupply] = useState(false);
+  const [draftSupply, setDraftSupply] = useState("");
   if (!cfg) return null;
+  const allSupplyLabels = [...baseSupplies.map((s) => s.label), ...extraSupplies];
+  const useTickList = allSupplyLabels.length > 0;
+  const toggleSupply = (label: string) => {
+    setPickedSupplies((prev) => (prev.includes(label) ? prev.filter((x) => x !== label) : [...prev, label]));
+  };
+  const addExtraSupply = () => {
+    const clean = draftSupply.trim();
+    if (!clean) return;
+    const existing = allSupplyLabels.find((l) => l.toLowerCase() === clean.toLowerCase());
+    const target = existing ?? clean;
+    if (!existing) setExtraSupplies((prev) => [...prev, clean]);
+    setPickedSupplies((prev) => (prev.includes(target) ? prev : [...prev, target]));
+    setDraftSupply("");
+    setAddingSupply(false);
+  };
   const row = rows[at] ?? rows[0]!;
   const update = (next: DraftStockRow) => setRows((list) => list.map((r, i) => (i === at ? next : r)));
   const rowValid = (r: DraftStockRow) =>
@@ -604,9 +674,17 @@ function StockTakeStep({
       const l = parseNonNegInt(r.leftOver, 9999) ?? 0;
       return { product: r.product.trim(), started: s, leftOver: l, sold: Math.max(0, s - l) };
     });
-    onFinish({ kind: "product-stock-take", version: 1, rows: parsed, topSeller: topSeller.trim(), restock: restock.trim() });
+    const finalRestock = useTickList ? pickedSupplies.join(", ") : restock.trim();
+    onFinish({
+      kind: "product-stock-take",
+      version: 1,
+      rows: parsed,
+      topSeller: topSeller.trim(),
+      restock: finalRestock,
+      ...(useTickList && pickedSupplies.length ? { restockPicked: pickedSupplies } : {}),
+    });
   };
-  const ready = page === 0 ? rowsReady : Boolean(topSeller.trim() || restock.trim());
+  const ready = page === 0 ? rowsReady : Boolean(topSeller.trim() || (useTickList ? pickedSupplies.length > 0 : restock.trim()));
   return (
     <LessonSurface
       title={screen.title}
@@ -626,7 +704,7 @@ function StockTakeStep({
                     key={i}
                     type="button"
                     onClick={() => setAt(i)}
-                    className={`rounded-full border px-3 py-0.5 font-sans text-[16px] font-semibold ${i === at ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]" : "border-[#D5DAE3] bg-white text-[#64748B]"}`}
+                    className={"rounded-full border px-3 py-0.5 font-sans text-[16px] font-semibold " + (i === at ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]" : "border-[#D5DAE3] bg-white text-[#64748B]")}
                   >
                     {cfg.rowLabel} {i + 1}
                   </button>
@@ -671,7 +749,7 @@ function StockTakeStep({
                 </div>
               </div>
               <div className="flex items-center justify-between border-t border-dashed border-[#F4D5A7] pt-2">
-                <p className={`${FREDOKA_CLASS} text-[18px] font-semibold text-[#19347D]`}>
+                <p className={FREDOKA_CLASS + " text-[18px] font-semibold text-[#19347D]"}>
                   {cfg.soldLabel} <span className="text-[#0CC1E0]">{soldNum === null ? "" : soldNum}</span>
                 </p>
                 <button type="button" onClick={addRow} className="font-sans text-[16px] font-semibold text-[#0CC1E0]">
@@ -683,7 +761,7 @@ function StockTakeStep({
         ) : (
           <>
             <BronzeFirstLead flush tight question={cfg.section2Prompt} guidance={cfg.section2Lead} />
-            <div className="mt-2 space-y-3">
+            <div className="mt-1.5 space-y-2.5">
               <div>
                 <label htmlFor="ps-stock-top" className={LABEL_CLASS}>{cfg.topSellerLabel}</label>
                 <input
@@ -696,15 +774,76 @@ function StockTakeStep({
                 />
               </div>
               <div>
-                <label htmlFor="ps-stock-restock" className={LABEL_CLASS}>{cfg.restockLabel}</label>
-                <input
-                  id="ps-stock-restock"
-                  type="text"
-                  value={restock}
-                  placeholder={cfg.restockPlaceholder}
-                  onChange={(e) => setRestock(e.target.value)}
-                  className={INPUT_CLASS}
-                />
+                <p className={LABEL_CLASS}>{cfg.restockLabel}</p>
+                {useTickList ? (
+                  <>
+                    <div className="mt-1 flex flex-wrap gap-2" data-restock-list="true">
+                      {allSupplyLabels.map((label) => {
+                        const on = pickedSupplies.includes(label);
+                        return (
+                          <button
+                            key={label}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => toggleSupply(label)}
+                            className={
+                              "rounded-full border-[1.5px] px-3 py-1 font-sans text-[16px] font-semibold leading-[22px] " +
+                              (on
+                                ? "border-[#FFA503] bg-[#FFF7E6] text-[#19347D]"
+                                : "border-[#D5DAE3] bg-white text-[#19347D]")
+                            }
+                          >
+                            {on ? "\u2713 " : ""}{label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {cfg.addSupplyLabel ? (
+                      addingSupply ? (
+                        <div className="mt-2 flex items-center gap-2">
+                          <input
+                            id="ps-stock-add-supply"
+                            type="text"
+                            value={draftSupply}
+                            placeholder={cfg.addSupplyPlaceholder ?? cfg.restockPlaceholder}
+                            onChange={(e) => setDraftSupply(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                addExtraSupply();
+                              }
+                            }}
+                            className={INPUT_CLASS}
+                          />
+                          <button
+                            type="button"
+                            onClick={addExtraSupply}
+                            className="flex-none rounded-xl bg-[#0CC1E0] px-3.5 py-2 font-sans text-[16px] font-semibold text-white"
+                          >
+                            {cfg.addSupplyButtonLabel ?? "+"}
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setAddingSupply(true)}
+                          className="mt-2 font-sans text-[16px] font-semibold text-[#0CC1E0]"
+                        >
+                          {cfg.addSupplyLabel}
+                        </button>
+                      )
+                    ) : null}
+                  </>
+                ) : (
+                  <input
+                    id="ps-stock-restock"
+                    type="text"
+                    value={restock}
+                    placeholder={cfg.restockPlaceholder}
+                    onChange={(e) => setRestock(e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                )}
               </div>
             </div>
           </>
@@ -727,114 +866,175 @@ function CashCheckStep({
 }) {
   const cfg = screen.cashCheck;
   const saved = productCashCheckOf(answers, screen.answerKey);
-  const logTotal = cfg ? productSalesLogOf(answers, cfg.salesLogFrom)?.totalPaid : undefined;
-  const [page, setPage] = useState(0);
+  const salesLog = cfg ? productSalesLogOf(answers, cfg.salesLogFrom) : undefined;
+  const digitalTotal = round2((salesLog?.rows ?? []).reduce((sum, r) => sum + salesLogSplit(r).digitalPaid, 0));
+  const loggedTotal = salesLog?.totalPaid ?? 0;
   const [startingChange, setStartingChange] = useState(() => (saved ? String(saved.startingChange) : ""));
   const [cashInJar, setCashInJar] = useState(() => (saved ? String(saved.cashInJar) : ""));
-  const [notesTotal, setNotesTotal] = useState(() =>
-    saved ? String(saved.notesTotal) : logTotal !== undefined ? String(logTotal) : "",
-  );
-  const [match, setMatch] = useState(() => saved?.match ?? "");
   if (!cfg) return null;
   const startNum = parseNonNeg(startingChange, 99999);
   const jarNum = parseNonNeg(cashInJar, 99999);
-  const notesNum = parseNonNeg(notesTotal, 99999);
-  const earned = startNum !== null && jarNum !== null ? Math.round((jarNum - startNum) * 100) / 100 : null;
-  const page0Ready = startNum !== null && jarNum !== null && notesNum !== null;
-  const back = () => (page > 0 ? setPage(0) : onExit());
-  const next = () => {
-    if (page === 0) {
-      if (!page0Ready) return;
-      setPage(1);
-      return;
-    }
-    if (!page0Ready || !match || startNum === null || jarNum === null || notesNum === null) return;
+  const cashFromSales = startNum !== null && jarNum !== null ? round2(jarNum - startNum) : null;
+  const totalCollected = cashFromSales !== null ? round2(cashFromSales + digitalTotal) : null;
+  const diff = totalCollected !== null ? round2(totalCollected - loggedTotal) : null;
+  const absDiff = diff !== null ? round2(Math.abs(diff)) : null;
+  const ready = startNum !== null && jarNum !== null;
+  const finish = () => {
+    if (!ready || startNum === null || jarNum === null || cashFromSales === null || diff === null || absDiff === null) return;
+    const match = absDiff === 0 ? "exact" : absDiff <= 2 ? "close" : "recheck";
     onFinish({
       kind: "product-cash-check",
       version: 1,
       startingChange: startNum,
       cashInJar: jarNum,
-      cashEarned: Math.round((jarNum - startNum) * 100) / 100,
-      notesTotal: notesNum,
+      cashEarned: cashFromSales,
+      notesTotal: loggedTotal,
+      digitalPayments: digitalTotal,
+      difference: diff,
       match,
     });
   };
   return (
     <LessonSurface
       title={screen.title}
-      onBack={back}
-      progress={{ index: page + 1, total: 2 }}
+      onBack={onExit}
       air="plain"
-      footer={<LessonContinue disabled={page === 0 ? !page0Ready : !match} onClick={next} />}
+      footer={<LessonContinue disabled={!ready} onClick={finish} />}
     >
-      <div data-task-screen="product-sales" data-product-step="cash-check" data-order-page={page + 1}>
-        {page === 0 ? (
-          <>
-            <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
-            <div className="mt-1 space-y-2.5">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="ps-cash-start" className={LABEL_CLASS}>{cfg.startingChangeLabel}</label>
-                  <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
-                    <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.currencyPrefix}</span>
-                    <input
-                      id="ps-cash-start"
-                      inputMode="decimal"
-                      value={startingChange}
-                      placeholder={cfg.amountPlaceholder}
-                      onChange={(e) => setStartingChange(e.target.value)}
-                      className="w-full min-w-0 bg-transparent py-2 pl-1 font-sans text-[18px] leading-[25px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="ps-cash-jar" className={LABEL_CLASS}>{cfg.cashInJarLabel}</label>
-                  <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
-                    <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.currencyPrefix}</span>
-                    <input
-                      id="ps-cash-jar"
-                      inputMode="decimal"
-                      value={cashInJar}
-                      placeholder={cfg.amountPlaceholder}
-                      onChange={(e) => setCashInJar(e.target.value)}
-                      className="w-full min-w-0 bg-transparent py-2 pl-1 font-sans text-[18px] leading-[25px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
-                    />
-                  </div>
-                </div>
+      <div data-task-screen="product-sales" data-product-step="cash-check">
+        <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
+        <div className="mt-1 space-y-2">
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label htmlFor="ps-cash-start" className={"mb-1 block " + FREDOKA_CLASS + " text-[16px] font-semibold leading-[20px] text-[#19347D]"}>
+                {cfg.startingChangeLabel}
+              </label>
+              <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
+                <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.currencyPrefix}</span>
+                <input
+                  id="ps-cash-start"
+                  inputMode="decimal"
+                  value={startingChange}
+                  placeholder={cfg.amountPlaceholder}
+                  onChange={(e) => setStartingChange(e.target.value)}
+                  className="w-full min-w-0 bg-transparent py-1.5 pl-1 font-sans text-[18px] leading-[24px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
+                />
               </div>
-              <div className="rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-2">
-                <p className={`${FREDOKA_CLASS} text-[18px] font-semibold text-[#19347D]`}>
-                  {cfg.cashEarnedLabel} <span className="text-[#0CC1E0]">{earned === null ? "" : moneyText(earned)}</span>
+            </div>
+            <div>
+              <label htmlFor="ps-cash-jar" className={"mb-1 block " + FREDOKA_CLASS + " text-[16px] font-semibold leading-[20px] text-[#19347D]"}>
+                {cfg.cashInJarLabel}
+              </label>
+              <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
+                <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.currencyPrefix}</span>
+                <input
+                  id="ps-cash-jar"
+                  inputMode="decimal"
+                  value={cashInJar}
+                  placeholder={cfg.amountPlaceholder}
+                  onChange={(e) => setCashInJar(e.target.value)}
+                  className="w-full min-w-0 bg-transparent py-1.5 pl-1 font-sans text-[18px] leading-[24px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
+                />
+              </div>
+            </div>
+          </div>
+          <div className="rounded-xl border border-[#DCE5F0] bg-[#F2FBFD] px-3 py-1.5">
+            <p className={FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]"}>
+              {cfg.cashEarnedLabel} <span className="text-[#0CC1E0]">{cashFromSales === null ? "" : moneyText(cashFromSales)}</span>
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#DCE5F0] bg-white px-3 py-1.5">
+            <p className={FREDOKA_CLASS + " text-[16px] font-semibold leading-[22px] text-[#19347D]"}>
+              {cfg.digitalPaymentsLabel} <span className="text-[#0CC1E0]">{moneyText(digitalTotal)}</span>
+            </p>
+            <p className={LESSON_HINT}>{cfg.digitalPaymentsHint}</p>
+          </div>
+          <div className="rounded-xl border border-[#DCE5F0] bg-[#F8FAFC] px-3 py-2 space-y-1">
+            <p className={FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]"}>
+              {cfg.totalCollectedLabel} <span className="text-[#0CC1E0]">{totalCollected === null ? "" : moneyText(totalCollected)}</span>
+            </p>
+            <p className={FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]"}>
+              {cfg.loggedSalesLabel} <span className="text-[#19347D]">{moneyText(loggedTotal)}</span>
+            </p>
+          </div>
+          {absDiff !== null ? (
+            <p
+              data-cash-match={absDiff === 0 ? "exact" : "off"}
+              className={
+                "rounded-xl border px-3 py-1.5 font-sans text-[16px] font-semibold leading-[22px] " +
+                (absDiff === 0
+                  ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]"
+                  : "border-[#FFA503] bg-[#FFF7E6] text-[#19347D]")
+              }
+            >
+              {absDiff === 0
+                ? cfg.matchExactText
+                : cfg.matchOffBefore + moneyText(absDiff) + cfg.matchOffAfter}
+            </p>
+          ) : null}
+          {screen.note ? <p className={LESSON_HINT}>{screen.note}</p> : null}
+        </div>
+      </div>
+    </LessonSurface>
+  );
+}
+
+function ProfitSummaryStep({
+  screen,
+  answers,
+  floors,
+  onExit,
+  onFinish,
+}: {
+  screen: LaunchpadProductSalesScreen;
+  answers?: LaunchpadAnswers;
+  floors: readonly LaunchpadFloor[];
+  onExit: () => void;
+  onFinish: (answer: LaunchpadAnswer) => void;
+}) {
+  const cfg = screen.profitSummary;
+  if (!cfg) return null;
+  const summary = computeProductProfit(floors, answers, {
+    salesLogFrom: cfg.salesLogFrom,
+    costsFrom: cfg.costsFrom,
+    servicesFrom: cfg.servicesFrom,
+  });
+  const finish = () => {
+    const jobs =
+      summary.rows.length > 0
+        ? summary.rows.map((r) => ({ serviceId: r.serviceId, paid: Math.min(9999, Math.max(0, r.sales)) }))
+        : [{ serviceId: "sales-day", paid: 0 }];
+    onFinish({ kind: "record-job", version: 1, jobs });
+  };
+  return (
+    <LessonSurface title={screen.title} onBack={onExit} air="plain" footer={<LessonContinue disabled={false} onClick={finish} />}>
+      <div data-task-screen="product-sales" data-product-step="profit-summary">
+        <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
+        {summary.rows.length === 0 ? (
+          <p className={"mt-2 " + LESSON_BODY}>{cfg.emptyFallback}</p>
+        ) : (
+          <div className="mt-1.5 space-y-2">
+            {summary.rows.map((row, idx) => (
+              <div key={row.serviceId + "-" + idx} className="rounded-xl border border-[#DCE5F0] bg-white px-3 py-2">
+                <p className={FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]"}>{row.product}</p>
+                <p className="mt-0.5 font-sans text-[16px] leading-[22px] text-[#19347D]">
+                  {cfg.salesLabel} <strong className="font-semibold">{moneyText(row.sales)}</strong>
+                  {" | "}
+                  {cfg.supplyCostsLabel} <strong className="font-semibold">{moneyText(row.supplyCost)}</strong>
+                  {row.estimated ? " " + cfg.estimatedTag : ""}
+                  {" | "}
+                  {cfg.profitLabel} <strong className="font-semibold text-[#0CC1E0]">{moneyText(row.profit)}</strong>
                 </p>
               </div>
-              <div>
-                <label htmlFor="ps-cash-notes" className={LABEL_CLASS}>{cfg.notesTotalLabel}</label>
-                <div className="flex items-center rounded-xl border-[1.5px] border-[#D5DAE3] bg-white px-2.5">
-                  <span className="font-sans text-[18px] font-semibold text-[#19347D]" aria-hidden="true">{cfg.currencyPrefix}</span>
-                  <input
-                    id="ps-cash-notes"
-                    inputMode="decimal"
-                    value={notesTotal}
-                    placeholder={cfg.amountPlaceholder}
-                    onChange={(e) => setNotesTotal(e.target.value)}
-                    className="w-full min-w-0 bg-transparent py-2 pl-1 font-sans text-[18px] leading-[25px] text-[#19347D] outline-none placeholder:text-[16px] placeholder:text-[#8A94A8]"
-                  />
-                </div>
-                <p className={`mt-1 ${LESSON_HINT}`}>{cfg.notesTotalHint}</p>
-              </div>
+            ))}
+            <div className="rounded-2xl border-2 border-[#0CC1E0] bg-[#F2FBFD] px-3.5 py-2.5">
+              <p className={FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]"}>
+                {cfg.totalProfitLabel} <span className="text-[#0CC1E0]">{moneyText(summary.totalProfit)}</span>
+              </p>
             </div>
-          </>
-        ) : (
-          <>
-            <h2 className={`mb-3 ${QUESTION_CLASS}`}>{cfg.matchQuestion}</h2>
-            <div>
-              {cfg.matchOptions.map((opt) => (
-                <Chip key={opt.id} variant="lined" selected={match === opt.id} label={opt.label} onClick={() => setMatch(opt.id)} />
-              ))}
-            </div>
-            {screen.note ? <p className={`mt-4 ${LESSON_HINT}`}>{screen.note}</p> : null}
-          </>
+          </div>
         )}
+        {screen.note ? <p className={"mt-2.5 " + LESSON_HINT}>{screen.note}</p> : null}
       </div>
     </LessonSurface>
   );

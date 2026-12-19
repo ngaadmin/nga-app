@@ -1,3 +1,6 @@
+import { computeProductProfit, restockSupplyOptions } from "@/lib/launchpad/content/product-sales/profit";
+import { handbookPages } from "@/lib/launchpad/venture-test/handbook";
+import { EMPTY_VENTURE_TEST_PROGRESS } from "@/lib/launchpad/venture-test/venture-test-progress";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -59,12 +62,35 @@ describe("Product L3, L5 Separate Product Branch, and L7 updates", () => {
       expect(s4a.pitch.blank4Options.some((o) => o.label === "Would you like to take one home today?")).toBe(true);
     }
 
-    // Screen 9B: reuses delivery record under record_the_job with trackerLine dropped
+    // Items 1-3: checklists render on one single screen (no perPage) and carry first-person past-tense workbook headings
+    for (const idx of [0, 1, 2]) {
+      const sc = screens[idx]!;
+      expect(sc.type === "product-sales" && sc.step === "checklist-pick" && sc.perPage === undefined).toBe(true);
+      expect(sc.type === "product-sales" && Boolean(sc.handbookLabel)).toBe(true);
+    }
+
+    // Item 4: Screen 4B is single-screen pitch-playback reading l5-product-pitch
+    const s4b = screens[4]!;
+    expect(s4b.type === "product-sales" && s4b.step === "pitch-playback" && s4b.title === "Practice your pitch").toBe(true);
+    if (s4b.type === "product-sales" && s4b.pitchPlayback) {
+      expect(s4b.pitchPlayback.pitchFrom).toBe("l5-product-pitch");
+    }
+
+    // Item 6: Screen 8 stock take wires Level 2 supplies
+    const s8 = screens[8]!;
+    expect(s8.type === "product-sales" && s8.step === "stock-take" && s8.stockTake?.costsFrom === "l2-costs").toBe(true);
+
+    // Item 7: Screen 9A is single-screen Cash + Digital reconciliation
+    const s9a = screens[9]!;
+    expect(s9a.type === "product-sales" && s9a.step === "cash-check" && s9a.title === "Check your sales total").toBe(true);
+
+    // Item 8: Screen 9B is auto-calculated profit-summary under record_the_job
     const s9b = screens[10]!;
-    expect(s9b.type === "delivery" && s9b.step === "record" && s9b.answerKey === "record_the_job").toBe(true);
-    if (s9b.type === "delivery" && s9b.record) {
-      expect(s9b.record.trackerLine).toBeUndefined();
-      expect(s9b.title).toBe("See what you kept");
+    expect(s9b.type === "product-sales" && s9b.step === "profit-summary" && s9b.answerKey === "record_the_job").toBe(true);
+    if (s9b.type === "product-sales" && s9b.profitSummary) {
+      expect(s9b.title).toBe("See your profit");
+      expect(s9b.profitSummary.salesLogFrom).toBe("l5-product-sales-log");
+      expect(s9b.profitSummary.costsFrom).toBe("l2-costs");
     }
 
     // Zero em dashes and zero they/them/their across the entire Level 5 product branch
@@ -120,5 +146,57 @@ describe("Product L3, L5 Separate Product Branch, and L7 updates", () => {
       match: "exact",
     });
     expect(cash?.cashEarned).toBe(50);
+  });
+
+  it("computes Level 2 restock supply tick options and multi-quantity profit with estimated extra products", () => {
+    const answers = {
+      "l1-offer": { kind: "selection" as const, version: 1 as const, selected: ["earrings", "necklace-with-pendant"] },
+      "l5-product-sales-log": {
+        kind: "product-sales-log" as const,
+        version: 1 as const,
+        rows: [
+          { product: "Earrings", qty: 4, totalPaid: 32, paymentMethod: "mixed", cashPaid: 20, digitalPaid: 12 },
+          { product: "Beaded phone charms", qty: 2, totalPaid: 16, paymentMethod: "cash", cashPaid: 16, digitalPaid: 0 },
+        ],
+        totalPaid: 48,
+      },
+    };
+    const supplies = restockSupplyOptions(hj.floors, answers, { costsFrom: "l2-costs", servicesFrom: "l1-offer" });
+    expect(supplies.map((s) => s.label)).toEqual([
+      "Polymer clay",
+      "Glossy finish",
+      "Connectors",
+      "Earring backs",
+      "Pendant cords",
+      "Necklace clasps",
+    ]);
+
+    const profit = computeProductProfit(hj.floors, answers, {
+      salesLogFrom: "l5-product-sales-log",
+      costsFrom: "l2-costs",
+      servicesFrom: "l1-offer",
+    });
+    expect(profit.rows).toHaveLength(2);
+    // Earrings: 4 * $1.10 = $4.40 supply cost -> $27.60 profit
+    expect(profit.rows[0]?.supplyCost).toBe(4.4);
+    expect(profit.rows[0]?.profit).toBe(27.6);
+    expect(profit.rows[0]?.estimated).toBe(false);
+    // Extra product: avg of Earrings ($1.10) + Necklace ($1.75) = $1.43 -> 2 * $1.43 = $2.86 -> $13.14 profit
+    expect(profit.rows[1]?.estimated).toBe(true);
+    expect(profit.rows[1]?.supplyCost).toBe(2.86);
+    expect(profit.rows[1]?.profit).toBe(13.14);
+    expect(profit.totalProfit).toBe(40.74);
+  });
+
+  it("expands product L5 workbook sheets to product-plan and product-profit while leaving Dog Walking untouched", () => {
+    const allTasks = (floors: typeof hj.floors) =>
+      floors.flatMap((f) => f.silvers.flatMap((s) => s.bronzes.flatMap((b) => b.tasks.map((t) => t.id))));
+    const hjDone = { ...EMPTY_VENTURE_TEST_PROGRESS, completedTaskIds: allTasks(hj.floors) };
+    const hjL5Sheets = handbookPages(hjDone, hj.floors).filter((p) => p.level === 5).map((p) => p.sheet);
+    expect(hjL5Sheets).toEqual(["product-plan", "order-tracker", "product-profit"]);
+
+    const dogDone = { ...EMPTY_VENTURE_TEST_PROGRESS, completedTaskIds: allTasks(dog.floors) };
+    const dogL5Sheets = handbookPages(dogDone, dog.floors).filter((p) => p.level === 5).map((p) => p.sheet);
+    expect(dogL5Sheets).toEqual(["ready-before", "ready-after", "order-tracker", "job-record"]);
   });
 });

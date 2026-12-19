@@ -170,6 +170,8 @@ function expandSheets(progress: VentureTestProgress, pages: HandbookPageView[], 
       out.push({ ...page, kind: "summary", sheet: "budget-split" });
     } else if (page.silver.id === "l4-s2") {
       out.push({ ...page, kind: "summary", sheet: "order-system" });
+    } else if (page.silver.id === "l5-s1" && hasProductSalesScreens(page.silver)) {
+      out.push({ ...page, kind: "summary", sheet: "product-plan" });
     } else if (page.silver.id === "l5-s2") {
       const hasDeliveryReady = page.silver.bronzes.some((b) => b.tasks.some((t) => t.screens.some((sc) => sc.type === "delivery" && sc.step === "ready")));
       if (hasDeliveryReady) {
@@ -178,7 +180,7 @@ function expandSheets(progress: VentureTestProgress, pages: HandbookPageView[], 
       }
       out.push({ ...page, kind: "summary", sheet: "order-tracker" });
     } else if (page.silver.id === "l5-s3") {
-      out.push({ ...page, kind: "summary", sheet: "job-record" });
+      out.push({ ...page, kind: "summary", sheet: hasProductSalesScreens(page.silver) ? "product-profit" : "job-record" });
     } else if (page.silver.id === "l4-s1") {
       const name = identityAnswerOf(progress.answers, IDENTITY_ANSWER_KEY)?.name || activeSurface().workbook.fallbackName;
       const sheets = salesWorkbookSheets(progress.answers, name);
@@ -193,6 +195,10 @@ function expandSheets(progress: VentureTestProgress, pages: HandbookPageView[], 
     } else out.push(page);
   }
   return out.map((page, i) => ({ ...page, number: i + 1 }));
+}
+
+function hasProductSalesScreens(silver: LaunchpadSilver): boolean {
+  return silver.bronzes.some((b) => b.tasks.some((t) => t.screens.some((sc) => sc.type === "product-sales")));
 }
 
 /** Ordered workbook pages declared on a Level Up silver. Empty when that payload has none yet. */

@@ -843,11 +843,13 @@ export type LaunchpadFundingScreen = TaskScreenBase & {
 export type ProductSalesStep =
   | "checklist-pick"
   | "pitch-builder"
+  | "pitch-playback"
   | "send-off-checkin"
   | "feedback-notes"
   | "sales-log"
   | "stock-take"
-  | "cash-check";
+  | "cash-check"
+  | "profit-summary";
 
 export type ProductSalesOption = { id: string; label: string };
 
@@ -860,9 +862,15 @@ export type LaunchpadProductSalesScreen = TaskScreenBase & {
   question?: string;
   lead?: string;
   note?: string;
+  handbookLabel?: string;
   mode?: "single" | "multi";
   perPage?: number;
   options?: readonly ProductSalesOption[];
+  pitchPlayback?: {
+    pitchFrom: string;
+    deliveryText: string;
+    emptyFallback: string;
+  };
   pitch?: {
     before1: string;
     after1: string;
@@ -924,18 +932,42 @@ export type LaunchpadProductSalesScreen = TaskScreenBase & {
     topSellerPlaceholder: string;
     restockLabel: string;
     restockPlaceholder: string;
+    costsFrom?: string;
+    servicesFrom?: string;
+    addSupplyLabel?: string;
+    addSupplyPlaceholder?: string;
+    addSupplyButtonLabel?: string;
   };
   cashCheck?: {
     salesLogFrom: string;
     startingChangeLabel: string;
     cashInJarLabel: string;
     cashEarnedLabel: string;
-    notesTotalLabel: string;
-    notesTotalHint: string;
+    digitalPaymentsLabel: string;
+    digitalPaymentsHint: string;
+    totalCollectedLabel: string;
+    loggedSalesLabel: string;
+    matchExactText: string;
+    matchOffBefore: string;
+    matchOffAfter: string;
     currencyPrefix: string;
     amountPlaceholder: string;
-    matchQuestion: string;
-    matchOptions: readonly ProductSalesOption[];
+    notesTotalLabel?: string;
+    notesTotalHint?: string;
+    matchQuestion?: string;
+    matchOptions?: readonly ProductSalesOption[];
+  };
+  profitSummary?: {
+    salesLogFrom: string;
+    costsFrom: string;
+    servicesFrom: string;
+    salesLabel: string;
+    supplyCostsLabel: string;
+    profitLabel: string;
+    totalProfitLabel: string;
+    estimatedTag: string;
+    emptyFallback: string;
+    workbookTitle: string;
   };
 };
 

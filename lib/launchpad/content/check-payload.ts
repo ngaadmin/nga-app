@@ -882,6 +882,7 @@ function checkDelivery(screen: Obj, where: string, answers: Answers): void {
 function checkProductSales(screen: Obj, where: string, answers: Answers): void {
   const step = screen.step;
   text(screen.title, `${where} title`);
+  if (screen.handbookLabel !== undefined) text(screen.handbookLabel, `${where} handbookLabel`);
   if (step === "checklist-pick") {
     const mode = screen.mode === "single" ? "selection-single" : "selection-multi";
     saves(answers, screen, mode, where);
@@ -948,6 +949,18 @@ function checkProductSales(screen: Obj, where: string, answers: Answers): void {
     }
     return;
   }
+  if (step === "pitch-playback") {
+    saves(answers, screen, "fields", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    if (!isObj(screen.pitchPlayback)) fail(`${where} pitchPlayback is missing.`);
+    else {
+      reads(answers, screen.pitchPlayback.pitchFrom, ["fields"], `${where} pitchPlayback pitchFrom`);
+      text(screen.pitchPlayback.deliveryText, `${where} pitchPlayback deliveryText`);
+      text(screen.pitchPlayback.emptyFallback, `${where} pitchPlayback emptyFallback`);
+    }
+    return;
+  }
   if (step === "stock-take") {
     saves(answers, screen, "product-stock-take", where);
     text(screen.question, `${where} question`);
@@ -956,6 +969,11 @@ function checkProductSales(screen: Obj, where: string, answers: Answers): void {
     else {
       for (const f of ["productLabel", "productPlaceholder", "startedLabel", "leftOverLabel", "soldLabel", "addAnotherLabel", "rowLabel", "removeLabel", "section2Prompt", "section2Lead", "topSellerLabel", "topSellerPlaceholder", "restockLabel", "restockPlaceholder"] as const) {
         text(screen.stockTake[f], `${where} stockTake ${f}`);
+      }
+      if (screen.stockTake.costsFrom !== undefined) reads(answers, screen.stockTake.costsFrom, ["costs"], `${where} stockTake costsFrom`);
+      if (screen.stockTake.servicesFrom !== undefined) reads(answers, screen.stockTake.servicesFrom, ["selection-multi", "selection-single"], `${where} stockTake servicesFrom`);
+      for (const f of ["addSupplyLabel", "addSupplyPlaceholder", "addSupplyButtonLabel"] as const) {
+        if (screen.stockTake[f] !== undefined) text(screen.stockTake[f], `${where} stockTake ${f}`);
       }
     }
     return;
@@ -968,10 +986,25 @@ function checkProductSales(screen: Obj, where: string, answers: Answers): void {
     if (!isObj(screen.cashCheck)) fail(`${where} cashCheck is missing.`);
     else {
       reads(answers, screen.cashCheck.salesLogFrom, ["product-sales-log"], `${where} salesLogFrom`);
-      for (const f of ["startingChangeLabel", "cashInJarLabel", "cashEarnedLabel", "notesTotalLabel", "notesTotalHint", "currencyPrefix", "amountPlaceholder", "matchQuestion"] as const) {
+      for (const f of ["startingChangeLabel", "cashInJarLabel", "cashEarnedLabel", "digitalPaymentsLabel", "digitalPaymentsHint", "totalCollectedLabel", "loggedSalesLabel", "matchExactText", "matchOffBefore", "matchOffAfter", "currencyPrefix", "amountPlaceholder"] as const) {
         text(screen.cashCheck[f], `${where} cashCheck ${f}`);
       }
-      checkDeliveryOptions(screen.cashCheck.matchOptions, `${where} cashCheck matchOptions`);
+    }
+    return;
+  }
+  if (step === "profit-summary") {
+    saves(answers, screen, "record-job", where);
+    text(screen.question, `${where} question`);
+    text(screen.lead, `${where} lead`, true);
+    text(screen.note, `${where} note`, true);
+    if (!isObj(screen.profitSummary)) fail(`${where} profitSummary is missing.`);
+    else {
+      reads(answers, screen.profitSummary.salesLogFrom, ["product-sales-log"], `${where} profitSummary salesLogFrom`);
+      reads(answers, screen.profitSummary.costsFrom, ["costs"], `${where} profitSummary costsFrom`);
+      reads(answers, screen.profitSummary.servicesFrom, ["selection-multi", "selection-single"], `${where} profitSummary servicesFrom`);
+      for (const f of ["salesLabel", "supplyCostsLabel", "profitLabel", "totalProfitLabel", "estimatedTag", "emptyFallback", "workbookTitle"] as const) {
+        text(screen.profitSummary[f], `${where} profitSummary ${f}`);
+      }
     }
     return;
   }

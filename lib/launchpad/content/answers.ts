@@ -392,9 +392,10 @@ export type ProductStockTakeAnswer = {
   rows: readonly ProductStockTakeRow[];
   topSeller: string;
   restock: string;
+  restockPicked?: readonly string[];
 };
 
-/** Level 5 Product Branch: Check your cash against your notes (Screen 9A). */
+/** Level 5 Product Branch: Check your cash against your notes / sales total (Screen 9A). */
 export type ProductCashCheckAnswer = {
   kind: "product-cash-check";
   version: 1;
@@ -402,6 +403,8 @@ export type ProductCashCheckAnswer = {
   cashInJar: number;
   cashEarned: number;
   notesTotal: number;
+  digitalPayments?: number;
+  difference?: number;
   match: string;
 };
 
@@ -794,8 +797,22 @@ export function parseProductStockTakeAnswer(value: unknown): ProductStockTakeAns
   }
   if (rows.length === 0) return null;
   const topSeller = typeof value.topSeller === "string" ? value.topSeller.trim().slice(0, 160) : "";
-  const restock = typeof value.restock === "string" ? value.restock.trim().slice(0, 200) : "";
-  return { kind: "product-stock-take", version: 1, rows, topSeller, restock };
+  const restock = typeof value.restock === "string" ? value.restock.trim().slice(0, 400) : "";
+  const restockPicked = Array.isArray(value.restockPicked)
+    ? value.restockPicked
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim().slice(0, 120))
+        .filter(Boolean)
+        .slice(0, 30)
+    : undefined;
+  return {
+    kind: "product-stock-take",
+    version: 1,
+    rows,
+    topSeller,
+    restock,
+    ...(restockPicked?.length ? { restockPicked } : {}),
+  };
 }
 
 export function parseProductCashCheckAnswer(value: unknown): ProductCashCheckAnswer | null {
@@ -809,6 +826,8 @@ export function parseProductCashCheckAnswer(value: unknown): ProductCashCheckAns
   const s = Math.round(startingChange * 100) / 100;
   const j = Math.round(cashInJar * 100) / 100;
   const n = Math.round(notesTotal * 100) / 100;
+  const rawDigital = value.digitalPayments !== undefined ? num(value.digitalPayments) : NaN;
+  const rawDiff = value.difference !== undefined ? num(value.difference) : NaN;
   return {
     kind: "product-cash-check",
     version: 1,
@@ -816,6 +835,12 @@ export function parseProductCashCheckAnswer(value: unknown): ProductCashCheckAns
     cashInJar: j,
     cashEarned: Math.round((j - s) * 100) / 100,
     notesTotal: n,
+    ...(Number.isFinite(rawDigital) && rawDigital >= 0 && rawDigital <= 99999
+      ? { digitalPayments: Math.round(rawDigital * 100) / 100 }
+      : {}),
+    ...(Number.isFinite(rawDiff) && rawDiff >= -99999 && rawDiff <= 99999
+      ? { difference: Math.round(rawDiff * 100) / 100 }
+      : {}),
     match,
   };
 }

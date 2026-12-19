@@ -330,12 +330,15 @@ export function LevelUpFlow({
       <>
         <ScreenPrompt tone="question" flush className="!mt-3">{content.improve.planHeader}</ScreenPrompt>
         <p className={`mt-[21px] ${LESSON_BODY}`}>{content.improve.planContext}</p>
+        {/* Bottom clearance so the last focus card can scroll fully clear of the floating Feedback pill (Cath, 19 Dec 2026). */}
+        <div className="pb-[72px]" data-focus-order-clearance="">
         <OrderedSlots
           items={chosenItems}
           order={draft.improvePlan.map((row) => row.statementId)}
           slotLabels={slots}
           onOrder={(next) => setDraft({ ...draft, improvePlan: planFor(next) })}
         />
+        </div>
       </>
     );
   } else if (page === 0) {

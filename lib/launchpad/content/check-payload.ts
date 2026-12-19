@@ -975,6 +975,10 @@ function checkProductSales(screen: Obj, where: string, answers: Answers): void {
       for (const f of ["addSupplyLabel", "addSupplyPlaceholder", "addSupplyButtonLabel"] as const) {
         if (screen.stockTake[f] !== undefined) text(screen.stockTake[f], `${where} stockTake ${f}`);
       }
+      if (screen.stockTake.salesLogFrom !== undefined) reads(answers, screen.stockTake.salesLogFrom, ["product-sales-log"], `${where} stockTake salesLogFrom`);
+      for (const f of ["soldFromLogHint", "startedBelowSoldHint"] as const) {
+        if (screen.stockTake[f] !== undefined) text(screen.stockTake[f], `${where} stockTake ${f}`);
+      }
     }
     return;
   }

@@ -937,6 +937,10 @@ export type LaunchpadProductSalesScreen = TaskScreenBase & {
     addSupplyLabel?: string;
     addSupplyPlaceholder?: string;
     addSupplyButtonLabel?: string;
+    /** Log your sales answer key that supplies each product's Sold count. */
+    salesLogFrom?: string;
+    soldFromLogHint?: string;
+    startedBelowSoldHint?: string;
   };
   cashCheck?: {
     salesLogFrom: string;

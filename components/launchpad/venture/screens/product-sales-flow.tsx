@@ -600,7 +600,9 @@ function SalesLogStep({
   );
 }
 
-type DraftStockRow = { product: string; started: string; leftOver: string };
+type DraftStockRow = { product: string; started: string; sold: number };
+
+const stockKey = (name: string) => name.trim().toLowerCase();
 
 function StockTakeStep({
   screen,
@@ -619,11 +621,34 @@ function StockTakeStep({
   const saved = productStockTakeOf(answers, screen.answerKey);
   const baseSupplies = cfg ? restockSupplyOptions(floors, answers, { costsFrom: cfg.costsFrom, servicesFrom: cfg.servicesFrom }) : [];
   const [page, setPage] = useState(0);
-  const [rows, setRows] = useState<DraftStockRow[]>(() =>
-    saved?.rows.length
-      ? saved.rows.map((r) => ({ product: r.product, started: String(r.started), leftOver: String(r.leftOver) }))
-      : [{ product: "", started: "", leftOver: "" }],
-  );
+  const salesLog = cfg?.salesLogFrom ? productSalesLogOf(answers, cfg.salesLogFrom) : undefined;
+  const [rows, setRows] = useState<DraftStockRow[]>(() => {
+    const savedStarted = new Map((saved?.rows ?? []).map((r) => [stockKey(r.product), String(r.started)]));
+    if (salesLog?.rows.length) {
+      const order: string[] = [];
+      const soldBy = new Map<string, { product: string; sold: number }>();
+      for (const r of salesLog.rows) {
+        const key = stockKey(r.product);
+        if (!key) continue;
+        const cur = soldBy.get(key);
+        if (cur) cur.sold += r.qty;
+        else {
+          soldBy.set(key, { product: r.product.trim(), sold: r.qty });
+          order.push(key);
+        }
+      }
+      const fromLog = order.map((key) => ({ product: soldBy.get(key)!.product, sold: soldBy.get(key)!.sold, started: savedStarted.get(key) ?? "" }));
+      // Rows the learner added on an earlier stock take that were not in Log your sales (sold 0).
+      const extras = (saved?.rows ?? [])
+        .filter((r) => !soldBy.has(stockKey(r.product)))
+        .map((r) => ({ product: r.product, sold: 0, started: String(r.started) }));
+      if (fromLog.length) return [...fromLog, ...extras];
+    }
+    if (saved?.rows.length) return saved.rows.map((r) => ({ product: r.product, started: String(r.started), sold: r.sold }));
+    const planned = cfg?.servicesFrom ? chosenServices(floors, answers, cfg.servicesFrom).map((x) => x.label.trim()).filter(Boolean) : [];
+    if (planned.length) return planned.map((product) => ({ product, started: "", sold: 0 }));
+    return [{ product: "", started: "", sold: 0 }];
+  });
   const [at, setAt] = useState(0);
   const [topSeller, setTopSeller] = useState(saved?.topSeller ?? "");
   const [restock, setRestock] = useState(saved?.restock ?? "");
@@ -659,15 +684,17 @@ function StockTakeStep({
   };
   const row = rows[at] ?? rows[0]!;
   const update = (next: DraftStockRow) => setRows((list) => list.map((r, i) => (i === at ? next : r)));
-  const rowValid = (r: DraftStockRow) =>
-    Boolean(r.product.trim() && parseNonNegInt(r.started, 9999) !== null && parseNonNegInt(r.leftOver, 9999) !== null);
+  const rowValid = (r: DraftStockRow) => {
+    const started = parseNonNegInt(r.started, 9999);
+    return Boolean(r.product.trim()) && started !== null && started >= r.sold;
+  };
   const rowsReady = rows.every(rowValid);
   const startedNum = parseNonNegInt(row.started, 9999);
-  const leftNum = parseNonNegInt(row.leftOver, 9999);
-  const soldNum = startedNum !== null && leftNum !== null ? Math.max(0, startedNum - leftNum) : null;
+  const soldNum = row.sold;
+  const belowSold = startedNum !== null && startedNum < row.sold;
+  const leftNum = startedNum !== null && !belowSold ? startedNum - row.sold : null;
   const addRow = () => {
-    if (!rowsReady) return;
-    setRows((list) => [...list, { product: "", started: "", leftOver: "" }]);
+    setRows((list) => [...list, { product: "", started: "", sold: 0 }]);
     setAt(rows.length);
   };
   const removeRow = () => {
@@ -684,9 +711,8 @@ function StockTakeStep({
     }
     if (!rowsReady) return;
     const parsed = rows.map((r) => {
-      const s = parseNonNegInt(r.started, 9999) ?? 0;
-      const l = parseNonNegInt(r.leftOver, 9999) ?? 0;
-      return { product: r.product.trim(), started: s, leftOver: l, sold: Math.max(0, s - l) };
+      const st = parseNonNegInt(r.started, 9999) ?? 0;
+      return { product: r.product.trim(), started: st, leftOver: Math.max(0, st - r.sold), sold: r.sold };
     });
     const finalRestock = useTickList ? pickedSupplies.join(", ") : restock.trim();
     onFinish({
@@ -720,7 +746,7 @@ function StockTakeStep({
                     onClick={() => setAt(i)}
                     className={"rounded-full border px-3 py-0.5 font-sans text-[16px] font-semibold " + (i === at ? "border-[#0CC1E0] bg-[#F2FBFD] text-[#19347D]" : "border-[#D5DAE3] bg-white text-[#64748B]")}
                   >
-                    {cfg.rowLabel} {i + 1}
+                    {rows[i]?.product.trim() || `${cfg.rowLabel} ${i + 1}`}
                   </button>
                 ))}
                 <button type="button" onClick={removeRow} className="ml-auto font-sans text-[16px] font-semibold text-[#8A94A8]">
@@ -752,24 +778,30 @@ function StockTakeStep({
                   />
                 </div>
                 <div>
-                  <label htmlFor="ps-stock-left" className={LABEL_CLASS}>{cfg.leftOverLabel}</label>
-                  <input
+                  <p className={LABEL_CLASS}>{cfg.leftOverLabel}</p>
+                  <p
                     id="ps-stock-left"
-                    inputMode="numeric"
-                    value={row.leftOver}
-                    onChange={(e) => update({ ...row, leftOver: e.target.value })}
-                    className={INPUT_CLASS}
-                  />
+                    data-stock-left=""
+                    className="rounded-xl border-[1.5px] border-[#DCE5F0] bg-[#F2FBFD] px-3 py-2 font-sans text-[18px] font-semibold leading-[25px] text-[#0CC1E0]"
+                  >
+                    {leftNum === null ? "\u00a0" : leftNum}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center justify-between border-t border-dashed border-[#F4D5A7] pt-2">
-                <p className={FREDOKA_CLASS + " text-[18px] font-semibold text-[#19347D]"}>
-                  {cfg.soldLabel} <span className="text-[#0CC1E0]">{soldNum === null ? "" : soldNum}</span>
+                <p className={FREDOKA_CLASS + " text-[18px] font-semibold text-[#19347D]"} data-stock-sold="">
+                  {cfg.soldLabel} <span className="text-[#0CC1E0]">{soldNum}</span>
+                  {cfg.soldFromLogHint ? <span className={"ml-2 font-sans text-[16px] font-normal " + "text-[#64748B]"}>{cfg.soldFromLogHint}</span> : null}
                 </p>
                 <button type="button" onClick={addRow} className="font-sans text-[16px] font-semibold text-[#0CC1E0]">
                   {cfg.addAnotherLabel}
                 </button>
               </div>
+              {belowSold && cfg.startedBelowSoldHint ? (
+                <p role="alert" data-stock-below-sold="" className="font-sans text-[16px] font-semibold leading-[22px] text-[#B45309]">
+                  {cfg.startedBelowSoldHint}
+                </p>
+              ) : null}
             </div>
           </>
         ) : (

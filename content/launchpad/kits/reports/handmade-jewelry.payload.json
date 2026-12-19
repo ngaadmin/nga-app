@@ -3838,7 +3838,10 @@
             "servicesFrom": "l1-offer",
             "addSupplyLabel": "+ Add another supply",
             "addSupplyPlaceholder": "for example: gift bags or tape",
-            "addSupplyButtonLabel": "Add"
+            "addSupplyButtonLabel": "Add",
+            "salesLogFrom": "l5-product-sales-log",
+            "soldFromLogHint": "Filled in from Log your sales.",
+            "startedBelowSoldHint": "Started with needs to be at least the number sold. Check your count."
            }
           }
          ]

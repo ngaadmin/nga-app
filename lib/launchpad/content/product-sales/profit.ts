@@ -98,6 +98,72 @@ export function restockSupplyOptions(
   return out;
 }
 
+const SUPPLY_STOP_WORDS = new Set(["and", "the", "with", "for", "from", "plus", "set", "pack"]);
+
+/** Lowercase word stems (3+ letters, singular) used to match product names to kit presets. */
+export function supplyMatchWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter((w) => w.length >= 3 && !SUPPLY_STOP_WORDS.has(w))
+    .map((w) => (w.endsWith("ies") && w.length > 4 ? w.slice(0, -3) + "y" : w.endsWith("s") && !w.endsWith("ss") && w.length > 3 ? w.slice(0, -1) : w));
+}
+
+/**
+ * Section 2 restock tick list: the learner's Level 2 supplies for their Level 1 picks, plus
+ * supplies inherited for products logged in Log your sales that were not Level 1 picks.
+ * A logged product inherits a preset product's ongoing supplies when their names share a
+ * significant word, and any preset supply line whose label shares a significant word.
+ * A logged product that matches nothing adds nothing.
+ */
+export function restockSupplyOptionsWithLogged(
+  floors: readonly LaunchpadFloor[],
+  answers: LaunchpadAnswers | undefined,
+  keys: { costsFrom?: string; servicesFrom?: string; salesLogFrom?: string },
+): SupplyOption[] {
+  const out = restockSupplyOptions(floors, answers, keys);
+  if (!keys.costsFrom || !keys.salesLogFrom) return out;
+  const log = productSalesLogOf(answers, keys.salesLogFrom);
+  if (!log?.rows.length) return out;
+
+  const options = keys.servicesFrom ? offerOptions(floors, keys.servicesFrom) : [];
+  const knownLabels = new Set(options.map((o) => o.label.trim().toLowerCase()));
+  const extraNames = log.rows.map((r) => r.product.trim()).filter((n) => n && !knownLabels.has(n.toLowerCase()));
+  if (!extraNames.length) return out;
+
+  const costScreen = findCostScreen(floors, keys.costsFrom);
+  const saved = costsOf(answers, keys.costsFrom);
+  const groups: { serviceId: string; lines: { id: string; label: string }[] }[] = [];
+  for (const g of costScreen?.ongoing ?? []) groups.push({ serviceId: g.serviceId, lines: g.items.map((i) => ({ id: i.id, label: i.label })) });
+  for (const g of saved?.ongoing ?? []) {
+    if (!groups.some((x) => x.serviceId === g.serviceId)) groups.push({ serviceId: g.serviceId, lines: g.lines.map((l) => ({ id: l.id, label: l.label })) });
+  }
+
+  const seen = new Set(out.map((o) => o.label.trim().toLowerCase()));
+  const push = (id: string, label: string) => {
+    const clean = label.trim();
+    if (!clean || seen.has(clean.toLowerCase())) return;
+    seen.add(clean.toLowerCase());
+    out.push({ id: slugId(id || clean, `supply-${out.length + 1}`), label: clean });
+  };
+
+  for (const name of extraNames) {
+    const words = new Set(supplyMatchWords(name));
+    if (!words.size) continue;
+    for (const opt of options) {
+      if (!supplyMatchWords(opt.label).some((w) => words.has(w))) continue;
+      const group = groups.find((g) => g.serviceId === opt.id);
+      for (const line of group?.lines ?? []) push(line.id, line.label);
+    }
+    for (const group of groups) {
+      for (const line of group.lines) {
+        if (supplyMatchWords(line.label).some((w) => words.has(w))) push(line.id, line.label);
+      }
+    }
+  }
+  return out;
+}
+
 /**
  * Per-product and overall profit breakdown from Log your sales + Level 2 Know your cost.
  * Products matching a Level 1 offer label use that product's exact Level 2 per-unit cost;

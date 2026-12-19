@@ -16,7 +16,7 @@ import {
 } from "@/lib/launchpad/content/answers";
 import { moneyText } from "@/lib/launchpad/content/delivery/logic";
 import { chosenServices } from "@/lib/launchpad/content/know-your-cost/logic";
-import { computeProductProfit, restockSupplyOptions } from "@/lib/launchpad/content/product-sales/profit";
+import { computeProductProfit, restockSupplyOptionsWithLogged } from "@/lib/launchpad/content/product-sales/profit";
 import { FREDOKA_CLASS } from "@/components/launchpad/venture/identity/identity-fonts";
 import { Chip } from "@/components/launchpad/venture/screens/lesson-controls";
 import {
@@ -619,7 +619,7 @@ function StockTakeStep({
 }) {
   const cfg = screen.stockTake;
   const saved = productStockTakeOf(answers, screen.answerKey);
-  const baseSupplies = cfg ? restockSupplyOptions(floors, answers, { costsFrom: cfg.costsFrom, servicesFrom: cfg.servicesFrom }) : [];
+  const baseSupplies = cfg ? restockSupplyOptionsWithLogged(floors, answers, { costsFrom: cfg.costsFrom, servicesFrom: cfg.servicesFrom, salesLogFrom: cfg.salesLogFrom }) : [];
   const [page, setPage] = useState(0);
   const salesLog = cfg?.salesLogFrom ? productSalesLogOf(answers, cfg.salesLogFrom) : undefined;
   const [rows, setRows] = useState<DraftStockRow[]>(() => {

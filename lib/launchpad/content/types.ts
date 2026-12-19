@@ -854,6 +854,28 @@ export type ProductSalesStep =
 export type ProductSalesOption = { id: string; label: string };
 
 /** Level 5 Separate Product Branch screens (Screens 1–9A). Copy lives on the payload. */
+/** Workbook copy for the product-business Level 5 workbook pages (payload-driven). */
+export type ProductSalesWorkbookCopy = {
+  title: string;
+  heading?: string;
+  definition?: string;
+  emptyFallback?: string;
+  sections?: readonly { id: string; heading: string; emptyFallback: string }[];
+  checkIns?: readonly { id: string; label: string; line: string }[];
+  recapLabel?: string;
+  recapFrom?: string;
+  columns?: { product: string; sold: string; total: string; cash: string; digital: string };
+  totalLabel?: string;
+  fields?: { collected: string; logged: string };
+  matchText?: string;
+  /** Mismatch status with {{diff}} replaced by the dollar difference. */
+  offTemplate?: string;
+  stockColumns?: { product: string; started: string; sold: string; left: string };
+  profitLabels?: { sales: string; supplyCosts: string; profit: string };
+  totalProfitLabel?: string;
+  footer?: string;
+};
+
 export type LaunchpadProductSalesScreen = TaskScreenBase & {
   type: "product-sales";
   step: ProductSalesStep;
@@ -994,6 +1016,8 @@ export type LaunchpadProductSalesScreen = TaskScreenBase & {
     emptyFallback: string;
     workbookTitle: string;
   };
+  /** Workbook page copy for this screen's product Level 5 workbook page. */
+  workbook?: ProductSalesWorkbookCopy;
 };
 
 export type LaunchpadTaskScreen =

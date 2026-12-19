@@ -21,7 +21,14 @@ import { LargeScribble, SCRIBBLE_SRC, scribbleSrc, type ScribbleName } from "@/c
 import { activeArtFile } from "@/lib/launchpad/content/venture-labels";
 import { orderSystemOf } from "@/lib/launchpad/content/answers";
 import { DeliveryWorkbook } from "@/components/launchpad/venture/handbook/delivery-workbook";
-import { ProductPlanWorkbookPage, ProductProfitWorkbookPage } from "@/components/launchpad/venture/handbook/product-sales-workbook";
+import {
+  ProductFeedbackWorkbookPage,
+  ProductPlanWorkbookPage,
+  ProductProfitWorkbookPage,
+  ProductSalesDayWorkbookPage,
+  ProductSalesRecordWorkbookPage,
+  ProductStockTakeWorkbookPage,
+} from "@/components/launchpad/venture/handbook/product-sales-workbook";
 import type { OrderSystemCopy } from "@/lib/launchpad/content/types";
 import { GrowthPlanSheet, WeeklyFocusSheet, WhatWentWellSheet } from "@/components/launchpad/venture/handbook/weekly-focus-sheet";
 import { VisionBlock } from "@/components/launchpad/venture/handbook/vision-block";
@@ -541,6 +548,14 @@ export function HandbookPage({
         <ProductPlanWorkbookPage silver={page.silver} />
       ) : page.sheet === "product-profit" ? (
         <ProductProfitWorkbookPage silver={page.silver} />
+      ) : page.sheet === "product-sales-day" ? (
+        <ProductSalesDayWorkbookPage silver={page.silver} />
+      ) : page.sheet === "product-sales-record" ? (
+        <ProductSalesRecordWorkbookPage silver={page.silver} />
+      ) : page.sheet === "product-stock-take" ? (
+        <ProductStockTakeWorkbookPage silver={page.silver} />
+      ) : page.sheet === "product-feedback" ? (
+        <ProductFeedbackWorkbookPage silver={page.silver} />
       ) : page.sheet === "stall-plan" || page.sheet === "ready-before" || page.sheet === "ready-after" || page.sheet === "job-record" ? (
         <DeliveryWorkbook silver={page.silver} sheet={page.sheet} />
       ) : page.sheet?.startsWith("sales-") ? (

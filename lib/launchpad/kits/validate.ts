@@ -99,7 +99,7 @@ export function validateKit(template: ServiceTemplate, kit: LaunchpadKit, read?:
   // Leftover tokens and placeholders.
   const strings: { path: string; text: string }[] = [];
   visibleStrings(payload, "", strings);
-  const runtime = new Set([...placeholdersIn(template.payload), "{l1_offer_list}", "{current}", "{total}"]);
+  const runtime = new Set([...placeholdersIn(template.payload), "{l1_offer_list}", "{current}", "{total}", "{diff}"]);
   for (const row of strings) {
     for (const match of row.text.matchAll(/\[\[[A-Za-z_]+\]\]/g)) add("error", "unfilled token", row.path, `${match[0]} in "${row.text}"`);
     for (const match of row.text.matchAll(/\{[A-Za-z_-]+\}/g)) if (!runtime.has(match[0])) add("error", "unfilled token", row.path, `Unknown fill-in ${match[0]} in "${row.text}"`);

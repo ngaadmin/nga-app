@@ -3421,7 +3421,11 @@
              "id": "online-adult",
              "label": "Online (with an adult)"
             }
-           ]
+           ],
+           "workbook": {
+            "title": "My sales plan",
+            "emptyFallback": "No locations picked yet."
+           }
           }
          ]
         }
@@ -3476,7 +3480,11 @@
              "id": "extra-flyers",
              "label": "Extra flyers to hand out"
             }
-           ]
+           ],
+           "workbook": {
+            "title": "My sales plan",
+            "emptyFallback": "No prep items checked yet."
+           }
           }
          ]
         }
@@ -3523,7 +3531,11 @@
              "id": "stand-back-check",
              "label": "Stand back and check how the table looks to a buyer"
             }
-           ]
+           ],
+           "workbook": {
+            "title": "My sales plan",
+            "emptyFallback": "No setup items checked yet."
+           }
           }
          ]
         }
@@ -3624,6 +3636,10 @@
               "label": "Would you like to take one home today?"
              }
             ]
+           },
+           "workbook": {
+            "title": "My sales plan",
+            "emptyFallback": "No pitch saved yet."
            }
           }
          ]
@@ -3697,6 +3713,30 @@
               "label": "Tough day, but I showed up and learned"
              }
             ]
+           },
+           "workbook": {
+            "title": "My sales day",
+            "heading": "How my sales day went",
+            "checkIns": [
+             {
+              "id": "awesome",
+              "label": "Awesome",
+              "line": "Big win! You got out there and made sales happen."
+             },
+             {
+              "id": "good-start",
+              "label": "Good start",
+              "line": "Solid first step. Every sale teaches you something new."
+             },
+             {
+              "id": "tough-day",
+              "label": "Tough day",
+              "line": "Hard days happen to every founder. Showing up still counts."
+             }
+            ],
+            "emptyFallback": "Pick how your sales day went to log your check-in.",
+            "recapLabel": "Where I sold:",
+            "recapFrom": "l5-product-location"
            }
           }
          ]
@@ -3744,7 +3784,27 @@
              "label": "One idea to try next time",
              "placeholder": "for example: add a smaller size"
             }
-           ]
+           ],
+           "workbook": {
+            "title": "What buyers told me",
+            "sections": [
+             {
+              "id": "liked-most",
+              "heading": "What buyers liked most",
+              "emptyFallback": "No notes saved yet."
+             },
+             {
+              "id": "asked-next",
+              "heading": "What buyers asked for next",
+              "emptyFallback": "No notes saved yet."
+             },
+             {
+              "id": "next-idea",
+              "heading": "One idea I will try next time",
+              "emptyFallback": "No idea saved yet."
+             }
+            ]
+           }
           }
          ]
         }
@@ -3796,6 +3856,19 @@
             "rowLabel": "Product",
             "removeLabel": "Remove",
             "totalLabel": "Total from my sales:"
+           },
+           "workbook": {
+            "title": "My sales and cash check",
+            "heading": "What I sold",
+            "columns": {
+             "product": "Product",
+             "sold": "Sold",
+             "total": "Total",
+             "cash": "Cash",
+             "digital": "Digital"
+            },
+            "totalLabel": "Total sales logged",
+            "emptyFallback": "No sales logged yet."
            }
           }
          ]
@@ -3874,6 +3947,32 @@
              }
             ],
             "otherSupplyCategoryLabel": "Other supplies"
+           },
+           "workbook": {
+            "title": "My stock take",
+            "sections": [
+             {
+              "id": "counts",
+              "heading": "What I started with and what was left",
+              "emptyFallback": "No stock counts saved yet."
+             },
+             {
+              "id": "top-seller",
+              "heading": "My top seller",
+              "emptyFallback": "No top seller picked yet."
+             },
+             {
+              "id": "restock",
+              "heading": "Supplies I need to restock",
+              "emptyFallback": "No supplies marked for restock."
+             }
+            ],
+            "stockColumns": {
+             "product": "Product",
+             "started": "Started",
+             "sold": "Sold",
+             "left": "Left"
+            }
            }
           }
          ]
@@ -3921,6 +4020,17 @@
             "offLessBefore": "You have ",
             "offLessAfter": " less than you logged.",
             "editSalesLogLabel": "Edit Log your sales"
+           },
+           "workbook": {
+            "title": "My sales and cash check",
+            "heading": "How my money matched up",
+            "fields": {
+             "collected": "Money I collected",
+             "logged": "Sales I logged"
+            },
+            "matchText": "Spot on! My money matched my logged sales.",
+            "offTemplate": "Off by {{diff}}. Worth a quick double-check.",
+            "emptyFallback": "Complete your cash check to see how your totals matched."
            }
           }
          ]
@@ -3950,6 +4060,18 @@
             "estimatedTag": "(estimated)",
             "emptyFallback": "Log your sales first to see your profit worked out here.",
             "workbookTitle": "My sales profit"
+           },
+           "workbook": {
+            "title": "My sales profit",
+            "definition": "Profit is the money left over after supply costs.",
+            "profitLabels": {
+             "sales": "Sales",
+             "supplyCosts": "Supply costs",
+             "profit": "Profit"
+            },
+            "totalProfitLabel": "Total profit",
+            "emptyFallback": "Log your sales to see your profit.",
+            "footer": "This is a record only. No real money is handled in the app."
            }
           }
          ]

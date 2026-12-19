@@ -115,6 +115,8 @@ function withOrderTrackerPreview(progress: VentureTestProgress, floors: readonly
   if (!sales || !isSilverDone(progress, sales.silver)) return pages;
   const job = orderedSilvers(floors).find(({ silver }) => silver.id === "l5-s2");
   if (!job) return pages;
+  // Product kits have no order tracker: their Level 5 "Make the sale" page is the sales-day check-in.
+  if (hasProductSalesScreens(job.silver)) return pages;
   const tracker: HandbookPageView = {
     number: 0,
     level: job.floor.level,
@@ -174,13 +176,24 @@ function expandSheets(progress: VentureTestProgress, pages: HandbookPageView[], 
       out.push({ ...page, kind: "summary", sheet: "product-plan" });
     } else if (page.silver.id === "l5-s2") {
       const hasDeliveryReady = page.silver.bronzes.some((b) => b.tasks.some((t) => t.screens.some((sc) => sc.type === "delivery" && sc.step === "ready")));
-      if (hasDeliveryReady) {
-        out.push({ ...page, kind: "summary", sheet: "ready-before" });
-        out.push({ ...page, kind: "summary", sheet: "ready-after" });
+      if (hasProductSalesScreens(page.silver)) {
+        // Product kits swap the order tracker for the sales-day page.
+        out.push({ ...page, kind: "summary", sheet: "product-sales-day" });
+      } else {
+        if (hasDeliveryReady) {
+          out.push({ ...page, kind: "summary", sheet: "ready-before" });
+          out.push({ ...page, kind: "summary", sheet: "ready-after" });
+        }
+        out.push({ ...page, kind: "summary", sheet: "order-tracker" });
       }
-      out.push({ ...page, kind: "summary", sheet: "order-tracker" });
     } else if (page.silver.id === "l5-s3") {
-      out.push({ ...page, kind: "summary", sheet: hasProductSalesScreens(page.silver) ? "product-profit" : "job-record" });
+      if (hasProductSalesScreens(page.silver)) {
+        for (const sheet of ["product-sales-record", "product-stock-take", "product-feedback", "product-profit"]) {
+          out.push({ ...page, kind: "summary", sheet });
+        }
+      } else {
+        out.push({ ...page, kind: "summary", sheet: "job-record" });
+      }
     } else if (page.silver.id === "l4-s1") {
       const name = identityAnswerOf(progress.answers, IDENTITY_ANSWER_KEY)?.name || activeSurface().workbook.fallbackName;
       const sheets = salesWorkbookSheets(progress.answers, name);

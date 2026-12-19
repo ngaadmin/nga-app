@@ -510,6 +510,80 @@ export function productL5Transform(payload: Obj, businessType: string, supplyCat
   };
 
   f5.silvers = [silver1, silver2, silver3];
+
+  // Product Level 5 workbook page copy (Camille's content-led spec, 19 Dec 2026).
+  // Every word on the six product Level 5 workbook pages lives here, so any product kit gets them.
+  const workbookCopy: Record<string, Obj> = {
+    "l5-s1-b1-t1-s1": {
+      title: "My sales plan",
+      emptyFallback: "No locations picked yet.",
+    },
+    "l5-s1-b2-t1-s1": { title: "My sales plan", emptyFallback: "No prep items checked yet." },
+    "l5-s1-b3-t1-s1": { title: "My sales plan", emptyFallback: "No setup items checked yet." },
+    "l5-s1-b4-t1-s1": { title: "My sales plan", emptyFallback: "No pitch saved yet." },
+    "l5-s2-b1-t1-s1": {
+      title: "My sales day",
+      heading: "How my sales day went",
+      checkIns: [
+        { id: "awesome", label: "Awesome", line: "Big win! You got out there and made sales happen." },
+        { id: "good-start", label: "Good start", line: "Solid first step. Every sale teaches you something new." },
+        { id: "tough-day", label: "Tough day", line: "Hard days happen to every founder. Showing up still counts." },
+      ],
+      emptyFallback: "Pick how your sales day went to log your check-in.",
+      recapLabel: "Where I sold:",
+      recapFrom: "l5-product-location",
+    },
+    "l5-s3-b2-t1-s1": {
+      title: "My sales and cash check",
+      heading: "What I sold",
+      columns: { product: "Product", sold: "Sold", total: "Total", cash: "Cash", digital: "Digital" },
+      totalLabel: "Total sales logged",
+      emptyFallback: "No sales logged yet.",
+    },
+    "l5-s3-b4-t1-s1": {
+      title: "My sales and cash check",
+      heading: "How my money matched up",
+      fields: { collected: "Money I collected", logged: "Sales I logged" },
+      matchText: "Spot on! My money matched my logged sales.",
+      offTemplate: "Off by {{diff}}. Worth a quick double-check.",
+      emptyFallback: "Complete your cash check to see how your totals matched.",
+    },
+    "l5-s3-b3-t1-s1": {
+      title: "My stock take",
+      sections: [
+        { id: "counts", heading: "What I started with and what was left", emptyFallback: "No stock counts saved yet." },
+        { id: "top-seller", heading: "My top seller", emptyFallback: "No top seller picked yet." },
+        { id: "restock", heading: "Supplies I need to restock", emptyFallback: "No supplies marked for restock." },
+      ],
+      stockColumns: { product: "Product", started: "Started", sold: "Sold", left: "Left" },
+    },
+    "l5-s3-b1-t1-s1": {
+      title: "What buyers told me",
+      sections: [
+        { id: "liked-most", heading: "What buyers liked most", emptyFallback: "No notes saved yet." },
+        { id: "asked-next", heading: "What buyers asked for next", emptyFallback: "No notes saved yet." },
+        { id: "next-idea", heading: "One idea I will try next time", emptyFallback: "No idea saved yet." },
+      ],
+    },
+    "l5-s3-b4-t2-s1": {
+      title: "My sales profit",
+      definition: "Profit is the money left over after supply costs.",
+      profitLabels: { sales: "Sales", supplyCosts: "Supply costs", profit: "Profit" },
+      totalProfitLabel: "Total profit",
+      emptyFallback: "Log your sales to see your profit.",
+      footer: "This is a record only. No real money is handled in the app.",
+    },
+  };
+  for (const sv of [silver1, silver2, silver3]) {
+    for (const b of (sv.bronzes ?? []) as Obj[]) {
+      for (const t of (b.tasks ?? []) as Obj[]) {
+        for (const sc of (t.screens ?? []) as Obj[]) {
+          const copy = typeof sc.id === "string" ? workbookCopy[sc.id] : undefined;
+          if (copy) sc.workbook = copy;
+        }
+      }
+    }
+  }
 }
 
 export function productL7Transform(payload: Obj): void {

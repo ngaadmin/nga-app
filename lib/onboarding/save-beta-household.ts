@@ -18,6 +18,7 @@ import {
   validateBetaHouseholdInput,
 } from "@/lib/onboarding/beta-household-input";
 import { createLinkedChildForParent } from "@/lib/onboarding/create-linked-child";
+import { learnerAgeColumns } from "@/lib/onboarding/signup-age-check";
 import type { LearnerAccountSnapshot } from "@/lib/onboarding/learner-account";
 import { saveLearnerProgressForUser } from "@/lib/onboarding/learner-progress";
 import { findAuthUserIdByEmail } from "@/lib/onboarding/parent-master-lookup";
@@ -36,6 +37,7 @@ export type SaveBetaHouseholdInput = {
   childUsername: string;
   childPassword: string;
   cohort: string;
+  birthYear: number;
   /** Guest Academy / coins payload. Written only onto the new child. */
   progress?: unknown;
 };
@@ -143,6 +145,20 @@ export async function saveBetaHousehold(
       childCohort = sameUsername.cohort ?? value.cohort;
       childAuthEmail = authEmail;
       rollbackParent = false;
+      const retryAge = learnerAgeColumns({
+        birthYear: value.birthYear,
+        checkedAt: new Date().toISOString(),
+      });
+      if (retryAge) {
+        await admin
+          .from("profiles")
+          .update({
+            age_bucket: retryAge.age_bucket,
+            age_checked_at: retryAge.age_checked_at,
+            parent_approval_required: false,
+          })
+          .eq("id", childUserId);
+      }
     } else if (children.length > 0) {
       return await fail(BETA_PARENT_ALREADY_HAS_LEARNER_ERROR);
     } else {
@@ -151,6 +167,7 @@ export async function saveBetaHousehold(
         username: value.childUsername,
         password: value.childPassword,
         cohort: value.cohort,
+        birthYear: value.birthYear,
         betaTester: true,
       });
       if (!createdChild.ok) {

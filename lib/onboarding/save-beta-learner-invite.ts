@@ -22,6 +22,8 @@ import {
   RESERVED_GUEST_USERNAME_ERROR,
 } from "@/lib/onboarding/reserved-guest-username";
 import { issueSignupParentEmailVerification } from "@/lib/parent-email/actions";
+import { learnerAgeColumns } from "@/lib/onboarding/signup-age-check";
+import type { AgeBucket } from "@/lib/onboarding/age-bucket";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -35,6 +37,7 @@ export type SaveBetaLearnerInviteInput = {
   childUsername: string;
   childPassword: string;
   cohort: string;
+  birthYear: number;
   progress?: unknown;
 };
 
@@ -96,7 +99,14 @@ export async function saveBetaLearnerInvite(
       };
     }
 
-    const pending = value.cohort === "explorer";
+    const ageCheck = learnerAgeColumns({
+      birthYear: value.birthYear,
+      checkedAt: new Date().toISOString(),
+    });
+    if (!ageCheck) {
+      return { success: false, error: "Choose the year you were born." };
+    }
+    const pending = ageCheck.age_bucket === "under_13";
     const created = await createPlaceholderChild(admin, {
       username,
       password: value.childPassword,
@@ -112,6 +122,9 @@ export async function saveBetaLearnerInvite(
       username,
       cohort: value.cohort,
       pending,
+      ageBucket: ageCheck.age_bucket,
+      ageCheckedAt: ageCheck.age_checked_at,
+      parentApprovalRequired: ageCheck.parent_approval_required,
     });
     if (!profileSaved.ok) {
       await admin.auth.admin.deleteUser(created.userId);
@@ -235,6 +248,9 @@ async function saveInvitedChildProfile(
     username: string;
     cohort: MasteryCohort;
     pending: boolean;
+    ageBucket: AgeBucket;
+    ageCheckedAt: string;
+    parentApprovalRequired: boolean;
   },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const payload = {
@@ -244,10 +260,10 @@ async function saveInvitedChildProfile(
     account_status: input.pending ? "pending_consent" : "active",
     marketing_opt_in: false,
     beta_tester: true,
-    parent_approval_required: input.pending,
-    ...(input.pending
-      ? { age_bucket: "under_13" }
-      : { consent_approved_at: new Date().toISOString() }),
+    parent_approval_required: input.parentApprovalRequired,
+    age_bucket: input.ageBucket,
+    age_checked_at: input.ageCheckedAt,
+    ...(input.pending ? {} : { consent_approved_at: new Date().toISOString() }),
   };
 
   const { data: updated, error: updateError } = await admin

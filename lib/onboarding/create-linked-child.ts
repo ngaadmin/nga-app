@@ -5,12 +5,17 @@ import {
   parseMasteryCohort,
   type MasteryCohort,
 } from "@/lib/dashboard/mastery-cohort";
-import { BETA_USERNAME_PATTERN_ERROR } from "@/lib/onboarding/beta-household-input";
+import {
+  BETA_PARENT_BIRTH_YEAR_REQUIRED_ERROR,
+  BETA_USERNAME_PATTERN_ERROR,
+} from "@/lib/onboarding/beta-household-input";
 import {
   isReservedGuestUsername,
   RESERVED_GUEST_USERNAME_ERROR,
 } from "@/lib/onboarding/reserved-guest-username";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { learnerAgeColumns } from "@/lib/onboarding/signup-age-check";
+import type { AgeBucket } from "@/lib/onboarding/age-bucket";
 
 /** Non-PII Auth email. Same domain as parent-added learners in create-supabase-account. */
 const LINKED_AUTH_EMAIL_DOMAIN = "users.nextgenachievers.invalid";
@@ -42,6 +47,7 @@ export async function createLinkedChildForParent(
     username: string;
     password: string;
     cohort: MasteryCohort;
+    birthYear?: number;
   },
 ): Promise<CreateLinkedChildResult> {
   const parentId = input.parentId.trim();
@@ -64,6 +70,17 @@ export async function createLinkedChildForParent(
 
   if (input.password.length < MIN_PASSWORD_LENGTH) {
     return { ok: false, error: LEARNER_PASSWORD_TOO_SHORT_ERROR };
+  }
+
+  const ageCheck =
+    typeof input.birthYear === "number"
+      ? learnerAgeColumns({
+          birthYear: input.birthYear,
+          checkedAt: new Date().toISOString(),
+        })
+      : null;
+  if (typeof input.birthYear === "number" && !ageCheck) {
+    return { ok: false, error: BETA_PARENT_BIRTH_YEAR_REQUIRED_ERROR };
   }
 
   let usernameTaken = false;
@@ -106,6 +123,7 @@ export async function createLinkedChildForParent(
     username,
     cohort,
     betaTester: input.betaTester,
+    ageCheck,
   });
   if (!profileSaved.ok) {
     await admin.auth.admin.deleteUser(userId);
@@ -138,6 +156,11 @@ async function saveLinkedChildProfile(
     username: string;
     cohort: MasteryCohort;
     betaTester?: boolean;
+    ageCheck?: {
+      age_bucket: AgeBucket;
+      parent_approval_required: boolean;
+      age_checked_at: string;
+    } | null;
   },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const payload = {
@@ -148,6 +171,15 @@ async function saveLinkedChildProfile(
     marketing_opt_in: false,
     consent_approved_at: new Date().toISOString(),
     ...(input.betaTester ? { beta_tester: true } : {}),
+    ...(input.ageCheck
+      ? {
+          // Parent already created this login, so sign-up consent is done.
+          // Level 4 still reads age_bucket: under 18 waits for a parent OK.
+          parent_approval_required: false,
+          age_bucket: input.ageCheck.age_bucket,
+          age_checked_at: input.ageCheck.age_checked_at,
+        }
+      : {}),
   };
 
   const { data: updated, error: updateError } = await admin

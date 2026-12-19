@@ -7,7 +7,7 @@ export type ParentEmailReachStatus = "unverified" | "verified" | "bounced" | "as
 export type ParentEmailReachView = {
   status: ParentEmailReachStatus;
   resendAvailableAt: string | null;
-  /** Parent account already exists, so a change needs their password. */
+  /** Parent account already exists, so a Settings change needs their password. */
   requirePassword: boolean;
   /** A message was stored, so Send again has something to send. */
   canResend: boolean;
@@ -15,10 +15,11 @@ export type ParentEmailReachView = {
 
 /**
  * What the shared parent-email card shows.
- * A linked parent always gets the change form (with their password) on
- * Settings and the Level 4 stop. Academy stays quiet unless a send is
- * still unverified or bounced. No linked parent, and not an adult, gets
- * the first-email form.
+ * Settings still asks for the parent password before a linked email can
+ * change. The Level 4 stop never asks a learner for that password: they
+ * only enter or confirm the parent email so the approval message can go
+ * out again. Academy stays quiet unless a send is still unverified or
+ * bounced. No linked parent, and not an adult, gets the first-email form.
  */
 export function parentEmailReachView(input: {
   placement: ParentEmailPlacement;
@@ -39,7 +40,7 @@ export function parentEmailReachView(input: {
   return {
     status,
     resendAvailableAt: hasRow ? input.resendAvailableAt : null,
-    requirePassword: input.hasParent,
+    requirePassword: input.hasParent && input.placement !== "approval",
     canResend: hasRow && status !== "ask",
   };
 }

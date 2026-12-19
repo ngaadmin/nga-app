@@ -21,10 +21,13 @@ type Placement = "academy" | "settings" | "approval";
 export function ParentEmailReach({
   placement,
   onInvited,
+  previewSnapshot,
 }: {
   placement: Placement;
   /** First parent email from this stop. The stop switches to the sent line. */
   onInvited?: () => void;
+  /** Test-only snapshot so the Level 4 card can render without a signed-in learner. */
+  previewSnapshot?: ParentEmailReachSnapshot;
 }) {
   const copy = copyMatrix.parentEmailReach;
   const hydrated = useHydrated();
@@ -38,6 +41,10 @@ export function ParentEmailReach({
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
+    if (previewSnapshot) {
+      setModel(previewSnapshot);
+      return;
+    }
     let cancelled = false;
     void loadParentEmailReach(placement).then((next) => {
       if (!cancelled) setModel(next);
@@ -45,7 +52,7 @@ export function ParentEmailReach({
     return () => {
       cancelled = true;
     };
-  }, [placement]);
+  }, [placement, previewSnapshot]);
 
   useEffect(() => {
     if (!model?.resendAvailableAt) return;
@@ -69,7 +76,9 @@ export function ParentEmailReach({
             ? { title: copy.settingsTitle, body: copy.settingsUnverifiedBody }
             : model.status === "ask"
               ? { title: "", body: "" }
-              : { title: "", body: copy.approvalHint };
+              : model.status === "verified"
+                ? { title: "", body: copy.approvalVerifiedHint }
+                : { title: "", body: "" };
 
   async function resend() {
     setBusy(true);
@@ -97,6 +106,7 @@ export function ParentEmailReach({
     const result = await submitParentEmail({
       email,
       parentPassword: model?.requirePassword ? password : undefined,
+      placement,
     });
     setBusy(false);
     if (!result.ok) {
@@ -136,60 +146,62 @@ export function ParentEmailReach({
               : copy.resend}
         </button>
       ) : null}
-      <CredentialForm className="mt-3 space-y-2" onSubmit={submit} noValidate>
-        <label className="block space-y-1">
-          <span className="font-heading text-sm font-bold text-[#031F82]">{copy.emailLabel}</span>
-          <input
-            className="w-full rounded-xl border-2 border-[#BDE9FB] bg-white px-3 py-2 font-sans text-sm"
-            type="email"
-            name="parentEmail"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setError(null);
-            }}
-          />
-        </label>
-        {pendingTypo && suggestion ? (
-          <div role="status" data-email-typo-suggestion={suggestion}>
-            <p className="font-sans text-sm text-[#031F82]">
-              {copy.typoSuggest.replace("{suggestion}", suggestion)}
-            </p>
-            <button type="button" className="mr-3 font-heading text-sm font-bold text-[#0CC1E0]" onClick={() => setEmail(suggestion)}>
-              {copy.typoUse}
-            </button>
-            <button type="button" className="font-heading text-sm font-bold text-[#1E3A5F]" onClick={() => setKept(email.trim().toLowerCase())}>
-              {copy.typoKeep}
-            </button>
-          </div>
-        ) : null}
-        {model.requirePassword ? (
+      {placement === "approval" && model.status === "verified" ? null : (
+        <CredentialForm className="mt-3 space-y-2" onSubmit={submit} noValidate>
           <label className="block space-y-1">
-            <span className="font-heading text-sm font-bold text-[#031F82]">{copy.passwordLabel}</span>
+            <span className="font-heading text-sm font-bold text-[#031F82]">{copy.emailLabel}</span>
             <input
               className="w-full rounded-xl border-2 border-[#BDE9FB] bg-white px-3 py-2 font-sans text-sm"
-              type="password"
-              name="parentPassword"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              type="email"
+              name="parentEmail"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setError(null);
+              }}
             />
-            <span className="font-sans text-xs text-[#1E3A5F]">{copy.passwordHint}</span>
           </label>
-        ) : null}
-        {error ? (
-          <p className="font-sans text-sm font-semibold text-[#031F82]" role="alert">{error}</p>
-        ) : null}
-        {notice ? <p className="font-sans text-sm text-[#031F82]" role="status">{notice}</p> : null}
-        <button
-          type="submit"
-          disabled={!hydrated || busy}
-          className="h-11 rounded-full bg-[#FFA503] px-5 font-heading text-sm font-bold text-[#031F82] disabled:opacity-50"
-        >
-          {busy ? copy.submitting : model.status === "ask" ? copy.sendLink : copy.submit}
-        </button>
-      </CredentialForm>
+          {pendingTypo && suggestion ? (
+            <div role="status" data-email-typo-suggestion={suggestion}>
+              <p className="font-sans text-sm text-[#031F82]">
+                {copy.typoSuggest.replace("{suggestion}", suggestion)}
+              </p>
+              <button type="button" className="mr-3 font-heading text-sm font-bold text-[#0CC1E0]" onClick={() => setEmail(suggestion)}>
+                {copy.typoUse}
+              </button>
+              <button type="button" className="font-heading text-sm font-bold text-[#1E3A5F]" onClick={() => setKept(email.trim().toLowerCase())}>
+                {copy.typoKeep}
+              </button>
+            </div>
+          ) : null}
+          {model.requirePassword ? (
+            <label className="block space-y-1">
+              <span className="font-heading text-sm font-bold text-[#031F82]">{copy.passwordLabel}</span>
+              <input
+                className="w-full rounded-xl border-2 border-[#BDE9FB] bg-white px-3 py-2 font-sans text-sm"
+                type="password"
+                name="parentPassword"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+              <span className="font-sans text-xs text-[#1E3A5F]">{copy.passwordHint}</span>
+            </label>
+          ) : null}
+          {error ? (
+            <p className="font-sans text-sm font-semibold text-[#031F82]" role="alert">{error}</p>
+          ) : null}
+          {notice ? <p className="font-sans text-sm text-[#031F82]" role="status">{notice}</p> : null}
+          <button
+            type="submit"
+            disabled={!hydrated || busy}
+            className="h-11 rounded-full bg-[#FFA503] px-5 font-heading text-sm font-bold text-[#031F82] disabled:opacity-50"
+          >
+            {busy ? copy.submitting : model.status === "ask" ? copy.sendLink : copy.submit}
+          </button>
+        </CredentialForm>
+      )}
     </section>
   );
 }

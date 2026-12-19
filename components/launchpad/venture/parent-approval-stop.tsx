@@ -3,6 +3,7 @@
 import { copyMatrix } from "@/constants/copyMatrix";
 import { ParentEmailReach } from "@/components/parent-email/parent-email-reach";
 import { BTN_PRIMARY, Heading, SubLine } from "@/components/launchpad/venture-test/venture-test-ui";
+import type { ParentEmailReachSnapshot } from "@/lib/parent-email/actions";
 
 export type ParentApprovalStopState =
   | "checking"
@@ -23,11 +24,13 @@ export function ParentApprovalStop({
   onBack,
   onRetry,
   onInvited,
+  previewReach,
 }: {
   state: ParentApprovalStopState;
   onBack: () => void;
   onRetry: () => void;
   onInvited?: () => void;
+  previewReach?: ParentEmailReachSnapshot;
 }) {
   const copy = copyMatrix.launchpadParentApproval.learner;
   const body =
@@ -61,7 +64,11 @@ export function ParentApprovalStop({
         ) : null}
         <SubLine className="!leading-[22px] !text-[15px]">{body}</SubLine>
         {state === "pending" || state === "declined" || state === "need-email" || state === "invited" ? (
-          <ParentEmailReach placement="approval" onInvited={onInvited} />
+          <ParentEmailReach
+            placement="approval"
+            onInvited={onInvited}
+            previewSnapshot={previewReach}
+          />
         ) : null}
         <div className="mt-6 flex flex-col items-center gap-3">
           {state === "error" ? (

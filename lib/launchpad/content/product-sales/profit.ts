@@ -1,5 +1,10 @@
 import type { LaunchpadFloor, LaunchpadKnowYourCostScreen } from "@/lib/launchpad/content/types";
-import { costsOf, productSalesLogOf, type LaunchpadAnswers } from "@/lib/launchpad/content/answers";
+import {
+  costsOf,
+  productSalesLogOf,
+  productSupplyCostsOf,
+  type LaunchpadAnswers,
+} from "@/lib/launchpad/content/answers";
 import { productRevenue } from "@/lib/launchpad/content/product-sales/revenue";
 import { chosenServices, offerOptions, serviceTotal } from "@/lib/launchpad/content/know-your-cost/logic";
 
@@ -16,6 +21,12 @@ export type ProductProfitRow = {
   supplyCost: number;
   profit: number;
   estimated: boolean;
+  /** Row index in Log your sales, used to match a supply cost the learner changed. */
+  index: number;
+  /** The supply cost worked out from Level 2 costs x units sold, before any change. */
+  estimatedSupplyCost: number;
+  /** True when the learner changed this row's supply cost on See your profit. */
+  overridden: boolean;
 };
 
 export type ProductProfitSummary = {
@@ -321,6 +332,9 @@ export function computeProductProfit(
       supplyCost,
       profit,
       estimated,
+      index: idx,
+      estimatedSupplyCost: supplyCost,
+      overridden: false,
     };
   });
 
@@ -331,4 +345,41 @@ export function computeProductProfit(
   const revenue = productRevenue(answers, { salesLogFrom: keys.salesLogFrom });
   const totalProfit = round2(revenue.totalRevenue - totalSupplyCost);
   return { rows, totalSales, totalSupplyCost, totalProfit };
+}
+
+/** Answer key holding supply costs the learner changed on See your profit. */
+export const PRODUCT_SUPPLY_COSTS_KEY = "l5-product-supply-costs";
+
+const sameProduct = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Applies supply costs the learner changed on See your profit. An override only counts while the
+ * same product still sits in the same Log your sales row, so a changed sales log falls back to
+ * the estimate instead of moving a cost onto a different product.
+ */
+export function applySupplyCostOverrides(
+  summary: ProductProfitSummary,
+  answers: LaunchpadAnswers | undefined,
+  key: string = PRODUCT_SUPPLY_COSTS_KEY,
+): ProductProfitSummary {
+  const saved = productSupplyCostsOf(answers, key);
+  if (!saved || saved.rows.length === 0) return summary;
+  const rows = summary.rows.map((row) => {
+    const hit = saved.rows.find((o) => o.index === row.index && sameProduct(o.product, row.product));
+    if (!hit) return row;
+    const supplyCost = round2(hit.supplyCost);
+    return { ...row, supplyCost, profit: round2(row.sales - supplyCost), overridden: true };
+  });
+  const totalSupplyCost = round2(rows.reduce((s, r) => s + r.supplyCost, 0));
+  const revenueBase = round2(summary.totalProfit + summary.totalSupplyCost);
+  return { rows, totalSales: summary.totalSales, totalSupplyCost, totalProfit: round2(revenueBase - totalSupplyCost) };
+}
+
+/** See your profit figures with the learner's changed supply costs applied (screen, workbook, later levels). */
+export function computeProductProfitWithOverrides(
+  floors: readonly LaunchpadFloor[],
+  answers: LaunchpadAnswers | undefined,
+  keys: { salesLogFrom: string; costsFrom: string; servicesFrom: string },
+): ProductProfitSummary {
+  return applySupplyCostOverrides(computeProductProfit(floors, answers, keys), answers);
 }

@@ -19,6 +19,8 @@ import { salesLogTotals, totalRevenueOf } from "@/lib/launchpad/content/product-
 import { chosenServices } from "@/lib/launchpad/content/know-your-cost/logic";
 import {
   computeProductProfit,
+  computeProductProfitWithOverrides,
+  PRODUCT_SUPPLY_COSTS_KEY,
   kitRestockSupplyGroups,
   restockSupplyOptionsWithLogged,
   unknownRestockProducts,
@@ -95,6 +97,7 @@ export function ProductSalesFlow({
   floors = [],
   onExit,
   onFinish,
+  onSaveAnswer,
   onOpenBronze,
 }: {
   screen: LaunchpadProductSalesScreen;
@@ -102,6 +105,8 @@ export function ProductSalesFlow({
   floors?: readonly LaunchpadFloor[];
   onExit: () => void;
   onFinish: (answer: LaunchpadAnswer) => void;
+  /** Saves an answer under its own key without finishing the task (See your profit supply cost edits). */
+  onSaveAnswer?: (answerKey: string, answer: LaunchpadAnswer) => void;
   /** Opens another bronze in the same silver by id (kept for callers that jump between bronzes). */
   onOpenBronze?: (bronzeId: string) => void;
 }) {
@@ -123,7 +128,16 @@ export function ProductSalesFlow({
     case "cash-check":
       return <CashCheckStep screen={screen} answers={answers} floors={floors} onExit={onExit} onFinish={onFinish} onOpenBronze={onOpenBronze} />;
     case "profit-summary":
-      return <ProfitSummaryStep screen={screen} answers={answers} floors={floors} onExit={onExit} onFinish={onFinish} />;
+      return (
+        <ProfitSummaryStep
+          screen={screen}
+          answers={answers}
+          floors={floors}
+          onExit={onExit}
+          onFinish={onFinish}
+          onSaveAnswer={onSaveAnswer}
+        />
+      );
   }
 }
 
@@ -1146,57 +1160,152 @@ function CashCheckStep({
   );
 }
 
+/** Amount text for a supply cost input: whole dollars stay whole, cents keep two places. */
+function supplyCostText(n: number): string {
+  const r = round2(n);
+  return Number.isInteger(r) ? String(r) : r.toFixed(2);
+}
+
+/** Live number from what the learner typed; empty or a lone dot counts as 0. */
+function supplyCostValue(text: string, fallback: number): number {
+  const cleaned = text.trim().replace(/^\$/, "");
+  if (cleaned === "" || cleaned === ".") return 0;
+  const n = parseNonNeg(cleaned, 99999);
+  return n ?? fallback;
+}
+
 function ProfitSummaryStep({
   screen,
   answers,
   floors,
   onExit,
   onFinish,
+  onSaveAnswer,
 }: {
   screen: LaunchpadProductSalesScreen;
   answers?: LaunchpadAnswers;
   floors: readonly LaunchpadFloor[];
   onExit: () => void;
   onFinish: (answer: LaunchpadAnswer) => void;
+  onSaveAnswer?: (answerKey: string, answer: LaunchpadAnswer) => void;
 }) {
   const cfg = screen.profitSummary;
+  const keys = {
+    salesLogFrom: cfg?.salesLogFrom ?? "",
+    costsFrom: cfg?.costsFrom ?? "",
+    servicesFrom: cfg?.servicesFrom ?? "",
+  };
+  const base = computeProductProfit(floors, answers, keys);
+  const saved = computeProductProfitWithOverrides(floors, answers, keys);
+  // What the learner typed in each row's supply cost box, kept as text so typing is never rewritten.
+  const [drafts, setDrafts] = useState<Record<number, string>>(() =>
+    Object.fromEntries(saved.rows.map((row) => [row.index, supplyCostText(row.supplyCost)])),
+  );
   if (!cfg) return null;
-  const summary = computeProductProfit(floors, answers, {
-    salesLogFrom: cfg.salesLogFrom,
-    costsFrom: cfg.costsFrom,
-    servicesFrom: cfg.servicesFrom,
-  });
+
+  const rowsFor = (typed: Record<number, string>) =>
+    base.rows.map((row) => {
+      const text = typed[row.index];
+      const supplyCost = round2(text === undefined ? row.supplyCost : supplyCostValue(text, row.supplyCost));
+      return { ...row, supplyCost, profit: round2(row.sales - supplyCost) };
+    });
+  const rows = rowsFor(drafts);
+  const totalSupplyCost = round2(rows.reduce((sum, row) => sum + row.supplyCost, 0));
+  const revenueBase = round2(base.totalProfit + base.totalSupplyCost);
+  const totalProfit = round2(revenueBase - totalSupplyCost);
+
+  // Keep only rows whose supply cost differs from the Level 2 estimate.
+  const persist = (typed: Record<number, string> = drafts) => {
+    if (!onSaveAnswer) return;
+    const changed = rowsFor(typed)
+      .filter((row) => Math.abs(row.supplyCost - row.estimatedSupplyCost) >= 0.005)
+      .map((row) => ({ index: row.index, product: row.product, supplyCost: row.supplyCost }));
+    onSaveAnswer(PRODUCT_SUPPLY_COSTS_KEY, { kind: "product-supply-costs", version: 1, rows: changed });
+  };
+
   const finish = () => {
+    persist();
     const jobs =
-      summary.rows.length > 0
-        ? summary.rows.map((r) => ({ serviceId: r.serviceId, paid: Math.min(9999, Math.max(0, r.sales)) }))
+      rows.length > 0
+        ? rows.map((r) => ({ serviceId: r.serviceId, paid: Math.min(9999, Math.max(0, r.sales)) }))
         : [{ serviceId: "sales-day", paid: 0 }];
     onFinish({ kind: "record-job", version: 1, jobs });
   };
+  const leave = () => {
+    persist();
+    onExit();
+  };
+
+  const labelClass = FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]";
   return (
-    <LessonSurface title={screen.title} onBack={onExit} air="plain" footer={<LessonContinue disabled={false} onClick={finish} />}>
+    <LessonSurface title={screen.title} onBack={leave} air="plain" footer={<LessonContinue disabled={false} onClick={finish} />}>
       <div data-task-screen="product-sales" data-product-step="profit-summary">
         <BronzeFirstLead flush tight question={screen.question} guidance={screen.lead} />
-        {summary.rows.length === 0 ? (
+        {rows.length === 0 ? (
           <p className={"mt-2 " + LESSON_BODY}>{cfg.emptyFallback}</p>
         ) : (
           <div className="mt-1.5 space-y-2">
-            {summary.rows.map((row, idx) => (
-              <div key={row.serviceId + "-" + idx} className="rounded-xl border border-[#DCE5F0] bg-white px-3 py-2">
-                <p className={FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]"}>{row.product}</p>
-                <p className="mt-0.5 font-sans text-[16px] leading-[22px] text-[#19347D]">
-                  {cfg.salesLabel} <strong className="font-semibold">{moneyText(row.sales)}</strong>
-                  {" | "}
-                  {cfg.supplyCostsLabel} <strong className="font-semibold">{moneyText(row.supplyCost)}</strong>
-                  {row.estimated ? " " + cfg.estimatedTag : ""}
-                  {" | "}
-                  {cfg.profitLabel} <strong className="font-semibold text-[#0CC1E0]">{moneyText(row.profit)}</strong>
-                </p>
-              </div>
-            ))}
+            {rows.map((row) => {
+              const inputId = "ps-profit-supply-" + row.index;
+              const showEstimated = row.estimated && Math.abs(row.supplyCost - row.estimatedSupplyCost) < 0.005;
+              return (
+                <div key={row.serviceId + "-" + row.index} className="rounded-xl border border-[#DCE5F0] bg-white px-3 py-2" data-profit-row={row.index}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className={labelClass}>{row.product}</p>
+                    <p className="whitespace-nowrap font-sans text-[16px] leading-[22px] text-[#19347D]" data-profit-sales={row.index}>
+                      {cfg.salesLabel} <strong className="font-semibold">{moneyText(row.sales)}</strong>
+                    </p>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between gap-3">
+                    <label htmlFor={inputId} className="font-sans text-[16px] leading-[22px] text-[#19347D]">
+                      {cfg.supplyCostsLabel.replace(/:\s*$/, "")}
+                      {showEstimated ? (
+                        <span className="block text-[#525B6B]" data-profit-estimated={row.index}>
+                          {cfg.estimatedTag}
+                        </span>
+                      ) : null}
+                    </label>
+                    <div
+                      className="flex w-[112px] flex-none items-center rounded-xl border-2 border-[#0CC1E0] bg-white px-3 shadow-[0_1px_3px_rgba(12,193,224,0.14)]"
+                      data-profit-supply-box={row.index}
+                    >
+                      <span className="font-sans text-[18px] font-semibold text-[#525B6B]" aria-hidden="true">$</span>
+                      <input
+                        id={inputId}
+                        inputMode="decimal"
+                        autoComplete="off"
+                        value={drafts[row.index] ?? supplyCostText(row.supplyCost)}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if (v === "" || /^\$?\d*(\.\d{0,2})?$/.test(v.trim())) {
+                            const next = { ...drafts, [row.index]: v };
+                            setDrafts(next);
+                            // Save as they type, so leaving any way (Continue, Back, closing) keeps the change.
+                            persist(next);
+                          }
+                        }}
+                        onBlur={() => {
+                          const text = drafts[row.index];
+                          if (text === undefined) return;
+                          const n = supplyCostValue(text, row.estimatedSupplyCost);
+                          const next = { ...drafts, [row.index]: supplyCostText(n) };
+                          setDrafts(next);
+                          persist(next);
+                        }}
+                        className="w-full min-w-0 bg-transparent py-1.5 pl-1 text-right font-sans text-[18px] font-semibold leading-[24px] text-[#19347D] outline-none"
+                        data-profit-supply-input={row.index}
+                      />
+                    </div>
+                  </div>
+                  <p className="mt-1 text-right font-sans text-[16px] leading-[22px] text-[#19347D]" data-profit-value={row.index}>
+                    {cfg.profitLabel} <strong className="font-semibold text-[#0CC1E0]">{moneyText(row.profit)}</strong>
+                  </p>
+                </div>
+              );
+            })}
             <div className="rounded-2xl border-2 border-[#0CC1E0] bg-[#F2FBFD] px-3.5 py-2.5">
-              <p className={FREDOKA_CLASS + " text-[18px] font-semibold leading-[24px] text-[#19347D]"}>
-                {cfg.totalProfitLabel} <span className="text-[#0CC1E0]">{moneyText(summary.totalProfit)}</span>
+              <p className={labelClass} data-profit-total="">
+                {cfg.totalProfitLabel} <span className="text-[#0CC1E0]">{moneyText(totalProfit)}</span>
               </p>
             </div>
           </div>

@@ -10,7 +10,7 @@ import {
   selectionOf,
 } from "@/lib/launchpad/content/answers";
 import { moneyText } from "@/lib/launchpad/content/delivery/logic";
-import { computeProductProfit } from "@/lib/launchpad/content/product-sales/profit";
+import { computeProductProfitWithOverrides } from "@/lib/launchpad/content/product-sales/profit";
 import { productRevenue } from "@/lib/launchpad/content/product-sales/revenue";
 import { useLaunchpadAnswers } from "@/components/launchpad/venture/identity/answers-context";
 import { useSurfaceCopy } from "@/components/launchpad/venture/surface-copy";
@@ -341,7 +341,7 @@ export function ProductProfitWorkbookPage({ silver }: { silver: LaunchpadSilver 
   const wb: ProductSalesWorkbookCopy | undefined = profitScreen?.workbook;
   if (!profitScreen || !cfg) return null;
 
-  const summary = computeProductProfit(ctx?.floors ?? [], ctx?.answers, {
+  const summary = computeProductProfitWithOverrides(ctx?.floors ?? [], ctx?.answers, {
     salesLogFrom: cfg.salesLogFrom,
     costsFrom: cfg.costsFrom,
     servicesFrom: cfg.servicesFrom,

@@ -210,6 +210,23 @@ describe("Product Level 5 workbook pages", () => {
     expect(text).not.toContain("|");
   });
 
+  it("My sales profit uses a supply cost the learner changed on See your profit", () => {
+    const before = productPage("product-profit", populated);
+    expect(before).toContain("$4.40");
+    cleanup();
+    const edited = {
+      ...populated,
+      "l5-product-supply-costs": { kind: "product-supply-costs", version: 1, rows: [{ index: 0, product: "Earrings", supplyCost: 2 }] },
+    } as unknown as LaunchpadAnswers;
+    const after = productPage("product-profit", edited);
+    expect(after).toContain("$2");
+    expect(after).not.toContain("$4.40");
+    // Earrings profit 32 - 2 = 30 (was 27.60); total profit rises by 2.40.
+    expect(after).toContain("$30");
+    expect(before).toContain("$34.10");
+    expect(after).toContain("$36.50");
+  });
+
   it("My sales profit shows its empty fallback", () => {
     expect(productPage("product-profit", {})).toContain("Log your sales to see your profit.");
   });

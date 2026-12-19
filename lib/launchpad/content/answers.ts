@@ -446,6 +446,7 @@ export type LaunchpadAnswer =
   | ProductSalesLogAnswer
   | ProductStockTakeAnswer
   | ProductCashCheckAnswer
+  | ProductSupplyCostsAnswer
   | LevelUpAnswer
   | OrderTrackerAnswer;
 
@@ -880,6 +881,40 @@ export function productStockTakeOf(answers: LaunchpadAnswers | undefined, key: s
   return parseProductStockTakeAnswer(answers?.[key]) ?? undefined;
 }
 
+/**
+ * Level 5 "See your profit": supply costs the learner changed on that screen, one entry per
+ * Log your sales row (row index + product name). Rows without an entry keep the estimate.
+ */
+export type ProductSupplyCostOverride = { index: number; product: string; supplyCost: number };
+
+export type ProductSupplyCostsAnswer = {
+  kind: "product-supply-costs";
+  version: 1;
+  rows: readonly ProductSupplyCostOverride[];
+};
+
+export function parseProductSupplyCostsAnswer(value: unknown): ProductSupplyCostsAnswer | null {
+  if (!isRecord(value) || value.kind !== "product-supply-costs" || value.version !== 1 || !Array.isArray(value.rows)) return null;
+  const rows: ProductSupplyCostOverride[] = [];
+  for (const raw of value.rows.slice(0, 20)) {
+    if (!isRecord(raw) || typeof raw.product !== "string") continue;
+    const index = typeof raw.index === "number" ? raw.index : Number(raw.index);
+    const supplyCost = typeof raw.supplyCost === "number" ? raw.supplyCost : Number(raw.supplyCost);
+    if (!Number.isInteger(index) || index < 0 || index > 19) continue;
+    if (!Number.isFinite(supplyCost) || supplyCost < 0 || supplyCost > 99999) continue;
+    if (rows.some((r) => r.index === index)) continue;
+    rows.push({ index, product: raw.product.replace(/\s+/g, " ").trim().slice(0, 80), supplyCost: Math.round(supplyCost * 100) / 100 });
+  }
+  return { kind: "product-supply-costs", version: 1, rows };
+}
+
+export function productSupplyCostsOf(
+  answers: LaunchpadAnswers | undefined,
+  key: string,
+): ProductSupplyCostsAnswer | undefined {
+  return parseProductSupplyCostsAnswer(answers?.[key]) ?? undefined;
+}
+
 export function productCashCheckOf(answers: LaunchpadAnswers | undefined, key: string): ProductCashCheckAnswer | undefined {
   return parseProductCashCheckAnswer(answers?.[key]) ?? undefined;
 }
@@ -1051,6 +1086,8 @@ export function parseLaunchpadAnswer(value: unknown): LaunchpadAnswer | null {
       return parseProductStockTakeAnswer(value);
     case "product-cash-check":
       return parseProductCashCheckAnswer(value);
+    case "product-supply-costs":
+      return parseProductSupplyCostsAnswer(value);
     case "level-up":
       return parseLevelUpAnswer(value);
     case "order-tracker":

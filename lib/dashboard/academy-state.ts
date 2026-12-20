@@ -1,3 +1,4 @@
+import { isAcademyTestingModuleLocked } from "@/lib/dashboard/academy-testing-cutoff";
 import {
   maxAcademyModuleForMasteryCohort,
   type MasteryCohort,
@@ -137,6 +138,7 @@ export function isModuleSignpostLocked(
   masteryCohort: MasteryCohort,
 ): boolean {
   return (
+    isAcademyTestingModuleLocked(levelGroup) ||
     isModuleProgressionLocked(levelGroup, milestones) ||
     isModuleAgeGatedForCohort(levelGroup, masteryCohort)
   );

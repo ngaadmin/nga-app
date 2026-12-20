@@ -1,4 +1,5 @@
 import { ACADEMY_FIRST_LESSON_OPENED_KEY } from "@/lib/dashboard/academy-first-lesson-opened";
+import { ACADEMY_TESTING_COMPLETE_SEEN_KEY } from "@/lib/dashboard/academy-testing-cutoff";
 import { ACADEMY_PROGRESS_STORAGE_KEY } from "@/lib/dashboard/academy-progress-storage";
 import { DASHBOARD_WALLET_STORAGE_KEY } from "@/lib/dashboard/dashboard-wallet-storage";
 import { LEARNING_STREAK_STORAGE_KEY } from "@/lib/dashboard/streak-practice";
@@ -45,6 +46,7 @@ export const APP_SESSION_STORAGE_KEYS = [
   CURRENCY_PREFERENCE_STORAGE_KEY,
   ACADEMY_PROGRESS_STORAGE_KEY,
   ACADEMY_FIRST_LESSON_OPENED_KEY,
+  ACADEMY_TESTING_COMPLETE_SEEN_KEY,
   VAULT_SKILL_PROGRESS_STORAGE_KEY,
   VAULT_ADD_MONEY_INTRO_SEEN_KEY,
   HUB_INTRO_SEEN_STORAGE_KEY,

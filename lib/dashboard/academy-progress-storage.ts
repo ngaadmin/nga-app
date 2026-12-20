@@ -1,3 +1,4 @@
+import { applyAcademyTestingCutoff } from "@/lib/dashboard/academy-testing-cutoff";
 import {
   createPhase1MilestoneScaffold,
   type AcademyLessonMilestoneNode,
@@ -20,17 +21,19 @@ function enforceSequentialAcademyProgress(
   milestones: readonly AcademyLessonMilestoneNode[],
 ): AcademyLessonMilestoneNode[] {
   const continueId = resolveContinueMilestoneId(milestones);
-  if (continueId == null) return [...milestones];
+  if (continueId == null) return applyAcademyTestingCutoff(milestones);
 
-  return milestones.map((node) => {
-    if (node.id < continueId) {
-      return { ...node, status: "completed" as const };
-    }
-    if (node.id === continueId) {
-      return { ...node, status: "active" as const };
-    }
-    return { ...node, status: "locked" as const };
-  });
+  return applyAcademyTestingCutoff(
+    milestones.map((node) => {
+      if (node.id < continueId) {
+        return { ...node, status: "completed" as const };
+      }
+      if (node.id === continueId) {
+        return { ...node, status: "active" as const };
+      }
+      return { ...node, status: "locked" as const };
+    }),
+  );
 }
 
 export function readAcademyMilestones(): AcademyLessonMilestoneNode[] {
@@ -72,24 +75,26 @@ export function completeAcademyMilestone(
     (node) => node.id === completedMilestoneId && node.status === "completed",
   );
   if (alreadyCompleted) {
-    return milestones.map((node) => ({ ...node }));
+    return applyAcademyTestingCutoff(milestones.map((node) => ({ ...node })));
   }
 
   const nextId = completedMilestoneId + 1;
 
-  return milestones.map((node) => {
-    if (node.id < completedMilestoneId) {
-      return { ...node, status: "completed" as const };
-    }
-    if (node.id === completedMilestoneId) {
-      return { ...node, status: "completed" as const };
-    }
-    if (node.id === nextId) {
-      return { ...node, status: "active" as const };
-    }
-    if (node.status === "active" && node.id !== nextId) {
-      return { ...node, status: "locked" as const };
-    }
-    return node;
-  });
+  return applyAcademyTestingCutoff(
+    milestones.map((node) => {
+      if (node.id < completedMilestoneId) {
+        return { ...node, status: "completed" as const };
+      }
+      if (node.id === completedMilestoneId) {
+        return { ...node, status: "completed" as const };
+      }
+      if (node.id === nextId) {
+        return { ...node, status: "active" as const };
+      }
+      if (node.status === "active" && node.id !== nextId) {
+        return { ...node, status: "locked" as const };
+      }
+      return node;
+    }),
+  );
 }

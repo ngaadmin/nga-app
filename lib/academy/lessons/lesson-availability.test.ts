@@ -139,4 +139,13 @@ describe("canLaunchAcademyLesson sequential gate", () => {
       false,
     );
   });
+
+  it("keeps Module 2 lessons closed for every cohort even when marked active", () => {
+    for (const cohort of ["explorer", "pathfinder", "maverick"] as const) {
+      expect(canLaunchAcademyLesson(10, "active", cohort, preview)).toBe(false);
+      expect(canLaunchAcademyLesson(10, "completed", cohort, production)).toBe(
+        false,
+      );
+    }
+  });
 });

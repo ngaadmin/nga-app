@@ -401,6 +401,16 @@ export const copyMatrix = {
       title: "Academy",
       description:
         "Bite-sized learning missions. Master the 18 core financial skills through interactive games.",
+      /**
+       * Shown once on the Academy hub after Lessons 1–9 are all complete.
+       * Keep this wording free of internal build labels.
+       */
+      testingComplete: {
+        heading: "You've reached the end of Academy testing!",
+        body: "Thank you so much for testing this part of NextGenAchiever$. If you haven't already, please have a look around and test other areas of the app too.",
+        cta: "Keep exploring",
+        closeAriaLabel: "Close",
+      },
       journey: {
         heading: "Your Mission Map",
         xpLabel: "coins",

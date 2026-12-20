@@ -36,6 +36,7 @@ type AcademyModuleSignpostProps = {
   moduleNumber: AcademyLevelId;
   milestones: readonly AcademyLessonMilestoneNode[];
   masteryCohort: MasteryCohort;
+  onLockedModule?: () => void;
 };
 
 /** Full-width coloured module bar with title and subtitle inside. */
@@ -43,6 +44,7 @@ export function AcademyModuleSignpost({
   moduleNumber,
   milestones,
   masteryCohort,
+  onLockedModule,
 }: AcademyModuleSignpostProps) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const phase = getAcademyPhaseTheme(moduleNumber);
@@ -65,8 +67,18 @@ export function AcademyModuleSignpost({
       >
         <button
           type="button"
-          onClick={() => setPreviewOpen(true)}
-          aria-label={`Module ${moduleNumber}: ${title}. ${subtitle}. Tap to preview what you will learn.`}
+          onClick={() => {
+            if (isLocked) {
+              onLockedModule?.();
+              return;
+            }
+            setPreviewOpen(true);
+          }}
+          aria-label={
+            isLocked
+              ? `Module ${moduleNumber}: ${title}. ${subtitle}. Locked.`
+              : `Module ${moduleNumber}: ${title}. ${subtitle}. Tap to preview what you will learn.`
+          }
           aria-haspopup="dialog"
           className="relative w-full px-10 py-2 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >

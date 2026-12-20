@@ -14,6 +14,7 @@ export const GUEST_PROGRESS_STORAGE_KEYS = [
   "nga_vault_v2_session_v1",
   "nga_vault_profile_v1",
   "nga_learning_streak_v1",
+  "nga_daily_streak_lock_in_seen_v1",
   "nga_account_progress_by_user_v1",
 ] as const;
 

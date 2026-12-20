@@ -125,6 +125,22 @@ test("perfect close screen counts up, cashes in, and offers guest sign-up", asyn
   await page.screenshot({
     path: `${ARTIFACTS}/lesson-close-guest-popup.png`,
   });
+  const guestPrompt = page.locator("button", {
+    hasText: "Keep exploring in Guest Mode",
+  });
+  try {
+    await guestPrompt.click({ timeout: 4_000 });
+  } catch {
+    // A replay or a signed-in session does not open the guest prompt.
+  }
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(
+    page.getByText("Streak secured. Keep playing to earn more coins."),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Daily streak" })).toBeVisible();
+  await page.screenshot({
+    path: `${ARTIFACTS}/lesson-close-daily-streak.png`,
+  });
   await page.waitForTimeout(700);
   expect(pageErrors, pageErrors.join("\n")).toEqual([]);
 });

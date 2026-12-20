@@ -117,6 +117,12 @@ test("finishing lesson 1 unlocks lesson 2 and raises XP", async ({ page }) => {
     // A replay or a signed-in session does not open the guest prompt.
   }
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const streakLockIn = page.getByText(
+    "Streak secured. Keep playing to earn more coins.",
+  );
+  if (await streakLockIn.isVisible().catch(() => false)) {
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+  }
   await expect(page).toHaveURL(/\/dashboard\/academy\/?$/, { timeout: 15_000 });
   try {
     await intro.click({ timeout: 4_000 });

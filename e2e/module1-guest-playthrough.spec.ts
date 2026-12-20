@@ -576,6 +576,12 @@ async function playLesson(page: Page, lesson: number, cohort: MasteryCohort): Pr
           await expect(page.getByRole("dialog")).toHaveCount(0);
         }
         await page.getByRole("button", { name: "Continue", exact: true }).click();
+        const streakLockIn = page.getByText(
+          "Streak secured. Keep playing to earn more coins.",
+        );
+        if (await streakLockIn.isVisible().catch(() => false)) {
+          await page.getByRole("button", { name: "Continue", exact: true }).click();
+        }
         await expect(page).toHaveURL(/\/dashboard\/academy\/?(?:\?.*)?$/);
         await expect(page.locator("[data-coin-balance]").first()).toHaveAttribute(
           "data-coin-balance",

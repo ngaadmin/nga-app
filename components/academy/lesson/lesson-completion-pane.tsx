@@ -8,6 +8,7 @@ import { LessonCloseCoinCounter } from "@/components/academy/lesson/lesson-close
 import { LessonSkillMedal } from "@/components/academy/lesson/lesson-skill-medal";
 import { LessonCompletionConfetti } from "@/components/academy/lesson/lesson-completion-confetti";
 import { LessonCompletionRewardsCard } from "@/components/academy/lesson/lesson-completion-rewards-card";
+import { LessonDailyStreakLockIn } from "@/components/academy/lesson/lesson-daily-streak-lock-in";
 import { GuestModeSaveModal } from "@/components/dashboard/guest-mode-save-modal";
 import {
   LESSON_CASH_IN_LABEL,
@@ -39,8 +40,14 @@ import { DASHBOARD_ACADEMY_PATH } from "@/lib/onboarding/guest-session";
 import { getSkillRegistryRecord } from "@/lib/skills/skills-registry";
 import { LAYER_CLASS } from "@/lib/ui/layers";
 import { cn } from "@/lib/utils/cn";
+import {
+  dailyStreakLockInLearnerKey,
+  markDailyStreakLockInSeen,
+  readDailyStreakLockInDayCount,
+  shouldShowDailyStreakLockIn,
+} from "@/lib/academy/lessons/daily-streak-lock-in";
 
-type CelebrationStep = "congrats" | "tally" | "medal";
+type CelebrationStep = "congrats" | "tally" | "medal" | "streak";
 
 function celebratingPortrait(name?: string, src?: string): { src: string; alt: string } {
   const trimmed = name?.trim();
@@ -165,6 +172,8 @@ export function LessonCompletionPane({
   const [moment, setMoment] = useState<GuestSaveBannerMoment | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
   const [confetti, setConfetti] = useState(false);
+  const [showDailyStreak, setShowDailyStreak] = useState(false);
+  const [dayStreakCount, setDayStreakCount] = useState(0);
   const flyingRef = useRef(false);
   const flewRef = useRef(false);
   const savingRef = useRef(false);
@@ -261,6 +270,10 @@ export function LessonCompletionPane({
         setSaveFailed(true);
         return;
       }
+      const learnerKey = dailyStreakLockInLearnerKey();
+      const showStreak = shouldShowDailyStreakLockIn({ learnerKey });
+      setShowDailyStreak(showStreak);
+      setDayStreakCount(readDailyStreakLockInDayCount());
       setCashedIn(true);
       setCashingIn(true);
       if (hasMedal) setStep("medal");
@@ -270,6 +283,17 @@ export function LessonCompletionPane({
       savingRef.current = false;
       setSaving(false);
     }
+  };
+
+  const leaveCloseScreens = () => {
+    if (showDailyStreak && step !== "streak") {
+      markDailyStreakLockInSeen({
+        learnerKey: dailyStreakLockInLearnerKey(),
+      });
+      setStep("streak");
+      return;
+    }
+    onContinue();
   };
 
   const handleCashIn = () => {
@@ -438,6 +462,10 @@ export function LessonCompletionPane({
         </div>
       ) : null}
 
+      {step === "streak" ? (
+        <LessonDailyStreakLockIn dayStreak={dayStreakCount} />
+      ) : null}
+
       <div className="shrink-0 px-6 pb-7 pt-4">
         {saveFailed ? (
           <p
@@ -469,7 +497,7 @@ export function LessonCompletionPane({
         {step === "tally" ? (
           <button
             type="button"
-            onClick={cashingIn && !hasMedal ? onContinue : handleCashIn}
+            onClick={cashingIn && !hasMedal ? leaveCloseScreens : handleCashIn}
             disabled={cashingIn && !hasMedal ? false : tallyBusy}
             className={GOLD_BUTTON_CLASS}
           >
@@ -477,6 +505,15 @@ export function LessonCompletionPane({
           </button>
         ) : null}
         {step === "medal" ? (
+          <button
+            type="button"
+            onClick={leaveCloseScreens}
+            className={GOLD_BUTTON_CLASS}
+          >
+            {continueLabel}
+          </button>
+        ) : null}
+        {step === "streak" ? (
           <button
             type="button"
             onClick={onContinue}

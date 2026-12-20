@@ -9,11 +9,13 @@ export function CompletionScreen({
   screen,
   flow,
   rewards,
-}: StandardScreenProps<CompletionScreenConfig>) {
+  lessonTitle,
+}: StandardScreenProps<CompletionScreenConfig> & { lessonTitle?: string }) {
   const { spendableXp } = useDashboardWallet();
   return (
     <LessonCompletionPane
       spendableXp={spendableXp}
+      lessonTitle={lessonTitle}
       xpReward={rewards.xpReward}
       perfectStreakBonus={rewards.perfectStreakBonus}
       perfectStreak={flow.perfectStreak}

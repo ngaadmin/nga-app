@@ -797,7 +797,10 @@ async function walkLoadedLesson(page: Page, lesson: number, viewport: string, ba
       await inspectBeat(page, lesson, index, screen, viewport);
     }
     if (screen.type === "completion") {
-      const cashIn = page.getByRole("button", { name: /Cash in/i });
+      const congratsContinue = page.getByRole("button", { name: "Continue", exact: true });
+      await congratsContinue.waitFor({ state: "visible", timeout: 8_000 });
+      await congratsContinue.click();
+      const cashIn = page.getByRole("button", { name: "Bank My Coins" });
       await cashIn.waitFor({ state: "visible", timeout: 8_000 });
       const readyAt = Date.now();
       while (Date.now() - readyAt < 8_000 && !(await cashIn.isEnabled())) {

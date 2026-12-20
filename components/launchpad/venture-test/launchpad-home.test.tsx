@@ -33,10 +33,27 @@ describe("Launchpad home shop fronts", () => {
     expect(locked.querySelector("img")?.getAttribute("src")).toBe("/launchpad/shopfront/locked/babysitting.png");
     // Yard Maintenance and Handmade Jewelry are both open alongside Dog walking.
     expect(screen.getByRole("button", { name: "Yard Maintenance. Open" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Handmade Jewelry. Open" })).toBeTruthy();
+    const jewelry = screen.getByRole("button", { name: "Handmade Jewelry. Open" });
+    expect(jewelry.querySelector("img")?.getAttribute("src")).toBe(
+      "/launchpad/shopfront/web/handmade-jewelry-v3-256.png",
+    );
     expect(screen.getByRole("button", { name: "Bin cleaning. Locked" }).textContent).toContain("New");
     expect(screen.queryByRole("button", { name: /Writing a book/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Digital art shop/ })).toBeNull();
+  });
+
+  it("uses the greyscale v3 jewelry tile when Handmade Jewelry is locked", () => {
+    render(
+      <LaunchpadHome
+        inProgress={[]}
+        onOpenVenture={() => {}}
+        openVentureIds={["dog-walking", "lawn-mowing"]}
+      />,
+    );
+    const jewelry = screen.getByRole("button", { name: "Handmade Jewelry. Locked" });
+    expect(jewelry.querySelector("img")?.getAttribute("src")).toBe(
+      "/launchpad/shopfront/locked/handmade-jewelry-v3.png",
+    );
   });
 });
 

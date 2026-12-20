@@ -190,6 +190,7 @@ export function LessonRunner({
                     screenIndex={index}
                     flow={flow}
                     rewards={content.rewards}
+                    lessonTitle={content.meta.lessonTitle}
                     awardBonusXp={awardBonusXp}
                     onPersistentError={onPersistentError}
                     onDismissPersistentError={onDismissPersistentError}

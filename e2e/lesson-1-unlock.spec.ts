@@ -101,10 +101,12 @@ test("finishing lesson 1 unlocks lesson 2 and raises XP", async ({ page }) => {
   await expect(page.getByText(/freeze worked/i)).toBeVisible();
   await clickNext(page);
 
-  const cashIn = page.getByRole("button", { name: "Cash in coins" });
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const cashIn = page.getByRole("button", { name: "Bank My Coins" });
   await expect(cashIn).toBeEnabled();
   await cashIn.click();
   await expect(page.locator('[data-cash-in-celebration="open"]')).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medal earned!" })).toBeVisible();
   await expect(page).toHaveURL(/\/dashboard\/academy\/lesson\/1$/);
   const guestPrompt = page.locator("button", {
     hasText: "Keep exploring in Guest Mode",

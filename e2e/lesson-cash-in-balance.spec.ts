@@ -108,7 +108,8 @@ test("cash in updates the coin total and keeps it after reload", async ({ page }
   await openLesson(page);
   await playToClose(page);
 
-  const cashIn = page.getByRole("button", { name: "Cash in coins" });
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const cashIn = page.getByRole("button", { name: "Bank My Coins" });
   await expect(cashIn).toBeEnabled({ timeout: 8_000 });
   const reward = Number(
     await page.locator("[data-lesson-reward-total]").getAttribute("data-lesson-reward-total"),
@@ -118,6 +119,9 @@ test("cash in updates the coin total and keeps it after reload", async ({ page }
   const expected = starting + reward;
 
   await cashIn.click();
+  await expect(page.getByRole("heading", { name: "Medal earned!" })).toBeVisible({
+    timeout: 8_000,
+  });
   await expect(page.locator("[data-coin-balance]").first()).toHaveAttribute(
     "data-coin-balance",
     String(expected),
@@ -126,7 +130,6 @@ test("cash in updates the coin total and keeps it after reload", async ({ page }
   await expect(page.locator("[data-coin-counter]").first()).toContainText(
     expected.toLocaleString(),
   );
-  await expect(page.getByText("Cashed in ✓")).toBeVisible();
 
   const guestPrompt = page.getByText("Keep exploring in Guest Mode");
   await guestPrompt.waitFor({ state: "attached", timeout: 8_000 }).catch(() => undefined);

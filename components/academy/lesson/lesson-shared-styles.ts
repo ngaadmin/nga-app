@@ -441,7 +441,7 @@ export const lessonHoldButtonClass =
 export const lessonHoldButtonCompleteClass =
   "bg-[#0CC1E0] text-white";
 
-export const LESSON_CASH_IN_LABEL = "Cash in coins";
+export const LESSON_CASH_IN_LABEL = "Bank My Coins";
 
 /** Shown only when the coin save did not land. */
 export const LESSON_CASH_IN_RETRY_LABEL = "Couldn't save your coins. Try again.";

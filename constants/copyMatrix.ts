@@ -106,6 +106,11 @@ export const copyMatrix = {
       title: "Settings",
       description:
         "Your account cockpit - manage settings, parent tools, and point conversion.",
+      guestCallout: {
+        heading: "Guest settings",
+        body: "More settings are available once you sign up for an account.",
+        signUpNow: "Sign up now",
+      },
       account: {
         class: "Class",
         passwordReset: "Password reset",

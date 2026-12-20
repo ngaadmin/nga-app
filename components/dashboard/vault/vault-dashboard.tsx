@@ -123,20 +123,26 @@ export function VaultDashboard() {
 
   return (
     <div className="flex w-full min-w-0 flex-col">
-      <VaultMyMoneyCard
-        buckets={displayBuckets}
-        totalSavings={totalSavings}
-        expandedBucketId={expandedBucketId}
-        onToggleBucket={openBucket}
-        onManageJarsClick={() => setManageJarsModalOpen(true)}
-        footer={
-          <VaultHomeJarMove
-            buckets={displayBuckets}
-            goals={vaultGoals}
-            onVaultTransfer={handleVaultTransfer}
-          />
-        }
-      />
+      <VaultDepositSection onDeposit={handleDepositAndOpenAllocation} />
+
+      <div className={`mt-8 ${vaultOverviewHairlineClass}`} role="presentation" />
+
+      <div className="mt-8">
+        <VaultMyMoneyCard
+          buckets={displayBuckets}
+          totalSavings={totalSavings}
+          expandedBucketId={expandedBucketId}
+          onToggleBucket={openBucket}
+          onManageJarsClick={() => setManageJarsModalOpen(true)}
+          footer={
+            <VaultHomeJarMove
+              buckets={displayBuckets}
+              goals={vaultGoals}
+              onVaultTransfer={handleVaultTransfer}
+            />
+          }
+        />
+      </div>
 
       {showCashInTile ? (
         <button
@@ -162,12 +168,6 @@ export function VaultDashboard() {
         amount={moneyToAllocate}
         onAssign={() => setAssignCashOpen(true)}
       />
-
-      <div className={`mt-8 ${vaultOverviewHairlineClass}`} role="presentation" />
-
-      <div className="mt-8">
-        <VaultDepositSection onDeposit={handleDepositAndOpenAllocation} />
-      </div>
 
       <div className={`mt-8 ${vaultOverviewHairlineClass}`} role="presentation" />
 
@@ -282,8 +282,8 @@ export function VaultDashboard() {
         align="center"
         clearBottomNav
         labelledBy="vault-cash-in-title"
-        backdropClassName="bg-[#031F82]/45"
-        panelClassName="max-w-sm rounded-nga-xl bg-white p-5 shadow-nga-pop sm:p-6"
+        backdropClassName="bg-[#031F82]/45 md:pl-[17rem]"
+        panelClassName="mx-auto max-w-sm rounded-nga-xl bg-white p-5 shadow-nga-pop sm:p-6"
       >
         <CashInPointsPanel
           titleId="vault-cash-in-title"

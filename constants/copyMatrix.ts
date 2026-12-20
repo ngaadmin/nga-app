@@ -360,10 +360,10 @@ export const copyMatrix = {
         payoutReadoutTemplate: "{points} {unit} = {amount}",
         sendToVault: "Send to Vault",
         disclaimer:
-          "This is the amount your account manager agreed to pay. The app doesn't move any money.",
+          "This is the amount your parent agreed to pay. The app doesn't move any money.",
         confirmTitle: "In-app cash",
         confirmBody:
-          "This is the amount your account manager agreed to pay. The app doesn't move any money.",
+          "This is the amount your parent agreed to pay. The app doesn't move any money.",
         confirmAcknowledge: "Got it",
         cashInHeading: "Cash in coins",
         cashInRateHint: "Rate: {rate}",
@@ -374,11 +374,11 @@ export const copyMatrix = {
         claimingLabel: "Cashing in…",
         childPayoutReadoutTemplate: "{points} {unit} = {amount}",
         cashDestinationHint:
-          "This goes into Cash in your Vault. You can assign it to jars. It is the amount your account manager agreed to pay. The app doesn't move any money.",
+          "This goes into Cash in your Vault. You can assign it to jars. It is the amount your parent agreed to pay. The app doesn't move any money.",
         claimCashReward: "Cash in",
         successTitle: "Cashed in",
         successBodyTemplate:
-          "{amount} is now in Cash in your Vault. Assign it to a jar when you are ready. Your account manager can see this in their account.",
+          "{amount} is now in Cash in your Vault. Assign it to a jar when you are ready. Your parent can see this in their account.",
         successAcknowledge: "Let's Go!",
         checkingAccount: "Checking your account…",
         guestCashInBody:
@@ -386,11 +386,11 @@ export const copyMatrix = {
         guestCashInAction: "Save progress",
         askParentTitle: "Agree a rate first",
         askParentWhat:
-          "Chat with your account manager and agree a rate, like 100 coins = $2.",
+          "Talk to your parent to set a rate, like 100 coins = $2.",
         askParentExchange:
           "They set it in Settings. Then you can cash in here. The amount is what they agreed to pay. The app doesn't move any money.",
         askParentBody:
-          "Chat with your account manager and agree a rate, like 100 coins = $2. They set it in Settings. Then you can cash in here.",
+          "Talk to your parent to set a rate, like 100 coins = $2. They set it in Settings, then you can cash in here.",
         classAccountBody: CLASS_ACCOUNT_XP_MESSAGE,
         classAccountCashInNote: "Class seats don't cash in coins here.",
         askParentIfParentBody:

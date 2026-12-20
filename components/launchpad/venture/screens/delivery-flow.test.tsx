@@ -201,6 +201,8 @@ describe("Level 5 Delivery", () => {
     expect(screen.queryByText(spec.record!.paidPrefix)).toBeNull();
     const paid = screen.getByRole("textbox", { name: edited.record!.paidBefore.trim() }) as HTMLInputElement;
     expect(paid.parentElement?.className).toContain("w-[4.75rem]");
+    const addAnother = screen.getByRole("button", { name: edited.record!.addJob }) as HTMLButtonElement;
+    expect(addAnother.disabled).toBe(true);
     fireEvent.change(paid, { target: { value: "15" } });
     expect(screen.getByText("$0.40").className).toContain("font-semibold");
     expect(screen.getByText("$14.60").className).toContain("font-semibold");
@@ -208,8 +210,13 @@ describe("Level 5 Delivery", () => {
     fireEvent.change(paid, { target: { value: "0" } });
     expect(screen.getByText(edited.record!.lowKeep)).toBeTruthy();
     fireEvent.change(paid, { target: { value: "15" } });
-    fireEvent.click(screen.getByRole("button", { name: edited.record!.addJob }));
+    expect(addAnother.disabled).toBe(false);
+    fireEvent.click(addAnother);
     expect(screen.getByText("What did this job leave you?")).toBeTruthy();
+    expect(screen.getByText("Job 2")).toBeTruthy();
+    expect(screen.getByText("Saved")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Job 1/ })).toBeTruthy();
+    expect((screen.getByRole("button", { name: edited.record!.addJob }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByRole("textbox", { name: edited.record!.paidBefore.trim() }), { target: { value: "20" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onFinish.mock.calls[0]?.[0]).toEqual({

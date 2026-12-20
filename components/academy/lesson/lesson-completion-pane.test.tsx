@@ -2,7 +2,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LessonCompletionPane } from "@/components/academy/lesson/lesson-completion-pane";
-import { DAILY_STREAK_LOCK_IN_COPY } from "@/lib/academy/lessons/daily-streak-lock-in";
+import {
+  DAILY_STREAK_LOCK_IN_COPY,
+  DAILY_STREAK_LOCK_IN_ILLUSTRATION_SRC,
+} from "@/lib/academy/lessons/daily-streak-lock-in";
 import {
   completeAcademyMilestone,
   defaultAcademyMilestones,
@@ -246,8 +249,16 @@ describe("daily streak lock-in close screen", () => {
     expect(document.querySelector("[data-celebration-step='streak']")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Daily streak" })).toBeTruthy();
     expect(screen.getByText(DAILY_STREAK_LOCK_IN_COPY)).toBeTruthy();
-    expect(screen.getByText("1-day streak")).toBeTruthy();
-    expect(document.querySelector("[data-daily-streak-placeholder]")).toBeTruthy();
+    expect(screen.getByAltText("Daily streak").getAttribute("src")).toBe(
+      DAILY_STREAK_LOCK_IN_ILLUSTRATION_SRC,
+    );
+    expect(
+      document
+        .querySelector("[data-daily-streak-counter]")
+        ?.getAttribute("data-daily-streak-counter-value"),
+    ).toBe("1");
+    expect(screen.getByRole("img", { name: "1-day streak" })).toBeTruthy();
+    expect(document.querySelector("[data-daily-streak-placeholder]")).toBeNull();
     expect(onContinue).not.toHaveBeenCalled();
   });
 
@@ -338,5 +349,37 @@ describe("daily streak lock-in close screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onContinue).toHaveBeenCalledTimes(1);
     expect(shouldShowAcademyTestingCompletePopup(milestones)).toBe(true);
+  });
+
+  it("paints a live 2-digit streak in the flip-counter overlay", async () => {
+    seedGuest("guest-lars", "lars");
+    seedDayStreak(12, "2026-12-20");
+    const onCashIn = vi.fn(async () => ({ ok: true as const, balance: 180 }));
+    const onContinue = vi.fn();
+
+    await cashInBronzeLesson(onCashIn, onContinue);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(
+      document
+        .querySelector("[data-daily-streak-counter]")
+        ?.getAttribute("data-daily-streak-counter-value"),
+    ).toBe("12");
+    expect(screen.getByRole("img", { name: "12-day streak" })).toBeTruthy();
+  });
+
+  it("falls back to a 1-day streak when completion has no stored count", async () => {
+    seedGuest("guest-lars", "lars");
+    const onCashIn = vi.fn(async () => ({ ok: true as const, balance: 180 }));
+    const onContinue = vi.fn();
+
+    await cashInBronzeLesson(onCashIn, onContinue);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(
+      document
+        .querySelector("[data-daily-streak-counter]")
+        ?.getAttribute("data-daily-streak-counter-value"),
+    ).toBe("1");
   });
 });

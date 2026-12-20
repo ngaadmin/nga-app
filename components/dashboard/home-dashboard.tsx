@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { ModalShell } from "@/components/ui/modal-shell";
+import { GuestSettingsCallout } from "@/components/dashboard/settings/guest-settings-callout";
 import { ParentHubSection } from "@/components/dashboard/settings/parent-hub-section";
 import { ParentEmailReach } from "@/components/parent-email/parent-email-reach";
 import { SelfManagedRatePanel } from "@/components/dashboard/settings/self-managed-rate-panel";
@@ -630,9 +631,12 @@ export function HomeDashboard() {
     <>
       <div className="mx-auto flex w-full max-w-md shrink-0 flex-col gap-6 overflow-x-hidden bg-white px-2 py-4 pb-8">
         {/* Name and avatar live on the profile; email and Joined in My account. */}
-        <h1 className="font-heading text-xl font-extrabold text-[#031F82] sm:text-2xl">
-          {copy.title}
-        </h1>
+        <div className="flex flex-col gap-2">
+          <h1 className="font-heading text-xl font-extrabold text-[#031F82] sm:text-2xl">
+            {copy.title}
+          </h1>
+          {isGuestMode ? <GuestSettingsCallout /> : null}
+        </div>
 
         {isChildAccount ? <ParentEmailReach placement="settings" /> : null}
 

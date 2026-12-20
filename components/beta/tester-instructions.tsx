@@ -293,18 +293,6 @@ export function TesterInstructions() {
             ) : null}
           </main>
 
-          {step < 4 ? (
-            <p className="shrink-0 px-6 pb-2 font-sans text-base leading-normal min-[720px]:px-0">
-              <a
-                href={TESTER_BETA_TERMS_HREF}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={helpLink}
-              >
-                {TESTER_BETA_TERMS_LINK}
-              </a>
-            </p>
-          ) : null}
           <div className="flex shrink-0 items-center gap-3 px-6 pb-[max(16px,env(safe-area-inset-bottom))] min-[720px]:mt-8 min-[720px]:px-0 min-[720px]:pb-0">
             {step === 1 ? (
               <button

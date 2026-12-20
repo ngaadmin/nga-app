@@ -38,6 +38,7 @@ export function IdleSurveyNudge({ enabled = isBetaSurveyNudgeEnabled() }: IdleSu
   const [browserPath, setBrowserPath] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const [deferred, setDeferred] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const read = () => setBrowserPath(browserAddress());
@@ -229,6 +230,24 @@ export function IdleSurveyNudge({ enabled = isBetaSurveyNudgeEnabled() }: IdleSu
     return () => observer.disconnect();
   }, [active, deferred, revealBanner]);
 
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (!visible) {
+      root.style.removeProperty("--nga-survey-nudge-offset");
+      return;
+    }
+    const sync = () => {
+      const height = bannerRef.current?.getBoundingClientRect().height ?? 0;
+      root.style.setProperty("--nga-survey-nudge-offset", `${Math.ceil(height)}px`);
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("resize", sync);
+      root.style.removeProperty("--nga-survey-nudge-offset");
+    };
+  }, [visible]);
+
   const dismiss = () => {
     setVisible(false);
   };
@@ -242,11 +261,12 @@ export function IdleSurveyNudge({ enabled = isBetaSurveyNudgeEnabled() }: IdleSu
 
   return (
     <div
+      ref={bannerRef}
       role="status"
       data-testid="idle-survey-nudge"
       className={cn(
-        "fixed inset-x-0 top-0 print:hidden",
-        "px-3 pt-[max(0.5rem,env(safe-area-inset-top,0px))] md:px-6",
+        "fixed inset-x-0 top-0 bg-white print:hidden",
+        "px-3 pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-2 md:px-6",
         LAYER_CLASS.chrome,
       )}
     >

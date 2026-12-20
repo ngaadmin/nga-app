@@ -77,8 +77,8 @@ function DashboardShellFrame({ children }: DashboardShellProps) {
           // A flow box sized to 100dvh sat below whatever space the phone
           // reserved at the top and ran off the bottom, cutting Next in half.
           isLessonRoute
-            ? "lesson-viewport fixed inset-0"
-            : "h-dvh max-h-dvh",
+            ? "lesson-viewport fixed inset-x-0 bottom-0 top-[var(--nga-survey-nudge-offset,0px)]"
+            : "mt-[var(--nga-survey-nudge-offset,0px)] h-[calc(100dvh-var(--nga-survey-nudge-offset,0px))] max-h-[calc(100dvh-var(--nga-survey-nudge-offset,0px))]",
           "print:static print:h-auto print:max-h-none print:overflow-visible",
         )}
         {...(isLessonRoute ? { "data-lesson-viewport": true } : {})}

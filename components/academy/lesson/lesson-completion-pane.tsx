@@ -378,7 +378,7 @@ export function LessonCompletionPane({
             <p className="lesson-close-intro mt-2.5 text-center font-sans text-[16px] font-medium text-[#5A6A99]">
               {title ? (
                 <>
-                  Lesson complete — <b className="font-semibold text-[#031F82]">{title}</b>
+                  Lesson complete - <b className="font-semibold text-[#031F82]">{title}</b>
                 </>
               ) : (
                 "Lesson complete"

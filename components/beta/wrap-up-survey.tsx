@@ -15,6 +15,10 @@ import {
   type SurveyArea,
   type SurveyReturn,
 } from "@/lib/feedback/survey-rules";
+import {
+  markBetaSurveyStarted,
+  markBetaSurveySubmitted,
+} from "@/lib/beta/survey-nudge";
 import { storeBetaParentEmail } from "@/lib/onboarding/beta-parent-email";
 import { readUserSession } from "@/lib/onboarding/guest-session";
 import { cn } from "@/lib/utils/cn";
@@ -202,6 +206,7 @@ export function WrapUpSurvey() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    markBetaSurveyStarted();
     rememberInviteEmailFromHash(window.location.hash);
     const session = readUserSession();
     const signedIn = session?.accessMode === "registered";
@@ -270,6 +275,7 @@ export function WrapUpSurvey() {
         setError(copy.sendError);
         return;
       }
+      markBetaSurveySubmitted();
       setSent(true);
     } catch {
       setSending(false);

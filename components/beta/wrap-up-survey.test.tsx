@@ -9,6 +9,10 @@ vi.mock("@/lib/onboarding/guest-session", () => ({
 const session = vi.hoisted(() => ({ value: null as { accessMode?: string } | null }));
 
 import { WrapUpSurvey } from "@/components/beta/wrap-up-survey";
+import {
+  BETA_SURVEY_STARTED_KEY,
+  BETA_SURVEY_SUBMITTED_KEY,
+} from "@/lib/beta/survey-nudge";
 import { BETA_INVITE_EMAIL_STORAGE_KEY } from "@/lib/feedback/invite-email";
 import { BETA_PARENT_EMAIL_STORAGE_KEY } from "@/lib/onboarding/beta-parent-email";
 
@@ -17,6 +21,7 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   session.value = null;
   sessionStorage.clear();
+  localStorage.clear();
   window.location.hash = "";
   fetchMock.mockReset();
   fetchMock.mockResolvedValue({ ok: true });
@@ -48,6 +53,13 @@ function answerQuote(choice: "Yes" | "No") {
 }
 
 describe("WrapUpSurvey", () => {
+  it("marks the survey started as soon as the page opens", async () => {
+    render(<WrapUpSurvey />);
+    expect(await screen.findByText("Quick wrap-up survey")).toBeTruthy();
+    expect(localStorage.getItem(BETA_SURVEY_STARTED_KEY)).toBe("1");
+    expect(localStorage.getItem(BETA_SURVEY_SUBMITTED_KEY)).toBeNull();
+  });
+
   it("asks a guest for an email only when no invite address is saved", async () => {
     render(<WrapUpSurvey />);
     expect(await screen.findByText("Quick wrap-up survey")).toBeTruthy();
@@ -112,6 +124,7 @@ describe("WrapUpSurvey", () => {
     expect(body.email).toBe("parent@example.com");
     expect(body.quoteConsent).toBe(false);
     expect(body).not.toHaveProperty("praiseConsent");
+    expect(localStorage.getItem(BETA_SURVEY_SUBMITTED_KEY)).toBe("1");
   });
 
   it("saves a typed parent email and sends it with the survey", async () => {

@@ -842,6 +842,11 @@ export const copyMatrix = {
     chooseAnswer: "Choose an answer to continue.",
     invalidEmail: "Enter a valid email address.",
     sendError: "Could not send. Try again.",
+    nudge: {
+      message: "Before you go — two-minute survey, get your free year",
+      cta: "Take survey",
+      dismiss: "Dismiss survey reminder",
+    },
   },
   /**
    * PLACEHOLDER wording for Storybird to replace.

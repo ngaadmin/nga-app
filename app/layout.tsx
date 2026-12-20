@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { Suspense } from "react";
+import { IdleSurveyNudge } from "@/components/beta/idle-survey-nudge";
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
 import { InviteEmailCapture } from "@/components/feedback/invite-email-capture";
 import { PendingConsentSweep } from "@/components/onboarding/pending-consent-sweep";
@@ -115,6 +116,7 @@ export default function RootLayout({
         {children}
         <InviteEmailCapture />
         <FeedbackWidget />
+        <IdleSurveyNudge />
         <PendingConsentSweep />
         {/* TODO: remove after recordings */}
         <Suspense fallback={null}>

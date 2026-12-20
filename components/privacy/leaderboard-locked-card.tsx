@@ -34,7 +34,7 @@ export function LeaderboardLockedCard({ askButton }: LeaderboardLockedCardProps)
         Leaderboard is switched off
       </h2>
       <p className="mt-2 font-sans text-[15px] text-[#1E3A5F]">
-        Ask your account manager to turn it on.
+        Ask your parent to turn it on.
       </p>
       <div className="mt-3.5 flex items-center justify-center gap-2.5 rounded-[14px] bg-white px-3 py-2.5">
         <span className="text-lg" aria-hidden>
@@ -56,7 +56,7 @@ export function LeaderboardLockedCard({ askButton }: LeaderboardLockedCardProps)
             onClick={ask}
             className="mt-[18px] inline-flex h-12 w-full items-center justify-center rounded-2xl border-b-4 border-[#0288A3] bg-[#0CC1E0] font-heading text-sm font-bold uppercase tracking-wide text-[#031F82]"
           >
-            Ask my account manager
+            Ask my parent
           </button>
         )
       ) : null}

@@ -15,15 +15,54 @@ export const DAILY_STREAK_LOCK_IN_SEEN_KEY =
 export const DAILY_STREAK_LOCK_IN_GUEST_FALLBACK_KEY = "guest";
 
 /**
- * Illustration path for the Daily Streak lock-in screen.
- * Leave empty until the final art is ready; the screen then paints the
- * on-brand placeholder badge. Swap this constant (or pass `illustrationSrc`)
- * to drop the finished asset in with no layout rewrite.
+ * Finished Daily Streak lock-in illustration. Versioned filename because
+ * `/assets/illustrations/*` is cached for a year.
  */
-export const DAILY_STREAK_LOCK_IN_ILLUSTRATION_SRC = "";
+export const DAILY_STREAK_LOCK_IN_ILLUSTRATION_SRC =
+  "/assets/illustrations/daily-streak-screen4-r1.webp";
 
 export const DAILY_STREAK_LOCK_IN_COPY =
   "Streak secured. Keep playing to earn more coins.";
+
+/** Intrinsic size of the lock-in illustration (9:16). */
+export const DAILY_STREAK_LOCK_IN_ILLUSTRATION_WIDTH = 720;
+export const DAILY_STREAK_LOCK_IN_ILLUSTRATION_HEIGHT = 1280;
+
+/**
+ * Cobalt flip-counter tile on the 720x1280 illustration, as percentages of
+ * the uncropped 9:16 box.
+ */
+export const DAILY_STREAK_LOCK_IN_COUNTER_BOX = {
+  left: "19.17%",
+  top: "26.80%",
+  width: "15.97%",
+  height: "10.78%",
+} as const;
+
+/**
+ * Live count painted in the flip-counter tile. Completing today's lesson
+ * locks in at least a 1-day streak, so a missing or zero count displays 1.
+ */
+export function dailyStreakLockInDisplayCount(
+  dayStreak?: number | null,
+): number {
+  if (
+    typeof dayStreak === "number" &&
+    Number.isInteger(dayStreak) &&
+    dayStreak > 0
+  ) {
+    return dayStreak;
+  }
+  return 1;
+}
+
+/** Scale the tile numeral so 2- and 3-digit streaks stay inside the cobalt box. */
+export function dailyStreakLockInCounterFontSize(dayCount: number): string {
+  const digits = String(Math.max(1, Math.floor(dayCount))).length;
+  if (digits <= 1) return "min(68cqh, 72cqw)";
+  if (digits === 2) return "min(54cqh, 46cqw)";
+  return "min(42cqh, 32cqw)";
+}
 
 type SeenStore = Record<string, string>;
 

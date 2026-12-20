@@ -324,7 +324,12 @@ export function LessonCompletionPane({
 
   return (
     <div
-      className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-[linear-gradient(180deg,#EEF7FD_0%,#FFFFFF_60%)]"
+      className={cn(
+        "relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden",
+        step === "streak"
+          ? "bg-white"
+          : "bg-[linear-gradient(180deg,#EEF7FD_0%,#FFFFFF_60%)]",
+      )}
       data-lesson-close-screen=""
       data-celebration-step={step}
       data-cash-in-celebration={cashingIn ? "open" : undefined}

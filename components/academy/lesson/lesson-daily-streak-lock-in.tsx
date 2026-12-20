@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import { FlameIcon } from "@/lib/dashboard/icons";
 import {
   DAILY_STREAK_LOCK_IN_COPY,
+  DAILY_STREAK_LOCK_IN_COUNTER_BOX,
+  DAILY_STREAK_LOCK_IN_ILLUSTRATION_HEIGHT,
   DAILY_STREAK_LOCK_IN_ILLUSTRATION_SRC,
+  DAILY_STREAK_LOCK_IN_ILLUSTRATION_WIDTH,
+  dailyStreakLockInCounterFontSize,
+  dailyStreakLockInDisplayCount,
 } from "@/lib/academy/lessons/daily-streak-lock-in";
 import { reportAcademyMediaFailed } from "@/lib/academy/media/media-failure-client";
 
@@ -31,77 +36,105 @@ function DailyStreakPlaceholderBadge() {
   );
 }
 
+function DailyStreakCounterOverlay({ dayCount }: { dayCount: number }) {
+  const streakAriaLabel = `${dayCount}-day streak`;
+
+  return (
+    <div
+      className="absolute grid place-items-center overflow-hidden"
+      style={{
+        left: DAILY_STREAK_LOCK_IN_COUNTER_BOX.left,
+        top: DAILY_STREAK_LOCK_IN_COUNTER_BOX.top,
+        width: DAILY_STREAK_LOCK_IN_COUNTER_BOX.width,
+        height: DAILY_STREAK_LOCK_IN_COUNTER_BOX.height,
+        containerType: "size",
+      }}
+      data-daily-streak-counter=""
+      data-daily-streak-counter-value={String(dayCount)}
+      role="img"
+      aria-label={streakAriaLabel}
+    >
+      <span
+        className="select-none text-center font-heading font-extrabold leading-none tracking-tight text-white"
+        style={{ fontSize: dailyStreakLockInCounterFontSize(dayCount) }}
+        aria-hidden
+      >
+        {dayCount}
+      </span>
+    </div>
+  );
+}
+
 /**
- * Isolated Daily Streak lock-in body. Illustration, heading, and copy live
- * here so the finished art can replace the placeholder without touching the
- * rest of the lesson close sequence.
+ * Isolated Daily Streak lock-in body. The 9:16 illustration stays aspect-locked
+ * so the live flip-counter overlay stays aligned at every viewport size.
  */
 export function LessonDailyStreakLockIn({
-  dayStreak = 0,
+  dayStreak,
   illustrationSrc = DAILY_STREAK_LOCK_IN_ILLUSTRATION_SRC,
 }: LessonDailyStreakLockInProps) {
   const src = illustrationSrc.trim();
   const [imageFailed, setImageFailed] = useState(false);
+  const displayCount = dailyStreakLockInDisplayCount(dayStreak);
 
   useEffect(() => {
     setImageFailed(false);
   }, [src]);
 
   const showImage = Boolean(src) && !imageFailed;
-  const streakLabel =
-    dayStreak === 1 ? "1-day streak" : dayStreak > 1 ? `${dayStreak}-day streak` : null;
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col items-center px-6 pb-0 pt-[60px]"
+      className="flex min-h-0 flex-1 flex-col items-center bg-white px-6 pb-0 pt-[60px]"
       data-daily-streak-lock-in=""
     >
-      <div className="relative mt-auto grid h-[min(330px,42vh)] w-full max-w-[342px] place-items-center">
+      <div
+        className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]"
+        data-daily-streak-illustration-fit=""
+      >
         <div
-          className="pointer-events-none absolute left-1/2 top-1/2 size-[min(360px,88vw)] -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle,rgba(255,184,34,.34) 0%,rgba(255,196,80,.18) 38%,rgba(255,214,130,.06) 60%,rgba(255,214,130,0) 72%)",
-          }}
-          aria-hidden
-        />
-        <div
-          className="relative grid place-items-center"
+          className="relative bg-white"
           data-daily-streak-illustration=""
           data-daily-streak-illustration-src={src || undefined}
+          style={
+            showImage
+              ? {
+                  aspectRatio: "9 / 16",
+                  width: "min(100cqw, calc(100cqh * 9 / 16))",
+                  containerType: "size",
+                }
+              : undefined
+          }
         >
           {showImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={src}
-              alt="Daily streak"
-              className="relative block h-[min(290px,42vh)] w-auto max-w-[min(290px,78vw)] object-contain object-center drop-shadow-[0_16px_22px_rgba(120,70,10,.22)]"
-              decoding="async"
-              loading="eager"
-              onError={() => {
-                setImageFailed(true);
-                reportAcademyMediaFailed(src, "image");
-              }}
-            />
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
+                alt="Daily streak"
+                width={DAILY_STREAK_LOCK_IN_ILLUSTRATION_WIDTH}
+                height={DAILY_STREAK_LOCK_IN_ILLUSTRATION_HEIGHT}
+                className="absolute inset-0 h-full w-full"
+                decoding="async"
+                loading="eager"
+                onError={() => {
+                  setImageFailed(true);
+                  reportAcademyMediaFailed(src, "image");
+                }}
+              />
+              <DailyStreakCounterOverlay dayCount={displayCount} />
+            </>
           ) : (
             <DailyStreakPlaceholderBadge />
           )}
         </div>
       </div>
-      {streakLabel ? (
-        <p className="mt-[22px] text-center font-sans text-[14px] font-semibold uppercase tracking-[1.4px] text-[#C88202]">
-          {streakLabel}
-        </p>
-      ) : (
-        <div className="mt-[22px]" />
-      )}
-      <h2 className="mt-1.5 text-center font-heading text-[34px] font-extrabold leading-10 tracking-[-0.3px] text-[#031F82]">
+      <h2 className="mt-3 shrink-0 text-center font-heading text-[34px] font-extrabold leading-10 tracking-[-0.3px] text-[#031F82]">
         Daily streak
       </h2>
-      <p className="mt-3 text-center font-sans text-[16px] font-medium text-[#5A6A99]">
+      <p className="mt-3 shrink-0 text-center font-sans text-[16px] font-medium text-[#5A6A99]">
         {DAILY_STREAK_LOCK_IN_COPY}
       </p>
-      <div className="min-h-0 flex-[0.5]" />
     </div>
   );
 }

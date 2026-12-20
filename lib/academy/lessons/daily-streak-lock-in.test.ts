@@ -2,8 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   DAILY_STREAK_LOCK_IN_COPY,
+  DAILY_STREAK_LOCK_IN_COUNTER_BOX,
   DAILY_STREAK_LOCK_IN_GUEST_FALLBACK_KEY,
+  DAILY_STREAK_LOCK_IN_ILLUSTRATION_SRC,
   DAILY_STREAK_LOCK_IN_SEEN_KEY,
+  dailyStreakLockInCounterFontSize,
+  dailyStreakLockInDisplayCount,
   dailyStreakLockInLearnerKey,
   hasSeenDailyStreakLockInToday,
   markDailyStreakLockInSeen,
@@ -61,6 +65,46 @@ describe("daily streak lock-in copy", () => {
     );
     expect(DAILY_STREAK_LOCK_IN_COPY).not.toMatch(/beta/i);
     expect(DAILY_STREAK_LOCK_IN_COPY).not.toMatch(/\bXP\b/);
+  });
+});
+
+describe("daily streak lock-in illustration", () => {
+  it("points at the versioned final screen-4 asset", () => {
+    expect(DAILY_STREAK_LOCK_IN_ILLUSTRATION_SRC).toBe(
+      "/assets/illustrations/daily-streak-screen4-r1.webp",
+    );
+  });
+
+  it("keeps the cobalt flip-counter tile geometry", () => {
+    expect(DAILY_STREAK_LOCK_IN_COUNTER_BOX).toEqual({
+      left: "19.17%",
+      top: "26.80%",
+      width: "15.97%",
+      height: "10.78%",
+    });
+  });
+});
+
+describe("dailyStreakLockInDisplayCount", () => {
+  it("shows a positive integer streak count", () => {
+    expect(dailyStreakLockInDisplayCount(1)).toBe(1);
+    expect(dailyStreakLockInDisplayCount(12)).toBe(12);
+    expect(dailyStreakLockInDisplayCount(128)).toBe(128);
+  });
+
+  it("falls back to 1 when the count is missing or zero", () => {
+    expect(dailyStreakLockInDisplayCount(undefined)).toBe(1);
+    expect(dailyStreakLockInDisplayCount(null)).toBe(1);
+    expect(dailyStreakLockInDisplayCount(0)).toBe(1);
+    expect(dailyStreakLockInDisplayCount(-3)).toBe(1);
+  });
+});
+
+describe("dailyStreakLockInCounterFontSize", () => {
+  it("scales down for 2-digit and 3-digit streaks", () => {
+    expect(dailyStreakLockInCounterFontSize(4)).toBe("min(68cqh, 72cqw)");
+    expect(dailyStreakLockInCounterFontSize(12)).toBe("min(54cqh, 46cqw)");
+    expect(dailyStreakLockInCounterFontSize(128)).toBe("min(42cqh, 32cqw)");
   });
 });
 

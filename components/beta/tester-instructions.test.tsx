@@ -57,6 +57,8 @@ function expectInlineBetaTermsLink() {
     `${TESTER_PRIVACY_SENTENCE} Privacy Policy · Beta Terms`,
   );
   expect(link.closest("p")?.className).not.toContain("text-base");
+  expect(link.parentElement?.className).toContain("whitespace-nowrap");
+  expect(privacy.parentElement).toBe(link.parentElement);
 }
 
 function expectInstructionCopyOmitsBeta() {

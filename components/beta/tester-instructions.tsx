@@ -268,23 +268,25 @@ export function TesterInstructions() {
                   </p>
                   <p className={helpText}>
                     {TESTER_PRIVACY_SENTENCE}{" "}
-                    <a
-                      href={TESTER_PRIVACY_HREF}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={helpLink}
-                    >
-                      {TESTER_PRIVACY_LINK}
-                    </a>
-                    {" · "}
-                    <a
-                      href={TESTER_BETA_TERMS_HREF}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={helpLink}
-                    >
-                      {TESTER_BETA_TERMS_LINK}
-                    </a>
+                    <span className="whitespace-nowrap">
+                      <a
+                        href={TESTER_PRIVACY_HREF}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={helpLink}
+                      >
+                        {TESTER_PRIVACY_LINK}
+                      </a>
+                      {" · "}
+                      <a
+                        href={TESTER_BETA_TERMS_HREF}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={helpLink}
+                      >
+                        {TESTER_BETA_TERMS_LINK}
+                      </a>
+                    </span>
                   </p>
                 </div>
               </div>

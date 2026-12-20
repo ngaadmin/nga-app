@@ -292,8 +292,12 @@ function RecordScreens({
   const price = serviceId ? lookups.priceFor(serviceId) : null;
   const kept = paid !== null ? keptAmount(paid, cost ?? 0) : null;
   const complete = (row: DraftJob) => Boolean((row.serviceId || only?.id) && parsePaid(row.paid, copy.paidMax) !== null);
+  const currentComplete = complete(job);
   const ready = jobs.every(complete);
   const update = (next: DraftJob) => setJobs((rows) => rows.map((row, index) => (index === jobAt ? next : row)));
+  const jobLabel = (index: number) => `Job ${index + 1}`;
+  const serviceLabel = (row: DraftJob) =>
+    lookups.services.find((service) => service.id === (row.serviceId || only?.id))?.label ?? "";
   const finish = () => {
     if (!ready) return;
     onFinish({
@@ -307,7 +311,7 @@ function RecordScreens({
     });
   };
   const addJob = () => {
-    if (!jobs.every(complete)) return;
+    if (!currentComplete) return;
     setJobs((rows) => [...rows, { serviceId: only?.id ?? "", paid: "" }]);
     setJobAt(jobs.length);
   };
@@ -323,6 +327,41 @@ function RecordScreens({
     <Shell screen={screen} page={0} pages={1} doodle={screen.doodles[2]} ready={ready} onBack={back} onNext={finish}>
       <>
           <BronzeFirstLead flush tight question={screen.question} context={screen.context} guidance={screen.guidance} />
+          {jobs.length > 1 ? (
+            <ul className="mb-3 flex flex-col gap-2" data-saved-jobs="">
+              {jobs.map((row, index) => {
+                if (index === jobAt) return null;
+                const amount = parsePaid(row.paid, copy.paidMax);
+                const name = serviceLabel(row);
+                return (
+                  <li key={`${index}-${row.serviceId}-${row.paid}`}>
+                    <button
+                      type="button"
+                      onClick={() => setJobAt(index)}
+                      className="flex w-full items-center gap-2 rounded-full bg-[#E7F8FC] px-3 py-1.5 text-left"
+                    >
+                      <Tick />
+                      <span className="min-w-0 flex-1 font-sans text-[16px] font-semibold leading-6 text-[#19347D]">
+                        {jobLabel(index)}
+                        {name ? ` · ${name}` : ""}
+                        {amount !== null ? ` · ${moneyText(amount)}` : ""}
+                      </span>
+                      {complete(row) ? (
+                        <span className="shrink-0 rounded-full bg-white px-2 py-0.5 font-sans text-[13px] font-semibold leading-5 text-[#0CC1E0]">
+                          Saved
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          {jobs.length > 1 ? (
+            <p data-active-job="" className="mb-2 font-sans text-[16px] font-semibold leading-6 text-[#19347D]">
+              {jobLabel(jobAt)}
+            </p>
+          ) : null}
           {only ? (
             <Replay tight before={copy.serviceBefore} value={only.label} after={copy.serviceAfter} />
           ) : (
@@ -348,7 +387,12 @@ function RecordScreens({
           <Replay tight before={copy.keptBefore} value={kept === null ? "" : moneyText(kept)} after={copy.keptAfter} />
           {kept !== null && kept <= 0 ? <p className={LESSON_HINT}>{copy.lowKeep}</p> : null}
           {copy.trackerLine ? <Replay tight before={copy.trackerLine} value="" after="" /> : null}
-          <button type="button" onClick={addJob} className="mb-1 font-sans text-[16px] font-semibold leading-6 text-[#0CC1E0]">
+          <button
+            type="button"
+            onClick={addJob}
+            disabled={!currentComplete}
+            className="mb-1 font-sans text-[16px] font-semibold leading-6 text-[#0CC1E0] disabled:cursor-not-allowed disabled:opacity-40"
+          >
             {copy.addJob}
           </button>
           <p data-record-note="" className={`${LESSON_HINT} pr-[120px]`}>{copy.note}</p>

@@ -46,6 +46,21 @@ function expectBetaTermsLink() {
   expect(link.closest("p")?.className).toContain("text-base");
 }
 
+function expectInlineBetaTermsLink() {
+  const link = screen.getByRole("link", { name: "Beta Terms" });
+  expect(link.getAttribute("href")).toBe("/beta/terms");
+  expect(link.getAttribute("target")).toBe("_blank");
+  expect(link.getAttribute("rel")).toContain("noopener");
+  const privacy = screen.getByRole("link", { name: "Privacy Policy" });
+  expect(link.closest("p")).toBe(privacy.closest("p"));
+  expect(link.closest("p")?.textContent).toBe(
+    `${TESTER_PRIVACY_SENTENCE} Privacy Policy · Beta Terms`,
+  );
+  expect(link.closest("p")?.className).not.toContain("text-base");
+  expect(link.parentElement?.className).toContain("whitespace-nowrap");
+  expect(privacy.parentElement).toBe(link.parentElement);
+}
+
 function expectInstructionCopyOmitsBeta() {
   const text = (document.body.textContent ?? "").replaceAll("Beta Terms", "");
   expect(text).not.toMatch(/beta/i);
@@ -132,7 +147,7 @@ describe("tester instructions page", () => {
     expect(screen.getByRole("link", { name: "info@nextgenachievers.com" }).getAttribute("href")).toBe(
       "mailto:info@nextgenachievers.com",
     );
-    paragraph(`${TESTER_PRIVACY_SENTENCE} Privacy Policy`);
+    paragraph(`${TESTER_PRIVACY_SENTENCE} Privacy Policy · Beta Terms`);
     const privacy = screen.getByRole("link", { name: "Privacy Policy" });
     expect(privacy.getAttribute("href")).toBe("https://nextgenachievers.com/privacy");
     expect(privacy.getAttribute("target")).toBe("_blank");
@@ -147,7 +162,9 @@ describe("tester instructions page", () => {
     expect(start.className).not.toMatch(/\bborder\b/);
     expectHash("#email=parent%40example.com");
     expect(document.body.textContent).not.toContain("parent@example.com");
-    expectBetaTermsLink();
+    expectInlineBetaTermsLink();
+    expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Start here" })).toBeTruthy();
     expectInstructionCopyOmitsBeta();
   });
 
@@ -157,6 +174,7 @@ describe("tester instructions page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Skip to Start here" }));
     expect(screen.getByRole("heading", { name: "What to try" })).toBeTruthy();
+    expectInlineBetaTermsLink();
     expect(screen.getByRole("link", { name: "Start here" }).getAttribute("href")).toBe(
       "/onboarding/start?beta=1#email=parent%2Bbeta%40example.com",
     );

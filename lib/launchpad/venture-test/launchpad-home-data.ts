@@ -73,7 +73,7 @@ export const LAUNCHPAD_CATEGORIES: LaunchpadCategory[] = [
   {
     name: "Services",
     tiles: [
-      idea("dog-walking", "Dog walking", "dog-walking", nextAwning(), "dog-walking", true),
+      idea("dog-walking", "Dog walking", "dog-walking", nextAwning(), "dog-walking"),
       idea("lawn-mowing", "Yard Maintenance", "lawn-mowing", nextAwning(), "lawn-mowing"),
       idea("babysitting", "Babysitting", "babysitting", nextAwning()),
       idea("bin-cleaning", "Bin cleaning", "bin-cleaning", nextAwning(), null, false, true),
@@ -130,11 +130,19 @@ export function liveVentureIds(categories: LaunchpadCategory[] = LAUNCHPAD_CATEG
   return categories.flatMap((c) => c.tiles).flatMap((t) => (t.kind === "idea" && t.ventureId ? [t.ventureId] : []));
 }
 
-/** Idea tiles that open a venture, in carousel order. Artwork and titles stay on the tile. */
+/** Open for testing bar, left to right. Artwork and titles stay on the tile. */
+const OPEN_FOR_TESTING_ORDER = ["lawn-mowing", "handmade-jewelry", "dog-walking"] as const;
+
+/** Idea tiles that open a venture, in Open for testing order. Artwork and titles stay on the tile. */
 export function openLaunchpadIdeas(
   categories: LaunchpadCategory[] = LAUNCHPAD_CATEGORIES,
 ): Extract<LaunchpadTile, { kind: "idea" }>[] {
-  return categories
+  const ideas = categories
     .flatMap((c) => c.tiles)
     .filter((t): t is Extract<LaunchpadTile, { kind: "idea" }> => t.kind === "idea" && t.ventureId !== null);
+  const rank = (ventureId: string | null) => {
+    const i = OPEN_FOR_TESTING_ORDER.indexOf(ventureId as (typeof OPEN_FOR_TESTING_ORDER)[number]);
+    return i === -1 ? OPEN_FOR_TESTING_ORDER.length : i;
+  };
+  return [...ideas].sort((a, b) => rank(a.ventureId) - rank(b.ventureId));
 }

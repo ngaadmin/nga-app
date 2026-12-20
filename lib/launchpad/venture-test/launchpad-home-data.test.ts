@@ -34,23 +34,21 @@ describe("Launchpad home data (r12)", () => {
     ]);
   });
 
-  it("has Dog walking as the featured tile and Yard Maintenance & Handmade Jewelry open too, all backed by blueprints", () => {
+  it("opens Yard Maintenance, Handmade Jewelry, and Dog walking for testing, with no Featured tile, all backed by blueprints", () => {
     expect(liveVentureIds()).toEqual(["dog-walking", "lawn-mowing", "handmade-jewelry"]);
     const featured = LAUNCHPAD_CATEGORIES.flatMap((c) => c.tiles).filter(
       (t) => t.kind === "idea" && t.featured,
     );
-    expect(featured.map((t) => (t.kind === "idea" ? t.name : ""))).toEqual([
-      "Dog walking",
-    ]);
+    expect(featured).toEqual([]);
     expect(VENTURE_BLUEPRINTS.some((b) => b.id === "dog-walking")).toBe(true);
     const jewelry = LAUNCHPAD_CATEGORIES.flatMap((c) => c.tiles).find(
       (t) => t.kind === "idea" && t.ventureId === "handmade-jewelry",
     );
     expect(jewelry).toMatchObject({ icon: "handmade-jewelry-v3" });
     expect(openLaunchpadIdeas().map((t) => [t.ventureId, t.name, t.icon])).toEqual([
-      ["dog-walking", "Dog walking", "dog-walking"],
       ["lawn-mowing", "Yard Maintenance", "lawn-mowing"],
       ["handmade-jewelry", "Handmade Jewelry", "handmade-jewelry-v3"],
+      ["dog-walking", "Dog walking", "dog-walking"],
     ]);
     expect(LAUNCHPAD_HOME_COPY.openForTesting).toBe("Open for testing");
     expect(LAUNCHPAD_HOME_COPY.openForTesting.toLowerCase()).not.toContain("beta");

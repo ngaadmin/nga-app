@@ -5,6 +5,7 @@ import {
   categoryPillOpacity,
   flatLaunchpadTiles,
   liveVentureIds,
+  openLaunchpadIdeas,
 } from "@/lib/launchpad/venture-test/launchpad-home-data";
 import { VENTURE_BLUEPRINTS } from "@/lib/launchpad/venture-blueprints";
 
@@ -46,6 +47,13 @@ describe("Launchpad home data (r12)", () => {
       (t) => t.kind === "idea" && t.ventureId === "handmade-jewelry",
     );
     expect(jewelry).toMatchObject({ icon: "handmade-jewelry-v3" });
+    expect(openLaunchpadIdeas().map((t) => [t.ventureId, t.name, t.icon])).toEqual([
+      ["dog-walking", "Dog walking", "dog-walking"],
+      ["lawn-mowing", "Yard Maintenance", "lawn-mowing"],
+      ["handmade-jewelry", "Handmade Jewelry", "handmade-jewelry-v3"],
+    ]);
+    expect(LAUNCHPAD_HOME_COPY.openForTesting).toBe("Open for testing");
+    expect(LAUNCHPAD_HOME_COPY.openForTesting.toLowerCase()).not.toContain("beta");
   });
 
   it("puts a pill only on the first tile of each group", () => {

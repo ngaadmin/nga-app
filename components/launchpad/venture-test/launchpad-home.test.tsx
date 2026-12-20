@@ -42,6 +42,77 @@ describe("Launchpad home shop fronts", () => {
     expect(screen.queryByRole("button", { name: /Digital art shop/ })).toBeNull();
   });
 
+  it("shows the three open businesses in an Open for testing bar under Business Ideas and above In Progress", () => {
+    const onOpenVenture = vi.fn();
+    render(<LaunchpadHome inProgress={[]} onOpenVenture={onOpenVenture} />);
+
+    const carousel = screen.getByTestId("lp-carousel");
+    const heading = screen.getByRole("heading", { name: "Open for testing" });
+    const bar = screen.getByTestId("lp-open-for-testing");
+    const inProgress = screen.getByRole("heading", { name: "In Progress" });
+
+    expect(heading.textContent).toBe("Open for testing");
+    expect(heading.textContent?.toLowerCase()).not.toContain("beta");
+    expect(heading.className).toContain("font-heading");
+    expect(heading.className).toContain("text-lg");
+    expect(heading.className).toContain("font-bold");
+    expect(heading.className).toContain("text-nga-ink");
+    expect(carousel.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(heading.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(bar.compareDocumentPosition(inProgress) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Business Ideas" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Business Ideas" })).toBe(carousel);
+
+    const items = [...bar.querySelectorAll("[data-open-for-testing]")];
+    expect(items.map((el) => el.getAttribute("data-open-for-testing"))).toEqual([
+      "dog-walking",
+      "lawn-mowing",
+      "handmade-jewelry",
+    ]);
+    expect(bar.className).toContain("overflow-x-auto");
+    expect(bar.firstElementChild?.className).toContain("flex");
+    expect(bar.firstElementChild?.className).toContain("items-start");
+
+    const dog = screen.getByRole("button", { name: "Dog walking. Open for testing" });
+    const yard = screen.getByRole("button", { name: "Yard Maintenance. Open for testing" });
+    const jewelry = screen.getByRole("button", { name: "Handmade Jewelry. Open for testing" });
+    expect(dog.querySelector("img")?.getAttribute("src")).toBe("/launchpad/shopfront/web/dog-walking-256.png");
+    expect(yard.querySelector("img")?.getAttribute("src")).toBe("/launchpad/shopfront/web/lawn-mowing-256.png");
+    expect(jewelry.querySelector("img")?.getAttribute("src")).toBe(
+      "/launchpad/shopfront/web/handmade-jewelry-v3-256.png",
+    );
+    expect(dog.textContent).toContain("Dog walking");
+    expect(yard.textContent).toContain("Yard Maintenance");
+    expect(jewelry.textContent).toContain("Handmade Jewelry");
+    expect(screen.getByRole("button", { name: "Dog walking. Open" })).toBeTruthy();
+
+    fireEvent.click(dog);
+    fireEvent.click(yard);
+    fireEvent.click(jewelry);
+    expect(onOpenVenture.mock.calls.map((call) => call[0])).toEqual([
+      "dog-walking",
+      "lawn-mowing",
+      "handmade-jewelry",
+    ]);
+  });
+
+  it("keeps the Open for testing bar to the businesses that loaded", () => {
+    render(
+      <LaunchpadHome
+        inProgress={[]}
+        onOpenVenture={() => {}}
+        openVentureIds={["dog-walking", "lawn-mowing"]}
+      />,
+    );
+    const bar = screen.getByTestId("lp-open-for-testing");
+    expect([...bar.querySelectorAll("[data-open-for-testing]")].map((el) => el.getAttribute("data-open-for-testing"))).toEqual([
+      "dog-walking",
+      "lawn-mowing",
+    ]);
+    expect(screen.queryByRole("button", { name: "Handmade Jewelry. Open for testing" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Handmade Jewelry. Locked" })).toBeTruthy();
+  });
+
   it("uses the greyscale v3 jewelry tile when Handmade Jewelry is locked", () => {
     render(
       <LaunchpadHome

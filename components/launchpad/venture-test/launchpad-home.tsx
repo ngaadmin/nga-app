@@ -6,6 +6,7 @@ import {
   LAUNCHPAD_HOME_COPY,
   categoryPillOpacity,
   flatLaunchpadTiles,
+  openLaunchpadIdeas,
   type LaunchpadTile,
 } from "@/lib/launchpad/venture-test/launchpad-home-data";
 import { LiveShopFrontArt, LockBadgeArt } from "@/components/launchpad/venture-test/launchpad-home-art";
@@ -35,6 +36,7 @@ export type InProgressVenture = {
 export type OpenTaskLink = { taskId: string; title: string };
 
 const TILES = flatLaunchpadTiles();
+const OPEN_IDEAS = openLaunchpadIdeas();
 
 /** 56px shop-front icon. Live tiles use the color web size; locked tiles use the grey master. */
 function ShopFrontIcon({ icon, locked }: { icon: string; locked: boolean }) {
@@ -49,6 +51,7 @@ function IdeaTile({
   onOpen,
   onLocked,
   openVentureIds,
+  openAriaLabel,
 }: {
   tile: Extract<LaunchpadTile, { kind: "idea" }>;
   pill: string | null;
@@ -57,13 +60,15 @@ function IdeaTile({
   onLocked: (name: string) => void;
   /** TEST COPY: when given, only these ventures open (the ones this page loaded). */
   openVentureIds?: readonly string[];
+  /** Distinct accessible name when the same tile also appears in the carousel. */
+  openAriaLabel?: string;
 }) {
   const live = tile.ventureId !== null && (!openVentureIds || openVentureIds.includes(tile.ventureId));
   return (
     <button
       type="button"
       aria-disabled={!live}
-      aria-label={live ? `${tile.name}. Open` : `${tile.name}. Locked`}
+      aria-label={live ? (openAriaLabel ?? `${tile.name}. Open`) : `${tile.name}. Locked`}
       onClick={() => (live ? onOpen(tile.ventureId!) : onLocked(tile.name))}
       className={`relative block w-[100px] flex-none text-left ${live ? "" : "cursor-default"}`}
     >
@@ -275,6 +280,9 @@ export function LaunchpadHome({
   const [scrollLeft, setScrollLeft] = useState(0);
   const [lockedNote, setLockedNote] = useState<string | null>(null);
   const frame = useRef<number | null>(null);
+  const openForTesting = OPEN_IDEAS.filter(
+    (tile) => tile.ventureId !== null && (!openVentureIds || openVentureIds.includes(tile.ventureId)),
+  );
 
   return (
     <section className="px-5 pb-6 pt-2">
@@ -326,7 +334,37 @@ export function LaunchpadHome({
         {lockedNote}
       </p>
 
-      <h2 className={`mb-3 font-heading text-lg font-bold text-nga-ink ${lockedNote ? "mt-3" : "mt-[22px]"}`}>{home.inProgress}</h2>
+      {openForTesting.length > 0 && (
+        <>
+          <h2 className={`mb-3 font-heading text-lg font-bold text-nga-ink ${lockedNote ? "mt-3" : "mt-[22px]"}`}>
+            {LAUNCHPAD_HOME_COPY.openForTesting}
+          </h2>
+          <div
+            className="-mr-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mr-0 sm:overflow-visible"
+            role="list"
+            aria-label={LAUNCHPAD_HOME_COPY.openForTesting}
+            data-testid="lp-open-for-testing"
+          >
+            <div className="flex w-max items-start gap-2.5 pr-5 sm:pr-0">
+              {openForTesting.map((tile) => (
+                <div role="listitem" key={tile.key} data-open-for-testing={tile.ventureId ?? undefined}>
+                  <IdeaTile
+                    tile={tile}
+                    pill={null}
+                    pillOpacity={1}
+                    onOpen={onOpenVenture}
+                    openVentureIds={openVentureIds}
+                    onLocked={(name) => setLockedNote(LAUNCHPAD_HOME_COPY.lockedNote(name))}
+                    openAriaLabel={`${tile.name}. Open for testing`}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      <h2 className={`mb-3 font-heading text-lg font-bold text-nga-ink ${openForTesting.length > 0 || !lockedNote ? "mt-[22px]" : "mt-3"}`}>{home.inProgress}</h2>
       {inProgress.filter((v) => !v.complete).length === 0 ? (
         <p className="rounded-2xl bg-nga-mist p-[18px] text-base font-medium text-nga-slate">{LAUNCHPAD_HOME_COPY.emptyInProgress}</p>
       ) : (

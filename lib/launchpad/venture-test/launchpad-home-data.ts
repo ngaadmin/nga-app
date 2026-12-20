@@ -12,6 +12,7 @@ export const LAUNCHPAD_HOME_COPY = {
   newTag: "New",
   emptyInProgress: "No ventures in progress yet.",
   lockedNote: (name: string) => `${name} isn't open yet.`,
+  openForTesting: "Open for testing",
 } as const;
 
 /** Awning colors (brand tokens in app/globals.css). */
@@ -127,4 +128,13 @@ export function categoryPillOpacity(tileX: number, scrollLeft: number): number {
 
 export function liveVentureIds(categories: LaunchpadCategory[] = LAUNCHPAD_CATEGORIES): string[] {
   return categories.flatMap((c) => c.tiles).flatMap((t) => (t.kind === "idea" && t.ventureId ? [t.ventureId] : []));
+}
+
+/** Idea tiles that open a venture, in carousel order. Artwork and titles stay on the tile. */
+export function openLaunchpadIdeas(
+  categories: LaunchpadCategory[] = LAUNCHPAD_CATEGORIES,
+): Extract<LaunchpadTile, { kind: "idea" }>[] {
+  return categories
+    .flatMap((c) => c.tiles)
+    .filter((t): t is Extract<LaunchpadTile, { kind: "idea" }> => t.kind === "idea" && t.ventureId !== null);
 }

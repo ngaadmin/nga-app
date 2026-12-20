@@ -8,6 +8,7 @@ export const GUEST_PROGRESS_STORAGE_KEYS = [
   "nga_guest_progress_snapshot_v1",
   "nga_dashboard_wallet_v2",
   "nga_academy_progress_v1",
+  "nga_academy_testing_complete_seen_v1",
   "nga_vault_skill_progress_v1",
   "nga_vault_session_v1",
   "nga_vault_v2_session_v1",

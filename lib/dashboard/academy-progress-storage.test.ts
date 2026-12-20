@@ -100,4 +100,17 @@ describe("module closer (lesson 9)", () => {
       isModuleCloserCompleted(2, createPhase1MilestoneScaffold(10)),
     ).toBe(false);
   });
+
+  it("does not unlock Module 2 after lesson 9", () => {
+    let milestones = defaultAcademyMilestones();
+    for (let id = 1; id <= 9; id += 1) {
+      milestones = completeAcademyMilestone(id, milestones);
+    }
+
+    expect(statusById(milestones, 9)).toBe("completed");
+    expect(statusById(milestones, 10)).toBe("locked");
+    expect(canLaunchAcademyLesson(10, "locked", "explorer")).toBe(false);
+    expect(canLaunchAcademyLesson(10, "locked", "pathfinder")).toBe(false);
+    expect(canLaunchAcademyLesson(10, "locked", "maverick")).toBe(false);
+  });
 });

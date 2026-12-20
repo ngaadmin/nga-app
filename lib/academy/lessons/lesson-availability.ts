@@ -1,3 +1,4 @@
+import { isAcademyMilestoneBeyondTestingCutoff } from "@/lib/dashboard/academy-testing-cutoff";
 import type { MasteryCohort } from "@/lib/dashboard/mastery-cohort";
 import { isDevClient } from "@/lib/dev/client-persist";
 
@@ -95,6 +96,10 @@ export function canLaunchAcademyLesson(
   cohort: MasteryCohort,
   env?: VercelDeployEnv,
 ): boolean {
+  if (isAcademyMilestoneBeyondTestingCutoff(milestoneId)) {
+    return false;
+  }
+
   if (!hasShippedLesson(milestoneId)) {
     return false;
   }

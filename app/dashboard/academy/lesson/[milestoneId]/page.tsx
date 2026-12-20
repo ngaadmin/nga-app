@@ -16,8 +16,10 @@ import {
   lessonNumberForMilestoneId,
   levelGroupForMilestoneId,
 } from "@/lib/dashboard/academy-state";
+import { isAcademyMilestoneBeyondTestingCutoff } from "@/lib/dashboard/academy-testing-cutoff";
+import { DASHBOARD_ACADEMY_PATH } from "@/lib/onboarding/guest-session";
 import { allowsDirectLessonOpen } from "@/lib/dev/academy-dev-tools";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 type AcademyLessonPageProps = {
   params: Promise<{ milestoneId: string }>;
@@ -44,6 +46,10 @@ export default async function AcademyLessonPage({
 
   if (!Number.isFinite(parsedId) || parsedId < 1) {
     notFound();
+  }
+
+  if (isAcademyMilestoneBeyondTestingCutoff(parsedId)) {
+    redirect(DASHBOARD_ACADEMY_PATH);
   }
 
   if (!hasShippedLesson(parsedId) && !directOpen) {

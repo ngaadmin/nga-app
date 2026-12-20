@@ -50,6 +50,7 @@ import { useDashboardNavPending } from "@/components/dashboard/dashboard-nav-pen
 import { lessonNextButtonClass } from "@/components/academy/lesson/lesson-shared-styles";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { canLaunchAcademyLesson } from "@/lib/academy/lessons/lesson-availability";
+import { capAcademyTestingMilestoneId } from "@/lib/dashboard/academy-testing-cutoff";
 import {
   playStoryClipFromGesture,
   primeStoryAudioFromGesture,
@@ -399,7 +400,7 @@ export function AcademySkillTrack({
   );
 
   const continueMilestoneId = useMemo(
-    () => resolveContinueMilestoneId(safeMilestones),
+    () => capAcademyTestingMilestoneId(resolveContinueMilestoneId(safeMilestones)),
     [safeMilestones],
   );
 
@@ -413,7 +414,7 @@ export function AcademySkillTrack({
   }, [masteryCohort, router, safeMilestones]);
 
   const pennyMilestoneId = useMemo(
-    () => resolvePennyMilestoneId(safeMilestones),
+    () => capAcademyTestingMilestoneId(resolvePennyMilestoneId(safeMilestones)),
     [safeMilestones],
   );
 
@@ -504,6 +505,7 @@ export function AcademySkillTrack({
                           moduleNumber={milestone.levelGroup}
                           milestones={safeMilestones}
                           masteryCohort={masteryCohort}
+                          onLockedModule={() => setComingSoonOpen(true)}
                         />
                       </div>
                       <div

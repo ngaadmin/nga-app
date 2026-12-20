@@ -21,6 +21,7 @@ import {
   isDesignShellLesson,
 } from "@/lib/academy/lessons/registry";
 import { readAcademyMilestones } from "@/lib/dashboard/academy-progress-storage";
+import { isAcademyMilestoneBeyondTestingCutoff } from "@/lib/dashboard/academy-testing-cutoff";
 import { lessonNumberForMilestoneId } from "@/lib/dashboard/academy-state";
 import { markFirstAcademyLessonOpened, FIRST_ACADEMY_LESSON_MILESTONE_ID } from "@/lib/dashboard/academy-first-lesson-opened";
 import { bindLessonAbandon } from "@/lib/usage/lesson-abandon";
@@ -92,6 +93,11 @@ function AcademyLessonPlayerGate({
 
   useEffect(() => {
     if (!progressReady && !isDesignShell && !directOpen) return;
+    if (isAcademyMilestoneBeyondTestingCutoff(milestoneId)) {
+      setProgressLocked(true);
+      setProgressChecked(true);
+      return;
+    }
     if (isDesignShell || directOpen) {
       setProgressLocked(false);
       setProgressChecked(true);

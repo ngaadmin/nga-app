@@ -1,4 +1,5 @@
 import { clearFirstAcademyLessonOpened } from "@/lib/dashboard/academy-first-lesson-opened";
+import { clearAcademyTestingCompletePopupDismissed } from "@/lib/dashboard/academy-testing-cutoff";
 import {
   defaultAcademyMilestones,
   saveAcademyMilestones,
@@ -14,5 +15,6 @@ export function resetLearningProgress(): void {
   saveAcademyMilestones(defaultAcademyMilestones());
   saveVaultSkillTierOverrides({});
   clearFirstAcademyLessonOpened();
+  clearAcademyTestingCompletePopupDismissed();
   window.dispatchEvent(new CustomEvent(LEARNING_PROGRESS_RESET_EVENT));
 }

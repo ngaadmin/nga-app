@@ -282,7 +282,7 @@ export function VaultDashboard() {
         align="center"
         clearBottomNav
         labelledBy="vault-cash-in-title"
-        backdropClassName="bg-[#031F82]/45 md:pl-64"
+        backdropClassName="bg-[#031F82]/45 md:pl-[17rem]"
         panelClassName="mx-auto max-w-sm rounded-nga-xl bg-white p-5 shadow-nga-pop sm:p-6"
       >
         <CashInPointsPanel

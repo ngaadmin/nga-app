@@ -65,9 +65,9 @@ describe("Launchpad home shop fronts", () => {
 
     const items = [...bar.querySelectorAll("[data-open-for-testing]")];
     expect(items.map((el) => el.getAttribute("data-open-for-testing"))).toEqual([
-      "dog-walking",
       "lawn-mowing",
       "handmade-jewelry",
+      "dog-walking",
     ]);
     expect(bar.className).toContain("overflow-x-auto");
     expect(bar.firstElementChild?.className).toContain("flex");
@@ -82,17 +82,18 @@ describe("Launchpad home shop fronts", () => {
       "/launchpad/shopfront/web/handmade-jewelry-v3-256.png",
     );
     expect(dog.textContent).toContain("Dog walking");
+    expect(dog.textContent).not.toContain("Featured");
     expect(yard.textContent).toContain("Yard Maintenance");
     expect(jewelry.textContent).toContain("Handmade Jewelry");
-    expect(screen.getByRole("button", { name: "Dog walking. Open" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Dog walking. Open" }).textContent).not.toContain("Featured");
 
-    fireEvent.click(dog);
     fireEvent.click(yard);
     fireEvent.click(jewelry);
+    fireEvent.click(dog);
     expect(onOpenVenture.mock.calls.map((call) => call[0])).toEqual([
-      "dog-walking",
       "lawn-mowing",
       "handmade-jewelry",
+      "dog-walking",
     ]);
   });
 
@@ -106,8 +107,8 @@ describe("Launchpad home shop fronts", () => {
     );
     const bar = screen.getByTestId("lp-open-for-testing");
     expect([...bar.querySelectorAll("[data-open-for-testing]")].map((el) => el.getAttribute("data-open-for-testing"))).toEqual([
-      "dog-walking",
       "lawn-mowing",
+      "dog-walking",
     ]);
     expect(screen.queryByRole("button", { name: "Handmade Jewelry. Open for testing" })).toBeNull();
     expect(screen.getByRole("button", { name: "Handmade Jewelry. Locked" })).toBeTruthy();

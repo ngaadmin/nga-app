@@ -38,12 +38,8 @@ function expectHash(hash: string) {
   expect(window.location.search).toBe("");
 }
 
-function expectBetaTermsLink() {
-  const link = screen.getByRole("link", { name: "Beta Terms" });
-  expect(link.getAttribute("href")).toBe("/beta/terms");
-  expect(link.getAttribute("target")).toBe("_blank");
-  expect(link.getAttribute("rel")).toContain("noopener");
-  expect(link.closest("p")?.className).toContain("text-base");
+function expectNoBetaTermsLink() {
+  expect(screen.queryByRole("link", { name: "Beta Terms" })).toBeNull();
 }
 
 function expectInlineBetaTermsLink() {
@@ -94,7 +90,7 @@ describe("tester instructions page", () => {
     expect(screen.getByRole("button", { name: "Skip to Start here" }).className).toContain("whitespace-nowrap");
     expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Start here" })).toBeNull();
-    expectBetaTermsLink();
+    expectNoBetaTermsLink();
     expectInstructionCopyOmitsBeta();
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -107,7 +103,7 @@ describe("tester instructions page", () => {
     expect(screen.getByRole("progressbar", { name: "Step 2 of 4" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
     expectHash("#email=parent%40example.com");
-    expectBetaTermsLink();
+    expectNoBetaTermsLink();
     expectInstructionCopyOmitsBeta();
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -120,7 +116,7 @@ describe("tester instructions page", () => {
     const submitted = screen.getByText('"Your feedback has been submitted."');
     expect(submitted.className).toContain("bg-[#E8F6FC]");
     expectHash("#email=parent%40example.com");
-    expectBetaTermsLink();
+    expectNoBetaTermsLink();
     expectInstructionCopyOmitsBeta();
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -186,6 +182,7 @@ describe("tester instructions page", () => {
     });
     expectHash("#email=parent+beta%40example.com");
     expect(screen.queryByRole("link", { name: "Start here" })).toBeNull();
+    expectNoBetaTermsLink();
   });
 
   it("moves Back through each screen and keeps a clean link when the hash has no email", async () => {
@@ -193,17 +190,21 @@ describe("tester instructions page", () => {
     render(<BetaStartPage />);
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expectNoBetaTermsLink();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByRole("heading", { name: "How to share feedback" })).toBeTruthy();
+    expectNoBetaTermsLink();
 
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "How to get started" })).toBeTruthy();
     });
+    expectNoBetaTermsLink();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "Welcome" })).toBeTruthy();
     });
+    expectNoBetaTermsLink();
     expect(window.location.hash).toBe("");
     expect(window.location.pathname.endsWith("/beta/start")).toBe(true);
 

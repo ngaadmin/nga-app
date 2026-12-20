@@ -2,6 +2,19 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LessonCompletionPane } from "@/components/academy/lesson/lesson-completion-pane";
+import { DAILY_STREAK_LOCK_IN_COPY } from "@/lib/academy/lessons/daily-streak-lock-in";
+import {
+  completeAcademyMilestone,
+  defaultAcademyMilestones,
+  saveAcademyMilestones,
+} from "@/lib/dashboard/academy-progress-storage";
+import { shouldShowAcademyTestingCompletePopup } from "@/lib/dashboard/academy-testing-cutoff";
+import { LEARNING_STREAK_STORAGE_KEY } from "@/lib/dashboard/streak-practice";
+import {
+  createGuestAccessSession,
+  saveUserSession,
+  type UserSession,
+} from "@/lib/onboarding/guest-session";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -26,9 +39,14 @@ vi.mock("@/lib/academy/lessons/coin-counter-flight", async (importOriginal) => {
 afterEach(() => {
   cleanup();
   document.body.innerHTML = "";
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+  vi.useRealTimers();
 });
 
 beforeEach(() => {
+  window.localStorage.clear();
+  window.sessionStorage.clear();
   window.matchMedia = vi.fn().mockReturnValue({
     matches: true,
     addEventListener: vi.fn(),
@@ -52,6 +70,56 @@ const baseProps = {
   leadCharacter: "Lars",
   spendableXp: 0,
 };
+
+function seedGuest(genericProfileId: string, username: string): void {
+  saveUserSession(
+    createGuestAccessSession({
+      username,
+      genericProfileId,
+      curriculumCohort: "explorer",
+    }),
+  );
+}
+
+function seedRegistered(userId: string, username: string): void {
+  saveUserSession({
+    accessMode: "registered",
+    username,
+    ageTier: "explorer",
+    curriculumCohort: "explorer",
+    accountStatus: "ACTIVE",
+    accountRole: "child",
+    createdAt: "2026-12-20T00:00:00.000Z",
+    supabaseUserId: userId,
+  } as UserSession);
+}
+
+function seedDayStreak(dayStreak: number, lastPractice: string): void {
+  const payload = JSON.stringify({
+    dayStreak,
+    bestStreak: dayStreak,
+    lastPractice,
+  });
+  window.localStorage.setItem(LEARNING_STREAK_STORAGE_KEY, payload);
+  window.sessionStorage.setItem(LEARNING_STREAK_STORAGE_KEY, payload);
+}
+
+async function cashInBronzeLesson(
+  onCashIn: () => Promise<{ ok: true; balance: number }>,
+  onContinue: () => void,
+  props: Record<string, unknown> = {},
+) {
+  const merged = { ...baseProps, ...props };
+  const view = render(
+    <LessonCompletionPane {...merged} onCashIn={onCashIn} onContinue={onContinue} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  const bank = await screen.findByRole("button", { name: "Bank My Coins" });
+  await waitFor(() => expect(bank).toHaveProperty("disabled", false));
+  fireEvent.click(bank);
+  await waitFor(() => expect(onCashIn).toHaveBeenCalledTimes(1));
+  return view;
+}
 
 describe("lesson completion 3-screen celebration", () => {
   it("walks congrats, tally, bank, then medal for a bronze lesson", async () => {
@@ -109,6 +177,10 @@ describe("lesson completion 3-screen celebration", () => {
     expect(screen.getByAltText(/bronze medal/i).getAttribute("src")).toContain("medal-skill1-bronze");
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText(DAILY_STREAK_LOCK_IN_COPY)).toBeTruthy();
+    expect(onContinue).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
 
@@ -140,6 +212,8 @@ describe("lesson completion 3-screen celebration", () => {
     expect(document.querySelector("[data-celebration-step='tally']")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText(DAILY_STREAK_LOCK_IN_COPY)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
 
@@ -156,5 +230,113 @@ describe("lesson completion 3-screen celebration", () => {
     expect(screen.getByAltText("Holly celebrating").getAttribute("src")).toContain(
       "holly-celebrating-512.webp",
     );
+  });
+});
+
+describe("daily streak lock-in close screen", () => {
+  it("shows the 4th screen on the first completed lesson of the day", async () => {
+    seedGuest("guest-lars", "lars");
+    seedDayStreak(1, "2026-12-20");
+    const onCashIn = vi.fn(async () => ({ ok: true as const, balance: 180 }));
+    const onContinue = vi.fn();
+
+    await cashInBronzeLesson(onCashIn, onContinue);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(document.querySelector("[data-celebration-step='streak']")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Daily streak" })).toBeTruthy();
+    expect(screen.getByText(DAILY_STREAK_LOCK_IN_COPY)).toBeTruthy();
+    expect(screen.getByText("1-day streak")).toBeTruthy();
+    expect(document.querySelector("[data-daily-streak-placeholder]")).toBeTruthy();
+    expect(onContinue).not.toHaveBeenCalled();
+  });
+
+  it("skips the 4th screen on a second completed lesson the same day", async () => {
+    seedGuest("guest-lars", "lars");
+    const onCashIn = vi.fn(async () => ({ ok: true as const, balance: 180 }));
+    const onContinue = vi.fn();
+
+    await cashInBronzeLesson(onCashIn, onContinue);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText(DAILY_STREAK_LOCK_IN_COPY)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(onContinue).toHaveBeenCalledTimes(1);
+
+    cleanup();
+    const onCashInAgain = vi.fn(async () => ({ ok: true as const, balance: 280 }));
+    const onContinueAgain = vi.fn();
+    await cashInBronzeLesson(onCashInAgain, onContinueAgain, { lessonNumber: 2 });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(screen.queryByText(DAILY_STREAK_LOCK_IN_COPY)).toBeNull();
+    expect(onContinueAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the 4th screen again on the next local calendar day", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 20, 12, 0, 0));
+    seedGuest("guest-lars", "lars");
+
+    const onCashIn = vi.fn(async () => ({ ok: true as const, balance: 180 }));
+    const onContinue = vi.fn();
+    await cashInBronzeLesson(onCashIn, onContinue);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText(DAILY_STREAK_LOCK_IN_COPY)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    cleanup();
+    vi.setSystemTime(new Date(2026, 11, 21, 9, 0, 0));
+    const onCashInNextDay = vi.fn(async () => ({ ok: true as const, balance: 280 }));
+    const onContinueNextDay = vi.fn();
+    await cashInBronzeLesson(onCashInNextDay, onContinueNextDay, { lessonNumber: 2 });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(screen.getByText(DAILY_STREAK_LOCK_IN_COPY)).toBeTruthy();
+    expect(onContinueNextDay).not.toHaveBeenCalled();
+  });
+
+  it("scopes the seen flag per learner so another learner still sees the screen", async () => {
+    seedGuest("guest-lars", "lars");
+    const onCashIn = vi.fn(async () => ({ ok: true as const, balance: 180 }));
+    const onContinue = vi.fn();
+    await cashInBronzeLesson(onCashIn, onContinue);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    cleanup();
+    seedRegistered("22222222-2222-2222-2222-222222222222", "holly");
+    const onCashInHolly = vi.fn(async () => ({ ok: true as const, balance: 180 }));
+    const onContinueHolly = vi.fn();
+    await cashInBronzeLesson(onCashInHolly, onContinueHolly);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(screen.getByText(DAILY_STREAK_LOCK_IN_COPY)).toBeTruthy();
+    expect(onContinueHolly).not.toHaveBeenCalled();
+  });
+
+  it("keeps the Module 1 thank-you popup path after the streak screen on lesson 9", async () => {
+    seedGuest("guest-lars", "lars");
+    let milestones = defaultAcademyMilestones();
+    for (let id = 1; id <= 9; id += 1) {
+      milestones = completeAcademyMilestone(id, milestones);
+    }
+    saveAcademyMilestones(milestones);
+
+    const onCashIn = vi.fn(async () => ({ ok: true as const, balance: 180 }));
+    const onContinue = vi.fn();
+    await cashInBronzeLesson(onCashIn, onContinue, {
+      lessonNumber: 9,
+      medalId: "medal-skill1-gold",
+      skillMedalTier: "gold",
+    });
+
+    expect(screen.getByRole("heading", { name: "Medal earned!" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText(DAILY_STREAK_LOCK_IN_COPY)).toBeTruthy();
+    expect(onContinue).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(onContinue).toHaveBeenCalledTimes(1);
+    expect(shouldShowAcademyTestingCompletePopup(milestones)).toBe(true);
   });
 });

@@ -47,12 +47,12 @@ const textActionClass =
 type SubmitState = "idle" | "sending" | "sent";
 
 /**
- * Phone lesson: under the mute control.
- * Wider lesson: top of the empty margin beside the centered 448px column.
+ * Phone and tablet lesson: under the mute control, clear of the speaker icon.
+ * Wide lesson (1024px+): bottom-right corner, clear of mute, Next, and Cash in.
  * Other screens: above the bottom nav on a phone, 24px from the corner on desktop.
  */
 const LESSON_BUTTON_POSITION =
-  "right-3 top-[calc(env(safe-area-inset-top,0px)+68px)] md:top-6 md:right-[max(1.5rem,calc((100vw-28rem)/2-8.5rem))]";
+  "right-3 top-[calc(env(safe-area-inset-top,0px)+68px)] lg:top-auto lg:bottom-6 lg:right-6";
 
 const STANDARD_BUTTON_POSITION =
   "right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+88px)] md:bottom-6 md:right-6";

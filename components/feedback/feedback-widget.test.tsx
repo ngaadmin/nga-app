@@ -79,8 +79,15 @@ describe("FeedbackWidget", () => {
     nav.pathname = "/dashboard/academy/lesson/4";
     const { unmount } = render(<FeedbackWidget />);
     const button = await screen.findByTestId("feedback-button");
+    expect(button.className).toContain("right-3");
     expect(button.className).toContain("top-[calc(env(safe-area-inset-top,0px)+68px)]");
-    expect(button.className).toContain("md:right-[max(1.5rem,calc((100vw-28rem)/2-8.5rem))]");
+    expect(button.className).toContain("lg:top-auto");
+    expect(button.className).toContain("lg:bottom-6");
+    expect(button.className).toContain("lg:right-6");
+    expect(button.className).not.toContain("md:top-6");
+    expect(button.className).not.toContain(
+      "md:right-[max(1.5rem,calc((100vw-28rem)/2-8.5rem))]",
+    );
     unmount();
 
     nav.pathname = "/";

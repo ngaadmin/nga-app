@@ -43,7 +43,7 @@ export function LessonCloseCoinCounter({ balance }: LessonCloseCoinCounterProps)
       {...{ [COIN_COUNTER_ATTR]: "" }}
       data-coin-balance={balance}
       className={cn(
-        "inline-flex items-center gap-2",
+        "inline-flex h-10 items-center gap-2 rounded-full bg-white/85 py-0 pl-2 pr-3.5 shadow-[0_2px_10px_rgba(3,31,130,.06)]",
         bump && "lesson-close-counter-bump",
       )}
       aria-label={`${balance} ${unit}`}

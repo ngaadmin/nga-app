@@ -493,9 +493,6 @@ async function assertMedals(page: Page, lesson: number): Promise<void> {
   }
   if (lesson === 9) {
     await expect(medals).toHaveAttribute("data-completion-medals", "medal-skill1-gold");
-    await expect(page.getByText(/Turned gold:/)).toContainText("Catch Impulse Spending");
-    await expect(page.getByText(/Turned gold:/)).toContainText("Choose Needs Over Wants");
-    await expect(page.getByText(/Turned gold:/)).toContainText("Don't Spend Money You Don't Have");
     return;
   }
   await expect(medals).toHaveCount(0);
@@ -547,7 +544,8 @@ async function playLesson(page: Page, lesson: number, cohort: MasteryCohort): Pr
     await waitForScreen(page, screen, cash);
     if (screen.type === "completion") {
       await assertMedals(page, lesson);
-      const cashIn = page.getByRole("button", { name: "Cash in coins" });
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      const cashIn = page.getByRole("button", { name: "Bank My Coins" });
       await expect(cashIn).toBeEnabled();
       const reward = Number(
         await page.locator("[data-lesson-reward-total]").getAttribute("data-lesson-reward-total"),
@@ -557,6 +555,12 @@ async function playLesson(page: Page, lesson: number, cohort: MasteryCohort): Pr
       );
       await cashIn.click();
       await expect(page.locator('[data-cash-in-celebration="open"]')).toBeVisible();
+      if (lesson === 9) {
+        await expect(page.getByRole("heading", { name: "Medal earned!" })).toBeVisible();
+        await expect(page.getByText(/Turned gold:/)).toContainText("Catch Impulse Spending");
+        await expect(page.getByText(/Turned gold:/)).toContainText("Choose Needs Over Wants");
+        await expect(page.getByText(/Turned gold:/)).toContainText("Don't Spend Money You Don't Have");
+      }
       if (lesson === 2) {
         expect(reward).toBeGreaterThan(0);
         const expected = starting + reward;

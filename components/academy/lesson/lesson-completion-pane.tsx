@@ -12,7 +12,6 @@ import { GuestModeSaveModal } from "@/components/dashboard/guest-mode-save-modal
 import {
   LESSON_CASH_IN_LABEL,
   LESSON_CASH_IN_RETRY_LABEL,
-  lessonNextButtonClass,
 } from "@/components/academy/lesson/lesson-shared-styles";
 import type { LessonCashInOutcome } from "@/lib/academy/lessons/lesson-coin-commit";
 import {
@@ -28,7 +27,6 @@ import {
   moduleCloserGoldSkillLine,
   presentedCompletionMedals,
 } from "@/lib/academy/lessons/completion-screen";
-import { quietLessonSkillLine } from "@/lib/dashboard/skill-trophies";
 import type { SkillTrophyTier } from "@/lib/dashboard/skill-trophies";
 import { isModuleCloserLessonNumber } from "@/lib/dashboard/academy-state";
 import {
@@ -41,6 +39,8 @@ import { DASHBOARD_ACADEMY_PATH } from "@/lib/onboarding/guest-session";
 import { getSkillRegistryRecord } from "@/lib/skills/skills-registry";
 import { LAYER_CLASS } from "@/lib/ui/layers";
 import { cn } from "@/lib/utils/cn";
+
+type CelebrationStep = "congrats" | "tally" | "medal";
 
 function celebratingPortrait(name?: string, src?: string): { src: string; alt: string } {
   const trimmed = name?.trim();
@@ -58,8 +58,8 @@ function celebratingPortrait(name?: string, src?: string): { src: string; alt: s
   };
 }
 
-const CASH_IN_BUTTON_CLASS =
-  "flex h-[52px] w-full items-center justify-center rounded-full border-0 bg-[#FFA503] px-4 text-center font-heading text-[17px] font-extrabold text-[#031F82] shadow-[0_5px_0_#C88202] transition-opacity duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#031F82] active:translate-y-[3px] active:shadow-[0_2px_0_#C88202] disabled:translate-y-0 disabled:cursor-default disabled:opacity-40 disabled:shadow-none";
+const GOLD_BUTTON_CLASS =
+  "flex h-[54px] w-full items-center justify-center rounded-full border-0 bg-[#FFA503] px-4 text-center font-heading text-[18px] font-extrabold text-[#031F82] shadow-[0_5px_0_#C88202] transition-opacity duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#031F82] active:translate-y-[3px] active:shadow-[0_2px_0_#C88202] disabled:translate-y-0 disabled:cursor-default disabled:opacity-40 disabled:shadow-none";
 
 type LessonCompletionPaneProps = {
   xpReward: number;
@@ -70,6 +70,7 @@ type LessonCompletionPaneProps = {
   achievementSkillId: string;
   lessonNumber?: number;
   moduleNumber?: number;
+  lessonTitle?: string;
   skillMedalTier: Extract<
     SkillTrophyTier,
     "unlocked" | "bronze" | "silver" | "gold"
@@ -111,6 +112,23 @@ function resolveSkillName(
   return stripped || undefined;
 }
 
+function medalTierLabel(
+  medalId: MedalIllustrationId,
+  skillMedalTier: LessonCompletionPaneProps["skillMedalTier"],
+): string {
+  if (medalId.endsWith("-gold") || skillMedalTier === "gold") return "Gold medal";
+  if (medalId.endsWith("-silver") || skillMedalTier === "silver") return "Silver medal";
+  if (medalId.endsWith("-bronze") || skillMedalTier === "bronze") return "Bronze medal";
+  return "Skill medal";
+}
+
+function medalTierColor(label: string): string {
+  if (label.startsWith("Gold")) return "#C8960A";
+  if (label.startsWith("Silver")) return "#6B7C99";
+  if (label.startsWith("Bronze")) return "#B87333";
+  return "#5A6A99";
+}
+
 export function LessonCompletionPane({
   xpReward,
   perfectStreakBonus,
@@ -120,6 +138,7 @@ export function LessonCompletionPane({
   achievementSkillId,
   lessonNumber,
   moduleNumber,
+  lessonTitle,
   skillMedalTier,
   medalId,
   medalSrc,
@@ -135,9 +154,8 @@ export function LessonCompletionPane({
   spendableXp = 0,
 }: LessonCompletionPaneProps) {
   const router = useRouter();
+  const [step, setStep] = useState<CelebrationStep>("congrats");
   const [readyToCashIn, setReadyToCashIn] = useState(false);
-  const [landConfetti, setLandConfetti] = useState(false);
-  const [burst, setBurst] = useState(false);
   const [cashingIn, setCashingIn] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -146,6 +164,7 @@ export function LessonCompletionPane({
   const [cashedIn, setCashedIn] = useState(false);
   const [moment, setMoment] = useState<GuestSaveBannerMoment | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [confetti, setConfetti] = useState(false);
   const flyingRef = useRef(false);
   const flewRef = useRef(false);
   const savingRef = useRef(false);
@@ -158,6 +177,10 @@ export function LessonCompletionPane({
   useEffect(() => {
     router.prefetch(DASHBOARD_ACADEMY_PATH);
   }, [router]);
+
+  useEffect(() => {
+    if (lessonMotionEnabled()) setConfetti(true);
+  }, []);
 
   useEffect(() => {
     setMoment(
@@ -191,11 +214,20 @@ export function LessonCompletionPane({
   const closerLine = isModuleCloser
     ? moduleCloserGoldSkillLine(moduleNumber ?? 1)
     : null;
-  const skillLine = closerLine ?? quietLessonSkillLine(skillMedalTier, skillName);
   const localPortrait = celebratingPortrait(leadCharacter, portraitOverride);
   const portraitSrc = useAcademyMediaSrc(localPortrait.src);
   const portrait = { ...localPortrait, src: portraitSrc };
   const medalList = medals.map((medal) => medal.medalId).join(" ");
+  const hasMedal = medals.length > 0;
+  const title = lessonTitle?.trim();
+  const tierLabel = medals[0]
+    ? medalTierLabel(medals[0].medalId, skillMedalTier)
+    : null;
+  const medalSubtitle = closerLine
+    ? closerLine.text
+    : skillName
+      ? `Skill unlocked: ${skillName}`
+      : "Skill unlocked";
 
   const runAfterFlight = (action: () => void) => {
     if (flyingRef.current) return;
@@ -231,6 +263,7 @@ export function LessonCompletionPane({
       }
       setCashedIn(true);
       setCashingIn(true);
+      if (hasMedal) setStep("medal");
     } catch {
       setSaveFailed(true);
     } finally {
@@ -250,10 +283,6 @@ export function LessonCompletionPane({
       return;
     }
     setSaveFailed(false);
-    if (lessonMotionEnabled()) {
-      setLandConfetti(false);
-      setBurst(true);
-    }
     runAfterFlight(() => {
       void finishCashIn();
     });
@@ -265,98 +294,151 @@ export function LessonCompletionPane({
     setMoment(null);
   };
 
+  const continueLabel = "Continue";
+  const tallyButtonLabel = cashingIn && !hasMedal ? continueLabel : LESSON_CASH_IN_LABEL;
+  const tallyBusy = flying || saving || (!cashingIn && (cashInDisabled || !readyToCashIn));
+
   return (
     <div
       className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-[linear-gradient(180deg,#EEF7FD_0%,#FFFFFF_60%)]"
       data-lesson-close-screen=""
+      data-celebration-step={step}
       data-cash-in-celebration={cashingIn ? "open" : undefined}
       data-cash-in-ready={readyToCashIn ? "true" : "false"}
       {...(medalList ? { "data-completion-medals": medalList } : {})}
     >
-      {landConfetti && !burst ? <LessonCompletionConfetti light /> : null}
-      {burst ? <LessonCompletionConfetti /> : null}
+      {step === "congrats" && confetti ? <LessonCompletionConfetti /> : null}
 
-      <div className={cn("absolute left-6 top-3", LAYER_CLASS.chrome)}>
+      <div className={cn("absolute left-5 top-3", LAYER_CLASS.chrome)}>
         <LessonCloseCoinCounter balance={spendableXp} />
       </div>
 
-      <div
-        className={cn(
-          "min-h-0 flex-1 overflow-y-auto px-6 pb-4 pt-[58px] transition-opacity duration-200",
-          flying && "opacity-40",
-        )}
-      >
-        <div className="flex flex-col items-center">
-          {portraitFailed ? (
-            <span
-              className="flex h-[120px] w-[120px] items-center justify-center rounded-2xl border-2 border-dashed border-[#B9C7EA] bg-[#F4F7FF]"
-              data-testid="academy-media-placeholder"
-              aria-hidden
-            >
-              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8FA3D6" strokeWidth="1.6">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <circle cx="9" cy="10" r="1.6" />
-                <path d="M4 17l5-5 4 4 3-3 4 4" />
-              </svg>
-            </span>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={portrait.src}
-              alt={portrait.alt}
-              className="h-[120px] w-auto object-contain"
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              onError={() => {
-                setPortraitFailed(true);
-                reportAcademyMediaFailed(portrait.src, "image");
-              }}
-            />
-          )}
-          <h2 className="lesson-close-intro mt-3 text-center font-heading text-[26px] font-extrabold text-[#031F82]">
-            You did it!
-          </h2>
-          {skillLine ? (
-            <p className="lesson-close-intro mt-1 flex min-h-[23px] w-full items-center justify-center gap-1.5 text-center font-sans text-[16px] font-medium leading-none text-[#5A6A99]">
-              <span className="shrink-0 text-[21px] leading-none">{skillLine.medal}</span>
-              <span className={cn("leading-[20px]", closerLine && "text-center leading-snug")}>
-                {skillLine.text}
+      {step === "congrats" ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center px-6 pb-0 pt-[60px]">
+          <div className="mt-auto flex w-full flex-col items-center">
+            {portraitFailed ? (
+              <span
+                className="flex h-[120px] w-[120px] items-center justify-center rounded-2xl border-2 border-dashed border-[#B9C7EA] bg-[#F4F7FF]"
+                data-testid="academy-media-placeholder"
+                aria-hidden
+              >
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8FA3D6" strokeWidth="1.6">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <circle cx="9" cy="10" r="1.6" />
+                  <path d="M4 17l5-5 4 4 3-3 4 4" />
+                </svg>
               </span>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={portrait.src}
+                alt={portrait.alt}
+                className="h-[min(340px,42vh)] w-auto object-contain drop-shadow-[0_14px_18px_rgba(3,31,130,.10)]"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                onError={() => {
+                  setPortraitFailed(true);
+                  reportAcademyMediaFailed(portrait.src, "image");
+                }}
+              />
+            )}
+            <h2 className="lesson-close-intro mt-[22px] text-center font-heading text-[40px] font-extrabold leading-[46px] tracking-[-0.3px] text-[#031F82]">
+              You did it!
+            </h2>
+            <p className="lesson-close-intro mt-2.5 text-center font-sans text-[16px] font-medium text-[#5A6A99]">
+              {title ? (
+                <>
+                  Lesson complete — <b className="font-semibold text-[#031F82]">{title}</b>
+                </>
+              ) : (
+                "Lesson complete"
+              )}
             </p>
-          ) : null}
-          {medals[0] ? (
+          </div>
+          <div className="min-h-0 flex-[0.55]" />
+        </div>
+      ) : null}
+
+      {step === "tally" ? (
+        <div
+          className={cn(
+            "flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-2 pt-[124px] transition-opacity duration-200",
+            flying && "opacity-40",
+          )}
+        >
+          <h2 className="text-center font-heading text-[30px] font-extrabold leading-9 tracking-[-0.3px] text-[#031F82]">
+            Great work!
+          </h2>
+          <p className="mt-1.5 text-center font-sans text-[16px] font-medium text-[#5A6A99]">
+            Here&apos;s what you earned this lesson
+          </p>
+          <LessonCompletionRewardsCard
+            ref={totalRef}
+            className="mt-[30px] min-h-0 w-full flex-1"
+            xpReward={xpReward}
+            perfectStreakBonus={perfectStreakBonus}
+            perfectStreak={perfectStreak}
+            bonusCoins={bonusCoins}
+            bonusRuns={bonusRuns}
+            animate
+            concealed={flying}
+            cashedIn={cashedIn}
+            pop={readyToCashIn && !cashedIn && !flying}
+            onSettled={() => {
+              setReadyToCashIn(true);
+            }}
+          />
+        </div>
+      ) : null}
+
+      {step === "medal" && medals[0] ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center px-6 pb-0 pt-[60px]">
+          <div className="relative mt-auto grid h-[min(330px,42vh)] w-full max-w-[342px] place-items-center">
+            <div
+              className="pointer-events-none absolute left-1/2 top-1/2 size-[min(360px,88vw)] -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle,rgba(255,184,34,.34) 0%,rgba(255,196,80,.18) 38%,rgba(255,214,130,.06) 60%,rgba(255,214,130,0) 72%)",
+              }}
+              aria-hidden
+            />
             <LessonSkillMedal
-              className="mt-3"
+              className="relative"
               skillSlug={medals[0].skillSlug ?? achievementSkillId}
               medalId={medals[0].medalId}
               src={medalId === medals[0].medalId ? medalSrc : undefined}
               skillName={skillName}
-              size="hero"
+              size="celebration"
             />
+          </div>
+          {tierLabel ? (
+            <p
+              className="mt-[22px] text-center font-sans text-[14px] font-semibold uppercase tracking-[1.4px]"
+              style={{ color: medalTierColor(tierLabel) }}
+            >
+              {tierLabel}
+            </p>
           ) : null}
+          <h2 className="mt-1.5 text-center font-heading text-[34px] font-extrabold leading-10 tracking-[-0.3px] text-[#031F82]">
+            Medal earned!
+          </h2>
+          <p className="mt-3 text-center font-sans text-[16px] font-medium text-[#5A6A99]">
+            {closerLine ? (
+              medalSubtitle
+            ) : skillName ? (
+              <>
+                Skill unlocked: <b className="font-semibold text-[#031F82]">{skillName}</b>
+              </>
+            ) : (
+              medalSubtitle
+            )}
+          </p>
+          <div className="min-h-0 flex-[0.5]" />
         </div>
+      ) : null}
 
-        <LessonCompletionRewardsCard
-          ref={totalRef}
-          className="mt-[22px]"
-          xpReward={xpReward}
-          perfectStreakBonus={perfectStreakBonus}
-          perfectStreak={perfectStreak}
-          bonusCoins={bonusCoins}
-          bonusRuns={bonusRuns}
-          animate
-          concealed={flying}
-          cashedIn={cashedIn}
-          pop={readyToCashIn && !cashedIn && !flying}
-          onSettled={() => {
-            setReadyToCashIn(true);
-            if (lessonMotionEnabled()) setLandConfetti(true);
-          }}
-        />
-      </div>
-
-      <div className="shrink-0 px-6 pb-6 pt-4">
+      <div className="shrink-0 px-6 pb-7 pt-4">
         {saveFailed ? (
           <p
             role="status"
@@ -370,23 +452,39 @@ export function LessonCompletionPane({
           <button
             type="button"
             onClick={() => router.push(DASHBOARD_ACADEMY_PATH)}
-            className={`${lessonNextButtonClass} mb-2`}
+            className={`${GOLD_BUTTON_CLASS} mb-2`}
           >
             Back to map
           </button>
         ) : null}
-        <button
-          type="button"
-          onClick={cashingIn ? onContinue : handleCashIn}
-          disabled={
-            flying ||
-            saving ||
-            (!cashingIn && (cashInDisabled || !readyToCashIn))
-          }
-          className={cashingIn ? lessonNextButtonClass : CASH_IN_BUTTON_CLASS}
-        >
-          {cashingIn ? "Continue" : LESSON_CASH_IN_LABEL}
-        </button>
+        {step === "congrats" ? (
+          <button
+            type="button"
+            onClick={() => setStep("tally")}
+            className={GOLD_BUTTON_CLASS}
+          >
+            {continueLabel}
+          </button>
+        ) : null}
+        {step === "tally" ? (
+          <button
+            type="button"
+            onClick={cashingIn && !hasMedal ? onContinue : handleCashIn}
+            disabled={cashingIn && !hasMedal ? false : tallyBusy}
+            className={GOLD_BUTTON_CLASS}
+          >
+            {tallyButtonLabel}
+          </button>
+        ) : null}
+        {step === "medal" ? (
+          <button
+            type="button"
+            onClick={onContinue}
+            className={GOLD_BUTTON_CLASS}
+          >
+            {continueLabel}
+          </button>
+        ) : null}
       </div>
 
       <GuestModeSaveModal isOpen={saveOpen} onClose={closeSavePrompt} />

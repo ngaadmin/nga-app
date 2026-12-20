@@ -106,9 +106,11 @@ test("perfect close screen counts up, cashes in, and offers guest sign-up", asyn
   await openLesson(page);
   await playToClose(page, true);
 
-  const cashIn = page.getByRole("button", { name: "Cash in coins" });
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const cashIn = page.getByRole("button", { name: "Bank My Coins" });
+  await expect(page.getByRole("heading", { name: "Great work!" })).toBeVisible();
+  await expect(page.getByText("No-mistakes bonus")).toBeVisible();
   await expect(page.getByText("Perfect lesson")).toBeVisible();
-  await expect(page.getByText("No mistakes")).toBeVisible();
   await expect(cashIn).toBeEnabled({ timeout: 8_000 });
   await expect(page.locator('[data-lesson-reward-total="150"]')).toBeVisible();
   await page.screenshot({
@@ -116,7 +118,7 @@ test("perfect close screen counts up, cashes in, and offers guest sign-up", asyn
   });
 
   await cashIn.click();
-  await expect(page.getByText("Cashed in ✓")).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByRole("heading", { name: "Medal earned!" })).toBeVisible({ timeout: 8_000 });
   await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
   await expect(page.getByText("Don't lose your achievements!")).toBeVisible();
   await expect(page.locator("a", { hasText: "Save progress" })).toBeVisible();
@@ -132,10 +134,12 @@ test("plain close screen omits the perfect row", async ({ page }) => {
   await openLesson(page);
   await playToClose(page, false);
 
-  const cashIn = page.getByRole("button", { name: "Cash in coins" });
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const cashIn = page.getByRole("button", { name: "Bank My Coins" });
   await expect(cashIn).toBeEnabled({ timeout: 8_000 });
+  await expect(page.getByText("Academy points")).toBeVisible();
   await expect(page.getByText("Lesson complete")).toBeVisible();
-  await expect(page.getByText("Perfect lesson")).toHaveCount(0);
+  await expect(page.getByText("No-mistakes bonus")).toHaveCount(0);
   await expect(page.locator('[data-lesson-reward-total="100"]')).toBeVisible();
   await page.screenshot({
     path: `${ARTIFACTS}/lesson-close-plain.png`,

@@ -30,6 +30,7 @@ export type LessonScreenRendererProps = {
   screenIndex: number;
   flow: LessonFlow;
   rewards: LessonRewards;
+  lessonTitle?: string;
   awardBonusXp?: (amount: number) => void;
   onPersistentError?: (message: string) => void;
   onDismissPersistentError?: () => void;
@@ -202,12 +203,13 @@ const LESSON_SCREEN_RENDERERS: Partial<
       onDismissError={onDismissPersistentError}
     />
   ),
-  completion: ({ screen, screenIndex, flow, rewards }) => (
+  completion: ({ screen, screenIndex, flow, rewards, lessonTitle }) => (
     <CompletionScreen
       screen={screen as Extract<ScreenConfig, { type: "completion" }>}
       screenIndex={screenIndex}
       flow={flow}
       rewards={rewards}
+      lessonTitle={lessonTitle}
     />
   ),
   custom: ({ flow }) => (

@@ -87,6 +87,7 @@ export function LessonCompletionScreenPreview() {
                   screenIndex={screenIndex}
                   flow={previewFlow}
                   rewards={rewards}
+                  lessonTitle="The spending spree"
                 />
               </div>
             ) : null}

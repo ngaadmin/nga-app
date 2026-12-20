@@ -42,6 +42,10 @@ describe("Launchpad home data (r12)", () => {
       "Dog walking",
     ]);
     expect(VENTURE_BLUEPRINTS.some((b) => b.id === "dog-walking")).toBe(true);
+    const jewelry = LAUNCHPAD_CATEGORIES.flatMap((c) => c.tiles).find(
+      (t) => t.kind === "idea" && t.ventureId === "handmade-jewelry",
+    );
+    expect(jewelry).toMatchObject({ icon: "handmade-jewelry-v3" });
   });
 
   it("puts a pill only on the first tile of each group", () => {

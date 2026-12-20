@@ -21,13 +21,15 @@ type LessonSkillMedalProps = {
   skillName?: string;
   label?: string;
   className?: string;
-  size?: "default" | "hero" | "row";
+  size?: "default" | "hero" | "row" | "celebration";
 };
 
 const IMAGE_CLASS = {
   default: "block size-14 object-contain object-center sm:size-16",
   hero: "block h-auto w-full max-h-[8rem] max-w-[8rem] object-contain object-center sm:max-h-[11rem] sm:max-w-[11rem]",
   row: "block h-auto w-full max-h-[6.25rem] max-w-[6.25rem] object-contain object-center",
+  celebration:
+    "relative block h-[min(290px,42vh)] w-auto max-w-[min(290px,78vw)] object-contain object-center drop-shadow-[0_16px_22px_rgba(120,70,10,.22)]",
 } as const;
 
 function medalStatusLabel(medalId: MedalIllustrationId): string {
@@ -64,6 +66,7 @@ export function LessonSkillMedal({
       className={cn(
         "flex flex-col items-center",
         size === "hero" && lessonCompletionHeroMedalClass,
+        size === "celebration" && "w-auto",
         size === "row" && "w-full max-w-[6.25rem]",
         className,
       )}
@@ -75,7 +78,7 @@ export function LessonSkillMedal({
           alt={`${skillName} ${statusLabel} medal`}
           className={IMAGE_CLASS[size]}
           decoding="async"
-          loading={size === "hero" ? "eager" : "lazy"}
+          loading={size === "hero" || size === "celebration" ? "eager" : "lazy"}
           onError={() => {
             setHidden(true);
             reportAcademyMediaFailed(medalSrc, "image");

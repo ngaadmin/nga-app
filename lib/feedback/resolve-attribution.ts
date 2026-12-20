@@ -127,15 +127,21 @@ export async function resolveStoredContact(submittedEmail: string | null): Promi
       ? await readOwnAccountEmail(supabase, claims)
       : null;
 
+  const email = feedbackAttributionEmail({
+    role,
+    submittedEmail,
+    accountEmail,
+    storedUserId,
+  });
+  // Unsigned guests must send a parent email so the free year can be matched.
+  if (!actorId && !email) {
+    return { ok: false, status: 400, error: "Enter a valid email address." };
+  }
+
   return {
     ok: true,
     viaAdmin: false,
     userId: storedUserId,
-    email: feedbackAttributionEmail({
-      role,
-      submittedEmail,
-      accountEmail,
-      storedUserId,
-    }),
+    email,
   };
 }

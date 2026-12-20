@@ -4,13 +4,18 @@ import { useRef, useEffect, useState, type FormEvent, type KeyboardEvent, type R
 import { flushSync } from "react-dom";
 import { copyMatrix } from "@/constants/copyMatrix";
 import { AcademyTabIconA, LaunchpadTabIconA, VaultTabIconA } from "@/lib/dashboard/tab-icons-a";
-import { readStoredInviteEmail, rememberInviteEmailFromHash } from "@/lib/feedback/invite-email";
+import {
+  readStoredInviteEmail,
+  rememberInviteEmail,
+  rememberInviteEmailFromHash,
+} from "@/lib/feedback/invite-email";
 import {
   SURVEY_AREA_OPTIONS,
   SURVEY_RETURN_OPTIONS,
   type SurveyArea,
   type SurveyReturn,
 } from "@/lib/feedback/survey-rules";
+import { storeBetaParentEmail } from "@/lib/onboarding/beta-parent-email";
 import { readUserSession } from "@/lib/onboarding/guest-session";
 import { cn } from "@/lib/utils/cn";
 import { isValidEmail } from "@/lib/validation/email";
@@ -152,6 +157,12 @@ function QuestionBlock({
   );
 }
 
+function saveGuestParentEmail(email: string): string | null {
+  const saved = rememberInviteEmail(email);
+  if (saved) storeBetaParentEmail(saved);
+  return saved;
+}
+
 function FollowUpInput({
   value,
   onChange,
@@ -226,13 +237,13 @@ export function WrapUpSurvey() {
       return;
     }
     const trimmedEmail = email.trim();
-    if (showEmail && trimmedEmail && !isValidEmail(trimmedEmail)) {
+    if (showEmail && !isValidEmail(trimmedEmail)) {
       setError(copy.invalidEmail);
       return;
     }
     setError(null);
     setSending(true);
-    const saved = readStoredInviteEmail();
+    const saved = showEmail ? saveGuestParentEmail(trimmedEmail) : readStoredInviteEmail();
     try {
       const response = await fetch("/api/beta-survey", {
         method: "POST",
@@ -250,7 +261,7 @@ export function WrapUpSurvey() {
           childReaction: childReaction.trim(),
           otherShare: otherShare.trim(),
           quoteConsent: quoteConsent === "yes",
-          email: showEmail ? trimmedEmail : (saved ?? ""),
+          email: saved ?? "",
           viewport: `${window.innerWidth}x${window.innerHeight}`,
         }),
       });
@@ -327,16 +338,35 @@ export function WrapUpSurvey() {
               <p className="mt-2.5 font-sans text-base leading-[1.55] text-[#1E3A5F]">{copy.intro}</p>
 
               {showEmail ? (
-                <label className="mt-6 flex flex-col gap-2 font-sans text-sm font-semibold text-[#1E3A5F]">
-                  {copy.emailLabel}
+                <div className="mt-6 flex flex-col gap-2">
+                  <label
+                    htmlFor="survey-parent-email"
+                    className="font-sans text-sm font-semibold text-[#1E3A5F]"
+                  >
+                    {copy.emailLabel}
+                  </label>
                   <input
+                    id="survey-parent-email"
                     type="email"
                     value={email}
-                    onChange={(event) => setEmail(event.target.value)}
+                    onChange={(event) => {
+                      const next = event.target.value;
+                      setEmail(next);
+                      if (isValidEmail(next)) saveGuestParentEmail(next);
+                    }}
                     autoComplete="email"
+                    required
+                    aria-required="true"
+                    aria-describedby="survey-email-helper"
                     className="h-[46px] w-full rounded-[12px] border-0 bg-[#F1F5F9] px-3.5 text-base font-normal text-[#1E3A5F] outline-none focus-visible:ring-2 focus-visible:ring-[#0CC1E0]"
                   />
-                </label>
+                  <p
+                    id="survey-email-helper"
+                    className="font-sans text-sm font-normal leading-relaxed text-[#1E3A5F]"
+                  >
+                    {copy.emailHelper}
+                  </p>
+                </div>
               ) : null}
 
               <QuestionBlock number={1} labelId="q1-label" label={copy.returnQuestion}>

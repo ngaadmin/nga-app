@@ -34,7 +34,7 @@ function refuse(error: string, status: number) {
 
 /**
  * Feedback notes.
- * - No session: user id null. Email is the saved invite address, if any.
+ * - No session: user id null. Email is required (saved invite address or typed parent email).
  * - Signed-in parent or teacher: their auth id and account email.
  * - Signed-in learner: the linked parent's id and account email.
  *   The learner id is never stored. Written with the service role because

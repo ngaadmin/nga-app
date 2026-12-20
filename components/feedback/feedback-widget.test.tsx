@@ -4,7 +4,11 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const nav = vi.hoisted(() => ({ pathname: "/" }));
+const session = vi.hoisted(() => ({ value: null as { accessMode?: string } | null }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
+vi.mock("@/lib/onboarding/guest-session", () => ({
+  readUserSession: () => session.value,
+}));
 vi.mock("next/link", () => ({
   default: ({
     href,
@@ -23,6 +27,7 @@ vi.mock("next/link", () => ({
 
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
 import { BETA_INVITE_EMAIL_STORAGE_KEY } from "@/lib/feedback/invite-email";
+import { BETA_PARENT_EMAIL_STORAGE_KEY } from "@/lib/onboarding/beta-parent-email";
 
 const fetchMock = vi.fn();
 
@@ -31,6 +36,7 @@ beforeEach(() => {
   root.id = "modal-root";
   document.body.appendChild(root);
   nav.pathname = "/";
+  session.value = null;
   window.history.replaceState(null, "", "/");
   sessionStorage.clear();
   fetchMock.mockReset();
@@ -49,7 +55,7 @@ async function openFeedback() {
 }
 
 describe("FeedbackWidget", () => {
-  it("opens a borderless panel without an email field or a page line", async () => {
+  it("opens a borderless panel without a page line", async () => {
     render(<FeedbackWidget />);
     const button = await screen.findByTestId("feedback-button");
     expect(button.className).toContain("border-0");
@@ -67,12 +73,57 @@ describe("FeedbackWidget", () => {
     expect(screen.getByRole("button", { name: "Love it" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Idea" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Issue" })).toBeTruthy();
-    expect(screen.queryByLabelText(/Email/)).toBeNull();
     expect(screen.queryByText(/Page:/)).toBeNull();
     expect(screen.queryByText(/What's included/)).toBeNull();
     expect(screen.getByRole("link", { name: "Take the wrap-up survey" }).getAttribute("href")).toBe(
       "/beta/survey",
     );
+  });
+
+  it("asks a guest for a parent email only when no invite address is saved", async () => {
+    render(<FeedbackWidget />);
+    await openFeedback();
+    expect(screen.getByLabelText("Parent email")).toBeTruthy();
+    expect(
+      screen.getByText("So we know who to send your free year to. You only have to enter your email once."),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Submit this feedback" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    cleanup();
+
+    sessionStorage.setItem(BETA_INVITE_EMAIL_STORAGE_KEY, "parent@example.com");
+    render(<FeedbackWidget />);
+    await openFeedback();
+    expect(screen.queryByLabelText("Parent email")).toBeNull();
+    cleanup();
+
+    session.value = { accessMode: "registered" };
+    render(<FeedbackWidget />);
+    await openFeedback();
+    expect(screen.queryByLabelText("Parent email")).toBeNull();
+  });
+
+  it("saves a typed parent email and sends it with the note", async () => {
+    render(<FeedbackWidget />);
+    await openFeedback();
+    fireEvent.change(screen.getByPlaceholderText("What are your thoughts on this screen?"), {
+      target: { value: "Loved the coins" },
+    });
+    fireEvent.change(screen.getByLabelText("Parent email"), {
+      target: { value: "Parent@Example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Submit this feedback" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse((fetchMock.mock.calls[0] as [string, { body: string }])[1].body) as {
+      email: string;
+      message: string;
+    };
+    expect(body.email).toBe("parent@example.com");
+    expect(body.message).toBe("Loved the coins");
+    expect(sessionStorage.getItem(BETA_INVITE_EMAIL_STORAGE_KEY)).toBe("parent@example.com");
+    expect(sessionStorage.getItem(BETA_PARENT_EMAIL_STORAGE_KEY)).toBe("parent@example.com");
   });
 
   it("sits under the mute control on a lesson and hides on the survey pages", async () => {
@@ -143,6 +194,7 @@ describe("FeedbackWidget", () => {
   });
 
   it("replaces the form with a confirmation, then can send another note or keep testing", async () => {
+    sessionStorage.setItem(BETA_INVITE_EMAIL_STORAGE_KEY, "parent@example.com");
     render(<FeedbackWidget />);
     await openFeedback();
     fireEvent.change(screen.getByPlaceholderText("What are your thoughts on this screen?"), {

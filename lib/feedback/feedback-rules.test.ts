@@ -150,7 +150,7 @@ describe("feedback attribution", () => {
     ).toBe("teacher@example.com");
   });
 
-  it("keeps a guest email optional", () => {
+  it("uses a guest submitted email when present", () => {
     expect(
       feedbackAttributionEmail({
         role: null,

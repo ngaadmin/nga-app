@@ -80,8 +80,7 @@ export function feedbackAttributionUserId(input: {
  * Learners never contribute an address: only the linked parent's account email,
  * and only when that parent id is the value being stored.
  * Parents and teachers are tagged with their account email.
- * Guests use the invite or survey address they already have. They are not asked
- * for it on the feedback panel.
+ * Guests use the invite address they already have, or the parent email they type.
  */
 export function feedbackAttributionEmail(input: {
   role: FeedbackActorRole | null;

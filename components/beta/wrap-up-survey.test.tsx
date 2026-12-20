@@ -10,6 +10,7 @@ const session = vi.hoisted(() => ({ value: null as { accessMode?: string } | nul
 
 import { WrapUpSurvey } from "@/components/beta/wrap-up-survey";
 import { BETA_INVITE_EMAIL_STORAGE_KEY } from "@/lib/feedback/invite-email";
+import { BETA_PARENT_EMAIL_STORAGE_KEY } from "@/lib/onboarding/beta-parent-email";
 
 const fetchMock = vi.fn();
 
@@ -50,7 +51,10 @@ describe("WrapUpSurvey", () => {
   it("asks a guest for an email only when no invite address is saved", async () => {
     render(<WrapUpSurvey />);
     expect(await screen.findByText("Quick wrap-up survey")).toBeTruthy();
-    expect(screen.getByLabelText("Your parent email (so we can match your free year)")).toBeTruthy();
+    expect(screen.getByLabelText("Parent email")).toBeTruthy();
+    expect(
+      screen.getByText("So we know who to send your free year to. You only have to enter your email once."),
+    ).toBeTruthy();
     cleanup();
 
     sessionStorage.setItem(BETA_INVITE_EMAIL_STORAGE_KEY, "parent@example.com");
@@ -108,6 +112,41 @@ describe("WrapUpSurvey", () => {
     expect(body.email).toBe("parent@example.com");
     expect(body.quoteConsent).toBe(false);
     expect(body).not.toHaveProperty("praiseConsent");
+  });
+
+  it("saves a typed parent email and sends it with the survey", async () => {
+    render(<WrapUpSurvey />);
+    await screen.findByText("Quick wrap-up survey");
+    fireEvent.change(screen.getByLabelText("Parent email"), {
+      target: { value: "Parent@Example.com" },
+    });
+    answerReturn("Very likely");
+    answerArea("Academy", "Great");
+    answerArea("Business Launchpad", "Okay");
+    answerArea("Vault", "Didn't try it");
+    answerQuote("Yes");
+    fireEvent.click(screen.getByRole("button", { name: "Submit survey" }));
+    expect(await screen.findByTestId("survey-sent")).toBeTruthy();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse((fetchMock.mock.calls[0] as [string, { body: string }])[1].body) as {
+      email: string;
+    };
+    expect(body.email).toBe("parent@example.com");
+    expect(sessionStorage.getItem(BETA_INVITE_EMAIL_STORAGE_KEY)).toBe("parent@example.com");
+    expect(sessionStorage.getItem(BETA_PARENT_EMAIL_STORAGE_KEY)).toBe("parent@example.com");
+  });
+
+  it("asks a guest for a valid parent email before sending", async () => {
+    render(<WrapUpSurvey />);
+    await screen.findByText("Quick wrap-up survey");
+    answerReturn("Very likely");
+    answerArea("Academy", "Great");
+    answerArea("Business Launchpad", "Okay");
+    answerArea("Vault", "Didn't try it");
+    answerQuote("Yes");
+    fireEvent.click(screen.getByRole("button", { name: "Submit survey" }));
+    expect(screen.getByRole("alert").textContent).toBe("Enter a valid email address.");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("asks for the required answers before sending", async () => {

@@ -23,6 +23,7 @@ function refuse(error: string, status: number) {
 /**
  * Wrap-up survey. Same attribution rules as feedback notes:
  * a parent or teacher id, or null. Never a learner id.
+ * Unsigned guests must include a parent email.
  */
 export async function POST(request: Request) {
   const auth = authorizeBrowserMutation(request);

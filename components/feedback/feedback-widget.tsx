@@ -22,10 +22,13 @@ import {
   isFeedbackHiddenPath,
   type FeedbackCategory,
 } from "@/lib/feedback/feedback-rules";
-import { readStoredInviteEmail } from "@/lib/feedback/invite-email";
+import { readStoredInviteEmail, rememberInviteEmail } from "@/lib/feedback/invite-email";
+import { storeBetaParentEmail } from "@/lib/onboarding/beta-parent-email";
+import { readUserSession } from "@/lib/onboarding/guest-session";
 import { LAYER_CLASS, LAYER_ROOT_IDS } from "@/lib/ui/layers";
 import { useDialogFocusTrap } from "@/lib/ui/use-dialog-focus-trap";
 import { cn } from "@/lib/utils/cn";
+import { isValidEmail } from "@/lib/validation/email";
 
 const copy = copyMatrix.feedback;
 
@@ -59,6 +62,17 @@ const STANDARD_BUTTON_POSITION =
 
 function browserAddress(): string {
   return `${window.location.pathname}${window.location.search}${window.location.hash}`;
+}
+
+function guestNeedsParentEmail(): boolean {
+  if (readUserSession()?.accessMode === "registered") return false;
+  return !readStoredInviteEmail();
+}
+
+function saveGuestParentEmail(email: string): string | null {
+  const saved = rememberInviteEmail(email);
+  if (saved) storeBetaParentEmail(saved);
+  return saved;
 }
 
 export function FeedbackWidget() {
@@ -95,9 +109,12 @@ function FeedbackControl({ pathname }: { pathname: string }) {
   const [openedFrom, setOpenedFrom] = useState(pathname);
   const [message, setMessage] = useState("");
   const [category, setCategory] = useState<FeedbackCategory | null>(null);
+  const [parentEmail, setParentEmail] = useState("");
+  const [askEmail, setAskEmail] = useState(false);
   const [state, setState] = useState<SubmitState>("idle");
   const [error, setError] = useState<string | null>(null);
   const onLesson = pathname.startsWith("/dashboard/academy/lesson");
+  const emailReady = !askEmail || isValidEmail(parentEmail);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -116,6 +133,8 @@ function FeedbackControl({ pathname }: { pathname: string }) {
     setOpenedFrom(pathname);
     setMessage("");
     setCategory(null);
+    setParentEmail("");
+    setAskEmail(guestNeedsParentEmail());
     setState("idle");
     setError(null);
     setOpen(true);
@@ -124,17 +143,31 @@ function FeedbackControl({ pathname }: { pathname: string }) {
   const sendAnother = () => {
     setMessage("");
     setCategory(null);
+    setParentEmail("");
+    setAskEmail(guestNeedsParentEmail());
     setError(null);
     setState("idle");
     window.requestAnimationFrame(() => messageRef.current?.focus());
   };
 
+  const onParentEmailChange = (value: string) => {
+    setParentEmail(value);
+    if (isValidEmail(value)) saveGuestParentEmail(value);
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (state === "sending") return;
+    if (askEmail && !isValidEmail(parentEmail)) {
+      setError(copy.invalidEmail);
+      return;
+    }
     setError(null);
     setState("sending");
     const viewport = `${window.innerWidth}x${window.innerHeight}`;
+    const email = askEmail
+      ? (saveGuestParentEmail(parentEmail) ?? "")
+      : (readStoredInviteEmail() ?? "");
     try {
       const response = await fetch(FEEDBACK_API_PATH, {
         method: "POST",
@@ -144,7 +177,7 @@ function FeedbackControl({ pathname }: { pathname: string }) {
           message: message.trim(),
           category,
           viewport,
-          email: readStoredInviteEmail() ?? "",
+          email,
         }),
       });
       if (!response.ok) {
@@ -250,6 +283,33 @@ function FeedbackControl({ pathname }: { pathname: string }) {
                       placeholder={copy.placeholder}
                       className={fieldClass}
                     />
+                    {askEmail ? (
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor={`${baseId}-parent-email`}
+                          className="font-sans text-sm font-semibold text-[#1E3A5F]"
+                        >
+                          {copy.emailLabel}
+                        </label>
+                        <input
+                          id={`${baseId}-parent-email`}
+                          type="email"
+                          value={parentEmail}
+                          onChange={(event) => onParentEmailChange(event.target.value)}
+                          autoComplete="email"
+                          required
+                          aria-required="true"
+                          aria-describedby={`${baseId}-email-helper`}
+                          className="h-12 w-full rounded-[14px] border-0 bg-[#F1F5F9] px-4 text-base font-normal text-[#1E3A5F] outline-none placeholder:text-[#1E3A5F]/45 focus:ring-2 focus:ring-[#0CC1E0]"
+                        />
+                        <p
+                          id={`${baseId}-email-helper`}
+                          className="font-sans text-sm font-normal leading-relaxed text-[#1E3A5F]"
+                        >
+                          {copy.emailHelper}
+                        </p>
+                      </div>
+                    ) : null}
                     {error ? (
                       <p role="alert" className="font-sans text-sm font-medium text-[#031F82]">
                         {error}
@@ -257,7 +317,7 @@ function FeedbackControl({ pathname }: { pathname: string }) {
                     ) : null}
                     <button
                       type="submit"
-                      disabled={state === "sending"}
+                      disabled={state === "sending" || !emailReady}
                       aria-busy={state === "sending" || undefined}
                       className={primaryClass}
                     >

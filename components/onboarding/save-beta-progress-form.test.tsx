@@ -26,6 +26,7 @@ vi.mock("@/lib/onboarding/beta-save-handoff", () => ({
 }));
 
 import { SaveBetaProgressForm } from "@/components/onboarding/save-beta-progress-form";
+import { rememberInviteEmail } from "@/lib/feedback/invite-email";
 import { storeBetaParentEmail } from "@/lib/onboarding/beta-parent-email";
 import {
   createGuestAccessSession,
@@ -149,6 +150,15 @@ describe("SaveBetaProgressForm", () => {
     expect(confirm.className).toContain("border-[#E11D48]");
     expect(saveBetaHousehold).not.toHaveBeenCalled();
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it("prefills a parent email saved from guest feedback when no invite hash was stored", async () => {
+    rememberInviteEmail("Parent@Example.com");
+    startGuest("explorer");
+    render(<SaveBetaProgressForm />);
+    await chooseParent();
+    const email = (await screen.findByLabelText("Parent email")) as HTMLInputElement;
+    expect(email.value).toBe("parent@example.com");
   });
 
   it("prefills the stored email, keeps the guest track, and hands the browser to the child", async () => {

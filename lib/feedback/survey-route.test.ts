@@ -107,6 +107,34 @@ describe("POST /api/beta-survey", () => {
     expect(mocks.adminInsert).not.toHaveBeenCalled();
   });
 
+  it("rejects an unsigned guest survey with no email", async () => {
+    const res = await post({ ...answers, email: "" });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      accepted: false,
+      error: "Enter a valid email address.",
+    });
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
+  it("stores a signed-in parent survey without a typed email", async () => {
+    mocks.claims.mockResolvedValue({
+      data: { claims: { sub: "user-1", email: "Parent@Example.com" } },
+    });
+    mocks.getUser.mockResolvedValue({
+      data: { user: { email: "Parent@Example.com" } },
+    });
+    mocks.profile.mockResolvedValue({ data: { account_role: "parent_master" }, error: null });
+    const res = await post(answers);
+    expect(res.status).toBe(200);
+    expect(mocks.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: "user-1",
+        email: "parent@example.com",
+      }),
+    );
+  });
+
   it("attributes a signed-in learner to the parent and never stores the learner id", async () => {
     mocks.claims.mockResolvedValue({
       data: { claims: { sub: "kid-1", email: "kid@example.com" } },
@@ -143,7 +171,7 @@ describe("POST /api/beta-survey", () => {
   });
 
   it("stores No as false and rejects anything that is not a boolean", async () => {
-    const no = await post({ ...answers, quoteConsent: false });
+    const no = await post({ ...answers, quoteConsent: false, email: "guest@example.com" });
     expect(no.status).toBe(200);
     expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ quote_consent: false }));
     expect(mocks.insert.mock.calls[0]?.[0]).not.toHaveProperty("praise_consent");
@@ -167,12 +195,18 @@ describe("POST /api/beta-survey", () => {
       vault: "needs_work",
       vaultFollowUp: "Jars were unclear",
       praiseConsent: false,
+      email: "guest@example.com",
     });
     expect(legacy.status).toBe(200);
     expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ quote_consent: false }));
     expect(mocks.insert.mock.calls[0]?.[0]).not.toHaveProperty("praise_consent");
 
-    const preferred = await post({ ...answers, quoteConsent: true, praiseConsent: false });
+    const preferred = await post({
+      ...answers,
+      quoteConsent: true,
+      praiseConsent: false,
+      email: "guest@example.com",
+    });
     expect(preferred.status).toBe(200);
     expect(mocks.insert).toHaveBeenLastCalledWith(expect.objectContaining({ quote_consent: true }));
   });

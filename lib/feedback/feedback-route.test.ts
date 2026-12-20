@@ -90,20 +90,15 @@ beforeEach(() => {
 });
 
 describe("POST /api/feedback", () => {
-  it("stores a guest submission with no user id and an optional email", async () => {
+  it("stores a guest submission with no user id and the parent email", async () => {
     const blank = await post({ pagePath: "/", message: "Nice", email: "" });
-    expect(blank.status).toBe(200);
-    expect(mocks.insert).toHaveBeenCalledWith({
-      page_path: "/",
-      user_id: null,
-      email: null,
-      message: "Nice",
-      category: null,
-      viewport: null,
-      user_agent: "TestAgent/1.0",
+    expect(blank.status).toBe(400);
+    expect(await blank.json()).toEqual({
+      accepted: false,
+      error: "Enter a valid email address.",
     });
+    expect(mocks.insert).not.toHaveBeenCalled();
 
-    mocks.insert.mockClear();
     const withEmail = await post({
       pagePath: "/dashboard/academy",
       email: "Guest@Example.com",
@@ -294,14 +289,17 @@ describe("POST /api/feedback", () => {
   });
 
   it("rejects a foreign origin", async () => {
-    const res = await post({ pagePath: "/" }, { origin: "https://evil.example" });
+    const res = await post(
+      { pagePath: "/", email: "guest@example.com" },
+      { origin: "https://evil.example" },
+    );
     expect(res.status).toBe(403);
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 
   it("reports a storage failure without detail", async () => {
     mocks.insert.mockResolvedValue({ error: { message: "secret detail" } });
-    const res = await post({ pagePath: "/" });
+    const res = await post({ pagePath: "/", email: "guest@example.com" });
     expect(res.status).toBe(500);
     expect(JSON.stringify(await res.json())).not.toContain("secret");
   });
@@ -330,7 +328,7 @@ describe("POST /api/feedback", () => {
           new Request("http://localhost/api/feedback", {
             method: "POST",
             headers: { "x-forwarded-for": "10.9.9.9", host: "localhost" },
-            body: JSON.stringify({ pagePath: "/" }),
+            body: JSON.stringify({ pagePath: "/", email: "guest@example.com" }),
           }),
         )
       ).status;

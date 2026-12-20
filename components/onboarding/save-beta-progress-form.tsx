@@ -31,6 +31,7 @@ import {
   BIRTH_YEAR_HELPER,
   BIRTH_YEAR_PROMPT,
 } from "@/lib/onboarding/signup-age-check";
+import { readStoredInviteEmail } from "@/lib/feedback/invite-email";
 import {
   clearStoredBetaParentEmail,
   readStoredBetaParentEmail,
@@ -99,7 +100,7 @@ export function SaveBetaProgressForm() {
   const [focusInvalid, setFocusInvalid] = useState(false);
 
   useEffect(() => {
-    setEmail(readStoredBetaParentEmail() ?? "");
+    setEmail(readStoredBetaParentEmail() ?? readStoredInviteEmail() ?? "");
     const session = readUserSession();
     if (session?.accessMode === "registered") {
       setAlreadySaved(true);

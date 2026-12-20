@@ -781,6 +781,9 @@ export const copyMatrix = {
     idea: "Idea",
     issue: "Issue",
     placeholder: "What are your thoughts on this screen?",
+    emailLabel: "Parent email",
+    emailHelper: "So we know who to send your free year to. You only have to enter your email once.",
+    invalidEmail: "Enter a valid email address.",
     send: "Submit this feedback",
     sending: "Sending...",
     cancel: "Cancel",
@@ -798,7 +801,8 @@ export const copyMatrix = {
     title: "Quick wrap-up survey",
     intro:
       "Four quick questions. Complete this survey to lock in your free year when NextGenAchiever$ launches. Your honest perspective helps us make the app right for families before launch.",
-    emailLabel: "Your parent email (so we can match your free year)",
+    emailLabel: "Parent email",
+    emailHelper: "So we know who to send your free year to. You only have to enter your email once.",
     returnQuestion:
       "How likely are you and your child to come back and use NextGenAchiever$ once it launches?",
     returnOptions: {

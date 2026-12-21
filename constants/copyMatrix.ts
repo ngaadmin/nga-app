@@ -843,7 +843,7 @@ export const copyMatrix = {
     invalidEmail: "Enter a valid email address.",
     sendError: "Could not send. Try again.",
     nudge: {
-      message: "Before you go — two-minute survey, get your free year",
+      message: "Before you go: two-minute survey, get your free year",
       cta: "Take survey",
       dismiss: "Dismiss survey reminder",
     },

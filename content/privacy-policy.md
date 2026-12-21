@@ -1,6 +1,6 @@
 # NextGenAchievers app privacy policy
 
-Published October 30, 2026
+Published December 21, 2026
 
 ## 1. Who we are
 The NextGenAchievers app teaches kids money skills. It is run by Next Gen Achievers Pty Ltd (ACN 685 561 344, ABN 49 685 561 344), trading as NextGenAchievers ("we", "us"). We aim to follow the privacy laws that apply where our users live, and to take extra care with children's information. This page gives the details for the app. It's part of our [Privacy policy](https://nextgenachievers.com/privacy), which covers the app and our website and forms part of our [Terms and Conditions of Service](https://nextgenachievers.com/terms).
@@ -36,8 +36,9 @@ We use personal information only to run NextGenAchievers:
 - **Optional emails.** Optional emails from us are only sent to a Parent account holder who ticks the box for them at sign-up. You can unsubscribe any time.
 - **To show progress and keep accounts tidy.** For every signed-in learner, we record simple activity: signing in, starting, finishing or leaving a lesson, earning medals and opening Vault or Launchpad, together with the username, class (if any), lifetime coins and streak. We use it to show the learner's progress, to show parents and teachers an activity list and best streak, to work out when an account was last used (section 9), for the leaderboard when it's switched on, and to report to schools on how classes use the app, for example school-hours versus home use. It doesn't include email addresses, real names, IP addresses or device details, and it stays in our own database. We don't use it for advertising or share it with anyone else.
 - **To count guest play.** We store daily totals only: the day, event type, lesson, app version, device type and country. There is no username, and we do not store the IP address or the user agent.
+- **To count beta visits.** Cookieless Vercel Web Analytics gives us aggregated page views and visitor counts. It uses no cookies, no cross-site tracking and no advertising trackers. During the beta test we also keep an anonymous visit record in our database: a random ID created in the browser and stored in local storage, the first and latest page, an optional referring website name, and an optional campaign tag. That record has no IP address, email, user agent or personal information. We use it only to measure how many visitors land on the beta welcome page, enter the app, and open the wrap-up survey.
 
-We don't show ads, we don't use third-party analytics or tracking tools, and we don't sell or share personal information. Our service providers handle data only to run the app: they store it, send emails and host the app.
+We don't show ads, we don't sell or share personal information, and we don't profile children. We use cookieless Vercel Web Analytics for aggregated page views and visitor counts, and an anonymous beta visit count stored in our own database. Neither uses cookies, advertising trackers or cross-site tracking, and neither stores an IP address, email, user agent or personal information. Our service providers handle data only to run the app: they store it, send emails, host the app and provide aggregated visit counts.
 
 We may use what learners add in the app, such as Vault jar names and goals, without names attached, to improve NextGenAchievers. When an account is deleted, this stops, except for information that no longer identifies anyone and has already been used to improve NextGenAchievers, and anything we must keep by law.
 
@@ -52,18 +53,18 @@ If any part of the app uses AI, please don't type real names, addresses or other
 - We do not share information with anyone else unless the law requires it.
 
 ## 6. Service providers
-We use trusted third-party providers for our database, sign-in, app hosting and email. They keep data securely and have their own requirements for storing it in line with global regulatory requirements.
+We use trusted third-party providers for our database, sign-in, app hosting, email and cookieless web analytics. They keep data securely and have their own requirements for storing it in line with global regulatory requirements.
 
 Our providers may store or process your information in countries outside your own. Where the law requires it, we protect these transfers with safeguards such as standard contractual clauses, and you can ask us for a copy. You can see our current list of service providers, what they do and where they are at [nextgenachievers.com/privacy/providers](https://nextgenachievers.com/privacy/providers).
 
 Our email provider sends emails to Parent account holders, teachers, and Self sign-up and Adult account holders who give a personal email, from mail.nextgenachievers.com. That includes teacher class confirmations, welcome emails, password, parent PIN and username recovery, and the inactivity warning at 11 months. The inactivity warning goes to the account holder for a Parent or teacher account, and for a learner account to the linked Parent account holder or teacher. We do not email a class student or a child on a parent account. The one exception is a password reset for a Child account, which goes to the Parent account holder first and to the child's own email only if we have no parent email.
 
-We use no other third-party services in the app. That means no error monitoring, analytics, third-party fonts or third-party images.
+Apart from those providers, we use no other third-party services in the app. That means no error monitoring, advertising trackers, third-party fonts or third-party images.
 
 We choose established providers that publish their security and privacy certifications, and we rely on these when using them. We remain responsible for how your information is handled.
 
 ## 7. Cookies and browser storage
-The app uses a sign-in session cookie, plus a short-lived cookie during password recovery. After a parent enters the Parent PIN to open the Parent Hub, a cookie keeps their children's data and "Your data & privacy" open for 15 minutes, renewed while the Parent Hub stays open. It also stores a list of accounts used on the device, a progress cache, the session, and simple display preferences, such as your avatar and which tips you've seen, in your browser's local storage. We use **no** analytics, advertising or tracking tools.
+The app uses a sign-in session cookie, plus a short-lived cookie during password recovery. After a parent enters the Parent PIN to open the Parent Hub, a cookie keeps their children's data and "Your data & privacy" open for 15 minutes, renewed while the Parent Hub stays open. It also stores a list of accounts used on the device, a progress cache, the session, and simple display preferences, such as your avatar and which tips you've seen, in your browser's local storage. For the anonymous beta visit count, local storage also keeps a random ID created in the browser. Vercel Web Analytics uses no cookies. We use no advertising trackers or cross-site tracking tools.
 
 ## 8. Children and schools
 The app is designed for children, so we collect as little as we can. In schools, the teacher creates usernames that should not include a child's real name. The school keeps any list that matches usernames to students. Schools and other organizations use the app under their own agreement with us. Outside school, a Parent account holder sets up, or links to and approves, the Child account of a child under 16. Learners aged 16 and 17 can create their own Self sign-up account, and people 18 and over an Adult account. For a Self sign-up account, Launchpad stays locked until a Parent account holder is notified and linked. To link, the Parent account holder agrees to our Terms, including being responsible for that learner's use of NextGenAchievers and Launchpad. Once linked, the Parent account holder is notified when a business is started. There's no approve or decline step for each business. Child accounts already have a linked Parent account holder, so for them this is a notice only. We build privacy into the app by design.

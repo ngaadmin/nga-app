@@ -94,7 +94,7 @@ describe("IdleSurveyNudge", () => {
 
     advanceIdle();
     expect(screen.getByTestId("idle-survey-nudge").textContent).toContain(
-      "Before you go — two-minute survey, get your free year",
+      "Before you go: two-minute survey, get your free year",
     );
     expect(window.localStorage.getItem(BETA_IDLE_SURVEY_NUDGE_SHOWN_KEY)).toBe("1");
     expect(document.documentElement.style.getPropertyValue("--nga-survey-nudge-offset")).not.toBe(

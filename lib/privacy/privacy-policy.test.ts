@@ -8,7 +8,7 @@ import {
 import { splitTrailingQualifier } from "@/lib/privacy/split-trailing-qualifier";
 
 describe("privacy policy source", () => {
-  it("publishes the approved policy dated October 30, 2026", () => {
+  it("publishes the approved policy dated December 21, 2026", () => {
     const markdown = loadPrivacyPolicyMarkdown();
     const blocks = parsePrivacyMarkdown(markdown);
     const text = blocks
@@ -28,7 +28,8 @@ describe("privacy policy source", () => {
     expect(markdown.startsWith("# NextGenAchievers app privacy policy\n")).toBe(
       true,
     );
-    expect(markdown).toContain("\nPublished October 30, 2026\n");
+    expect(markdown).toContain("\nPublished December 21, 2026\n");
+    expect(markdown).not.toContain("Published October 30, 2026");
     expect(markdown).not.toContain("Last updated");
     expect(markdown).not.toContain("21 October 2026");
     expect(markdown).not.toContain("[DATE]");
@@ -63,6 +64,16 @@ describe("privacy policy source", () => {
     expect(text).toContain(
       "please contact our Privacy Officer at info@nextgenachievers.com.",
     );
+    expect(text).toContain(
+      "We use cookieless Vercel Web Analytics for aggregated page views and visitor counts, and an anonymous beta visit count stored in our own database.",
+    );
+    expect(text).toContain(
+      "a random ID created in the browser and stored in local storage",
+    );
+    expect(text).toContain("Vercel Web Analytics uses no cookies.");
+    expect(text).not.toContain("we don't use third-party analytics or tracking tools");
+    expect(text).not.toContain("We use no analytics, advertising or tracking tools.");
+    expect(markdown).not.toContain("no error monitoring, analytics, third-party fonts");
     expect(text).not.toContain("cath.drdw@nextgenachievers.com");
     expect(text).not.toContain("support@nextgenachievers.com");
     expect(collectLinks(blocks)).toEqual([

@@ -1,7 +1,9 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { Suspense } from "react";
+import { BetaAnonymousVisit } from "@/components/beta/beta-anonymous-visit";
 import { IdleSurveyNudge } from "@/components/beta/idle-survey-nudge";
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
 import { InviteEmailCapture } from "@/components/feedback/invite-email-capture";
@@ -117,7 +119,9 @@ export default function RootLayout({
         <InviteEmailCapture />
         <FeedbackWidget />
         <IdleSurveyNudge />
+        <BetaAnonymousVisit />
         <PendingConsentSweep />
+        <Analytics />
         {/* TODO: remove after recordings */}
         <Suspense fallback={null}>
           <RecordingIntroQueryFlag />

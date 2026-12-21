@@ -1,7 +1,7 @@
 import { BETA_TERMS_PATH } from "@/lib/legal/paths";
 
-/** Approved Beta Terms text published on 15 December 2026. Bump when it changes. */
-export const BETA_TERMS_VERSION = "2026-12-15" as const;
+/** Approved Beta Terms text published on 21 December 2026. Bump when it changes. */
+export const BETA_TERMS_VERSION = "2026-12-21" as const;
 
 /** Title stored with a recorded acceptance. */
 export const BETA_TERMS_TITLE = "Beta Terms" as const;

@@ -100,7 +100,7 @@ describe("terms acceptance record", () => {
       acceptedAt: "2026-12-15T00:00:00.000Z",
       betaTermsVersion: BETA_TERMS_VERSION,
     });
-    expect(detail).toBe("Terms version 2026-10-30. Beta Terms version 2026-12-15");
+    expect(detail).toBe("Terms version 2026-10-30. Beta Terms version 2026-12-21");
     expect(detail.length).toBeLessThanOrEqual(240);
     expect(row).toEqual({
       profile_id: "parent-1",

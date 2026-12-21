@@ -13,8 +13,9 @@ function originOf(value: string | undefined): string | null {
 /**
  * Content Security Policy, sent as Report-Only first so nothing can break.
  * Origins come from what the app really loads: its own files and fonts,
- * Supabase (API, storage pictures and audio, realtime), and the Vercel
- * preview toolbar. No Vimeo, analytics or other embeds are used.
+ * Supabase (API, storage pictures and audio, realtime), Vercel Web Analytics
+ * (same-origin `/_vercel/insights`), and the Vercel preview toolbar. No Vimeo
+ * or other third-party embeds are used.
  * Inline scripts and styles are allowed for now because Next.js and the
  * layout emit them; a nonce-based policy is a later step.
  */

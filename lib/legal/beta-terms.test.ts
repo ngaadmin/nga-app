@@ -84,7 +84,14 @@ describe("beta terms source", () => {
       expect(inlineText(table.rows[4]?.[1] ?? [])).toBe("Sunday, January 10, 2027");
     }
     expect(blocks.some((block) => block.kind === "hr")).toBe(true);
-    expect(BETA_TERMS_VERSION).toBe("2026-12-15");
+    expect(BETA_TERMS_VERSION).toBe("2026-12-21");
+    expect(markdown).toContain(
+      "Vercel Web Analytics counts aggregated page views and visitors without cookies.",
+    );
+    expect(markdown).toContain(
+      "The anonymous beta visit count uses a random ID stored in the browser's local storage.",
+    );
+    expect(markdown).not.toContain("We don't use analytics or tracking cookies.");
   });
 
   it("renders with the legal page type scale and does not print the rule marks", () => {

@@ -26,14 +26,16 @@ describe("lesson availability", () => {
   });
 
   it("lists every playable milestone once", () => {
-    expect(listPlayableLessonMilestoneIds()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(listPlayableLessonMilestoneIds()).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+    ]);
     for (const id of BUNDLED_PAYLOAD_MILESTONE_IDS) {
       expect(hasShippedLesson(id)).toBe(true);
     }
-    expect(hasShippedLesson(10)).toBe(false);
+    expect(hasShippedLesson(19)).toBe(false);
   });
 
-  it("plays lessons 1–9 from the CSV and does not register the old files", () => {
+  it("plays Module 1 lessons 1–9 from the CSV and does not register the old files", () => {
     for (const id of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
       expect(bundledPayloadMilestone(id)).toEqual({
         moduleNumber: 1,
@@ -42,6 +44,13 @@ describe("lesson availability", () => {
       expect(getLessonDefinition(id)).toBeNull();
       expect(hasShippedLesson(id)).toBe(true);
     }
+  });
+
+  it("maps milestones 10–18 to Module 2 lessons 1–9", () => {
+    expect(bundledPayloadMilestone(10)).toEqual({ moduleNumber: 2, lessonNumber: 1 });
+    expect(bundledPayloadMilestone(18)).toEqual({ moduleNumber: 2, lessonNumber: 9 });
+    expect(getLessonDefinition(10)).toBeNull();
+    expect(getLessonDefinition(18)).toBeNull();
   });
 });
 
@@ -128,14 +137,24 @@ describe("canLaunchAcademyLesson sequential gate", () => {
     expect(canLaunchAcademyLesson(5, "locked", "maverick", unset)).toBe(false);
   });
 
+  it("opens locked Module 2 lessons on a preview deploy and keeps them closed in production", () => {
+    for (const cohort of ["explorer", "pathfinder", "maverick"] as const) {
+      expect(canLaunchAcademyLesson(10, "locked", cohort, preview)).toBe(true);
+      expect(canLaunchAcademyLesson(18, "locked", cohort, preview)).toBe(true);
+      expect(canLaunchAcademyLesson(10, "locked", cohort, production)).toBe(false);
+      expect(canLaunchAcademyLesson(18, "locked", cohort, production)).toBe(false);
+      expect(canLaunchAcademyLesson(10, "active", cohort, production)).toBe(true);
+    }
+  });
+
   it("does not open an unshipped lesson on a preview deploy", () => {
-    expect(canLaunchAcademyLesson(10, "locked", "explorer", preview)).toBe(
+    expect(canLaunchAcademyLesson(19, "locked", "explorer", preview)).toBe(
       false,
     );
-    expect(canLaunchAcademyLesson(10, "locked", "pathfinder", preview)).toBe(
+    expect(canLaunchAcademyLesson(19, "locked", "pathfinder", preview)).toBe(
       false,
     );
-    expect(canLaunchAcademyLesson(10, "locked", "maverick", preview)).toBe(
+    expect(canLaunchAcademyLesson(19, "locked", "maverick", preview)).toBe(
       false,
     );
   });

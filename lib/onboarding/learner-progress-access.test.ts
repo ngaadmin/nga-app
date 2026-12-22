@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { learnerProgressAccessAllowed } from "@/lib/onboarding/learner-progress-access";
+import {
+  learnerProgressAccessAllowed,
+  learnerSessionCloudWriteBlocked,
+} from "@/lib/onboarding/learner-progress-access";
 
 describe("learnerProgressAccessAllowed", () => {
   it("allows the signed-in user to open their own row", () => {
@@ -35,6 +38,36 @@ describe("learnerProgressAccessAllowed", () => {
         actorId: "parent-1",
         targetUserId: "child-2",
         linkedChildIds: ["child-1"],
+      }),
+    ).toBe(false);
+  });
+
+  it("blocks cloud writes for a pending or declined learner and allows an active one", () => {
+    expect(
+      learnerSessionCloudWriteBlocked({
+        accessMode: "registered",
+        accountRole: "child",
+        accountStatus: "PENDING_CONSENT",
+      }),
+    ).toBe(true);
+    expect(
+      learnerSessionCloudWriteBlocked({
+        accessMode: "registered",
+        accountRole: "child",
+        accountStatus: "DECLINED",
+      }),
+    ).toBe(true);
+    expect(
+      learnerSessionCloudWriteBlocked({
+        accessMode: "registered",
+        accountRole: "child",
+        accountStatus: "ACTIVE",
+      }),
+    ).toBe(false);
+    expect(
+      learnerSessionCloudWriteBlocked({
+        accessMode: "guest",
+        accountStatus: "GUEST",
       }),
     ).toBe(false);
   });

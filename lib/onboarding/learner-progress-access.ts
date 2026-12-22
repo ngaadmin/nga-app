@@ -39,3 +39,28 @@ export function learnerProgressWriteAllowedForStatus(
   }
   return status === "active";
 }
+
+/**
+ * Client-side twin of {@link learnerProgressWriteAllowedForStatus} for a
+ * learner session. Pending and declined children do not upload device
+ * progress. Parents and teachers are left to the existing account sync.
+ * Guests are not registered, so this returns false and the caller skips them
+ * because there is no account to write.
+ */
+export function learnerSessionCloudWriteBlocked(session: {
+  accessMode?: string | null;
+  accountRole?: string | null;
+  accountStatus?: string | null;
+  isTeacher?: boolean | null;
+} | null | undefined): boolean {
+  if (!session || session.accessMode !== "registered") return false;
+  if (
+    session.accountRole === "parent_master" ||
+    session.accountRole === "teacher" ||
+    session.isTeacher === true
+  ) {
+    return false;
+  }
+  const status = session.accountStatus?.trim().toLowerCase() ?? "";
+  return status === "pending_consent" || status === "declined";
+}

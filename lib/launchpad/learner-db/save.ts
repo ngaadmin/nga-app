@@ -19,6 +19,8 @@ import {
   saveVentureTestProgress,
 } from "@/lib/launchpad/venture-test/venture-test-storage";
 import type { VentureTestProgress } from "@/lib/launchpad/venture-test/venture-test-progress";
+import { learnerProgressWriteAllowedForStatus } from "@/lib/onboarding/learner-progress-access";
+import { isLaunchpadApprovalKey, stripLaunchpadApprovalKeys } from "@/lib/launchpad/progress-account";
 
 const STAMP_PREFIX = "lp-venture-test:v1:";
 const SAVE_DELAY_MS = 500;
@@ -66,12 +68,17 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let writing = false;
 
-/** Parents, teachers, and guests never write. A child learner does. */
+/**
+ * Parents, teachers, and guests never write. A child learner writes only
+ * when the account is active, the same rule as Academy cloud saves.
+ * Pending and declined sessions keep the device copy and do not call the client.
+ */
 export function launchpadLearnerMaySave(session: SessionLike): boolean {
   if (!session) return false;
   if (session.accessMode === "guest" || session.accountStatus === "GUEST") return false;
   if (session.accessMode !== "registered") return false;
-  return session.accountRole === "child";
+  if (session.accountRole !== "child") return false;
+  return learnerProgressWriteAllowedForStatus(session.accountStatus);
 }
 
 export function shouldSyncLaunchpadLearner(request: Pick<SaveRequest, "route">, session: SessionLike = deps.session()): boolean {
@@ -154,12 +161,13 @@ export async function flushLaunchpadLearnerSave(): Promise<"skipped" | "saved" |
     const gateway = await deps.gateway();
     const userId = await gateway.userId();
     if (!userId) return keep(request);
+    const progress = stripLaunchpadApprovalKeys(request.progress);
     const venture = ventureRowForSave({
       userId,
       ventureId: request.ventureId,
       versionId: request.versionId,
       contentHash: request.contentHash,
-      progress: request.progress,
+      progress,
       floors: request.floors,
       onboardingSeen: request.onboardingSeen,
       seenAt: deps.now(),
@@ -172,7 +180,7 @@ export async function flushLaunchpadLearnerSave(): Promise<"skipped" | "saved" |
     const answers = answerRowsForSave({
       userId,
       learnerVentureId: saved.id,
-      progress: request.progress,
+      progress,
       floors: request.floors,
       completedAt: deps.now(),
     });
@@ -220,9 +228,13 @@ export async function hydrateLaunchpadLearnerProgress(request: SaveRequest): Pro
       localSnapshot(request.ventureId, localProgress, hasSeenVentureTestOnboarding(request.ventureId) || request.onboardingSeen),
       remote,
     );
-    saveVentureTestProgress(request.ventureId, merged.progress);
-    writeAnswerStamps(request.ventureId, merged.answerUpdatedAt);
-    return merged;
+    const progress = stripLaunchpadApprovalKeys(merged.progress);
+    const answerUpdatedAt = Object.fromEntries(
+      Object.entries(merged.answerUpdatedAt).filter(([key]) => !isLaunchpadApprovalKey(key)),
+    );
+    saveVentureTestProgress(request.ventureId, progress);
+    writeAnswerStamps(request.ventureId, answerUpdatedAt);
+    return { ...merged, progress, answerUpdatedAt };
   } catch {
     return null;
   }

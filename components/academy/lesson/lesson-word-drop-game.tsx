@@ -55,6 +55,32 @@ type LessonWordDropGameProps = {
 };
 
 const TAP_MOVE_PX = 10;
+const FLIGHT_MS = 280;
+const FLIGHT_EASING = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+
+type FlightBox = { left: number; top: number; width: number; height: number };
+
+type WordFlight = {
+  key: number;
+  itemId: string;
+  from: FlightBox;
+  to: FlightBox | null;
+};
+
+/** Where the flight should land: the word's bank spot, or the blank that holds it. */
+type FlightTarget = { kind: "bank" } | { kind: "blank"; blankIndex: number };
+
+function boxOf(rect: DOMRect | FlightBox): FlightBox {
+  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 type PressSession = {
   pointerId: number;
@@ -160,11 +186,16 @@ export const LessonWordDropGame = forwardRef<
   const [choices, setChoices] = useState<string[]>(() =>
     Array.from({ length: blanks.length }, () => ""),
   );
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [dragState, setDragState] = useState<DragState | null>(null);
   const [pressedChip, setPressedChip] = useState<PressedChip | null>(null);
   const [hoverBlankIndex, setHoverBlankIndex] = useState<number | null>(null);
   const [hoverPool, setHoverPool] = useState(false);
+  const [flight, setFlight] = useState<WordFlight | null>(null);
+  const flightRef = useRef<WordFlight | null>(null);
+  flightRef.current = flight;
+  const flightTargetRef = useRef<FlightTarget | null>(null);
+  const flightKeyRef = useRef(0);
+  const flightNodeRef = useRef<HTMLDivElement | null>(null);
 
   const choicesRef = useRef(choices);
   choicesRef.current = choices;
@@ -177,8 +208,10 @@ export const LessonWordDropGame = forwardRef<
   const onIncompleteRef = useRef(onIncomplete);
   onIncompleteRef.current = onIncomplete;
   const pressRef = useRef<PressSession | null>(null);
+  const pressStartRectRef = useRef<FlightBox | null>(null);
+  // Nothing arms a word any more: taps and keyboard both place into the first
+  // empty blank. The armed branches below stay inert unless arming returns.
   const selectedItemIdRef = useRef<string | null>(null);
-  selectedItemIdRef.current = selectedItemId;
   const bankItemsRef = useRef(bankItems);
   bankItemsRef.current = bankItems;
   const pendingBankFocusId = useRef<string | null>(null);
@@ -197,7 +230,6 @@ export const LessonWordDropGame = forwardRef<
 
   const setArmedItem = (itemId: string | null) => {
     selectedItemIdRef.current = itemId;
-    setSelectedItemId(itemId);
   };
 
   const poolRef = useRef<HTMLDivElement>(null);
@@ -226,6 +258,47 @@ export const LessonWordDropGame = forwardRef<
       commitChoices(wordDropRemove(choicesRef.current, blankIndex));
     },
     [commitChoices],
+  );
+
+  /** A chip that is moving shows only as the flying copy, never twice. */
+  const isFlying = (itemId: string) => flight?.itemId === itemId;
+
+  const startFlight = useCallback((itemId: string, from: FlightBox, target: FlightTarget) => {
+    if (prefersReducedMotion() || from.width <= 0 || from.height <= 0) {
+      flightTargetRef.current = null;
+      setFlight(null);
+      return;
+    }
+    flightKeyRef.current += 1;
+    flightTargetRef.current = target;
+    setFlight({ key: flightKeyRef.current, itemId, from, to: null });
+  }, []);
+
+  /** Tap a bank word: it goes into the first empty blank, in sentence order. */
+  const placeBankItemInFirstEmptyBlank = useCallback(
+    (itemId: string, sourceRect?: DOMRect) => {
+      const current = choicesRef.current;
+      if (current.includes(itemId)) return;
+      const target = current.findIndex((choice) => choice.length === 0);
+      if (target === -1) return;
+      const from = sourceRect ?? bankButtonRefs.current.get(itemId)?.getBoundingClientRect();
+      placeWordInBlank(target, itemId, null);
+      setArmedItem(null);
+      if (from) startFlight(itemId, boxOf(from), { kind: "blank", blankIndex: target });
+    },
+    [placeWordInBlank, startFlight],
+  );
+
+  const returnWordToBank = useCallback(
+    (blankIndex: number, itemId: string, fromRect?: FlightBox) => {
+      const slot = blankRefs.current[blankIndex];
+      const from = fromRect ?? (slot ? boxOf(slot.getBoundingClientRect()) : undefined);
+      pendingBankFocusId.current = itemId;
+      removeWordFromBlank(blankIndex);
+      setArmedItem(null);
+      if (from) startFlight(itemId, from, { kind: "bank" });
+    },
+    [removeWordFromBlank, startFlight],
   );
 
   const endDrag = useCallback(() => {
@@ -270,6 +343,7 @@ export const LessonWordDropGame = forwardRef<
       height: rect.height,
       dragging: false,
     };
+    pressStartRectRef.current = boxOf(rect);
   };
 
   const handleBoardPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
@@ -322,28 +396,51 @@ export const LessonWordDropGame = forwardRef<
       bounds,
     );
 
+    // Where the dragged copy was released, so a drop can glide into place.
+    const releasedAt: FlightBox | null = dragState
+      ? { left: dragState.x, top: dragState.y, width: dragState.width, height: dragState.height }
+      : null;
+
     if (!press.dragging) {
+      if (event.type === "pointercancel") {
+        endDrag();
+        return;
+      }
       if (press.fromBlankIndex !== null) {
         const armed = selectedItemIdRef.current;
-        if (armed && armed !== press.itemId) {
+        if (armed && armed !== press.itemId && !choicesRef.current.includes(armed)) {
+          // A keyboard-selected bank word replaces the word in this blank.
+          const from = bankButtonRefs.current.get(armed)?.getBoundingClientRect();
           placeWordInBlank(press.fromBlankIndex, armed, null);
           setArmedItem(null);
+          if (from) startFlight(armed, boxOf(from), { kind: "blank", blankIndex: press.fromBlankIndex });
         } else {
-          pendingBankFocusId.current = press.itemId;
-          removeWordFromBlank(press.fromBlankIndex);
-          setArmedItem(press.itemId);
+          // Tap a placed word: it flies back to its own spot in the bank.
+          returnWordToBank(press.fromBlankIndex, press.itemId);
         }
       } else {
-        setArmedItem(selectedItemIdRef.current === press.itemId ? null : press.itemId);
+        // Tap a bank word: it flies into the first empty blank.
+        const source = bankButtonRefs.current.get(press.itemId)?.getBoundingClientRect();
+        placeBankItemInFirstEmptyBlank(press.itemId, source ?? undefined);
       }
       endDrag();
       return;
     }
 
     if (slotIndex !== null) {
-      placeWordInBlank(slotIndex, press.itemId, press.fromBlankIndex);
+      const before = choicesRef.current;
+      const next = wordDropPlace(before, slotIndex, press.itemId, press.fromBlankIndex);
+      commitChoices(next);
+      const moved = next[slotIndex] === press.itemId && before[slotIndex] !== press.itemId;
+      if (moved && releasedAt) {
+        startFlight(press.itemId, releasedAt, { kind: "blank", blankIndex: slotIndex });
+      }
     } else if (press.fromBlankIndex !== null) {
-      removeWordFromBlank(press.fromBlankIndex);
+      // Dragged out of its blank and released anywhere else: back to its bank spot.
+      returnWordToBank(press.fromBlankIndex, press.itemId, releasedAt ?? undefined);
+    } else if (releasedAt && pressStartRectRef.current) {
+      // A bank word dropped on nothing glides back to where it started.
+      startFlight(press.itemId, releasedAt, { kind: "bank" });
     }
     setArmedItem(null);
     endDrag();
@@ -373,23 +470,114 @@ export const LessonWordDropGame = forwardRef<
     button.focus();
   }, [choices]);
 
-  const armBankItem = (itemId: string) => {
-    setArmedItem(selectedItemIdRef.current === itemId ? null : itemId);
+  // Keyboard: Enter or Space on a bank word places it in the first empty blank,
+  // the same as a tap. Focus moves on to the next bank word so repeated presses
+  // keep filling blanks.
+  const placeBankItemFromKeyboard = (itemId: string) => {
+    const current = choicesRef.current;
+    if (current.includes(itemId) || current.every((choice) => choice.length > 0)) return;
+    placeBankItemInFirstEmptyBlank(itemId);
+    const order = bankItemsRef.current.map((item) => item.id);
+    const start = order.indexOf(itemId);
+    for (let step = 1; step <= order.length; step += 1) {
+      const candidate = order[(start + step) % order.length];
+      if (!candidate || candidate === itemId) continue;
+      if (choicesRef.current.includes(candidate)) continue;
+      const button = bankButtonRefs.current.get(candidate);
+      if (button) {
+        button.focus();
+        break;
+      }
+    }
   };
 
   const activateBlankFromKeyboard = (blankIndex: number) => {
     const armed = selectedItemIdRef.current;
-    if (armed) {
+    if (armed && !choicesRef.current.includes(armed)) {
+      const from = bankButtonRefs.current.get(armed)?.getBoundingClientRect();
       placeWordInBlank(blankIndex, armed, null);
       setArmedItem(null);
+      if (from) startFlight(armed, boxOf(from), { kind: "blank", blankIndex });
       return;
     }
     const itemId = choicesRef.current[blankIndex];
     if (!itemId) return;
-    pendingBankFocusId.current = itemId;
-    removeWordFromBlank(blankIndex);
-    setArmedItem(itemId);
+    returnWordToBank(blankIndex, itemId);
   };
+
+  useLayoutEffect(() => {
+    if (!flight || flight.to) return;
+    const target = flightTargetRef.current;
+    let destination: HTMLElement | null | undefined = null;
+    if (target?.kind === "bank") {
+      destination = bankButtonRefs.current.get(flight.itemId);
+    } else if (target?.kind === "blank") {
+      const slot = blankRefs.current[target.blankIndex];
+      destination = slot?.querySelector<HTMLElement>("[data-word-drop-slot-chip]") ?? slot;
+    }
+    const rect = destination?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+      setFlight(null);
+      return;
+    }
+    setFlight({ ...flight, to: boxOf(rect) });
+  }, [flight, choices]);
+
+  const flightTimerRef = useRef<number | null>(null);
+  const flightAnimationRef = useRef<Animation | null>(null);
+
+  const finishFlight = useCallback((key: number) => {
+    if (flightRef.current?.key === key) setFlight(null);
+  }, []);
+
+  // The flying copy renders through a portal that mounts after paint, so the
+  // animation starts when the node attaches, not in a layout effect.
+  const playFlight = useCallback(
+    (node: HTMLDivElement | null, current: WordFlight | null) => {
+      if (!node || !current?.to) return;
+      if (flightAnimationRef.current) return;
+      const dx = current.to.left - current.from.left;
+      const dy = current.to.top - current.from.top;
+      const sx = current.to.width / Math.max(1, current.from.width);
+      const sy = current.to.height / Math.max(1, current.from.height);
+      if (typeof node.animate === "function") {
+        const animation = node.animate(
+          [
+            { transform: "translate(0px, 0px) scale(1, 1)" },
+            { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+          ],
+          { duration: FLIGHT_MS, easing: FLIGHT_EASING, fill: "forwards" },
+        );
+        animation.onfinish = () => finishFlight(current.key);
+        flightAnimationRef.current = animation;
+      }
+    },
+    [finishFlight],
+  );
+
+  const attachFlightNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      flightNodeRef.current = node;
+      playFlight(node, flightRef.current);
+    },
+    [playFlight],
+  );
+
+  useLayoutEffect(() => {
+    if (flight?.to) playFlight(flightNodeRef.current, flight);
+  }, [flight, playFlight]);
+
+  useEffect(() => {
+    if (!flight?.to) return;
+    const key = flight.key;
+    flightTimerRef.current = window.setTimeout(() => finishFlight(key), FLIGHT_MS + 120);
+    return () => {
+      if (flightTimerRef.current !== null) window.clearTimeout(flightTimerRef.current);
+      flightTimerRef.current = null;
+      flightAnimationRef.current?.cancel();
+      flightAnimationRef.current = null;
+    };
+  }, [flight, finishFlight]);
 
   const blankSlotClass = (index: number, filled: boolean) =>
     cn(
@@ -455,8 +643,10 @@ export const LessonWordDropGame = forwardRef<
                           const armed = selectedItemIdRef.current;
                           if (!armed) return;
                           event.preventDefault();
+                          const from = bankButtonRefs.current.get(armed)?.getBoundingClientRect();
                           placeWordInBlank(blankIndex, armed, null);
                           setArmedItem(null);
+                          if (from) startFlight(armed, boxOf(from), { kind: "blank", blankIndex });
                           return;
                         }
                         beginPress(event, itemId, blankIndex);
@@ -468,7 +658,17 @@ export const LessonWordDropGame = forwardRef<
                       )}
                     >
                       {wordIn(blankIndex) ? (
-                        <span className={cn(lessonSortPoolChipClass, "text-[20px]")}>
+                        <span
+                          data-word-drop-slot-chip={reserve ? undefined : ""}
+                          className={cn(
+                            lessonSortPoolChipClass,
+                            "text-[20px]",
+                            !reserve &&
+                              choices[blankIndex] &&
+                              isFlying(choices[blankIndex]!) &&
+                              "opacity-0",
+                          )}
+                        >
                           <AnswerEmojiLabel label={wordIn(blankIndex)} />
                         </span>
                       ) : null}
@@ -532,12 +732,12 @@ export const LessonWordDropGame = forwardRef<
                 else bankButtonRefs.current.delete(item.id);
               }}
               type="button"
-              aria-pressed={selectedItemId === item.id}
+              data-word-drop-bank-item={item.id}
               onKeyDown={(event) => {
                 if (event.repeat) return;
                 if (event.key !== "Enter" && event.key !== " ") return;
                 event.preventDefault();
-                armBankItem(item.id);
+                placeBankItemFromKeyboard(item.id);
               }}
               onPointerDown={(event) => {
                 beginPress(event, item.id, null);
@@ -545,8 +745,7 @@ export const LessonWordDropGame = forwardRef<
               className={cn(
                 lessonSortPoolChipClass,
                 "lesson-touch-target text-[20px]",
-                selectedItemId === item.id &&
-                  "bg-[#EAF0FF] shadow-[inset_0_0_0_2px_#031F82]",
+                isFlying(item.id) && "opacity-0",
                 pressedChip?.itemId === item.id &&
                   pressedChip.fromBlankIndex === null &&
                   !dragState &&
@@ -563,6 +762,31 @@ export const LessonWordDropGame = forwardRef<
           );
         })}
       </div>
+
+      {flight ? (
+        <OverlayPortal className="overflow-visible">
+          <div
+            key={flight.key}
+            ref={attachFlightNode}
+            aria-hidden
+            data-word-drop-flight={flight.itemId}
+            className={cn(lessonSortPoolChipClass, "pointer-events-none fixed text-[20px]")}
+            style={{
+              position: "fixed",
+              left: flight.from.left,
+              top: flight.from.top,
+              width: flight.from.width,
+              minHeight: flight.from.height,
+              transformOrigin: "top left",
+              transform: flight.to
+                ? `translate(${flight.to.left - flight.from.left}px, ${flight.to.top - flight.from.top}px) scale(${flight.to.width / Math.max(1, flight.from.width)}, ${flight.to.height / Math.max(1, flight.from.height)})`
+                : undefined,
+            }}
+          >
+            <AnswerEmojiLabel label={labelFor(flight.itemId)} />
+          </div>
+        </OverlayPortal>
+      ) : null}
 
       {dragState ? (
         <OverlayPortal className="overflow-visible">

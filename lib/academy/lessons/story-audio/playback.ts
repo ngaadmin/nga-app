@@ -1,5 +1,10 @@
 import { reportAcademyMediaFailed } from "@/lib/academy/media/media-failure-client";
 import { readMasterMuted, writeMasterMuted } from "@/lib/academy/lessons/story-audio/master-mute";
+import {
+  readStoryVoiceSpeed,
+  writeStoryVoiceSpeed,
+  type StoryVoiceSpeed,
+} from "@/lib/academy/lessons/story-audio/voice-speed";
 import { silenceLessonFeedback } from "@/lib/academy/lessons/utils";
 
 /** Next stays inactive for this long after a story beat appears. */
@@ -219,11 +224,32 @@ function installStoryAudioLifecycle(): void {
   });
 }
 
+type PitchAudio = HTMLAudioElement & {
+  webkitPreservesPitch?: boolean;
+  mozPreservesPitch?: boolean;
+};
+
+/** Keep the spoken pitch when the learner changes speed. */
+export function applyStoryVoiceSpeed(audio: HTMLAudioElement, speed = readStoryVoiceSpeed()): void {
+  const pitched = audio as PitchAudio;
+  pitched.preservesPitch = true;
+  pitched.webkitPreservesPitch = true;
+  pitched.mozPreservesPitch = true;
+  audio.playbackRate = speed;
+}
+
+export function setStoryVoiceSpeed(speed: StoryVoiceSpeed): void {
+  writeStoryVoiceSpeed(speed);
+  const audio = storyAudioElement();
+  if (audio) applyStoryVoiceSpeed(audio, speed);
+}
+
 export function storyAudioElement(): HTMLAudioElement | null {
   if (typeof window === "undefined" || typeof Audio === "undefined") return null;
   if (!element) {
     element = new Audio();
     element.preload = "auto";
+    applyStoryVoiceSpeed(element);
     const audio = element;
     audio.addEventListener("error", () => {
       const src = audio.currentSrc || audio.src;
@@ -249,7 +275,10 @@ function session(): StoryPlayback | null {
           audio.load();
           return;
         }
-        if (audio.src !== value && !audio.src.endsWith(value)) audio.src = value;
+        if (audio.src !== value && !audio.src.endsWith(value)) {
+          audio.src = value;
+          applyStoryVoiceSpeed(audio);
+        }
       },
       get muted() {
         return audio.muted;
@@ -267,7 +296,10 @@ function session(): StoryPlayback | null {
           // A released element rejects seeks. Stop still clears the clip.
         }
       },
-      play: () => audio.play().then(() => undefined),
+      play: () => {
+        applyStoryVoiceSpeed(audio);
+        return audio.play().then(() => undefined);
+      },
       pause: () => audio.pause(),
     };
     playback = createStoryPlayback(sink);
@@ -335,7 +367,7 @@ export function installStoryAudioFallback(): () => void {
   const onGesture = (event: Event) => {
     const target = event.target;
     // Replay handles its own gesture. A second play() here aborts that one.
-    if (target instanceof Element && target.closest("[data-story-replay]")) return;
+    if (target instanceof Element && target.closest("[data-story-replay], [data-story-speed]")) return;
     const active = session();
     if (!active) return;
     if (active.isBlocked()) {

@@ -7,9 +7,18 @@ import {
   playStoryClipFromGesture,
   playStoryClipOnMount,
   playStoryClipOnScreen,
+  setStoryVoiceSpeed,
   stopStoryAudio,
   storyAudioElement,
 } from "@/lib/academy/lessons/story-audio/playback";
+import {
+  DEFAULT_STORY_VOICE_SPEED,
+  nextStoryVoiceSpeed,
+  readStoryVoiceSpeed,
+  storyClipDurationAtSpeed,
+  storyVoiceSpeedLabel,
+  type StoryVoiceSpeed,
+} from "@/lib/academy/lessons/story-audio/voice-speed";
 import { LAYER_CLASS } from "@/lib/ui/layers";
 import { cn } from "@/lib/utils/cn";
 
@@ -29,6 +38,32 @@ type StoryAudioPlayerProps = {
   raised?: boolean;
 };
 
+function SpeedButton({
+  speed,
+  onCycle,
+  compact,
+}: {
+  speed: StoryVoiceSpeed;
+  onCycle: () => void;
+  compact: boolean;
+}) {
+  const label = storyVoiceSpeedLabel(speed);
+  return (
+    <button
+      type="button"
+      data-story-speed=""
+      aria-label={`Voice speed, ${label}`}
+      onClick={onCycle}
+      className={cn(
+        "rounded-full bg-[#EEF5FF] font-sans font-semibold text-[#031F82]",
+        compact ? "px-2 py-0.5 text-xs" : "px-2 py-0.5 text-[15px] leading-[23px]",
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
 /**
  * Narration for the lesson. Text stays on the story screen.
  * A beat plays when it opens, after the lesson tap has unlocked sound.
@@ -36,9 +71,11 @@ type StoryAudioPlayerProps = {
  */
 export function StoryAudioPlayer({ clip, preloadSrc, aboveCredit = false, inline = false, immediate = false, raised = false }: StoryAudioPlayerProps) {
   const [ready, setReady] = useState(false);
+  const [speed, setSpeed] = useState<StoryVoiceSpeed>(DEFAULT_STORY_VOICE_SPEED);
 
   useEffect(() => {
     storyAudioElement();
+    setSpeed(readStoryVoiceSpeed());
     setReady(true);
     const removeFallback = installStoryAudioFallback();
     return () => {
@@ -61,14 +98,22 @@ export function StoryAudioPlayer({ clip, preloadSrc, aboveCredit = false, inline
     playStoryClipFromGesture(clip.src);
   };
 
-  const lengthLabel = clip ? storyClipDurationLabel(clip.durationMs) : null;
+  const cycleSpeed = () => {
+    const next = nextStoryVoiceSpeed(speed);
+    setSpeed(next);
+    setStoryVoiceSpeed(next);
+  };
+
+  const lengthLabel = clip
+    ? storyClipDurationLabel(storyClipDurationAtSpeed(clip.durationMs, speed))
+    : null;
 
   if (inline) {
     return (
       <>
         {preloadSrc ? <link rel="preload" as="audio" href={preloadSrc} /> : null}
         {clip ? (
-          <div data-story-player="" className="relative mb-2 flex justify-center">
+          <div data-story-player="" className="relative mb-2 flex items-center justify-center gap-2">
             <div className="flex items-center gap-2 rounded-full bg-white/95 px-3 py-1 shadow-sm ring-1 ring-[#031F82]/10">
               <button
                 type="button"
@@ -81,6 +126,7 @@ export function StoryAudioPlayer({ clip, preloadSrc, aboveCredit = false, inline
               {lengthLabel ? (
                 <span className="font-sans text-[16px] font-medium leading-[23px] text-[#5A6A99]">{lengthLabel}</span>
               ) : null}
+              <SpeedButton speed={speed} onCycle={cycleSpeed} compact={false} />
             </div>
           </div>
         ) : null}
@@ -110,6 +156,7 @@ export function StoryAudioPlayer({ clip, preloadSrc, aboveCredit = false, inline
             {lengthLabel ? (
               <span className="font-sans text-xs font-medium text-[#5A6A99]">{lengthLabel}</span>
             ) : null}
+            <SpeedButton speed={speed} onCycle={cycleSpeed} compact />
           </div>
         </div>
       ) : null}

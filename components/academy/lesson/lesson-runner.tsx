@@ -237,6 +237,7 @@ export function LessonRunner({
                           ? "lesson-screen-inline-24"
                           : lessonScreenInlinePaddingClass,
                       !isDenseLessonScreen(screen) && lessonScreenContentOffsetClass,
+                      storyClip && "pb-12",
                     )}
                   >
                     {screen.type === "custom" ? (

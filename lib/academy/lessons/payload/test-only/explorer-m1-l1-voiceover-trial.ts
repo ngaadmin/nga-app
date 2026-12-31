@@ -9,14 +9,20 @@ import liveLesson from "@/lib/academy/lessons/payload/test-only/explorer-m1-l1-l
 export const EXPLORER_M1_L1_VOICEOVER_TRIAL_MEDIA_BASE =
   "https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media";
 
+const SLOW_CLIP_BASE = "/academy-audio/test-only/explorer-m1-l1-slow";
+
+/** Slowed Lesson 1 clips. Intro beats stay on the live storage URLs. */
 const TRIAL_CLIPS: Record<string, { file: string; durationMs: number }> = {
-  "1": { file: "explorer-m1-l1-s1-dd935bd4.mp3", durationMs: 9091 },
-  "2": { file: "explorer-m1-l1-s2-899cdac6.mp3", durationMs: 3579 },
-  "3": { file: "explorer-m1-l1-s3-9c2aae39.mp3", durationMs: 5904 },
-  "4": { file: "explorer-m1-l1-s4-dbe19dae.mp3", durationMs: 3866 },
-  "5": { file: "explorer-m1-l1-s5-02c13968.mp3", durationMs: 6766 },
-  "6": { file: "explorer-m1-l1-s6-57f6def3.mp3", durationMs: 3579 },
-  "7": { file: "explorer-m1-l1-s7-3db5ee3f.mp3", durationMs: 6191 },
+  "1": { file: "explorer-m1-l1-s1-dd935bd4-slow1.mp3", durationMs: 14210 },
+  "2": { file: "explorer-m1-l1-s2-899cdac6-slow1.mp3", durationMs: 7210 },
+  "3": { file: "explorer-m1-l1-s3-9c2aae39-slow1.mp3", durationMs: 9220 },
+  "4": { file: "explorer-m1-l1-s4-dbe19dae-slow1.mp3", durationMs: 7310 },
+  "5": { file: "explorer-m1-l1-s5-02c13968-slow1.mp3", durationMs: 11730 },
+  "6": { file: "explorer-m1-l1-s6-57f6def3-slow1.mp3", durationMs: 6320 },
+  "7": { file: "explorer-m1-l1-s7-3db5ee3f-slow1.mp3", durationMs: 11390 },
+  "explorer-m1-l1-beat1": { file: "explorer-m1-l1-beat1-a061808e-slow1.mp3", durationMs: 44800 },
+  "explorer-m1-l1-beat2": { file: "explorer-m1-l1-beat2-b75e7382-slow1.mp3", durationMs: 43780 },
+  "explorer-m1-l1-beat3": { file: "explorer-m1-l1-beat3-2fb07dfe-slow1.mp3", durationMs: 36730 },
 };
 
 const INTERACTION_GAME_TYPES = new Set([
@@ -48,15 +54,19 @@ export function academyInteractionVoiceoverTrialEnabled(
 }
 
 function withAudioLines(settings: string, src: string, durationMs: number): string {
-  if (/(?:^|\n)AUDIO:/.test(settings)) return settings;
-  const lines = [`AUDIO: ${src}`, `AUDIO_MS: ${durationMs}`];
-  return settings.trim() ? `${settings.trim()}\n${lines.join("\n")}` : lines.join("\n");
+  const lines = settings
+    .split(/\r?\n/)
+    .filter((line) => !/^(?:AUDIO|AUDIO_MS):/.test(line.trim()));
+  const kept = lines.join("\n").trim();
+  const audio = [`AUDIO: ${src}`, `AUDIO_MS: ${durationMs}`];
+  return kept ? `${kept}\n${audio.join("\n")}` : audio.join("\n");
 }
 
 function attachTrialAudio(screen: PayloadScreenRow): PayloadScreenRow {
   const clip = TRIAL_CLIPS[screen.screenLabel];
-  if (!clip || !INTERACTION_GAME_TYPES.has(screen.gameType)) return screen;
-  const src = `/academy-audio/test-only/explorer-m1-l1/${clip.file}`;
+  const lessonBeat = screen.gameType === "scenario-beat" && Boolean(clip);
+  if (!clip || (!lessonBeat && !INTERACTION_GAME_TYPES.has(screen.gameType))) return screen;
+  const src = `${SLOW_CLIP_BASE}/${clip.file}`;
   return {
     ...screen,
     settings: {
@@ -67,7 +77,7 @@ function attachTrialAudio(screen: PayloadScreenRow): PayloadScreenRow {
   };
 }
 
-/** Live Explorer M1 L1 copy with AUDIO lines on the seven game screens. */
+/** Live Explorer M1 L1 copy with slowed clips on the seven games and three lesson beats. */
 export function explorerM1L1VoiceoverTrialPayload(): LessonPayload {
   const lesson = liveLesson as LessonPayload;
   return {

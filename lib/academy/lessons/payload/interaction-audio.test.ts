@@ -169,14 +169,31 @@ describe("interaction screen audio mapping", () => {
       "savings-goal",
     ]);
     expect(games.map((screen) => screen.audio?.src)).toEqual([
-      "/academy-audio/test-only/explorer-m1-l1/explorer-m1-l1-s1-dd935bd4.mp3",
-      "/academy-audio/test-only/explorer-m1-l1/explorer-m1-l1-s2-899cdac6.mp3",
-      "/academy-audio/test-only/explorer-m1-l1/explorer-m1-l1-s3-9c2aae39.mp3",
-      "/academy-audio/test-only/explorer-m1-l1/explorer-m1-l1-s4-dbe19dae.mp3",
-      "/academy-audio/test-only/explorer-m1-l1/explorer-m1-l1-s5-02c13968.mp3",
-      "/academy-audio/test-only/explorer-m1-l1/explorer-m1-l1-s6-57f6def3.mp3",
-      "/academy-audio/test-only/explorer-m1-l1/explorer-m1-l1-s7-3db5ee3f.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s1-dd935bd4-slow1.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s2-899cdac6-slow1.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s3-9c2aae39-slow1.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s4-dbe19dae-slow1.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s5-02c13968-slow1.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s6-57f6def3-slow1.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s7-3db5ee3f-slow1.mp3",
     ]);
+    expect(games.map((screen) => screen.audio?.durationMs)).toEqual([
+      14210, 7210, 9220, 7310, 11730, 6320, 11390,
+    ]);
+    const beat1 = screens.find((screen) => screen.id === "explorer-m1-l1-beat1");
+    expect(beat1?.type).toBe("narrative-bonus");
+    if (beat1?.type === "narrative-bonus") {
+      expect(beat1.audio).toEqual({
+        src: "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-beat1-a061808e-slow1.mp3",
+        durationMs: 44800,
+      });
+    }
+    const intro = screens.find((screen) => screen.id === "explorer-m1-intro-beat1");
+    expect(intro?.type).toBe("narrative-bonus");
+    if (intro?.type === "narrative-bonus") {
+      expect(intro.audio?.src).toContain("explorer-m1-intro-beat1-bd367ea1.mp3");
+      expect(intro.audio?.src).not.toContain("slow1");
+    }
     for (const screen of games) {
       expect("credit" in screen ? screen.credit : undefined).toBeUndefined();
     }

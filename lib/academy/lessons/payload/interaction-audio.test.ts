@@ -169,40 +169,61 @@ describe("interaction screen audio mapping", () => {
       "savings-goal",
     ]);
     expect(games.map((screen) => screen.audio?.src)).toEqual([
-      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s1-dd935bd4-slow2.mp3",
-      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s2-899cdac6-slow1.mp3",
-      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s3-9c2aae39-slow1.mp3",
-      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s4-dbe19dae-slow1.mp3",
-      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s5-02c13968-slow1.mp3",
-      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s6-57f6def3-slow1.mp3",
-      "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-s7-3db5ee3f-slow1.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s1-dd935bd4-v3.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s2-899cdac6-v3.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s3-9c2aae39-v3.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s4-dbe19dae-v3.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s5-02c13968-v3.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s6-57f6def3-v3.mp3",
+      "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s7-3db5ee3f-v3.mp3",
     ]);
     expect(games.map((screen) => screen.audio?.durationMs)).toEqual([
-      13009, 7210, 9220, 7310, 11730, 6320, 11390,
+      10527, 5303, 7758, 5303, 8438, 5303, 8438,
     ]);
     const beat1 = screens.find((screen) => screen.id === "explorer-m1-l1-beat1");
     expect(beat1?.type).toBe("narrative-bonus");
     if (beat1?.type === "narrative-bonus") {
       expect(beat1.audio).toEqual({
-        src: "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-l1-beat1-a061808e-slow1.mp3",
-        durationMs: 44800,
+        src: "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-beat1-a061808e-v3.mp3",
+        durationMs: 38426,
+      });
+    }
+    const beat2 = screens.find((screen) => screen.id === "explorer-m1-l1-beat2");
+    expect(beat2?.type).toBe("narrative-bonus");
+    if (beat2?.type === "narrative-bonus") {
+      expect(beat2.audio).toEqual({
+        src: "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-beat2-b75e7382-v3.mp3",
+        durationMs: 33202,
+      });
+    }
+    const beat3 = screens.find((screen) => screen.id === "explorer-m1-l1-beat3");
+    expect(beat3?.type).toBe("narrative-bonus");
+    if (beat3?.type === "narrative-bonus") {
+      expect(beat3.audio).toEqual({
+        src: "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-beat3-2fb07dfe-v3.mp3",
+        durationMs: 30406,
       });
     }
     const intro = screens.find((screen) => screen.id === "explorer-m1-intro-beat1");
     expect(intro?.type).toBe("narrative-bonus");
     if (intro?.type === "narrative-bonus") {
       expect(intro.audio).toEqual({
-        src: "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-intro-beat1-bd367ea1-slow1.mp3",
-        durationMs: 33306,
+        src: "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-intro-beat1-bd367ea1-v3.mp3",
+        durationMs: 26227,
       });
     }
     const intro2 = screens.find((screen) => screen.id === "explorer-m1-intro-beat2");
     expect(intro2?.type).toBe("narrative-bonus");
     if (intro2?.type === "narrative-bonus") {
       expect(intro2.audio).toEqual({
-        src: "/academy-audio/test-only/explorer-m1-l1-slow/explorer-m1-intro-beat2-48160a60-slow1.mp3",
-        durationMs: 26488,
+        src: "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-intro-beat2-48160a60-v3.mp3",
+        durationMs: 19958,
       });
+    }
+    for (const screen of screens) {
+      if (!("audio" in screen) || !screen.audio) continue;
+      expect(screen.audio.src).toContain("/academy-audio/test-only/explorer-m1-l1-v3/");
+      expect(screen.audio.src).not.toContain("slow");
     }
     for (const screen of games) {
       expect("credit" in screen ? screen.credit : undefined).toBeUndefined();

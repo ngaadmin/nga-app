@@ -25,6 +25,8 @@ type StoryAudioPlayerProps = {
   inline?: boolean;
   /** Call play() as soon as this screen is showing, before a gesture. */
   immediate?: boolean;
+  /** Lift the Academy pill so it clears a short-screen word bank. Beats leave this unset. */
+  raised?: boolean;
 };
 
 /**
@@ -32,7 +34,7 @@ type StoryAudioPlayerProps = {
  * A beat plays when it opens, after the lesson tap has unlocked sound.
  * Sound on or off is the master switch, not a control on this pill.
  */
-export function StoryAudioPlayer({ clip, preloadSrc, aboveCredit = false, inline = false, immediate = false }: StoryAudioPlayerProps) {
+export function StoryAudioPlayer({ clip, preloadSrc, aboveCredit = false, inline = false, immediate = false, raised = false }: StoryAudioPlayerProps) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -93,7 +95,7 @@ export function StoryAudioPlayer({ clip, preloadSrc, aboveCredit = false, inline
         <div
           className={cn(
             "pointer-events-none absolute inset-x-0 flex justify-center px-5",
-            aboveCredit ? "bottom-[8rem]" : "bottom-28",
+            aboveCredit ? "bottom-[8rem]" : raised ? "bottom-[9.75rem]" : "bottom-28",
             LAYER_CLASS.chrome,
           )}
         >

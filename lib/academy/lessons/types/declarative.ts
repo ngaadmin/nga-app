@@ -45,6 +45,11 @@ export type DeclarativeScreenFields = {
   hubSkillKey?: string;
   /** This screen is the skill menu. */
   skillHub?: boolean;
+  /**
+   * Narration for the main text. Plays once when the screen opens.
+   * Story beats already carry this on the narrative-bonus config.
+   */
+  audio?: { src: string; durationMs: number };
 };
 
 export type WithDeclarative<T> = T & DeclarativeScreenFields;

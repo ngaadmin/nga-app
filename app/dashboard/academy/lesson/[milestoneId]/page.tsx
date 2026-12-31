@@ -4,6 +4,11 @@ import { AcademyLessonPlayer } from "@/components/academy/lesson/academy-lesson-
 import { loadExplorerM1Payload } from "@/lib/academy/lessons/payload/explorer-m1/load-explorer-m1-payload";
 import { loadBundledLessonPayload } from "@/lib/academy/lessons/payload/load-lesson-payload";
 import { academyLessonMustUseDatabase } from "@/lib/academy/lessons/payload/master/master-flag";
+import {
+  academyInteractionVoiceoverTrialEnabled,
+  EXPLORER_M1_L1_VOICEOVER_TRIAL_MEDIA_BASE,
+  explorerPayloadForVoiceoverTrial,
+} from "@/lib/academy/lessons/payload/test-only/explorer-m1-l1-voiceover-trial";
 import { academyLessonLog, loadMasterLessonTrio } from "@/lib/academy/lessons/payload/master/fetch-published";
 import { LessonUnavailable } from "@/components/academy/lesson/lesson-unavailable";
 import { assertLessonPayloadAssets } from "@/lib/academy/lessons/payload/validate-lesson-assets";
@@ -69,9 +74,13 @@ export default async function AcademyLessonPage({
       return <LessonUnavailable milestoneId={parsedId} />;
     }
     const { trio } = loaded;
+    const explorerPayload = explorerPayloadForVoiceoverTrial(
+      bundled.lessonNumber,
+      trio.explorer,
+    );
     try {
       // GO targets and screen shapes only. Pictures were checked at publish.
-      for (const lesson of [trio.pathfinder, trio.explorer, trio.maverick]) {
+      for (const lesson of [trio.pathfinder, explorerPayload, trio.maverick]) {
         assertLessonPayloadAssets(lesson, parsedId, { pictures: "bucket" });
       }
     } catch (error) {
@@ -88,11 +97,16 @@ export default async function AcademyLessonPage({
         className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col bg-white"
         data-lesson-source={loaded.source}
         data-lesson-version={loaded.versionId}
+        data-voiceover-trial={
+          academyInteractionVoiceoverTrialEnabled() && bundled.lessonNumber === 1
+            ? "explorer-m1-l1"
+            : undefined
+        }
       >
         <AcademyLessonPlayer
           milestoneId={parsedId}
           payload={trio.pathfinder}
-          explorerPayload={trio.explorer}
+          explorerPayload={explorerPayload}
           maverickPayload={trio.maverick}
           mediaBase={loaded.mediaBase}
         />
@@ -112,9 +126,17 @@ export default async function AcademyLessonPage({
     assertLessonPayloadAssets(payload, parsedId);
   }
 
-  const explorerPayload =
+  const loadedExplorerPayload =
     bundled?.moduleNumber === 1
       ? loadExplorerM1Payload(bundled.lessonNumber)
+      : undefined;
+  const explorerPayload =
+    bundled?.moduleNumber === 1 && loadedExplorerPayload
+      ? explorerPayloadForVoiceoverTrial(bundled.lessonNumber, loadedExplorerPayload)
+      : loadedExplorerPayload;
+  const trialMediaBase =
+    academyInteractionVoiceoverTrialEnabled() && bundled?.lessonNumber === 1
+      ? EXPLORER_M1_L1_VOICEOVER_TRIAL_MEDIA_BASE
       : undefined;
 
   if (!hasShippedLesson(parsedId) && !payload) {
@@ -122,11 +144,15 @@ export default async function AcademyLessonPage({
   }
 
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col bg-white">
+    <div
+      className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col bg-white"
+      data-voiceover-trial={trialMediaBase ? "explorer-m1-l1" : undefined}
+    >
       <AcademyLessonPlayer
         milestoneId={parsedId}
         payload={payload}
         explorerPayload={explorerPayload}
+        mediaBase={trialMediaBase}
       />
     </div>
   );

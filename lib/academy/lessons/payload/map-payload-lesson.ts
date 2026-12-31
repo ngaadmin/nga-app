@@ -802,7 +802,54 @@ function budgetSelectFromSettings(raw: string, error: string): {
  * Turn one payload row into the existing screen config for that game template.
  * A completion file ending in `-app` keeps the medal id and the pane renders that file.
  */
+const INTERACTION_GAME_TYPES = new Set([
+  "binary-choice",
+  "multiple-choice",
+  "spotlight-rounds",
+  "rank-order",
+  "word-drop",
+  "bucket-sort",
+  "drag-to-target",
+  "true-false",
+  "savings-goal",
+  "tap-reveal",
+  "link-match",
+  "hold-to-fill",
+  "allocation-slider",
+  "budget-select",
+]);
+
+function audioFromSettings(settings: readonly SettingEntry[]):
+  | { src: string; durationMs: number }
+  | undefined {
+  const audioSrc = settingValue(settings, "AUDIO")?.trim();
+  if (!audioSrc) return undefined;
+  const audioMsRaw = Number(settingValue(settings, "AUDIO_MS") ?? "");
+  return {
+    src: audioSrc,
+    durationMs: Number.isFinite(audioMsRaw) ? audioMsRaw : 0,
+  };
+}
+
+function attachInteractionAudio(
+  screen: ScreenConfig,
+  row: PayloadScreenRow,
+  cohort: MasteryCohort,
+): ScreenConfig {
+  if (!INTERACTION_GAME_TYPES.has(row.gameType)) return screen;
+  const audio = audioFromSettings(mergedSettings(row.settings, cohort));
+  return audio ? { ...screen, audio } : screen;
+}
+
 export function mapPayloadScreen(
+  row: PayloadScreenRow,
+  cohort: MasteryCohort,
+  context: PayloadScreenContext = {},
+): ScreenConfig {
+  return attachInteractionAudio(mapPayloadScreenBody(row, cohort, context), row, cohort);
+}
+
+function mapPayloadScreenBody(
   row: PayloadScreenRow,
   cohort: MasteryCohort,
   context: PayloadScreenContext = {},
@@ -1732,6 +1779,7 @@ function presentClosingResolutions(screens: ScreenConfig[]): ScreenConfig[] {
       illustrationId: screen.illustrationId,
       hubSkillKey: screen.hubSkillKey,
       advance: { mode: "auto-ready" },
+      ...(screen.audio ? { audio: screen.audio } : {}),
     };
   });
 }

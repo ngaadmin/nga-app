@@ -210,7 +210,7 @@ function RegistryLessonPlayer({
     initialScreenIndex,
     onWillShowScreen: (index) => {
       const screen = content.screens[index];
-      if (screen?.type === "narrative-bonus" && screen.audio?.src) {
+      if (screen && "audio" in screen && screen.audio?.src) {
         playStoryClipFromGesture(screen.audio.src);
       }
     },

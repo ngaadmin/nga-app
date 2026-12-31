@@ -25,6 +25,7 @@ export function isUnrecognisedSettingLine(gameType: SortGameType, line: string):
   const match = SETTING_LINE.exec(line.trim());
   if (!match) return false;
   const key = (match[1] ?? "").replace(/\s+/g, " ").trim().toUpperCase();
+  if (key === "AUDIO" || key === "AUDIO_MS") return false;
   if (gameType === "rank-order") return key !== "ITEMS" && key !== "ORDER";
   return !BUCKET_KEY.test(key);
 }
@@ -35,6 +36,7 @@ export function unrecognisedSortLines(gameType: SortGameType, raw: string): stri
   for (const line of raw.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed) continue;
+    if (/^(?:AUDIO|AUDIO_MS):\s*/i.test(trimmed)) continue;
     if (gameType === "bucket-sort" && !SETTING_LINE.test(trimmed)) {
       found.push(trimmed);
       continue;

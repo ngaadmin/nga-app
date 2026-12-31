@@ -79,7 +79,7 @@ export function LessonRunner({
   const isLinkMatch = activeScreen?.type === "link-match";
   const roomyScreen = isRoomyLessonScreen(activeScreen);
   const storyClip =
-    activeScreen?.type === "narrative-bonus" ? activeScreen.audio : undefined;
+    activeScreen && "audio" in activeScreen ? activeScreen.audio : undefined;
   const storyCredit =
     activeScreen?.type === "narrative-bonus" ? activeScreen.credit : undefined;
   const storyPreload = nextStoryAudioSrc(content.screens, screenIndex);
@@ -145,6 +145,7 @@ export function LessonRunner({
         clip={storyClip}
         preloadSrc={storyPreload}
         aboveCredit={Boolean(storyCredit)}
+        raised={activeScreen?.type === "word-drop" && Boolean(storyClip)}
       />
       <AcademyLessonShell
         currentScreenIndex={flow.screenIndex}

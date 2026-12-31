@@ -11,9 +11,9 @@ export const EXPLORER_M1_L1_VOICEOVER_TRIAL_MEDIA_BASE =
 
 const SLOW_CLIP_BASE = "/academy-audio/test-only/explorer-m1-l1-slow";
 
-/** Slowed Lesson 1 clips. Intro beats stay on the live storage URLs. */
+/** Slowed Lesson 1 clips, including the two module intro beats. */
 const TRIAL_CLIPS: Record<string, { file: string; durationMs: number }> = {
-  "1": { file: "explorer-m1-l1-s1-dd935bd4-slow1.mp3", durationMs: 14210 },
+  "1": { file: "explorer-m1-l1-s1-dd935bd4-slow2.mp3", durationMs: 13009 },
   "2": { file: "explorer-m1-l1-s2-899cdac6-slow1.mp3", durationMs: 7210 },
   "3": { file: "explorer-m1-l1-s3-9c2aae39-slow1.mp3", durationMs: 9220 },
   "4": { file: "explorer-m1-l1-s4-dbe19dae-slow1.mp3", durationMs: 7310 },
@@ -23,6 +23,8 @@ const TRIAL_CLIPS: Record<string, { file: string; durationMs: number }> = {
   "explorer-m1-l1-beat1": { file: "explorer-m1-l1-beat1-a061808e-slow1.mp3", durationMs: 44800 },
   "explorer-m1-l1-beat2": { file: "explorer-m1-l1-beat2-b75e7382-slow1.mp3", durationMs: 43780 },
   "explorer-m1-l1-beat3": { file: "explorer-m1-l1-beat3-2fb07dfe-slow1.mp3", durationMs: 36730 },
+  "explorer-m1-intro-beat1": { file: "explorer-m1-intro-beat1-bd367ea1-slow1.mp3", durationMs: 33306 },
+  "explorer-m1-intro-beat2": { file: "explorer-m1-intro-beat2-48160a60-slow1.mp3", durationMs: 26488 },
 };
 
 const INTERACTION_GAME_TYPES = new Set([
@@ -77,7 +79,7 @@ function attachTrialAudio(screen: PayloadScreenRow): PayloadScreenRow {
   };
 }
 
-/** Live Explorer M1 L1 copy with slowed clips on the seven games and three lesson beats. */
+/** Live Explorer M1 L1 copy with slowed clips on the intro, lesson beats, and seven games. */
 export function explorerM1L1VoiceoverTrialPayload(): LessonPayload {
   const lesson = liveLesson as LessonPayload;
   return {

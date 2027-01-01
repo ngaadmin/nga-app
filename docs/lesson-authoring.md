@@ -16,7 +16,9 @@ A scored screen may leave its Error cell blank. A blank cell is not a broken imp
 
 A scored miss is: a wrong choice, the wrong True or False, a wrong word in a blank, a wrong pick on a round, a drop in the wrong bucket, a card on the wrong step, a mismatched pair, a wrong order on Submit, letting go of a hold early, letting go off a drag target, a drop outside the savings box, letting go of the slider on an amount other than the target, or checking an item that is not needed or goes over the total. That miss still empties the coin meter and removes the +50 perfect bonus.
 
-These are not scored, so they do not need an Error line and they do not move the coin meter: story and continue cards, free choices with no wrong answer, tap-reveal, and the skill hub.
+These are not scored, so they do not need an Error line and they do not move the coin meter: story and continue cards, free choices with no wrong answer, and the skill hub.
+
+`tap-reveal` is retired. Do not author it. A legacy `tap-reveal` row still loads, and the mapper turns it into `bucket-sort`.
 
 The player shows the Error line only when the cell has text. A blank cell does not open an empty feedback box. When a line is present on a module after Module 1, or on the Explorer Module 1 proof of concept, it must end with exactly `Try again!`. The existing Module 1 sheet (`Screens1.csv`) is not held to that ending.
 

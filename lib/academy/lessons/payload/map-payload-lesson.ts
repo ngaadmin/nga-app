@@ -1307,16 +1307,7 @@ function mapPayloadScreenBody(
           bucket,
         };
       });
-      if (row.gameType === "tap-reveal") {
-        return deliver({
-          type: "tap-reveal",
-          id,
-          intro: text,
-          buckets,
-          items,
-          ...picture,
-        });
-      }
+      // Legacy tap-reveal rows play as bucket-sort. The tap template is retired.
       return deliver({
         type: "bucket-sort",
         id,

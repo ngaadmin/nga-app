@@ -14,7 +14,6 @@ export const TEMPLATE_HAS_ILLUSTRATION = {
   "spotlight-rounds": false,
   "link-match": false,
   /** Tap two-bucket sort. Same zones as the drag two-bucket sort. */
-  "tap-reveal": false,
   "bucket-sort": {
     paired: false,
     "spent-total": false,
@@ -71,8 +70,7 @@ export function templateOmitsIllustration(
   }
   if (
     gameType === "spotlight-rounds" ||
-    gameType === "link-match" ||
-    gameType === "tap-reveal"
+    gameType === "link-match"
   ) {
     return TEMPLATE_HAS_ILLUSTRATION[gameType] === false;
   }
@@ -81,8 +79,11 @@ export function templateOmitsIllustration(
 
 /** Sheet row: game type plus the settings cell. */
 export function payloadOmitsIllustration(gameType: string, settings: string): boolean {
-  if (gameType === "bucket-sort") {
-    return templateOmitsIllustration(gameType, bucketSortVariantFromSettings(settings));
+  if (gameType === "bucket-sort" || gameType === "tap-reveal") {
+    return templateOmitsIllustration(
+      "bucket-sort",
+      gameType === "tap-reveal" ? "paired" : bucketSortVariantFromSettings(settings),
+    );
   }
   return templateOmitsIllustration(gameType);
 }

@@ -16,7 +16,6 @@ const LIVING_SCREEN_TYPES = [
   "word-drop",
   "multiple-choice",
   "true-false",
-  "tap-reveal",
   "bucket-sort",
   "link-match",
   "rank-order",

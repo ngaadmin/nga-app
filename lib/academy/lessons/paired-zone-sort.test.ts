@@ -50,8 +50,8 @@ describe("paired zone sort", () => {
     expect(pairedZoneEmoji("long")).toBe("🌈");
   });
 
-  it("treats tap-reveal and two-bucket drag sorts as the shared layout", () => {
-    const tap = { type: "tap-reveal", buckets: [], items: [] } as unknown as ScreenConfig;
+  it("treats two-bucket drag sorts as the shared layout", () => {
+    const tap = { type: "bucket-sort", buckets: [{ id: "yes" }, { id: "no" }], items: [] } as unknown as ScreenConfig;
     const wants = {
       type: "bucket-sort",
       buckets: [

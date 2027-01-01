@@ -156,7 +156,7 @@ describe("resolveLessonScreenIllustration", () => {
     expect(supportsLessonScreenIllustration(match)).toBe(false);
     expect(resolveLessonScreenIllustration(match)).toBeUndefined();
     const tap = {
-      type: "tap-reveal",
+      type: "bucket-sort",
       id: "short-fun-demo",
       intro: "Senna's money is gone, and the fun lasted only 10 minutes.",
       buckets: [
@@ -174,9 +174,6 @@ describe("resolveLessonScreenIllustration", () => {
     expect(lessonImageSrcs([tap]).join("\n")).not.toContain("concept-coin-stack.webp");
     expect(wantsPreload).not.toContain("concept-gift-box.webp");
     expect(wantsPreload).not.toMatch(/thinking-512\.webp/);
-    expect(payloadGameDropsNamedPicture("tap-reveal", "SHORT: Doughnut\nLONG: Guitar")).toBe(
-      true,
-    );
     expect(payloadGameDropsNamedPicture("bucket-sort", "WANT: Gift\nNEED: Shoes")).toBe(true);
     expect(payloadGameDropsNamedPicture("bucket-sort", "STEP1: Wait.\nSTEP2: Buy.")).toBe(false);
     expect(payloadGameDropsNamedPicture("bucket-sort", "SPENT: Ticket $8\nTOTAL: 8")).toBe(true);

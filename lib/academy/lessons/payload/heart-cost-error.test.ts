@@ -52,7 +52,7 @@ function loadEveryCheckedInLesson(): LessonPayload[] {
 describe("heart-costing screens", () => {
   const payloads = loadEveryCheckedInLesson();
 
-  it("does not score story cards, free choices, tap-reveal, the hub, or a single spent bucket", () => {
+  it("does not score story cards, free choices, the hub, or a single spent bucket", () => {
     const lesson = (lessonNumber: number) => {
       const payload = payloads.find((item) => item.moduleNumber === 1 && item.lessonNumber === lessonNumber);
       if (!payload) throw new Error(`Missing lesson ${lessonNumber}`);
@@ -67,7 +67,7 @@ describe("heart-costing screens", () => {
 
     expect(screenHeartCost(screen(8, "1")).costsHeart).toBe(false);
     expect(screenHeartCost(screen(8, "1-buy")).costsHeart).toBe(false);
-    expect(screenHeartCost(screen(1, "3")).costsHeart).toBe(false);
+    expect(screenHeartCost(screen(1, "3")).costsHeart).toBe(true);
     expect(screenHeartCost(screen(9, "1")).costsHeart).toBe(false);
     expect(screenHeartCost(screen(3, "2")).costsHeart).toBe(false);
     expect(screenHeartCost(screen(3, "7")).costsHeart).toBe(false);

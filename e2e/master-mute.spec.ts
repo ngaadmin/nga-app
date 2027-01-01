@@ -17,7 +17,7 @@ const SCREENS: { type: string; lesson: number; screen: number; text: string }[] 
   { type: "narrative-bonus", lesson: 1, screen: 0, text: "Meet Lars" },
   { type: "word-drop", lesson: 1, screen: 1, text: "right away" },
   { type: "binary-choice", lesson: 1, screen: 2, text: "sour worms" },
-  { type: "tap-reveal", lesson: 1, screen: 3, text: "Tap each item" },
+  { type: "bucket-sort", lesson: 1, screen: 3, text: "Tap each item" },
   { type: "bucket-sort", lesson: 1, screen: 4, text: "Drag each item" },
   { type: "spotlight-rounds", lesson: 1, screen: 6, text: "RARE SKIN" },
   { type: "hold-to-fill", lesson: 1, screen: 7, text: "buy freeze" },

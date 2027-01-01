@@ -129,7 +129,6 @@ export function LessonRunner({
     const autoReady =
       (screen.advance?.mode === "auto-ready" &&
         screen.type !== "budget-select" &&
-        screen.type !== "tap-reveal" &&
         screen.type !== "bucket-sort" &&
         !scoredUntilCorrect) ||
       (screen.type === "narrative-bonus" &&

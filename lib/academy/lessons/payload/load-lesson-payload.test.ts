@@ -86,10 +86,10 @@ describe("lesson payload loader", () => {
       pairImage: "lars-celebrating-512.webp",
     });
     expect(tap).toMatchObject({
-      type: "tap-reveal",
+      type: "bucket-sort",
       pairImage: "concept-coin-stack-r2.webp",
     });
-    if (tap?.type === "tap-reveal") {
+    if (tap?.type === "bucket-sort") {
       expect(tap.items[0]).toMatchObject({
         label: "Sour Worms",
         bucket: "short",

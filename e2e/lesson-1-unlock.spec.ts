@@ -68,14 +68,10 @@ test("finishing lesson 1 unlocks lesson 2 and raises XP", async ({ page }) => {
   await page.getByRole("button", { name: /candy is gone/i }).click();
   await clickNext(page);
 
-  for (const item of [
-    "Sour Worms",
-    "Cinema Popcorn",
-    "Wireless Headphones",
-    "Skateboard",
-  ]) {
-    await page.getByRole("button", { name: item, exact: true }).click();
-  }
+  await sortItem(page, "Sour Worms", "Short Fun");
+  await sortItem(page, "Cinema Popcorn", "Short Fun");
+  await sortItem(page, "Wireless Headphones", "More Fun for Longer");
+  await sortItem(page, "Skateboard", "More Fun for Longer");
   await expect(page.getByRole("button", { name: "Next", exact: true })).toBeVisible();
   await clickNext(page);
 

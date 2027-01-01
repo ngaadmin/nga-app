@@ -121,18 +121,19 @@ test("long-pressing hold to freeze works on touch", async ({ page }) => {
   });
 });
 
-test("tap-reveal opens one item per tap and labels stay inside the card", async ({
+test("bucket-sort places one item per tap and labels stay inside the card", async ({
   page,
 }) => {
   await openLesson(page, "/dashboard/academy/lesson/1?preview=1&screen=2");
-  await expect(page.getByText(/Tap these items/)).toBeVisible();
+  await expect(page.getByText(/Tap these items|Sort/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Show me/i })).toHaveCount(0);
 
   const next = page.getByRole("button", { name: "Next", exact: true });
   await expect(next).toBeDisabled();
 
   await page.getByRole("button", { name: "Sour Worms", exact: true }).tap();
-  await page.waitForTimeout(1200);
+  await page.getByRole("button", { name: "Drop selected item in Short Fun" }).tap();
+  await page.waitForTimeout(400);
   await expect(
     page.getByRole("button", { name: "Cinema Popcorn", exact: true }),
   ).toBeVisible();
@@ -142,8 +143,11 @@ test("tap-reveal opens one item per tap and labels stay inside the card", async 
   await expect(next).toBeDisabled();
 
   await page.getByRole("button", { name: "Cinema Popcorn", exact: true }).tap();
+  await page.getByRole("button", { name: "Drop selected item in Short Fun" }).tap();
   await page.getByRole("button", { name: "Wireless Headphones", exact: true }).tap();
+  await page.getByRole("button", { name: "Drop selected item in More Fun for Longer" }).tap();
   await page.getByRole("button", { name: "Skateboard", exact: true }).tap();
+  await page.getByRole("button", { name: "Drop selected item in More Fun for Longer" }).tap();
 
   const label = page
     .getByRole("heading", { name: "More Fun for Longer" })

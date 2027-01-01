@@ -63,7 +63,7 @@ Illustrations are **optional** per screen via `illustration?: { emoji?, label?, 
 - `drag-to-target`
 - `narrative-bonus`
 
-`tap-reveal` and other interaction-heavy types should also omit illustrations unless a scene is essential.
+Interaction-heavy types should also omit illustrations unless a scene is essential. `tap-reveal` is retired and is not an authoring type.
 
 Authoring (`Screens.csv`): **Explorer Image**, **Pathfinder Image**, **Maverick Image** sit after the text columns. Allowed games take a file name in `public/assets/illustrations/characters/pairs/` or blank (keep the lesson's current picture). Omit games use `not allowed` in all three cells (no picture). A file name always shows that pair file — never a fallback character pose.
 
@@ -109,19 +109,20 @@ Exact `type` values in `ScreenConfig`. There is **no** `"drag-and-sort"` or `"sl
 | 1 | `word-drop` | `WordDropScreen` | `LessonWordDropGame` |
 | 2 | `multiple-choice` | `MultipleChoiceScreen` | — |
 | 3 | `true-false` | `TrueFalseScreen` | — |
-| 4 | `tap-reveal` | `TapRevealScreen` | — |
-| 5 | `bucket-sort` | `BucketSortScreen` | `LessonBucketSortGame` or `LessonSequenceSortGame` |
-| 6 | `link-match` | `LinkMatchScreen` | `LessonLinkMatchGame` |
-| 7 | `rank-order` | `RankOrderScreen` | `LessonRankOrderGame` |
-| 8 | `spotlight-rounds` | `SpotlightRoundsScreen` | — |
-| 9 | `hold-to-fill` | `HoldToFillScreen` | — |
-| 10 | `drag-to-target` | `DragToTargetScreen` | `LessonDragToTargetGame` |
-| 11 | `savings-goal` | `SavingsGoalScreen` | `LessonSavingsGoalGame` |
-| 12 | `allocation-slider` | `AllocationSliderScreen` | `LessonAllocationSliderGame` |
-| 13 | `budget-select` | `BudgetSelectScreen` | `LessonBudgetSelectGame` |
-| 14 | `narrative-bonus` | `NarrativeBonusScreen` | — |
-| 15 | `completion` | `CompletionScreen` | — |
-| 16 | `custom` | *(null in registry)* | Lesson-specific via `renderer` key |
+| 4 | `bucket-sort` | `BucketSortScreen` | `LessonBucketSortGame` or `LessonSequenceSortGame` |
+| 5 | `link-match` | `LinkMatchScreen` | `LessonLinkMatchGame` |
+| 6 | `rank-order` | `RankOrderScreen` | `LessonRankOrderGame` |
+| 7 | `spotlight-rounds` | `SpotlightRoundsScreen` | — |
+| 8 | `hold-to-fill` | `HoldToFillScreen` | — |
+| 9 | `drag-to-target` | `DragToTargetScreen` | `LessonDragToTargetGame` |
+| 10 | `savings-goal` | `SavingsGoalScreen` | `LessonSavingsGoalGame` |
+| 11 | `allocation-slider` | `AllocationSliderScreen` | `LessonAllocationSliderGame` |
+| 12 | `budget-select` | `BudgetSelectScreen` | `LessonBudgetSelectGame` |
+| 13 | `narrative-bonus` | `NarrativeBonusScreen` | — |
+| 14 | `completion` | `CompletionScreen` | — |
+| 15 | `custom` | *(null in registry)* | Lesson-specific via `renderer` key |
+
+`tap-reveal` is retired. It is not a registered screen type. A legacy payload row with `gameType` `tap-reveal` maps to `bucket-sort`.
 
 Audit helper: `REGISTERED_LESSON_SCREEN_TYPES` in `lesson-screen-renderer.tsx`.
 
@@ -135,7 +136,7 @@ Retired 8-screen default. The scaffold file is archived under `archive/stage2-le
 |--------|-------|--------------------|----------------|
 | 1 | Hook | Fill-the-Blank Drop | `word-drop` |
 | 2 | Core | Sentence Finisher | `multiple-choice` |
-| 3 | Core | Flash Tap | `tap-reveal` |
+| 3 | Core | Sorting Game | `bucket-sort` |
 | 4 | Core | Sorting Game | `bucket-sort` |
 | 5 | Apply | Quick Choice (trap) | `multiple-choice` |
 | 6 | Apply | 24-Hour Freeze | `hold-to-fill` |
@@ -219,23 +220,9 @@ Legacy type string: `binary-choice` (same template).
 
 ---
 
-### `tap-reveal`
+### `tap-reveal` (retired)
 
-**Best for:** Core — Flash Tap; explore items before sorting.
-
-**Illustration:** Omit by default (dense grid).
-
-**Props** (`lib/academy/lessons/types/screens/tap-reveal.ts`):
-
-| Prop | Purpose |
-|------|---------|
-| `intro` | Instruction |
-| `items[]` | `{ id, label, emoji?, bucket }` — shuffled on mount |
-| `buckets[]` | `{ id, label, tone: "short" \| "long" \| "want" \| "need" }` |
-| **Item display (locked)** | Emoji in circle + **label below** via `LessonIconOption` / `LessonIconReveal` — all cohorts |
-| `selectionFeedback?` | `"neutral"` or `"colored"` |
-
-**Advance:** `all-taps-revealed` or `auto-ready` when no items.
+Do not author `tap-reveal`. The template that tapped an item and flew it into a bucket is retired. Use `bucket-sort`. A legacy payload row still maps: the row text becomes the bucket-sort prompt, and each item keeps its label, emoji, and bucket.
 
 ---
 
@@ -456,7 +443,6 @@ Common `advance.mode` values (`declarative.ts`):
 | `on-complete` | Screen calls `markScreenReady` after success |
 | `auto-ready` | Auto on visit (`lesson-runner` effect) — **not for `budget-select`** |
 | `manual-next` | Author-controlled |
-| `all-taps-revealed` | All tap-reveal items opened |
 | `all-items-sorted` | All bucket-sort / sequence items placed |
 | `spotlight-rounds-complete` | All spotlight rounds answered correctly |
 
@@ -471,7 +457,6 @@ Screens that become incomplete after success (e.g. `budget-select` uncheck) must
 | `word-drop` | ✓ | | ✓ | |
 | `multiple-choice` | ✓ | | ✓ | ✓ |
 | `true-false` | | ✓ | | |
-| `tap-reveal` | ✓ | | | |
 | `bucket-sort` | ✓ | ✓ | ✓ | ✓ |
 | `spotlight-rounds` | | ✓ | | ✓ |
 | `link-match` | | | ✓ | |
@@ -496,7 +481,7 @@ Reusable UI primitives — not separate `type` strings. Lesson adapters compose 
 | `LessonScreenLayout` | Prompt + game area + success banner shell |
 | `LessonColumnLabel` | Section / column titles (`text-base font-semibold uppercase tracking-wide`) |
 | `LessonChoiceButton` + `LessonChoiceIndicator` | Pill and radio-list answers with ✓/✕ |
-| `LessonIconOption` | Circular emoji options (spotlight, tap-reveal) |
+| `LessonIconOption` | Circular emoji options (spotlight) |
 | `LessonSortPool`, `LessonSortStatementCard`, `LessonSortBucket` | Statement-sort pool + buckets |
 | `LessonSequenceSortBoard` | Step-order (`steps-row`) UI |
 | `LessonIllustrationSlot` | Optional scene slot |

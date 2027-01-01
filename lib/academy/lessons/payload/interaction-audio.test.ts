@@ -106,7 +106,7 @@ describe("interaction screen audio mapping", () => {
       "explorer",
       { lessonNumber: 1 },
     );
-    expect(screen.type).toBe(gameType);
+    expect(screen.type).toBe(gameType === "tap-reveal" ? "bucket-sort" : gameType);
     expect(screen.audio).toEqual({
       src: "/academy-audio/test-only/clip.mp3",
       durationMs: 3600,
@@ -161,7 +161,7 @@ describe("interaction screen audio mapping", () => {
     const games = screens.filter((screen) => screen.type !== "narrative-bonus" && screen.type !== "completion");
     expect(games.map((screen) => screen.type)).toEqual([
       "word-drop",
-      "tap-reveal",
+      "bucket-sort",
       "multiple-choice",
       "rank-order",
       "hold-to-fill",

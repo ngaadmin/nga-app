@@ -223,7 +223,7 @@ export function LessonRunner({
                     className={cn(
                       "relative w-full min-w-0 shrink-0 overflow-x-hidden",
                       screen.type === "link-match"
-                        ? "px-5"
+                        ? "px-4"
                         : isRoomyLessonScreen(screen)
                           ? "lesson-screen-inline-24"
                           : lessonScreenInlinePaddingClass,
@@ -236,7 +236,7 @@ export function LessonRunner({
                     className={cn(
                       "min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-none",
                       screen.type === "link-match"
-                        ? "px-5"
+                        ? "px-4"
                         : isRoomyLessonScreen(screen)
                           ? "lesson-screen-inline-24"
                           : lessonScreenInlinePaddingClass,

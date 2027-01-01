@@ -50,7 +50,7 @@ const GAME_TYPES = new Set([
   "savings-goal",
   "binary-choice",
   "multiple-choice",
-  "tap-reveal",
+  "tap-reveal", // legacy alias — mapped to bucket-sort by map-payload-lesson.ts
   "bucket-sort",
   "spotlight-rounds",
   "rank-order",

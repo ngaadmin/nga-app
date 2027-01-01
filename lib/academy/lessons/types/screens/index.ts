@@ -22,7 +22,6 @@ export type { RankOrderItem, RankOrderScreenConfig } from "./rank-order";
 export type { SavingsGoalItem, SavingsGoalScreenConfig } from "./savings-goal";
 export type { SkillHubOption, SkillHubScreenConfig, SkillHubSkill } from "./skill-hub";
 export type { SpotlightRoundsScreenConfig } from "./spotlight-rounds";
-export type { TapRevealScreenConfig } from "./tap-reveal";
 export type { TrueFalseScreenConfig } from "./true-false";
 export type { WordDropScreenConfig } from "./word-drop";
 
@@ -43,7 +42,6 @@ import type { RankOrderScreenConfig } from "./rank-order";
 import type { SavingsGoalScreenConfig } from "./savings-goal";
 import type { SkillHubScreenConfig } from "./skill-hub";
 import type { SpotlightRoundsScreenConfig } from "./spotlight-rounds";
-import type { TapRevealScreenConfig } from "./tap-reveal";
 import type { TrueFalseScreenConfig } from "./true-false";
 import type { WordDropScreenConfig } from "./word-drop";
 
@@ -52,7 +50,6 @@ export type ScreenConfig =
   | MultipleChoiceScreenConfig
   | BinaryChoiceScreenConfig
   | TrueFalseScreenConfig
-  | TapRevealScreenConfig
   | LinkMatchScreenConfig
   | BucketSortScreenConfig
   | BudgetSelectScreenConfig

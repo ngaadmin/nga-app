@@ -51,7 +51,6 @@ describe("paired zone sort", () => {
   });
 
   it("treats tap-reveal and two-bucket drag sorts as the shared layout", () => {
-    const tap = { type: "tap-reveal", buckets: [], items: [] } as unknown as ScreenConfig;
     const wants = {
       type: "bucket-sort",
       buckets: [
@@ -86,7 +85,6 @@ describe("paired zone sort", () => {
         { id: "step2", label: "Step 2" },
       ],
     } as unknown as ScreenConfig;
-    expect(isPairedZoneSortScreen(tap)).toBe(true);
     expect(isPairedZoneSortScreen(wants)).toBe(true);
     expect(isPairedZoneSortScreen(shortLong)).toBe(true);
     expect(isPairedZoneSortScreen(yesNo)).toBe(true);

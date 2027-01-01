@@ -1246,9 +1246,7 @@ export function mapPayloadScreen(
       const bucketKeys = [...new Set(rows.map((item) => item.bucket))];
       const buckets = bucketKeys.map((key) => {
         const meta = bucketMeta(key, text);
-        return row.gameType === "tap-reveal"
-          ? { id: meta.id, label: meta.label, tone: meta.tone }
-          : { id: meta.id, label: meta.label, tone: meta.tone, icon: meta.icon };
+        return { id: meta.id, label: meta.label, tone: meta.tone, icon: meta.icon };
       });
       const items = rows.map((item, index) => {
         const parsed = splitEmojiLabel(item.text);
@@ -1261,14 +1259,16 @@ export function mapPayloadScreen(
         };
       });
       if (row.gameType === "tap-reveal") {
-        return deliver({
-          type: "tap-reveal",
+        // Legacy tap-reveal payloads fall back to drag bucket-sort.
+        return {
+          type: "bucket-sort",
           id,
           intro: text,
           buckets,
           items,
+          ...authoredError(error || "Not quite, try the other bucket."),
           ...picture,
-        });
+        };
       }
       return deliver({
         type: "bucket-sort",

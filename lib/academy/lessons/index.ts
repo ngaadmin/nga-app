@@ -72,9 +72,6 @@ export type {
   SortBucket,
   SortItem,
   SpotlightRoundsScreenConfig,
-  TapRevealBucket,
-  TapRevealItem,
-  TapRevealScreenConfig,
   TrueFalseScreenConfig,
   WordDropScreenConfig,
 } from "@/lib/academy/lessons/types";

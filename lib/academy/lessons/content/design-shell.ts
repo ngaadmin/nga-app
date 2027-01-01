@@ -158,24 +158,6 @@ const DESIGN_SHELL_SCREENS: ScreenConfig[] = [
     ...AUTO_READY,
   },
   {
-    type: "tap-reveal",
-    id: "shell-tap-reveal",
-    intro:
-      "Tap each purchase to reveal whether it is a need or a want. Subscription traps hide in the wants pile!",
-    buckets: [
-      { id: "need", label: "Need", tone: "need" },
-      { id: "want", label: "Want", tone: "want" },
-    ],
-    items: [
-      { id: "bus", emoji: "🚌", label: "Bus pass to school", bucket: "need" },
-      { id: "skin", emoji: "🎮", label: "Limited-edition game skin", bucket: "want" },
-      { id: "lunch", emoji: "🥪", label: "Packed lunch from home", bucket: "need" },
-      { id: "subs", emoji: "📺", label: "Extra streaming tier", bucket: "want" },
-    ],
-    authoring: { pedagogicalStage: "core", gameArchetype: "tap-reveal" },
-    ...AUTO_READY,
-  },
-  {
     type: "bucket-sort",
     id: "shell-statement-sort",
     layout: "statement-sort",

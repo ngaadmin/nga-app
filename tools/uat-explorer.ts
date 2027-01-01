@@ -240,12 +240,6 @@ async function playScreen(
     };
   }
 
-  if (screen.type === "tap-reveal") {
-    for (const item of screen.items) await clickButton(page, item.label);
-    await clickButton(page, "Next");
-    return fallthrough();
-  }
-
   if (screen.type === "bucket-sort") {
     if (screen.layout === "steps-row") {
       const first = screen.items[0];

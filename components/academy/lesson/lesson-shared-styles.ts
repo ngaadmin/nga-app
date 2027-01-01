@@ -51,6 +51,14 @@ export const lessonFeedbackTopClearanceClass = "mt-[4.5rem]";
 export const lessonFeedbackBottomSafeClass = "pb-16";
 
 /**
+ * Phone and tablet Feedback sits top-right. Wide lessons move it to the
+ * bottom-right. Banners stop short of that button on the right, and on a
+ * wide lesson they also keep clear of the bottom corner.
+ */
+export const lessonFeedbackBannerClearanceClass =
+  "max-lg:max-w-[calc(100%-8rem)] lg:mb-16";
+
+/**
  * Side inset for every lesson screen. `--lesson-screen-edge-inset` (20px)
  * stays clear, and `--lesson-screen-ink-outset` holds rings and shadows.
  */

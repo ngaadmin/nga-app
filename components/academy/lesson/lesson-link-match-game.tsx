@@ -10,6 +10,7 @@ import {
 } from "@/lib/academy/lessons/utils";
 import { AnswerEmoji } from "@/components/academy/lesson/answer-emoji";
 import {
+  lessonFeedbackBannerClearanceClass,
   lessonPromptClass,
   lessonTypeAnswerClass,
 } from "@/components/academy/lesson/lesson-shared-styles";
@@ -59,7 +60,10 @@ function MatchHintBubble({ text }: { text: string }) {
   return (
     <p
       role="status"
-      className="pointer-events-none absolute right-0 top-full z-raised mt-2 w-max max-w-[260px] rounded-2xl bg-[#FFF4DA] px-3.5 py-2 text-left font-sans text-[15px] font-medium leading-snug text-[#14213D]"
+      className={cn(
+        "pointer-events-none absolute right-0 top-full z-raised mt-2 w-max max-w-[260px] rounded-2xl bg-[#FFF4DA] px-3.5 py-2 text-left font-sans text-[15px] font-medium leading-snug text-[#14213D]",
+        lessonFeedbackBannerClearanceClass,
+      )}
     >
       <span
         aria-hidden

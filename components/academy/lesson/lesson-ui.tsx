@@ -16,6 +16,7 @@ import {
   lessonColumnLabelMutedClass,
   lessonColumnLabelSuccessClass,
   lessonErrorBannerClass,
+  lessonFeedbackBannerClearanceClass,
   lessonGameAreaClass,
   lessonGameBoardClass,
   lessonGameHintClass,
@@ -291,7 +292,12 @@ export function LessonSuccessBanner({
 }: LessonUiProps & { centered?: boolean }) {
   return (
     <div
-      className={cn(lessonSuccessMessageClass, centered && "text-center", className)}
+      className={cn(
+        lessonSuccessMessageClass,
+        lessonFeedbackBannerClearanceClass,
+        centered && "text-center",
+        className,
+      )}
       role="status"
     >
       <span
@@ -317,6 +323,7 @@ export function LessonErrorBanner({
     <div
       className={cn(
         variant === "banner" ? lessonErrorBannerClass : lessonInlineErrorClass,
+        lessonFeedbackBannerClearanceClass,
         className,
       )}
       role="alert"

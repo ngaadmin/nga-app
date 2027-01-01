@@ -910,7 +910,7 @@ export const LessonIconOption = forwardRef<
       disabled={disabled}
       data-selection={tileSelection === "idle" ? undefined : tileSelection}
       className={cn(
-        "lesson-choice-tile relative flex shrink-0 items-center justify-center rounded-full bg-[#EAF0FF] active:scale-[0.98]",
+        "lesson-choice-tile relative flex shrink-0 items-center justify-center rounded-full border-0 bg-transparent active:scale-[0.98]",
         size === "default" && "size-[88px]",
         isCompact && lessonCircleSizeClass,
         isWrongSelection && "lesson-tile-shake",
@@ -925,7 +925,7 @@ export const LessonIconOption = forwardRef<
     <div
       data-selection={tileSelection === "idle" ? undefined : tileSelection}
       className={cn(
-        "lesson-choice-tile relative pointer-events-none flex shrink-0 items-center justify-center rounded-full bg-[#EAF0FF]",
+        "lesson-choice-tile relative pointer-events-none flex shrink-0 items-center justify-center rounded-full border-0 bg-transparent",
         size === "default" && "size-[88px]",
         isCompact && lessonCircleSizeClass,
         isWrongSelection && "lesson-tile-shake",

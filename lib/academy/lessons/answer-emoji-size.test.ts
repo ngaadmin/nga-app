@@ -14,8 +14,8 @@ const EMOJI_TEMPLATE_FILES = [
   "components/academy/lesson/lesson-ui.tsx",
   "components/academy/lesson/lesson-bucket-sort-game.tsx",
   "components/academy/lesson/lesson-budget-select-game.tsx",
-  "components/academy/lesson/lesson-rank-order-game.tsx",
   "components/academy/lesson/lesson-link-match-game.tsx",
+  "components/academy/lesson/screens/true-false-screen.tsx",
   "components/academy/lesson/lesson-word-drop-game.tsx",
   "components/academy/lesson/lesson-drag-to-target-game.tsx",
   "components/academy/lesson/lesson-savings-goal-game.tsx",
@@ -86,7 +86,7 @@ describe("shared answer emoji size", () => {
 
   it("leaves pill boxes and text-only steps alone", () => {
     expect(source("components/academy/lesson/lesson-shared-styles.ts")).toContain(
-      "grid-cols-[2rem_minmax(0,1fr)]",
+      "grid-cols-[1.25rem_minmax(0,1fr)]",
     );
     expect(source("components/academy/lesson/lesson-choice-button.tsx")).toContain(
       "rounded-full border-0 bg-[#F7F8FC] px-3.5 py-2",

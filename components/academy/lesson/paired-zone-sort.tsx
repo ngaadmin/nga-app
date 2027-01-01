@@ -45,8 +45,8 @@ type PairedZoneSortProps = {
   onMismatch?: () => void;
 };
 
-const ZONE_TINT = ["#FFF4DA", "#E3F4FB"] as const;
-const ZONE_TINT_ACTIVE = ["#FFEBB8", "#CFEDF8"] as const;
+const ZONE_TINT = ["#F7F8FC", "#F7F8FC"] as const;
+const ZONE_TINT_ACTIVE = ["#EBEFF9", "#EBEFF9"] as const;
 
 function SortGlyph({
   item,
@@ -61,9 +61,9 @@ function SortGlyph({
   return (
     <div
       className={cn(
-        "sort-item relative flex min-h-24 w-[82px] flex-none flex-col items-center rounded-2xl text-center",
+        "sort-item relative flex min-h-24 w-[82px] flex-none flex-col items-center rounded-2xl border-0 bg-[#F7F8FC] px-1 py-2 text-center",
         shaking && "lesson-tile-shake",
-        selected && "bg-[#EAF0FF] shadow-[inset_0_0_0_2px_#031F82]",
+        selected && "bg-[#EBEFF9]",
       )}
     >
       <AnswerEmoji emoji={item.emoji ?? "•"} />
@@ -413,7 +413,7 @@ export function PairedZoneSort({
               style={{ backgroundColor: active ? activeTint : tint }}
             >
               <AnswerEmoji emoji={emoji} />
-              <h3 className="zone-heading-label sort-label m-0 w-full font-heading font-extrabold text-[#031F82]">
+              <h3 className={cn("zone-heading-label sort-label m-0 w-full", lessonTypeItemClass)}>
                 {zone.label}
               </h3>
               <div className="mt-3 flex flex-col items-center gap-1">

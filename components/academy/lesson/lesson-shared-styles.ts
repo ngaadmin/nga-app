@@ -427,9 +427,9 @@ export function cnLessonChoice(
 export const lessonSortRowClass =
   "flex min-h-[3rem] w-full cursor-grab touch-none select-none items-center justify-center rounded-full border-0 bg-transparent px-4 py-2.5 text-center font-heading text-[18px] font-medium leading-snug text-[#031F82] transition-all active:cursor-grabbing active:scale-[0.995] sm:min-h-[3.25rem]";
 
-/** Rank-order card: emoji, then the choice. The pill itself stays put. */
+/** Rank-order card: drag handle on the left, then the choice. No item icon. */
 export const lessonRankOrderCardClass =
-  `grid w-full min-w-0 grid-cols-[2rem_minmax(0,1fr)] cursor-grab touch-none select-none items-center gap-2.5 rounded-full bg-transparent px-3.5 py-2 ${lessonTypeAnswerClass} active:cursor-grabbing`;
+  `grid w-full min-w-0 grid-cols-[1.25rem_minmax(0,1fr)] cursor-grab touch-none select-none items-center gap-2.5 rounded-2xl border-0 bg-[#F7F8FC] px-3.5 py-2 ${lessonTypeAnswerClass} hover:bg-[#EBEFF9] active:cursor-grabbing`;
 
 export const lessonRankOrderNumberClass = lessonSequenceNumberClass;
 

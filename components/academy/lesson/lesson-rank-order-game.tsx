@@ -14,7 +14,6 @@ import {
   lessonRankOrderCardClass,
   lessonSubmitAnswerClass,
 } from "@/components/academy/lesson/lesson-shared-styles";
-import { AnswerEmoji } from "@/components/academy/lesson/answer-emoji";
 import { LessonAnswerTick, LessonPromptParagraphs } from "@/components/academy/lesson/lesson-ui";
 import { OverlayPortal } from "@/components/ui/overlay-portal";
 import {
@@ -40,6 +39,21 @@ type LessonRankOrderGameProps = {
   onPersistentError?: (message: string) => void;
   onDismissError?: () => void;
 };
+
+function RankDragHandle() {
+  return (
+    <span className="grid justify-self-center text-[#8C98B8]" aria-hidden>
+      <svg viewBox="0 0 12 16" className="h-4 w-3" fill="currentColor">
+        <circle cx="3" cy="3" r="1.4" />
+        <circle cx="9" cy="3" r="1.4" />
+        <circle cx="3" cy="8" r="1.4" />
+        <circle cx="9" cy="8" r="1.4" />
+        <circle cx="3" cy="13" r="1.4" />
+        <circle cx="9" cy="13" r="1.4" />
+      </svg>
+    </span>
+  );
+}
 
 /** Minimum pointer travel before a reorder swap fires. */
 const RANK_DRAG_REORDER_THRESHOLD_PX = 12;
@@ -91,7 +105,6 @@ export function LessonRankOrderGame({
     y: number;
     width: number;
     label: string;
-    emoji: string;
   } | null>(null);
 
   const rankOrderRef = useRef(rankOrder);
@@ -239,7 +252,6 @@ export function LessonRankOrderGame({
       y: event.clientY - 24,
       width: event.currentTarget.getBoundingClientRect().width,
       label: item?.label ?? "",
-      emoji: item?.emoji ?? "📌",
     });
   };
 
@@ -301,7 +313,7 @@ export function LessonRankOrderGame({
               )}
               style={{ touchAction: rankSubmitted ? "auto" : "none" }}
             >
-              <AnswerEmoji emoji={item.emoji ?? "📌"} className="justify-self-center" />
+              <RankDragHandle />
               <span className="min-w-0 whitespace-normal break-normal leading-snug">
                 {item.label}
               </span>
@@ -331,7 +343,7 @@ export function LessonRankOrderGame({
               width: dragGhost.width,
             }}
           >
-            <AnswerEmoji emoji={dragGhost.emoji} className="justify-self-center" />
+            <RankDragHandle />
             <span className="min-w-0 whitespace-normal break-normal leading-snug">
               {dragGhost.label}
             </span>

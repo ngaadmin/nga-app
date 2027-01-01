@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  LessonFalseIcon,
-  LessonTrueIcon,
-} from "@/components/academy/lesson/lesson-icons";
+import { AnswerEmoji } from "@/components/academy/lesson/answer-emoji";
 import {
   LessonAnswerTick,
   LessonScreenLayout,
@@ -82,7 +79,6 @@ export function TrueFalseScreen({
         {(["true", "false"] as const).map((option) => {
           const selected = choice === option;
           const correct = solved && selected;
-          const Glyph = option === "true" ? LessonTrueIcon : LessonFalseIcon;
           return (
             <button
               key={option}
@@ -90,15 +86,12 @@ export function TrueFalseScreen({
               aria-pressed={selected}
               onClick={() => pick(option)}
               className={cn(
-                "flex flex-col items-center gap-2 bg-transparent",
+                "flex flex-col items-center gap-2 border-0 bg-transparent",
                 shaking === option && "lesson-tile-shake",
               )}
             >
-              <span
-                className="lesson-choice-tile relative grid size-9 place-items-center rounded-full bg-[#EAF0FF] text-[#031F82]"
-                data-selection={correct ? "correct" : undefined}
-              >
-                <Glyph className="size-5" strokeWidth={3.84} />
+              <span className="relative grid place-items-center">
+                <AnswerEmoji emoji={option === "true" ? "👍" : "👎"} />
                 {correct ? (
                   <LessonAnswerTick className="absolute -right-4 top-1/2 -translate-y-1/2" />
                 ) : null}

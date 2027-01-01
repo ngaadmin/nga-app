@@ -89,7 +89,7 @@ describe("shared answer emoji size", () => {
       "grid-cols-[2rem_minmax(0,1fr)]",
     );
     expect(source("components/academy/lesson/lesson-choice-button.tsx")).toContain(
-      "rounded-full border-2 border-[#C5D4EA] bg-white px-3.5 py-2",
+      "rounded-full border-0 bg-[#F7F8FC] px-3.5 py-2",
     );
     expect(source("components/academy/lesson/lesson-link-match-game.tsx")).toContain(
       "size-6 shrink-0",

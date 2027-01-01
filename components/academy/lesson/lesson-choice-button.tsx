@@ -60,7 +60,7 @@ export function LessonChoiceButton({
       aria-pressed={isPressed}
       data-selection={selection === "idle" ? undefined : selection}
       className={cn(
-        "lesson-choice-tile relative flex w-full min-h-[60px] items-center gap-3.5 rounded-full border-2 border-[#C5D4EA] bg-white px-3.5 py-2 text-left active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45",
+        "lesson-choice-tile relative flex w-full min-h-[60px] items-center gap-3.5 rounded-full border-0 bg-[#F7F8FC] px-3.5 py-2 text-left hover:bg-[#EBEFF9] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45",
         lessonTypeAnswerClass,
         wrong && "lesson-tile-shake",
         className,

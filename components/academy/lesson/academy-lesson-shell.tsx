@@ -41,7 +41,7 @@ type AcademyLessonShellProps = {
   hideHeader?: boolean;
   /** Match screen: 20px margins, gold progress, and the brand Next pill. */
   matchChrome?: boolean;
-  /** Slider and paired-sort screens: light blue page and the cyan Next pill. */
+  /** Slider and paired-sort screens: white page and the cyan Next pill. */
   skySurface?: boolean;
   cyanFooter?: boolean;
 };
@@ -88,11 +88,7 @@ export function AcademyLessonShell({
     <div
       className={cn(
         "relative mx-auto flex h-full min-h-0 w-full max-w-md flex-1 flex-col overflow-x-hidden",
-        matchChrome
-          ? "bg-[linear-gradient(180deg,#EEF5FF_0%,#FFFFFF_55%)]"
-          : skySurface
-            ? "bg-[linear-gradient(180deg,#EEF7FD_0%,#FFFFFF_55%)]"
-            : "bg-white",
+        "bg-white",
       )}
       style={{ touchAction: "pan-y", overscrollBehavior: "none" }}
     >

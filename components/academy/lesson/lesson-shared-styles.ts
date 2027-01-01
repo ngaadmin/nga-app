@@ -28,6 +28,15 @@ export const lessonTypeCaptionClass =
 /** Minimum comfortable size for interactive cards, chips, and list rows. */
 export const lessonInteractiveTextClass = lessonTypeAnswerClass;
 
+/** Lesson page. Every template sits on white, including sort, match, and the slider. */
+export const lessonPageClass = "bg-white";
+
+/** Idle tile, card, option, and drop zone. No outline. */
+export const lessonSurfaceClass = "bg-[#F7F8FC]";
+
+/** Selected or hovered surface. No outline. */
+export const lessonSurfaceActiveClass = "bg-[#EBEFF9]";
+
 /** Gentle top offset so short screens don't hug the chrome. */
 export const lessonScreenContentOffsetClass = "pt-0";
 
@@ -111,17 +120,17 @@ export const lessonItemChipClass =
 
 /** Savings-goal row. Grab cursor and circle-chip border, sized like a sort card. */
 export const lessonSavingsGoalChipClass =
-  `flex w-full min-h-12 cursor-grab touch-none select-none items-center gap-3 rounded-2xl border-2 border-[#BDE9FB] bg-white px-3 py-1 text-left ${lessonTypeAnswerClass} shadow-sm transition-all active:cursor-grabbing active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0CC1E0]`;
+  `flex w-full min-h-12 cursor-grab touch-none select-none items-center gap-3 rounded-2xl border-0 bg-[#F7F8FC] px-3 py-1 text-left ${lessonTypeAnswerClass} transition-colors hover:bg-[#EBEFF9] active:cursor-grabbing active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0CC1E0]`;
 
 /** Savings drop well. Tint only — no outline. */
 export const lessonSavingsGoalDropClass =
   "flex min-h-24 w-full flex-1 flex-col gap-2 rounded-2xl border-0 p-2.5 transition-colors";
 
 /** Idle fill for the savings drop well. */
-export const lessonSavingsGoalDropIdleClass = "bg-[#F8FCFF]";
+export const lessonSavingsGoalDropIdleClass = "bg-[#F7F8FC]";
 
 /** Drag-over fill. A step deeper than the idle tint, still with no border. */
-export const lessonSavingsGoalDropActiveClass = "bg-[#E8F6FC]";
+export const lessonSavingsGoalDropActiveClass = "bg-[#EBEFF9]";
 
 export const lessonItemOrbClass =
   "grid size-12 shrink-0 place-items-center rounded-full bg-[#E8F6FC] text-base font-bold text-[#031F82] shadow-[0_4px_10px_rgba(3,31,130,0.08)]";
@@ -185,7 +194,7 @@ export const lessonSortStatementEmojiClass = lessonSortItemEmojiClass;
 
 /** Draggable pool chip — full grid cell, large enough for kids to grab. */
 export const lessonSortStatementCardClass =
-  `flex min-h-12 w-full cursor-grab touch-none select-none items-center justify-start gap-3 border-0 bg-transparent p-0 text-left ${lessonTypeAnswerClass} transition-transform active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0CC1E0]`;
+  `flex min-h-12 w-full cursor-grab touch-none select-none items-center justify-start gap-3 rounded-2xl border-0 bg-[#F7F8FC] px-3 py-1 text-left ${lessonTypeAnswerClass} transition-colors hover:bg-[#EBEFF9] active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0CC1E0]`;
 
 /** Horizontal row inside priced sort cards — icon left, text column right. */
 export const lessonPricedItemRowClass =
@@ -426,7 +435,7 @@ export const lessonRankOrderNumberClass = lessonSequenceNumberClass;
 
 /** Compact pill pool chip (word-drop, drag pools). */
 export const lessonSortPoolChipClass =
-  `inline-flex min-h-11 cursor-grab touch-none select-none items-center justify-center rounded-full border-0 px-3.5 py-2 ${lessonTypeAnswerClass} active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#031F82]`;
+  `inline-flex min-h-11 cursor-grab touch-none select-none items-center justify-center rounded-full border-0 bg-[#F7F8FC] px-3.5 py-2 ${lessonTypeAnswerClass} hover:bg-[#EBEFF9] active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#031F82]`;
 
 /** @deprecated Prefer lessonSortRowClass for full-width sort lists. */
 export const lessonSortChipClass = lessonSortRowClass;
@@ -434,7 +443,7 @@ export const lessonSortChipClass = lessonSortRowClass;
 export const lessonSortBucketClass =
   "min-h-[7rem] rounded-3xl border-0 bg-transparent p-3 transition-colors sm:min-h-[8rem]";
 
-export const lessonSortBucketActiveClass = "bg-[#E8F6FC]/70";
+export const lessonSortBucketActiveClass = "bg-[#EBEFF9]";
 
 export const lessonSortBucketErrorClass = "lesson-tile-shake";
 
@@ -540,7 +549,7 @@ export const lessonGameHintClass =
 export const lessonWrongSelectionChipClass = "lesson-tile-shake";
 
 /** Neutral bucket surface for statement-sort (no rush/think red/green tints). */
-export const lessonSortBucketNeutralSurfaceClass = "bg-[#EEF6FC]";
+export const lessonSortBucketNeutralSurfaceClass = "bg-[#F7F8FC]";
 
 /** Destination bucket well — tint only, never a box around the drop zone. */
 export const lessonSortBucketWellClass =

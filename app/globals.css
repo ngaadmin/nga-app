@@ -686,9 +686,9 @@ html:has([data-lesson-viewport]) body {
 
 .lesson-choice-tile[data-selection="selected"],
 .lesson-choice-tile[data-selection="correct"] {
-  background-color: #eaf0ff;
+  background-color: #ebeff9;
   border-radius: 9999px;
-  box-shadow: inset 0 0 0 var(--lesson-choice-ring) #031f82;
+  box-shadow: none;
 }
 
 .lesson-choice-tile[data-selection="wrong"] {

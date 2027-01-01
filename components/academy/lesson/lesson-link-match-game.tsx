@@ -105,7 +105,7 @@ function MatchTile({
           "disabled:cursor-default",
           shaking && "lesson-match-shake",
         )}
-        style={{ backgroundColor: fill ?? "transparent" }}
+        style={{ backgroundColor: fill ?? "#F7F8FC" }}
       >
         {emoji ? (
           <span className="grid size-6 shrink-0 place-items-center" aria-hidden>
@@ -258,7 +258,7 @@ export function LessonLinkMatchGame({
           key={tileKey(side, id)}
           label={label}
           emoji={emoji}
-          fill={matched ? colour?.tint : isSelected ? nextColour.tint : undefined}
+          fill={matched ? colour?.tint : isSelected ? "#EBEFF9" : undefined}
           dot={matched ? colour?.strong : undefined}
           pressed={isSelected || matched}
           disabled={matched || isComplete}

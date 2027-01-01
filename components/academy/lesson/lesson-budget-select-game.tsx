@@ -176,7 +176,7 @@ export function LessonBudgetSelectGame({
                 checked && correctIds.includes(item.id) && !shaking ? "correct" : undefined
               }
               className={cn(
-                "lesson-choice-tile relative flex w-full min-h-[60px] items-center gap-3.5 rounded-full bg-transparent px-3.5 py-2 text-left active:scale-[0.99]",
+                "lesson-choice-tile relative flex w-full min-h-[60px] items-center gap-3.5 rounded-full border-0 bg-[#F7F8FC] px-3.5 py-2 text-left hover:bg-[#EBEFF9] active:scale-[0.99]",
                 lessonTypeAnswerClass,
                 shaking && "lesson-tile-shake",
               )}

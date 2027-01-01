@@ -641,8 +641,8 @@ export const LessonSortBucket = forwardRef<HTMLDivElement, LessonSortBucketProps
         </div>
         <div
           className={cn(
-            "flex min-h-28 flex-1 flex-col items-stretch gap-2 rounded-2xl border-2 border-dashed border-[#BDE9FB] bg-[#F8FCFF] p-2 transition-colors",
-            active && "border-[#0CC1E0] bg-[#E8F6FC]",
+            "flex min-h-28 flex-1 flex-col items-stretch gap-2 rounded-2xl border-0 bg-[#F7F8FC] p-2 transition-colors",
+            active && "bg-[#EBEFF9]",
           )}
         >
           {children}

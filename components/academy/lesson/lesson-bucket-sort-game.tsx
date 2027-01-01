@@ -712,7 +712,7 @@ export function LessonBucketSortGame<TBucket extends string>({
             ),
           )}
         </div>
-        <div className="mb-2.5 h-px shrink-0 bg-[#C5D8E6]" />
+        <div className="mb-2.5 shrink-0" />
         <div
           ref={(node) => {
             bucketRefs.current[primaryBucket.id] = node;
@@ -820,7 +820,7 @@ export function LessonBucketSortGame<TBucket extends string>({
             ),
           )}
         </LessonSortPool>
-        <div className="h-px shrink-0 bg-[#C5D8E6]" />
+        <div className="shrink-0" />
         <LessonSortBucketRow className="min-h-0 flex-1">
           {buckets.map((bucket) => renderBucket(bucket))}
         </LessonSortBucketRow>

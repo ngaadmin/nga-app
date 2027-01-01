@@ -92,7 +92,7 @@ describe("shared answer emoji size", () => {
       "rounded-full border-0 bg-[#F7F8FC] px-3.5 py-2",
     );
     expect(source("components/academy/lesson/lesson-link-match-game.tsx")).toContain(
-      "size-6 shrink-0",
+      "size-8 shrink-0",
     );
     expect(source("components/academy/lesson/lesson-drag-to-target-game.tsx")).toContain(
       "size-[22px]",

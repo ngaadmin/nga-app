@@ -104,7 +104,7 @@ function MatchTile({
         aria-label={label}
         onClick={onClick}
         className={cn(
-          "relative flex h-20 max-h-20 min-h-20 w-full items-center gap-2 rounded-2xl border-0 py-0 pl-2.5 pr-[22px] text-left transition-[background-color] duration-150 ease-out",
+          "relative flex h-20 max-h-20 min-h-20 w-full items-center gap-3 rounded-2xl border-0 py-0 pl-2.5 pr-[22px] text-left transition-[background-color] duration-150 ease-out",
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#031F82]",
           "disabled:cursor-default",
           shaking && "lesson-match-shake",
@@ -112,11 +112,11 @@ function MatchTile({
         style={{ backgroundColor: fill ?? "#F7F8FC" }}
       >
         {emoji ? (
-          <span className="grid size-6 shrink-0 place-items-center" aria-hidden>
+          <span className="grid size-8 shrink-0 place-items-center" aria-hidden>
             <AnswerEmoji emoji={emoji} />
           </span>
         ) : (
-          <span className="size-6 shrink-0" aria-hidden />
+          <span className="size-8 shrink-0" aria-hidden />
         )}
         <span className={cn("line-clamp-3 min-w-0 flex-1", lessonTypeAnswerClass)}>
           {label}

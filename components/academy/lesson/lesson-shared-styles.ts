@@ -47,8 +47,8 @@ export const lessonScreenContentOffsetClass = "pt-0";
  */
 export const lessonFeedbackTopClearanceClass = "mt-[4.5rem]";
 
-/** Room under the lesson pane so the last line can scroll clear of Replay and Next. */
-export const lessonFeedbackBottomSafeClass = "pb-28";
+/** Ends the lesson scroll area above the Replay pill, which sits over the pane. */
+export const lessonFeedbackBottomSafeClass = "mb-14";
 
 /**
  * Phone and tablet Feedback sits top-right. Wide lessons move it to the

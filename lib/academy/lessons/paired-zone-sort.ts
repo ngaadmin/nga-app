@@ -9,7 +9,6 @@ const ZONE_ORDER = ["want", "short", "yes", "need", "long", "no"] as const;
  */
 export function isPairedZoneSortScreen(screen: ScreenConfig | undefined): boolean {
   if (!screen) return false;
-  if (screen.type === "tap-reveal") return true;
   if (screen.type !== "bucket-sort") return false;
   if (screen.layout === "steps-row" || screen.layout === "spent-total") return false;
   return screen.buckets.length === 2;

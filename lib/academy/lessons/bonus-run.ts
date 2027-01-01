@@ -82,7 +82,6 @@ export function bonusRunUnitForScreen(
   screenIndex: number,
 ): string | null {
   if (
-    screen.type === "tap-reveal" ||
     screen.type === "hold-to-fill" ||
     screen.type === "completion" ||
     screen.type === "narrative-bonus" ||

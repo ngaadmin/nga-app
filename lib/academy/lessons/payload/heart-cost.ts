@@ -73,7 +73,6 @@ export function screenHeartCost(screen: ScreenConfig): ScreenHeartCost {
             wrongAnswer: "checking an item that is not needed, or going over the total",
           }
         : none();
-    case "tap-reveal":
     case "narrative-bonus":
     case "skill-hub":
     case "completion":

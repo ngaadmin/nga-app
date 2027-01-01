@@ -230,7 +230,7 @@ function isLesson(value: unknown, moduleNumber: number, lessonNumber: number): v
   return (
     lesson.moduleNumber === moduleNumber &&
     lesson.lessonNumber === lessonNumber &&
-    typeof lesson.lessonTitle === "string" &&
+    (lesson.lessonTitle === undefined || typeof lesson.lessonTitle === "string") &&
     Array.isArray(lesson.screens) &&
     lesson.screens.length > 0
   );

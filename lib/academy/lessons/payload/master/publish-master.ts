@@ -97,15 +97,15 @@ function isLessonPayload(value: unknown): value is LessonPayload {
   return (
     typeof lesson.lessonNumber === "number" &&
     typeof lesson.moduleNumber === "number" &&
-    typeof lesson.lessonTitle === "string" &&
+    (lesson.lessonTitle === undefined || typeof lesson.lessonTitle === "string") &&
     Array.isArray(lesson.screens)
   );
 }
 
 /**
  * Progress is keyed by lesson number, so a lesson must not move.
- * A title that was lesson N in the last version and now sits at another
- * number blocks the publish.
+ * A skill that was lesson N in the last version and now sits at another
+ * number blocks the publish. Titles are not part of the match.
  */
 export function renumberedLessons(
   previous: MasterPublishPayload | null,
@@ -114,19 +114,28 @@ export function renumberedLessons(
   if (!previous) return [];
   const problems: string[] = [];
   for (const cohort of COHORTS) {
-    const before = new Map(previous[cohort].map((lesson) => [normalTitle(lesson.lessonTitle), lesson.lessonNumber]));
+    const before = new Map(
+      previous[cohort]
+        .filter((lesson) => lessonIdentity(lesson))
+        .map((lesson) => [lessonIdentity(lesson), lesson.lessonNumber]),
+    );
     for (const lesson of next[cohort]) {
-      const was = before.get(normalTitle(lesson.lessonTitle));
+      const identity = lessonIdentity(lesson);
+      if (!identity) continue;
+      const was = before.get(identity);
       if (was !== undefined && was !== lesson.lessonNumber) {
-        problems.push(`${cohort} "${lesson.lessonTitle}" moved from lesson ${was} to ${lesson.lessonNumber}.`);
+        problems.push(
+          `${cohort} lesson ${lesson.lessonNumber} (${identity}) moved from lesson ${was} to ${lesson.lessonNumber}.`,
+        );
       }
     }
   }
   return problems;
 }
 
-function normalTitle(title: string): string {
-  return title.trim().toLowerCase();
+/** Lesson number plus skill slug. A blank skill cannot identify a moved lesson. */
+function lessonIdentity(lesson: LessonPayload): string {
+  return lesson.skillId?.trim().toLowerCase() ?? "";
 }
 
 export type MasterPublishStore = {

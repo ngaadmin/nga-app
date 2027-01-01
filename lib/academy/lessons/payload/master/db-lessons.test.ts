@@ -244,6 +244,42 @@ describe("publishing drafts", () => {
     expect(moved.ok).toBe(false);
     expect(moved.blocked.join(" ")).toContain("moved from lesson 2 to 1");
   });
+
+  it("matches a moved lesson by skill, even when titles are blank or repeated", async () => {
+    const all = new Set([...workbook.media.images, ...workbook.media.audio]);
+    const ready = readMasterWorkbookFile(MASTER_WORKBOOK_PATH, { moduleNumber: 1, knownMedia: all });
+    const untitled = {
+      ...ready,
+      byCohort: {
+        explorer: ready.byCohort.explorer.map((lesson) => ({ ...lesson, lessonTitle: "" })),
+        pathfinder: ready.byCohort.pathfinder.map((lesson) => ({ ...lesson, lessonTitle: "" })),
+        maverick: ready.byCohort.maverick.map((lesson) => ({ ...lesson, lessonTitle: "" })),
+      },
+    };
+    const published = await publishMasterDraft(untitled);
+    expect(published.ok).toBe(true);
+
+    const skill = ready.byCohort.explorer[0]!.skillId;
+    const previous = {
+      schemaVersion: 1,
+      moduleNumber: 1,
+      mediaBase: BASE,
+      media: { images: [], audio: [] },
+      explorer: [{ ...ready.byCohort.explorer[0]!, lessonNumber: 2, lessonTitle: "", skillId: skill }],
+      pathfinder: [],
+      maverick: [],
+    } as MasterPublishPayload;
+    const moved = await publishMasterDraft(untitled, { previous });
+    expect(moved.ok).toBe(false);
+    expect(moved.blocked.join(" ")).toContain("moved from lesson 2 to 1");
+    expect(moved.blocked.join(" ")).toContain(skill);
+  });
+
+  it("accepts a published lesson whose title is missing", () => {
+    const missing = { ...lesson(3), lessonTitle: undefined };
+    const parsed = trioFromRow(row({ explorer: missing, pathfinder: missing, maverick: missing }), 1, 3, "current");
+    expect(parsed.ok).toBe(true);
+  });
 });
 
 describe("media rules", () => {

@@ -355,7 +355,7 @@ function readLessonDetails(
   const cohortCol = requireHeader(issues, sheet.name, header, "Cohort");
   const moduleCol = requireHeader(issues, sheet.name, header, "Module Number");
   const lessonCol = requireHeader(issues, sheet.name, header, "Lesson Number");
-  const titleCol = requireHeader(issues, sheet.name, header, "Lesson Title");
+  const titleCol = headerIndex(header, "Lesson Title");
   const levelCol = requireHeader(issues, sheet.name, header, "Level");
   const leadCol = requireHeader(issues, sheet.name, header, "Main Character");
   const supportCol = headerIndex(header, "Support Character");
@@ -388,11 +388,11 @@ function readLessonDetails(
       issues.push({ sheet: sheet.name, row: entry.row, reason: "Lesson Number must be 1 through 9." });
       continue;
     }
-    if (!title || !lead) {
+    if (!lead) {
       issues.push({
         sheet: sheet.name,
         row: entry.row,
-        reason: "Lesson Title and Main Character are required.",
+        reason: "Main Character is required.",
       });
       continue;
     }

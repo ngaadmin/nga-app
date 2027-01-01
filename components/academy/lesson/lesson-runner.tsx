@@ -222,12 +222,12 @@ export function LessonRunner({
                   <div
                     className={cn(
                       "relative w-full min-w-0 shrink-0 overflow-x-hidden",
-                      supportsLessonScreenIllustration(screen) && "max-lg:pr-[9.5rem]",
                       screen.type === "link-match"
                         ? "px-5"
                         : isRoomyLessonScreen(screen)
                           ? "lesson-screen-inline-24"
                           : lessonScreenInlinePaddingClass,
+                      supportsLessonScreenIllustration(screen) && "max-lg:pr-[9.5rem]",
                     )}
                   >
                     <LessonScreenIllustration />

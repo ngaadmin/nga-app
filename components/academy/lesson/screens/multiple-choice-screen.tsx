@@ -365,6 +365,7 @@ export function MultipleChoiceScreen({
           type="button"
           className={`${lessonNextButtonClass} mt-6`}
           onClick={() => {
+            if (screen.continueCashUpdate) commitCash(screen.continueCashUpdate);
             const target = screen.continueToIndex;
             if (typeof target === "number") {
               flow.setScreenIndex(target);

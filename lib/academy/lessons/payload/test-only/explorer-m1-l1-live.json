@@ -78,9 +78,9 @@
     },
     {
       "text": {
-        "explorer": "Tap each card to find out if it is trying to rush Lars into buying.",
-        "maverick": "Tap each card to find out if it is trying to rush Lars into buying.",
-        "pathfinder": "Tap each card to find out if it is trying to rush Lars into buying."
+        "explorer": "Drag each card to find out if it is trying to rush Lars into buying.",
+        "maverick": "Drag each card to find out if it is trying to rush Lars into buying.",
+        "pathfinder": "Drag each card to find out if it is trying to rush Lars into buying."
       },
       "error": {
         "explorer": "Not quite, try the other bucket.",

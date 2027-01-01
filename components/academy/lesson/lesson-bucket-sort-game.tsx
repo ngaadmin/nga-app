@@ -706,16 +706,10 @@ export function LessonBucketSortGame<TBucket extends string>({
         onPointerCancel={handlePointerUp}
       >
         <div className="flex shrink-0 flex-col gap-4 py-1">
-          {/* Placed items keep an invisible copy in the pool so the pool
-              height never changes and the Spent bucket stays anchored. */}
+          {/* Placed cards leave the pool, so the unsorted area shrinks and the
+              Spent bucket moves up into the freed space. */}
           {poolIds.map((itemId) =>
-            placedIdSet.has(itemId) ? (
-              <div key={itemId} className="invisible" aria-hidden>
-                {renderPoolChip(itemId, true, false)}
-              </div>
-            ) : (
-              renderPoolChip(itemId, true)
-            ),
+            placedIdSet.has(itemId) ? null : renderPoolChip(itemId, true),
           )}
         </div>
         <div className="mb-2.5 shrink-0" />
@@ -815,15 +809,7 @@ export function LessonBucketSortGame<TBucket extends string>({
       >
         <LessonSortPool isEmpty={isComplete} className="shrink-0">
           {poolIds.map((itemId) =>
-            placedIdSet.has(itemId) ? (
-              // An invisible copy of the card holds its exact height, so a
-              // card that wraps to two lines leaves no gap and nothing moves.
-              <div key={itemId} className="invisible" aria-hidden>
-                {renderPoolChip(itemId, false, false)}
-              </div>
-            ) : (
-              renderPoolChip(itemId)
-            ),
+            placedIdSet.has(itemId) ? null : renderPoolChip(itemId),
           )}
         </LessonSortPool>
         <div className="shrink-0" />

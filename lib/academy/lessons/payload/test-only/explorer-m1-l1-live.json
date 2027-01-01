@@ -169,9 +169,9 @@
       },
       "gameType": "rank-order",
       "settings": {
-        "explorer": "ITEMS: \ud83e\udd14 Ask yourself if you need it.\nITEMS: \ud83d\udc40 Notice the urge to buy.\nITEMS: \ud83d\uded2 Choose: buy it or skip it.\nITEMS: \u23f3 Give yourself time to think.\nORDER: notice, time, need, choose",
-        "maverick": "ITEMS: \ud83e\udd14 Ask yourself if you need it.\nITEMS: \ud83d\udc40 Notice the urge to buy.\nITEMS: \ud83d\uded2 Choose: buy it or skip it.\nITEMS: \u23f3 Give yourself time to think.\nORDER: notice, time, need, choose",
-        "pathfinder": "ITEMS: \ud83e\udd14 Ask yourself if you need it.\nITEMS: \ud83d\udc40 Notice the urge to buy.\nITEMS: \ud83d\uded2 Choose: buy it or skip it.\nITEMS: \u23f3 Give yourself time to think.\nORDER: notice, time, need, choose"
+        "explorer": "ITEMS: need | \ud83e\udd14 You ask what else that money could do.\nITEMS: notice | \ud83d\udc40 You see something you want.\nITEMS: choose | \ud83d\uded2 Then you buy it or you don't.\nITEMS: time | \u23f3 You pause to think.\nORDER: notice, time, need, choose",
+        "maverick": "ITEMS: need | \ud83e\udd14 You ask what else that money could do.\nITEMS: notice | \ud83d\udc40 You see something you want.\nITEMS: choose | \ud83d\uded2 Then you buy it or you don't.\nITEMS: time | \u23f3 You pause to think.\nORDER: notice, time, need, choose",
+        "pathfinder": "ITEMS: need | \ud83e\udd14 You ask what else that money could do.\nITEMS: notice | \ud83d\udc40 You see something you want.\nITEMS: choose | \ud83d\uded2 Then you buy it or you don't.\nITEMS: time | \u23f3 You pause to think.\nORDER: notice, time, need, choose"
       },
       "screenLabel": "4",
       "screenNumber": 4

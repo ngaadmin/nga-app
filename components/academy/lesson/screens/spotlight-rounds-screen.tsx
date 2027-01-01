@@ -9,7 +9,7 @@ import {
   LessonTrueIcon,
 } from "@/components/academy/lesson/lesson-icons";
 import {
-  lessonNextButtonClass,
+  lessonContinueButtonClass,
   lessonPromptClass,
   resolveChoiceVariant,
 } from "@/components/academy/lesson/lesson-shared-styles";
@@ -386,7 +386,7 @@ function SpotlightEmptyRounds({ screen, flow }: SpotlightScreenProps) {
     <LessonScreenLayout prompt={screen.prompt}>
       <button
         type="button"
-        className={`${lessonNextButtonClass} mt-6`}
+        className={`${lessonContinueButtonClass} mt-6`}
         onClick={() => flow.handleNext({ canAdvance: true })}
       >
         Continue

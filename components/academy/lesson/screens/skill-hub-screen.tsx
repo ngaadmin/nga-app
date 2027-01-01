@@ -2,7 +2,10 @@
 
 import { AnswerEmoji } from "@/components/academy/lesson/answer-emoji";
 import { useCompletedHubSkills } from "@/components/academy/lesson/lesson-hub-progress";
-import { lessonNextButtonClass } from "@/components/academy/lesson/lesson-shared-styles";
+import {
+  lessonNextButtonClass,
+  lessonTypeAnswerClass,
+} from "@/components/academy/lesson/lesson-shared-styles";
 import { LessonScreenLayout } from "@/components/academy/lesson/lesson-ui";
 import type { SkillHubScreenConfig } from "@/lib/academy/lessons/types";
 import { cn } from "@/lib/utils/cn";
@@ -37,7 +40,7 @@ export function SkillHubScreen({
               className="lesson-choice-tile flex min-h-[60px] w-full items-center gap-3.5 rounded-full bg-transparent px-3.5 py-2 text-left active:scale-[0.99]"
             >
               <AnswerEmoji emoji={skill.emoji ?? "⭐"} />
-              <span className="min-w-0 flex-1 font-heading text-[20px] font-extrabold leading-snug text-[#031F82]">
+              <span className={cn("min-w-0 flex-1", lessonTypeAnswerClass)}>
                 {skill.label}
               </span>
               {done ? (

@@ -9,7 +9,9 @@ import { displayCashText } from "@/lib/academy/lessons/payload/cash-placeholder"
 import {
   lessonGoldClaimClass,
   lessonNarrativeClass,
+  lessonTypeCaptionClass,
 } from "@/components/academy/lesson/lesson-shared-styles";
+import { LessonPromptParagraphs } from "@/components/academy/lesson/lesson-ui";
 import type { NarrativeBonusScreenConfig } from "@/lib/academy/lessons/types";
 import { coinWord } from "@/lib/copy/coin-word";
 import { splitResolutionCopy } from "@/lib/academy/lessons/resolution-copy";
@@ -24,7 +26,7 @@ function StoryBeatCredit({ credit }: { credit: string }) {
   const slot = useContext(StoryCreditSlotContext);
   if (!slot) return null;
   return createPortal(
-    <p className="pb-1 text-center font-sans text-xs font-medium text-[#5A6A99]">{credit}</p>,
+    <p className={cn("pb-1 text-center", lessonTypeCaptionClass)}>{credit}</p>,
     slot,
   );
 }
@@ -83,7 +85,7 @@ export function NarrativeBonusScreen({
           ) : null}
         </>
       ) : (
-        <p className={lessonNarrativeClass}>{narrative}</p>
+        <LessonPromptParagraphs text={narrative} className={lessonNarrativeClass} />
       )}
       {successMessage ? (
         <p className={cn("mt-4", lessonNarrativeClass)}>

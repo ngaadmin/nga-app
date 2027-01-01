@@ -629,7 +629,7 @@ html:has([data-lesson-viewport]) body {
 
 .zone-heading-label {
   --lh: 1.25;
-  --fs: 17px;
+  --fs: 18px;
   font-size: var(--fs);
   line-height: var(--lh);
   height: calc(2 * var(--lh) * var(--fs));

@@ -9,6 +9,10 @@ import {
   signalLessonIncorrectAnswer,
 } from "@/lib/academy/lessons/utils";
 import { AnswerEmoji } from "@/components/academy/lesson/answer-emoji";
+import {
+  lessonPromptClass,
+  lessonTypeAnswerClass,
+} from "@/components/academy/lesson/lesson-shared-styles";
 import { cn } from "@/lib/utils/cn";
 
 export type LessonLinkMatchPair = {
@@ -110,7 +114,7 @@ function MatchTile({
         ) : (
           <span className="size-6 shrink-0" aria-hidden />
         )}
-        <span className="line-clamp-3 min-w-0 flex-1 font-sans text-[15px] font-semibold leading-[1.25] text-[#14213D]">
+        <span className={cn("line-clamp-3 min-w-0 flex-1", lessonTypeAnswerClass)}>
           {label}
         </span>
         {dot ? (
@@ -268,10 +272,10 @@ export function LessonLinkMatchGame({
   return (
     <div className={cn("overflow-x-hidden", className)}>
       <div className="grid grid-cols-2 gap-x-3">
-        <h2 className="mb-4 flex min-h-[50px] items-center font-heading text-[21px] font-bold leading-[1.15] text-[#031F82]">
+        <h2 className={cn("mb-4 flex min-h-[50px] items-center", lessonPromptClass)}>
           {eventColumnLabel}
         </h2>
-        <h2 className="mb-4 flex min-h-[50px] items-center font-heading text-[21px] font-bold leading-[1.15] text-[#031F82]">
+        <h2 className={cn("mb-4 flex min-h-[50px] items-center", lessonPromptClass)}>
           {benefitColumnLabel}
         </h2>
         <div>{renderColumn(eventOrder, "left")}</div>

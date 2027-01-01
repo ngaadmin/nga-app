@@ -19,4 +19,10 @@ describe("splitPromptParagraphs", () => {
       "Ready to build your own Spare Cash?",
     ]);
   });
+
+  it("keeps a single line break inside a paragraph", () => {
+    expect(splitPromptParagraphs("First line.\nSecond line.")).toEqual([
+      "First line.\nSecond line.",
+    ]);
+  });
 });

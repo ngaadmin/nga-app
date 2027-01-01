@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnswerEmoji } from "@/components/academy/lesson/answer-emoji";
 import { LessonAnswerTick, LessonPromptParagraphs } from "@/components/academy/lesson/lesson-ui";
-import { lessonIntroClass } from "@/components/academy/lesson/lesson-shared-styles";
+import {
+  lessonIntroClass,
+  lessonTypeAnswerClass,
+} from "@/components/academy/lesson/lesson-shared-styles";
 import {
   hasIncorrectSelection,
   isPartialCorrectSelection,
@@ -173,7 +176,8 @@ export function LessonBudgetSelectGame({
                 checked && correctIds.includes(item.id) && !shaking ? "correct" : undefined
               }
               className={cn(
-                "lesson-choice-tile relative flex w-full min-h-[60px] items-center gap-3.5 rounded-full bg-transparent px-3.5 py-2 text-left font-sans text-[18px] font-semibold leading-[1.25] text-[#14213D] active:scale-[0.99]",
+                "lesson-choice-tile relative flex w-full min-h-[60px] items-center gap-3.5 rounded-full bg-transparent px-3.5 py-2 text-left active:scale-[0.99]",
+                lessonTypeAnswerClass,
                 shaking && "lesson-tile-shake",
               )}
             >
@@ -182,7 +186,7 @@ export function LessonBudgetSelectGame({
                   <AnswerEmoji emoji={item.emoji} />
                 </span>
               ) : null}
-              <span className="min-w-0 flex-1 font-sans text-[18px] font-semibold leading-snug">
+              <span className={cn("min-w-0 flex-1", lessonTypeAnswerClass)}>
                 {item.label}
               </span>
               <strong className="font-heading text-lg">${item.price}</strong>

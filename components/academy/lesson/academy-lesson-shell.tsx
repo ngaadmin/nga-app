@@ -44,6 +44,8 @@ type AcademyLessonShellProps = {
   /** Slider and paired-sort screens: white page and the cyan Next pill. */
   skySurface?: boolean;
   cyanFooter?: boolean;
+  /** Replay and speed sit in the footer, above Next, so lesson cards never slide under them. */
+  aboveNext?: ReactNode;
 };
 
 export function AcademyLessonShell({
@@ -63,6 +65,7 @@ export function AcademyLessonShell({
   matchChrome = false,
   skySurface = false,
   cyanFooter = false,
+  aboveNext,
 }: AcademyLessonShellProps) {
   const barIndex = progressIndex ?? currentScreenIndex;
   const barTotal = progressTotal ?? totalScreens;
@@ -166,6 +169,7 @@ export function AcademyLessonShell({
       {hideFooter ? null : (
         <footer className="lesson-footer-inset flex shrink-0 flex-col items-center bg-transparent px-5 pt-2">
           <div ref={setCreditSlot} className="w-full" />
+          {aboveNext}
           {footerSlot !== undefined ? (
             footerSlot
           ) : (

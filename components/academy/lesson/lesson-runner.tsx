@@ -145,12 +145,6 @@ export function LessonRunner({
     <LessonHintProvider>
     <div className="relative flex min-h-0 flex-1 flex-col">
       <LessonImagePreload srcs={imageSrcs} prioritySrc={priorityImage} />
-      <StoryAudioPlayer
-        clip={storyClip}
-        preloadSrc={storyPreload}
-        aboveCredit={Boolean(storyCredit)}
-        raised={activeScreen?.type === "word-drop" && Boolean(storyClip)}
-      />
       <AcademyLessonShell
         currentScreenIndex={flow.screenIndex}
         totalScreens={content.meta.totalScreens}
@@ -176,6 +170,13 @@ export function LessonRunner({
         }
         hideFooter={isCompletionScreen || isContinueOnly || isSkillHub}
         footerSlot={isCompletionScreen ? <></> : undefined}
+        aboveNext={
+          storyClip ? (
+            <StoryAudioPlayer clip={storyClip} preloadSrc={storyPreload} inline />
+          ) : storyPreload ? (
+            <StoryAudioPlayer preloadSrc={storyPreload} inline />
+          ) : null
+        }
         hideHeader={isCompletionScreen}
         matchChrome={isLinkMatch}
         skySurface={roomyScreen}

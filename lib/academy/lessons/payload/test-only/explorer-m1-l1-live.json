@@ -83,16 +83,16 @@
         "pathfinder": "Tap each card to find out if it is trying to rush Lars into buying."
       },
       "error": {
-        "explorer": "",
-        "maverick": "",
-        "pathfinder": ""
+        "explorer": "Not quite, try the other bucket.",
+        "maverick": "Not quite, try the other bucket.",
+        "pathfinder": "Not quite, try the other bucket."
       },
       "image": {
         "explorer": "",
         "maverick": "",
         "pathfinder": ""
       },
-      "gameType": "tap-reveal",
+      "gameType": "bucket-sort",
       "settings": {
         "explorer": "ITEMS:\nYES: \u23f3 Only 3 left at this price!\nYES: \ud83d\udc65 Everyone at school has one!\nYES: \u23f0 Deal ends today!\nNO: \ud83c\udfa3 Fishing lures, $9\nNO: \u2728 Stickers, $6",
         "maverick": "ITEMS:\nYES: \u23f3 Only 3 left at this price!\nYES: \ud83d\udc65 Everyone at school has one!\nYES: \u23f0 Deal ends today!\nNO: \ud83c\udfa3 Fishing lures, $9\nNO: \u2728 Stickers, $6",

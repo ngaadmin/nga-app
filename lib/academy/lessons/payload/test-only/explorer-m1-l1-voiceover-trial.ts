@@ -37,7 +37,6 @@ const INTERACTION_GAME_TYPES = new Set([
   "drag-to-target",
   "true-false",
   "savings-goal",
-  "tap-reveal",
   "link-match",
   "hold-to-fill",
   "allocation-slider",

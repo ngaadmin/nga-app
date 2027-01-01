@@ -16,7 +16,6 @@ const INTERACTION_TYPES = [
   "drag-to-target",
   "true-false",
   "savings-goal",
-  "tap-reveal",
   "link-match",
   "hold-to-fill",
   "allocation-slider",
@@ -76,10 +75,6 @@ const SETTINGS: Record<(typeof INTERACTION_TYPES)[number], { settings: string; t
     settings: "TARGET: 10\nLABEL: Savings\nITEMS: Comic ($6) Chips ($4)",
     text: "Save the money.",
   },
-  "tap-reveal": {
-    settings: "ITEMS:\nYES: Only 3 left\nNO: Stickers",
-    text: "Tap each card.",
-  },
   "link-match": {
     settings: "PAIRS:\nNeed = Must have",
     text: "Match the pairs.",
@@ -106,7 +101,7 @@ describe("interaction screen audio mapping", () => {
       "explorer",
       { lessonNumber: 1 },
     );
-    expect(screen.type).toBe(gameType === "tap-reveal" ? "bucket-sort" : gameType);
+    expect(screen.type).toBe(gameType);
     expect(screen.audio).toEqual({
       src: "/academy-audio/test-only/clip.mp3",
       durationMs: 3600,

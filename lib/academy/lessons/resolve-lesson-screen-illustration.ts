@@ -15,7 +15,6 @@ import {
 
 /** Dense interaction screens omit the shared illustration slot (see `docs/academy-screen-types.md`). */
 const DENSE_LESSON_SCREEN_TYPES = new Set<ScreenConfig["type"]>([
-  "tap-reveal",
   "bucket-sort",
   "savings-goal",
   "budget-select",

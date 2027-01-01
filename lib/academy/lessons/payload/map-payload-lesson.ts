@@ -715,9 +715,10 @@ function rankOrderFromSettings(raw: string, error: string): {
   }
 
   const items = labels.map((rawLabel, index) => {
-    const split = splitEmojiLabel(rawLabel);
+    const keyed = /^([a-z0-9-]+)\s*\|\s*(.+)$/i.exec(rawLabel);
+    const split = splitEmojiLabel(keyed?.[2]?.trim() || rawLabel);
     return {
-      id: itemSlug(split.label, index),
+      id: keyed?.[1] ?? itemSlug(split.label, index),
       label: split.label,
       emoji: split.emoji ?? rankEmojiForLabel(split.label),
     };

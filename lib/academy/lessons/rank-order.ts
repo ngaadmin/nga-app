@@ -54,7 +54,7 @@ function bestItemForToken(
   let bestScore = 0;
   for (const item of items) {
     if (used.has(item.id)) continue;
-    const score = tokenScore(item.label, token);
+    const score = Math.max(tokenScore(item.label, token), tokenScore(item.id, token));
     if (score > bestScore) {
       best = item;
       bestScore = score;

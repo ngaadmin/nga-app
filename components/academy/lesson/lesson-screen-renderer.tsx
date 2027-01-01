@@ -21,7 +21,6 @@ import { NarrativeBonusScreen } from "./screens/narrative-bonus-screen";
 import { SavingsGoalScreen } from "./screens/savings-goal-screen";
 import { SkillHubScreen } from "./screens/skill-hub-screen";
 import { SpotlightRoundsScreen } from "./screens/spotlight-rounds-screen";
-import { TapRevealScreen } from "./screens/tap-reveal-screen";
 import { TrueFalseScreen } from "./screens/true-false-screen";
 import { WordDropScreen } from "./screens/word-drop-screen";
 
@@ -72,14 +71,6 @@ const LESSON_SCREEN_RENDERERS: Partial<
       flow={flow}
       rewards={rewards}
       onPersistentError={onPersistentError}
-    />
-  ),
-  "tap-reveal": ({ screen, screenIndex, flow, rewards }) => (
-    <TapRevealScreen
-      screen={screen as Extract<ScreenConfig, { type: "tap-reveal" }>}
-      screenIndex={screenIndex}
-      flow={flow}
-      rewards={rewards}
     />
   ),
   "link-match": ({ screen, screenIndex, flow, rewards }) => (

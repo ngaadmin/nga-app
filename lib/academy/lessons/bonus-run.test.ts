@@ -112,14 +112,6 @@ describe("bonus run counter", () => {
 });
 
 describe("bonus run scored screens", () => {
-  const tapReveal = {
-    type: "tap-reveal",
-    id: "tap",
-    intro: "",
-    items: [],
-    buckets: [],
-  } as ScreenConfig;
-
   const hold = {
     type: "hold-to-fill",
     id: "hold",
@@ -156,7 +148,6 @@ describe("bonus run scored screens", () => {
   } as ScreenConfig;
 
   it("leaves tap-reveal, hold-to-fill, and completion unscored", () => {
-    expect(bonusRunUnitForScreen(tapReveal, 0)).toBeNull();
     expect(bonusRunUnitForScreen(hold, 1)).toBeNull();
     expect(bonusRunUnitForScreen(completion, 2)).toBeNull();
   });

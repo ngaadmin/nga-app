@@ -67,7 +67,7 @@ describe("heart-costing screens", () => {
 
     expect(screenHeartCost(screen(8, "1")).costsHeart).toBe(false);
     expect(screenHeartCost(screen(8, "1-buy")).costsHeart).toBe(false);
-    expect(screenHeartCost(screen(1, "3")).costsHeart).toBe(false);
+    expect(screenHeartCost(screen(1, "3")).costsHeart).toBe(true);
     expect(screenHeartCost(screen(9, "1")).costsHeart).toBe(false);
     expect(screenHeartCost(screen(3, "2")).costsHeart).toBe(false);
     expect(screenHeartCost(screen(3, "7")).costsHeart).toBe(false);

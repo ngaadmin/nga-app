@@ -138,14 +138,6 @@ function assertPlayable(screen: ScreenConfig, where: string) {
       );
       expect(screen.prompt.trim(), where).not.toBe("");
       return;
-    case "tap-reveal":
-      expect(screen.items.length, where).toBeGreaterThan(0);
-      expect(screen.buckets.length, where).toBeGreaterThan(0);
-      expect(
-        screen.items.every((item) => screen.buckets.some((bucket) => bucket.id === item.bucket)),
-        where,
-      ).toBe(true);
-      return;
     case "bucket-sort":
       expect(screen.items.length, where).toBeGreaterThan(0);
       expect(screen.buckets.length, where).toBeGreaterThan(0);
@@ -330,7 +322,6 @@ describe("module 1 screens from Screens1.csv", () => {
             csvError &&
             screen.type !== "completion" &&
             screen.type !== "narrative-bonus" &&
-            screen.type !== "tap-reveal" &&
             screen.type !== "skill-hub"
           ) {
             expect(JSON.stringify(screen), where).toContain(csvError);

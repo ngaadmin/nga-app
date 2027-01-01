@@ -10,6 +10,7 @@ import {
   LessonScreenLayout,
   lessonFeedbackCopy,
 } from "@/components/academy/lesson/lesson-ui";
+import { lessonTypeAnswerClass } from "@/components/academy/lesson/lesson-shared-styles";
 import type { TrueFalseScreenConfig } from "@/lib/academy/lessons/types";
 import {
   celebrateLessonCorrectAnswer,
@@ -102,7 +103,7 @@ export function TrueFalseScreen({
                   <LessonAnswerTick className="absolute -right-4 top-1/2 -translate-y-1/2" />
                 ) : null}
               </span>
-              <span className="font-sans text-[18px] font-semibold leading-none text-[#14213D]">
+              <span className={lessonTypeAnswerClass}>
                 {option === "true" ? "True" : "False"}
               </span>
             </button>

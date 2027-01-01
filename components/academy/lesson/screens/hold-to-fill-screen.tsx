@@ -177,13 +177,13 @@ export function HoldToFillScreen({
   );
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-stretch gap-4">
       <LessonPromptParagraphs
         text={screen.narrative}
-        className={cn(lessonPromptClass, "mb-0 text-center")}
+        className={cn(lessonPromptClass, "mb-0 w-full")}
       />
       {screen.cta ? (
-        <p className={cn(lessonPromptClass, "mb-0 text-center")}>{screen.cta}</p>
+        <p className={cn(lessonPromptClass, "mb-0 w-full")}>{screen.cta}</p>
       ) : null}
       <div className="flex w-full flex-col items-center gap-2">
         <button

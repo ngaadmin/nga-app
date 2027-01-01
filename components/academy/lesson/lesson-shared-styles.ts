@@ -2,8 +2,31 @@ import { cn } from "@/lib/utils/cn";
 import type { SortBucketTone } from "@/lib/academy/lessons/types/shared-blocks";
 import { resolveChoiceSelectionVariant } from "@/lib/academy/lessons/choice-evaluation";
 
+/**
+ * Shared lesson type scale. Templates use these tokens and do not override
+ * size or family. Prompt matches the story beat. Answer and item labels share
+ * one Inter size. Buttons share one size and keep it while pressed.
+ */
+export const lessonTypePromptClass =
+  "text-left font-heading text-[20px] font-semibold leading-[1.35] text-[#031F82] whitespace-pre-line";
+
+export const lessonTypeBodyClass =
+  "text-left font-heading text-[20px] font-semibold leading-[1.45] text-[#031F82] whitespace-pre-line";
+
+export const lessonTypeAnswerClass =
+  "font-sans text-[18px] font-semibold leading-[1.25] text-[#14213D]";
+
+export const lessonTypeItemClass =
+  "font-sans text-[18px] font-semibold leading-[1.25] text-[#031F82]";
+
+export const lessonTypeButtonClass =
+  "font-heading text-[16px] font-bold leading-none";
+
+export const lessonTypeCaptionClass =
+  "font-sans text-[14px] font-medium leading-snug text-[#5A6A99]";
+
 /** Minimum comfortable size for interactive cards, chips, and list rows. */
-export const lessonInteractiveTextClass = "text-lg font-medium";
+export const lessonInteractiveTextClass = lessonTypeAnswerClass;
 
 /** Gentle top offset so short screens don't hug the chrome. */
 export const lessonScreenContentOffsetClass = "pt-0";
@@ -15,32 +38,27 @@ export const lessonScreenContentOffsetClass = "pt-0";
 export const lessonScreenInlinePaddingClass = "lesson-screen-inline";
 
 /** Top instructional / prompt copy. Sized for a phone held at arm's length. */
-export const lessonPromptClass =
-  "font-heading text-[20px] font-semibold leading-[1.35] text-[#031F82]";
+export const lessonPromptClass = lessonTypePromptClass;
 
 /** Short task directive — same scale as prompt. */
-export const lessonInstructionClass =
-  "font-heading text-[20px] font-semibold leading-[1.35] text-[#031F82]";
+export const lessonInstructionClass = lessonTypePromptClass;
 
 /** Bold call-to-action under intro copy. */
 export const lessonCtaClass =
-  "font-heading text-[20px] font-bold leading-snug text-[#031F82]";
+  "text-left font-heading text-[20px] font-bold leading-snug text-[#031F82] whitespace-pre-line";
 
 /** Secondary narrative body copy beneath instructions. */
-export const lessonNarrativeClass =
-  "font-heading text-[20px] font-semibold leading-[1.45] text-[#031F82]";
+export const lessonNarrativeClass = lessonTypeBodyClass;
 
 /** Small section labels (Round 1 of 3, axis labels). */
 export const lessonEyebrowClass =
   "font-heading text-base font-bold text-[#031F82]";
 
 /** Option / answer text inside interactive cards. */
-export const lessonOptionTextClass =
-  "text-left font-sans text-[18px] font-medium leading-[1.35] text-[#031F82]";
+export const lessonOptionTextClass = `text-left ${lessonTypeAnswerClass}`;
 
 /** Labels beneath standalone icon options (tap-reveal, spotlight). */
-export const lessonIconLabelClass =
-  "text-center font-sans text-[18px] font-semibold leading-[1.35] text-[#031F82]";
+export const lessonIconLabelClass = `text-center ${lessonTypeItemClass}`;
 
 /** Prompt by default; pass true for short instruction lines only. */
 export function lessonIntroClass(emphasizeInstruction = false): string {
@@ -79,11 +97,11 @@ export const lessonIconMonogramClass =
   "font-heading text-base font-bold uppercase text-[#031F82]";
 
 export const lessonItemChipClass =
-  "flex items-center gap-3 border-0 bg-transparent p-0 text-left font-sans text-[18px] font-medium text-[#031F82]";
+  `flex items-center gap-3 border-0 bg-transparent p-0 text-left ${lessonTypeAnswerClass}`;
 
 /** Savings-goal row. Grab cursor and circle-chip border, sized like a sort card. */
 export const lessonSavingsGoalChipClass =
-  "flex w-full min-h-12 cursor-grab touch-none select-none items-center gap-3 rounded-2xl border-2 border-[#BDE9FB] bg-white px-3 py-1 text-left font-sans text-[18px] font-medium leading-snug text-[#031F82] shadow-sm transition-all active:cursor-grabbing active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0CC1E0]";
+  `flex w-full min-h-12 cursor-grab touch-none select-none items-center gap-3 rounded-2xl border-2 border-[#BDE9FB] bg-white px-3 py-1 text-left ${lessonTypeAnswerClass} shadow-sm transition-all active:cursor-grabbing active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0CC1E0]`;
 
 /** Savings drop well. Tint only — no outline. */
 export const lessonSavingsGoalDropClass =
@@ -157,7 +175,7 @@ export const lessonSortStatementEmojiClass = lessonSortItemEmojiClass;
 
 /** Draggable pool chip — full grid cell, large enough for kids to grab. */
 export const lessonSortStatementCardClass =
-  "flex min-h-12 w-full cursor-grab touch-none select-none items-center justify-start gap-3 border-0 bg-transparent p-0 text-left font-sans text-[18px] font-medium leading-snug text-[#031F82] transition-transform active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0CC1E0]";
+  `flex min-h-12 w-full cursor-grab touch-none select-none items-center justify-start gap-3 border-0 bg-transparent p-0 text-left ${lessonTypeAnswerClass} transition-transform active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0CC1E0]`;
 
 /** Horizontal row inside priced sort cards — icon left, text column right. */
 export const lessonPricedItemRowClass =
@@ -181,7 +199,7 @@ export const lessonSpentTotalItemPlacedClass =
 
 /** Compact read-only card inside a bucket after drop — no nested outline. */
 export const lessonSortStatementPlacedClass =
-  "flex min-h-12 w-full items-center justify-start gap-3 bg-transparent p-0 text-left font-sans text-[18px] font-medium leading-snug text-[#031F82]";
+  `flex min-h-12 w-full items-center justify-start gap-3 bg-transparent p-0 text-left ${lessonTypeAnswerClass}`;
 
 export type LessonSortBucketTone = SortBucketTone;
 
@@ -328,10 +346,10 @@ export const lessonChoiceOrbCorrectClass = "";
 export const lessonChoiceOrbWrongClass = "lesson-tile-shake";
 
 export const lessonChoiceLayoutClass =
-  "flex w-full items-center gap-3 border-0 bg-transparent p-0 text-left font-sans text-[18px] font-medium leading-[1.35] text-[#031F82]";
+  `flex w-full items-center gap-3 border-0 bg-transparent p-0 text-left ${lessonTypeAnswerClass}`;
 
 export const lessonChoiceLabelClass =
-  "min-w-0 flex-1 font-sans text-[18px] font-medium leading-[1.35] text-[#031F82]";
+  `min-w-0 flex-1 ${lessonTypeAnswerClass}`;
 
 export const lessonChoiceBaseClass = cn(
   lessonChoiceLayoutClass,
@@ -392,13 +410,13 @@ export const lessonSortRowClass =
 
 /** Rank-order card: emoji, then the choice. The pill itself stays put. */
 export const lessonRankOrderCardClass =
-  "grid w-full min-w-0 grid-cols-[2rem_minmax(0,1fr)] cursor-grab touch-none select-none items-center gap-2.5 rounded-full bg-transparent px-3.5 py-2 font-sans text-[15px] font-medium text-[#14213D] active:cursor-grabbing";
+  `grid w-full min-w-0 grid-cols-[2rem_minmax(0,1fr)] cursor-grab touch-none select-none items-center gap-2.5 rounded-full bg-transparent px-3.5 py-2 ${lessonTypeAnswerClass} active:cursor-grabbing`;
 
 export const lessonRankOrderNumberClass = lessonSequenceNumberClass;
 
 /** Compact pill pool chip (word-drop, drag pools). */
 export const lessonSortPoolChipClass =
-  "inline-flex min-h-11 cursor-grab touch-none select-none items-center justify-center rounded-full border-0 px-3.5 py-2 font-sans text-[18px] font-semibold text-[#14213D] active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#031F82]";
+  `inline-flex min-h-11 cursor-grab touch-none select-none items-center justify-center rounded-full border-0 px-3.5 py-2 ${lessonTypeAnswerClass} active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#031F82]`;
 
 /** @deprecated Prefer lessonSortRowClass for full-width sort lists. */
 export const lessonSortChipClass = lessonSortRowClass;
@@ -435,7 +453,7 @@ export const lessonCompletionHeroMedalClass =
   "max-h-[11rem] w-full max-w-[11rem] sm:max-h-[14rem] sm:max-w-[14rem]";
 
 export const lessonHoldButtonClass =
-  "relative min-w-[148px] h-12 select-none overflow-hidden rounded-full border-0 bg-[#0CC1E0] px-6 text-center font-heading text-base font-bold text-white shadow-[0_5px_0_#099FB8] disabled:cursor-not-allowed disabled:opacity-40";
+  `relative min-w-[148px] h-12 select-none overflow-hidden rounded-full border-0 bg-[#0CC1E0] px-6 text-center ${lessonTypeButtonClass} text-white shadow-[0_5px_0_#099FB8] disabled:cursor-not-allowed disabled:opacity-40`;
 
 /** Done stays bright: the frozen button is the win, not a disabled control. */
 export const lessonHoldButtonCompleteClass =
@@ -447,17 +465,21 @@ export const LESSON_CASH_IN_LABEL = "Bank My Coins";
 export const LESSON_CASH_IN_RETRY_LABEL = "Couldn't save your coins. Try again.";
 
 const LESSON_PRIMARY_ACTION_CLASS =
-  "flex h-14 w-full items-center justify-center rounded-full border-0 bg-[#031F82] text-center font-heading text-[19px] font-bold text-white shadow-[0_4px_0_#FFB822] disabled:cursor-default disabled:bg-[#DCE3F5] disabled:text-[#8C98B8] disabled:shadow-none";
+  `flex h-12 w-full items-center justify-center rounded-full border-0 bg-[#031F82] text-center ${lessonTypeButtonClass} text-white shadow-[0_4px_0_#FFB822] active:text-[16px] disabled:cursor-default disabled:bg-[#DCE3F5] disabled:text-[#8C98B8] disabled:shadow-none`;
 
 export const lessonNextButtonClass = LESSON_PRIMARY_ACTION_CLASS;
 
+/** In-lesson Continue. Small navy pill, never full width. */
+export const lessonContinueButtonClass =
+  `mx-auto flex h-12 w-auto min-w-[148px] items-center justify-center rounded-full border-0 bg-[#031F82] px-8 text-center ${lessonTypeButtonClass} text-white shadow-[0_4px_0_#FFB822] active:text-[16px] disabled:cursor-default disabled:bg-[#DCE3F5] disabled:text-[#8C98B8] disabled:shadow-none`;
+
 /** Approved slider and sort screens: a 200×48 cyan pill that fades until the answer is in. */
 export const lessonCyanNextButtonClass =
-  "mx-auto flex h-12 w-[200px] items-center justify-center rounded-3xl border-0 bg-[#0CC1E0] text-center font-heading text-base font-bold text-white shadow-[0_5px_0_#099FB8] disabled:cursor-default disabled:opacity-40 disabled:shadow-none";
+  `mx-auto flex h-12 w-[200px] items-center justify-center rounded-3xl border-0 bg-[#0CC1E0] text-center ${lessonTypeButtonClass} text-white shadow-[0_5px_0_#099FB8] active:text-[16px] disabled:cursor-default disabled:opacity-40 disabled:shadow-none`;
 
 /** Rank-order submit matches the pinned Next control in the lesson footer. */
 export const lessonSubmitAnswerClass =
-  "mx-auto mt-2.5 flex w-1/2 items-center justify-center rounded-2xl border-0 bg-[#031F82] px-3 py-2.5 text-center font-heading text-[15px] font-extrabold text-white";
+  `mx-auto mt-2.5 flex h-12 w-1/2 items-center justify-center rounded-2xl border-0 bg-[#031F82] px-3 text-center ${lessonTypeButtonClass} text-white active:text-[16px]`;
 
 // ─── Layout surfaces ─────────────────────────────────────────────────────────
 
@@ -599,10 +621,10 @@ export const lessonSpentTotalLabelCompleteClass =
 // ─── Word-drop blank slots ───────────────────────────────────────────────────
 
 export const lessonBlankSlotClass =
-  "inline-flex min-h-11 min-w-[7.5rem] items-center justify-center align-middle mx-[4px] border-0 border-b-[3px] border-[#0CC1E0] bg-transparent px-2 font-heading text-[20px] font-semibold text-[#031F82]";
+  `inline-flex min-h-11 min-w-[7.5rem] items-center justify-center align-middle mx-[4px] border-0 border-b-[3px] border-[#0CC1E0] bg-transparent px-2 ${lessonTypePromptClass}`;
 
 export const lessonBlankSlotFilledClass =
-  "inline-flex min-h-11 min-w-[7.5rem] items-center justify-center align-middle mx-[4px] border-0 border-b-[3px] border-[#0CC1E0] bg-transparent px-2 font-heading text-[20px] font-semibold text-[#031F82]";
+  `inline-flex min-h-11 min-w-[7.5rem] items-center justify-center align-middle mx-[4px] border-0 border-b-[3px] border-[#0CC1E0] bg-transparent px-2 ${lessonTypePromptClass}`;
 
 export const lessonRangeSliderClass = "lesson-range-slider w-full cursor-pointer";
 

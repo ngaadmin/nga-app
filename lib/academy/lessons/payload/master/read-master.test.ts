@@ -379,6 +379,43 @@ describe("master workbook reader", () => {
     expect(saveDraft).not.toHaveBeenCalled();
   });
 
+  it("writes AUDIO lines onto an interaction row that names an audio file", () => {
+    const read = masterModuleFromSheets([
+      lessonDetailsSheet(),
+      {
+        name: "M1 Explorer",
+        rows: [
+          { row: 1, values: cohortHeader("Explorer") },
+          ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((lesson) => ({
+            row: lesson + 1,
+            values: [
+              "1",
+              String(lesson),
+              "1",
+              "word-drop",
+              "Hi ______.",
+              "concept-wallet.webp",
+              "OPTIONS: a\nCORRECT: a",
+              lesson === 1 ? "explorer-m1-l1-s1-dd935bd4.mp3" : "",
+            ],
+          })),
+        ],
+      },
+      { name: "M1 Pathfinder", rows: lessonRows("Pathfinder", "Pathfinder") },
+      { name: "M1 Maverick", rows: lessonRows("Maverick", "Maverick") },
+    ]);
+    expect(read.issues).toEqual([]);
+    const lessonOne = read.byCohort.explorer.find((lesson) => lesson.lessonNumber === 1);
+    const lessonTwo = read.byCohort.explorer.find((lesson) => lesson.lessonNumber === 2);
+    expect(lessonOne?.screens[0]?.settings.explorer).toContain(
+      "AUDIO: https://test-project.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-l1-s1-dd935bd4.mp3",
+    );
+    expect(lessonOne?.screens[0]?.settings.explorer).toContain("AUDIO_MS: 0");
+    expect(lessonTwo?.screens[0]?.settings.explorer).not.toContain("AUDIO:");
+    const mapped = resolvePayloadLesson(lessonOne!, "explorer", 1).screens[0];
+    expect(mapped?.audio?.src).toContain("explorer-m1-l1-s1-dd935bd4.mp3");
+  });
+
   it("reads M1 tabs and ignores header-only M2 tabs", () => {
     const read = masterModuleFromSheets([
       lessonDetailsSheet(),

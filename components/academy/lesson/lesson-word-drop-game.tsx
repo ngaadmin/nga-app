@@ -603,7 +603,7 @@ export const LessonWordDropGame = forwardRef<
       reserve ? longestBankLabel : visibleBlankWord(blankIndex);
     return (
         <p
-          className={cn(lessonNarrativeClass, "mb-5 text-[22px] [grid-area:1/1]", reserve && "invisible")}
+          className={cn(lessonNarrativeClass, "mb-5 [grid-area:1/1]", reserve && "invisible")}
           aria-hidden={reserve || undefined}
         >
           {parts.map((part, index) => {
@@ -653,7 +653,7 @@ export const LessonWordDropGame = forwardRef<
                       }}
                       className={cn(
                         blankSlotClass(blankIndex, Boolean(wordIn(blankIndex))),
-                        "select-none text-[22px]",
+                        "select-none",
                         choices[blankIndex] && "cursor-grab touch-none",
                       )}
                     >
@@ -662,7 +662,6 @@ export const LessonWordDropGame = forwardRef<
                           data-word-drop-slot-chip={reserve ? undefined : ""}
                           className={cn(
                             lessonSortPoolChipClass,
-                            "text-[20px]",
                             !reserve &&
                               choices[blankIndex] &&
                               isFlying(choices[blankIndex]!) &&
@@ -718,7 +717,7 @@ export const LessonWordDropGame = forwardRef<
                 key={item.id}
                 aria-hidden
                 data-word-drop-placeholder
-                className={cn(lessonSortPoolChipClass, "invisible text-[20px]")}
+                className={cn(lessonSortPoolChipClass, "invisible")}
               >
                 <AnswerEmojiLabel label={item.label} />
               </span>
@@ -744,7 +743,7 @@ export const LessonWordDropGame = forwardRef<
               }}
               className={cn(
                 lessonSortPoolChipClass,
-                "lesson-touch-target text-[20px]",
+                "lesson-touch-target",
                 isFlying(item.id) && "opacity-0",
                 pressedChip?.itemId === item.id &&
                   pressedChip.fromBlankIndex === null &&
@@ -770,7 +769,7 @@ export const LessonWordDropGame = forwardRef<
             ref={attachFlightNode}
             aria-hidden
             data-word-drop-flight={flight.itemId}
-            className={cn(lessonSortPoolChipClass, "pointer-events-none fixed text-[20px]")}
+            className={cn(lessonSortPoolChipClass, "pointer-events-none fixed")}
             style={{
               position: "fixed",
               left: flight.from.left,

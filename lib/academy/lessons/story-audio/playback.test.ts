@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   STORY_BEAT_NEXT_LOCK_MS,
+  applyStoryVoiceSpeed,
   createStoryPlayback,
   storyBeatNextEnabled,
   type StoryAudioSink,
@@ -213,6 +214,16 @@ describe("story beat autoplay", () => {
     expect(started).toBe(true);
     expect(calls).toEqual(["play:/clips/intro.mp3:muted=false"]);
     expect(playback.isBlocked()).toBe(false);
+  });
+
+  it("applies playbackRate and keeps the voice pitch", () => {
+    const audio = {
+      playbackRate: 1,
+      preservesPitch: false,
+    } as HTMLAudioElement;
+    applyStoryVoiceSpeed(audio, 1.25);
+    expect(audio.playbackRate).toBe(1.25);
+    expect(audio.preservesPitch).toBe(true);
   });
 
   it("keeps the blocked clip when play is rejected", async () => {

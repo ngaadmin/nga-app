@@ -1,0 +1,342 @@
+{
+  "level": 1,
+  "screens": [
+    {
+      "text": {
+        "explorer": "Meet Lars. He's full of schemes, generous with everything he has and always up for the next fun thing.\n\nHe's 11, and he loves riding his bike. But it's old and he wants a proper mountain bike.\n\nHe has $20 in savings. A mountain bike costs far more than that, and Lars spends money the moment he gets it. When his friends buy something, he buys it too, and only thinks about the bike afterwards.",
+        "maverick": "Meet Lars. He's full of schemes, generous with everything he has and always up for the next fun thing.\n\nHe's 11, and he loves riding his bike. But it's old and he wants a proper mountain bike.\n\nHe has $20 in savings. A mountain bike costs far more than that, and Lars spends money the moment he gets it. When his friends buy something, he buys it too, and only thinks about the bike afterwards.",
+        "pathfinder": "Meet Lars. He's full of schemes, generous with everything he has and always up for the next fun thing.\n\nHe's 11, and he loves riding his bike. But it's old and he wants a proper mountain bike.\n\nHe has $20 in savings. A mountain bike costs far more than that, and Lars spends money the moment he gets it. When his friends buy something, he buys it too, and only thinks about the bike afterwards."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "explorer-m1-l1-intro-lars-family-r3.webp",
+        "maverick": "explorer-m1-l1-intro-lars-family-r3.webp",
+        "pathfinder": "explorer-m1-l1-intro-lars-family-r3.webp"
+      },
+      "gameType": "scenario-beat",
+      "settings": {
+        "explorer": "ID: explorer-m1-intro-beat1\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-intro-beat1-bd367ea1.mp3\nAUDIO_MS: 0\nCREDIT: Voice created with Grok",
+        "maverick": "ID: explorer-m1-intro-beat1\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-intro-beat1-bd367ea1.mp3\nAUDIO_MS: 0\nCREDIT: Voice created with Grok",
+        "pathfinder": "ID: explorer-m1-intro-beat1\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-intro-beat1-bd367ea1.mp3\nAUDIO_MS: 0\nCREDIT: Voice created with Grok"
+      },
+      "screenLabel": "explorer-m1-intro-beat1",
+      "screenNumber": 0
+    },
+    {
+      "text": {
+        "explorer": "His big brother Senna is the opposite. Senna has a dog walking business, and he can tell you exactly how much money he has. Whereas Lars can only tell you exactly where he spent it last.\n\nJoin Lars as he goes from spending every dollar to earning and saving for the mountain bike he wants.",
+        "maverick": "His big brother Senna is the opposite. Senna has a dog walking business, and he can tell you exactly how much money he has. Whereas Lars can only tell you exactly where he spent it last.\n\nJoin Lars as he goes from spending every dollar to earning and saving for the mountain bike he wants.",
+        "pathfinder": "His big brother Senna is the opposite. Senna has a dog walking business, and he can tell you exactly how much money he has. Whereas Lars can only tell you exactly where he spent it last.\n\nJoin Lars as he goes from spending every dollar to earning and saving for the mountain bike he wants."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "senna-hands-on-hips-512.webp",
+        "maverick": "senna-hands-on-hips-512.webp",
+        "pathfinder": "senna-hands-on-hips-512.webp"
+      },
+      "gameType": "scenario-beat",
+      "settings": {
+        "explorer": "ID: explorer-m1-intro-beat2\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-intro-beat2-48160a60.mp3\nAUDIO_MS: 0\nFOLLOW: Are you ready? Let's go!\nCREDIT: Voice created with Grok",
+        "maverick": "ID: explorer-m1-intro-beat2\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-intro-beat2-48160a60.mp3\nAUDIO_MS: 0\nFOLLOW: Are you ready? Let's go!\nCREDIT: Voice created with Grok",
+        "pathfinder": "ID: explorer-m1-intro-beat2\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-intro-beat2-48160a60.mp3\nAUDIO_MS: 0\nFOLLOW: Are you ready? Let's go!\nCREDIT: Voice created with Grok"
+      },
+      "screenLabel": "explorer-m1-intro-beat2",
+      "screenNumber": 0
+    },
+    {
+      "text": {
+        "explorer": "It's Lars's birthday, and he has $20. At the shops he buys a $9 pack of fishing lures before he has thought about it. Buying without thinking is ______.",
+        "maverick": "It's Lars's birthday, and he has $20. At the shops he buys a $9 pack of fishing lures before he has thought about it. Buying without thinking is ______.",
+        "pathfinder": "It's Lars's birthday, and he has $20. At the shops he buys a $9 pack of fishing lures before he has thought about it. Buying without thinking is ______."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "lars-celebrating-512.webp",
+        "maverick": "lars-celebrating-512.webp",
+        "pathfinder": "lars-celebrating-512.webp"
+      },
+      "gameType": "word-drop",
+      "settings": {
+        "explorer": "OPTIONS: \u26a1 automatic | \ud83d\udcdd planned | \ud83e\udde0 careful\nCORRECT: \u26a1 automatic",
+        "maverick": "OPTIONS: \u26a1 automatic | \ud83d\udcdd planned | \ud83e\udde0 careful\nCORRECT: \u26a1 automatic",
+        "pathfinder": "OPTIONS: \u26a1 automatic | \ud83d\udcdd planned | \ud83e\udde0 careful\nCORRECT: \u26a1 automatic"
+      },
+      "screenLabel": "1",
+      "screenNumber": 1
+    },
+    {
+      "text": {
+        "explorer": "Tap each card to find out if it is trying to rush Lars into buying.",
+        "maverick": "Tap each card to find out if it is trying to rush Lars into buying.",
+        "pathfinder": "Tap each card to find out if it is trying to rush Lars into buying."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "gameType": "tap-reveal",
+      "settings": {
+        "explorer": "ITEMS:\nYES: \u23f3 Only 3 left at this price!\nYES: \ud83d\udc65 Everyone at school has one!\nYES: \u23f0 Deal ends today!\nNO: \ud83c\udfa3 Fishing lures, $9\nNO: \u2728 Stickers, $6",
+        "maverick": "ITEMS:\nYES: \u23f3 Only 3 left at this price!\nYES: \ud83d\udc65 Everyone at school has one!\nYES: \u23f0 Deal ends today!\nNO: \ud83c\udfa3 Fishing lures, $9\nNO: \u2728 Stickers, $6",
+        "pathfinder": "ITEMS:\nYES: \u23f3 Only 3 left at this price!\nYES: \ud83d\udc65 Everyone at school has one!\nYES: \u23f0 Deal ends today!\nNO: \ud83c\udfa3 Fishing lures, $9\nNO: \u2728 Stickers, $6"
+      },
+      "screenLabel": "2",
+      "screenNumber": 2
+    },
+    {
+      "text": {
+        "explorer": "Lars had already bought a $9 pack of fishing lures at the shops. Then he spotted a sheet of stickers by the counter, and into the bag it went for $6.\n\nSenna was on the couch when Lars walked in. \"Nice lures,\" he said. \"How much were they?\"\n\n\"Nine dollars.\"\n\n\"And the stickers?\"\n\n\"Six.\" Lars stopped. \"So I've got some money left. I think.\"\n\nThen the family tablet buzzed. A banner filled the screen. LIMITED EDITION BIKE LIGHT. Neon green. Only 50 made. $5. Deal ends in one minute.\n\nA timer was already counting down. Lars had exactly $5.",
+        "maverick": "Lars had already bought a $9 pack of fishing lures at the shops. Then he spotted a sheet of stickers by the counter, and into the bag it went for $6.\n\nSenna was on the couch when Lars walked in. \"Nice lures,\" he said. \"How much were they?\"\n\n\"Nine dollars.\"\n\n\"And the stickers?\"\n\n\"Six.\" Lars stopped. \"So I've got some money left. I think.\"\n\nThen the family tablet buzzed. A banner filled the screen. LIMITED EDITION BIKE LIGHT. Neon green. Only 50 made. $5. Deal ends in one minute.\n\nA timer was already counting down. Lars had exactly $5.",
+        "pathfinder": "Lars had already bought a $9 pack of fishing lures at the shops. Then he spotted a sheet of stickers by the counter, and into the bag it went for $6.\n\nSenna was on the couch when Lars walked in. \"Nice lures,\" he said. \"How much were they?\"\n\n\"Nine dollars.\"\n\n\"And the stickers?\"\n\n\"Six.\" Lars stopped. \"So I've got some money left. I think.\"\n\nThen the family tablet buzzed. A banner filled the screen. LIMITED EDITION BIKE LIGHT. Neon green. Only 50 made. $5. Deal ends in one minute.\n\nA timer was already counting down. Lars had exactly $5."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "lars-walking-512.webp",
+        "maverick": "lars-walking-512.webp",
+        "pathfinder": "lars-walking-512.webp"
+      },
+      "gameType": "scenario-beat",
+      "settings": {
+        "explorer": "ID: explorer-m1-l1-beat1\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-l1-beat1-a061808e.mp3\nAUDIO_MS: 0",
+        "maverick": "ID: explorer-m1-l1-beat1\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-l1-beat1-a061808e.mp3\nAUDIO_MS: 0",
+        "pathfinder": "ID: explorer-m1-l1-beat1\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-l1-beat1-a061808e.mp3\nAUDIO_MS: 0"
+      },
+      "screenLabel": "explorer-m1-l1-beat1",
+      "screenNumber": 0
+    },
+    {
+      "text": {
+        "explorer": "Add up what Lars spent from his birthday money. Fishing lures $9, stickers $6. How much is that?",
+        "maverick": "Add up what Lars spent from his birthday money. Fishing lures $9, stickers $6. How much is that?",
+        "pathfinder": "Add up what Lars spent from his birthday money. Fishing lures $9, stickers $6. How much is that?"
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "concept-coin-stack-r2.webp",
+        "maverick": "concept-coin-stack-r2.webp",
+        "pathfinder": "concept-coin-stack-r2.webp"
+      },
+      "gameType": "multiple-choice",
+      "settings": {
+        "explorer": "CHOICE A: $13\nCHOICE B: $15\nCHOICE C: $17\nCORRECT: B",
+        "maverick": "CHOICE A: $13\nCHOICE B: $15\nCHOICE C: $17\nCORRECT: B",
+        "pathfinder": "CHOICE A: $13\nCHOICE B: $15\nCHOICE C: $17\nCORRECT: B"
+      },
+      "screenLabel": "3",
+      "screenNumber": 3
+    },
+    {
+      "text": {
+        "explorer": "Here are four steps for stopping to think before you buy. Put them in order.",
+        "maverick": "Here are four steps for stopping to think before you buy. Put them in order.",
+        "pathfinder": "Here are four steps for stopping to think before you buy. Put them in order."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "lars-deciding-512.webp",
+        "maverick": "lars-deciding-512.webp",
+        "pathfinder": "lars-deciding-512.webp"
+      },
+      "gameType": "rank-order",
+      "settings": {
+        "explorer": "ITEMS: \ud83e\udd14 Ask yourself if you need it.\nITEMS: \ud83d\udc40 Notice the urge to buy.\nITEMS: \ud83d\uded2 Choose: buy it or skip it.\nITEMS: \u23f3 Give yourself time to think.\nORDER: notice, time, need, choose",
+        "maverick": "ITEMS: \ud83e\udd14 Ask yourself if you need it.\nITEMS: \ud83d\udc40 Notice the urge to buy.\nITEMS: \ud83d\uded2 Choose: buy it or skip it.\nITEMS: \u23f3 Give yourself time to think.\nORDER: notice, time, need, choose",
+        "pathfinder": "ITEMS: \ud83e\udd14 Ask yourself if you need it.\nITEMS: \ud83d\udc40 Notice the urge to buy.\nITEMS: \ud83d\uded2 Choose: buy it or skip it.\nITEMS: \u23f3 Give yourself time to think.\nORDER: notice, time, need, choose"
+      },
+      "screenLabel": "4",
+      "screenNumber": 4
+    },
+    {
+      "text": {
+        "explorer": "The banner says the deal ends in one minute, and the timer is counting down. Press and hold to freeze it, then stop and think.",
+        "maverick": "The banner says the deal ends in one minute, and the timer is counting down. Press and hold to freeze it, then stop and think.",
+        "pathfinder": "The banner says the deal ends in one minute, and the timer is counting down. Press and hold to freeze it, then stop and think."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "concept-piggy-bank-r2.webp",
+        "maverick": "concept-piggy-bank-r2.webp",
+        "pathfinder": "concept-piggy-bank-r2.webp"
+      },
+      "gameType": "hold-to-fill",
+      "settings": {
+        "explorer": "HOLD: \u2744\ufe0f HOLD TO FREEZE \u2744\ufe0f\nFROZEN: \u2744\ufe0f FROZEN \u2744\ufe0f\nSUCCESS: Frozen! Now Lars has time to think.",
+        "maverick": "HOLD: \u2744\ufe0f HOLD TO FREEZE \u2744\ufe0f\nFROZEN: \u2744\ufe0f FROZEN \u2744\ufe0f\nSUCCESS: Frozen! Now Lars has time to think.",
+        "pathfinder": "HOLD: \u2744\ufe0f HOLD TO FREEZE \u2744\ufe0f\nFROZEN: \u2744\ufe0f FROZEN \u2744\ufe0f\nSUCCESS: Frozen! Now Lars has time to think."
+      },
+      "screenLabel": "5",
+      "screenNumber": 5
+    },
+    {
+      "text": {
+        "explorer": "Lars put the tablet face down and asked himself one question. Do I need a bike light?\n\nHe already had one. It was clipped to his old bike, and it worked fine.\n\n\"Why are you glaring at an upside down tablet?\" Senna asked.\n\n\"There's a limited edition bike light for five dollars.\"\n\n\"Do you ride at night?\"\n\n\"No.\"\n\n\"So what's it for?\"\n\nLars thought about it. \"It looks cool.\"\n\n\"Is that worth your last five dollars?\"\n\nLars didn't answer. He let the time run out and Lars still had his $5. He was secretly pleased he resisted the buy.",
+        "maverick": "Lars put the tablet face down and asked himself one question. Do I need a bike light?\n\nHe already had one. It was clipped to his old bike, and it worked fine.\n\n\"Why are you glaring at an upside down tablet?\" Senna asked.\n\n\"There's a limited edition bike light for five dollars.\"\n\n\"Do you ride at night?\"\n\n\"No.\"\n\n\"So what's it for?\"\n\nLars thought about it. \"It looks cool.\"\n\n\"Is that worth your last five dollars?\"\n\nLars didn't answer. He let the time run out and Lars still had his $5. He was secretly pleased he resisted the buy.",
+        "pathfinder": "Lars put the tablet face down and asked himself one question. Do I need a bike light?\n\nHe already had one. It was clipped to his old bike, and it worked fine.\n\n\"Why are you glaring at an upside down tablet?\" Senna asked.\n\n\"There's a limited edition bike light for five dollars.\"\n\n\"Do you ride at night?\"\n\n\"No.\"\n\n\"So what's it for?\"\n\nLars thought about it. \"It looks cool.\"\n\n\"Is that worth your last five dollars?\"\n\nLars didn't answer. He let the time run out and Lars still had his $5. He was secretly pleased he resisted the buy."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "lars-thinking-512.webp",
+        "maverick": "lars-thinking-512.webp",
+        "pathfinder": "lars-thinking-512.webp"
+      },
+      "gameType": "scenario-beat",
+      "settings": {
+        "explorer": "ID: explorer-m1-l1-beat2\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-l1-beat2-b75e7382.mp3\nAUDIO_MS: 0",
+        "maverick": "ID: explorer-m1-l1-beat2\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-l1-beat2-b75e7382.mp3\nAUDIO_MS: 0",
+        "pathfinder": "ID: explorer-m1-l1-beat2\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-l1-beat2-b75e7382.mp3\nAUDIO_MS: 0"
+      },
+      "screenLabel": "explorer-m1-l1-beat2",
+      "screenNumber": 0
+    },
+    {
+      "text": {
+        "explorer": "Quick round. In each pair, pick the buy that needs a second thought.",
+        "maverick": "Quick round. In each pair, pick the buy that needs a second thought.",
+        "pathfinder": "Quick round. In each pair, pick the buy that needs a second thought."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "gameType": "spotlight-rounds",
+      "settings": {
+        "explorer": "ROUNDS:\nA: \ud83c\udfae A new game pass: 'Deal ends tonight!' | B: \ud83d\ude8c Your school excursion money, due this week | CORRECT: A\nA: \ud83c\udf4e Fruit from the kitchen bowl | B: \ud83d\udcf1 A pop up saying: 'Only 2 left at this price!' | CORRECT: B\nA: \ud83e\uddf8 A toy because every kid in your class has one | B: \u26d1\ufe0f A new bike helmet to replace your cracked one | CORRECT: A",
+        "maverick": "ROUNDS:\nA: \ud83c\udfae A new game pass: 'Deal ends tonight!' | B: \ud83d\ude8c Your school excursion money, due this week | CORRECT: A\nA: \ud83c\udf4e Fruit from the kitchen bowl | B: \ud83d\udcf1 A pop up saying: 'Only 2 left at this price!' | CORRECT: B\nA: \ud83e\uddf8 A toy because every kid in your class has one | B: \u26d1\ufe0f A new bike helmet to replace your cracked one | CORRECT: A",
+        "pathfinder": "ROUNDS:\nA: \ud83c\udfae A new game pass: 'Deal ends tonight!' | B: \ud83d\ude8c Your school excursion money, due this week | CORRECT: A\nA: \ud83c\udf4e Fruit from the kitchen bowl | B: \ud83d\udcf1 A pop up saying: 'Only 2 left at this price!' | CORRECT: B\nA: \ud83e\uddf8 A toy because every kid in your class has one | B: \u26d1\ufe0f A new bike helmet to replace your cracked one | CORRECT: A"
+      },
+      "screenLabel": "6",
+      "screenNumber": 6
+    },
+    {
+      "text": {
+        "explorer": "Lars stopped to think about four buys this week and skipped them all. Drag the money he saved on each one into his savings.",
+        "maverick": "Lars stopped to think about four buys this week and skipped them all. Drag the money he saved on each one into his savings.",
+        "pathfinder": "Lars stopped to think about four buys this week and skipped them all. Drag the money he saved on each one into his savings."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "concept-growth-chart-r2.webp",
+        "maverick": "concept-growth-chart-r2.webp",
+        "pathfinder": "concept-growth-chart-r2.webp"
+      },
+      "gameType": "savings-goal",
+      "settings": {
+        "explorer": "TARGET: 18\nLABEL: Savings\nITEMS: \ud83d\udcda Comic book ($6) \ud83c\udf5f Hot chips ($3) \ud83d\udc3b Gummy bears ($4) \ud83d\udd76\ufe0f Sunglasses ($5)",
+        "maverick": "TARGET: 18\nLABEL: Savings\nITEMS: \ud83d\udcda Comic book ($6) \ud83c\udf5f Hot chips ($3) \ud83d\udc3b Gummy bears ($4) \ud83d\udd76\ufe0f Sunglasses ($5)",
+        "pathfinder": "TARGET: 18\nLABEL: Savings\nITEMS: \ud83d\udcda Comic book ($6) \ud83c\udf5f Hot chips ($3) \ud83d\udc3b Gummy bears ($4) \ud83d\udd76\ufe0f Sunglasses ($5)"
+      },
+      "screenLabel": "7",
+      "screenNumber": 7
+    },
+    {
+      "text": {
+        "explorer": "By Sunday night, Lars still had his $5. It was the longest any money had ever stayed with him.\n\nDown the hall, Senna was counting his dog walking money into neat piles. \"Four walks,\" he said. \"Thirty six dollars.\"\n\nThen Mom called from the kitchen. \"Don't forget, Senna's birthday is on Saturday!\"\n\nLars hadn't forgotten. He had promised Senna a phone case, and he had checked the price. It was $10.\n\nHe was $5 short, and Saturday was six days away.",
+        "maverick": "By Sunday night, Lars still had his $5. It was the longest any money had ever stayed with him.\n\nDown the hall, Senna was counting his dog walking money into neat piles. \"Four walks,\" he said. \"Thirty six dollars.\"\n\nThen Mom called from the kitchen. \"Don't forget, Senna's birthday is on Saturday!\"\n\nLars hadn't forgotten. He had promised Senna a phone case, and he had checked the price. It was $10.\n\nHe was $5 short, and Saturday was six days away.",
+        "pathfinder": "By Sunday night, Lars still had his $5. It was the longest any money had ever stayed with him.\n\nDown the hall, Senna was counting his dog walking money into neat piles. \"Four walks,\" he said. \"Thirty six dollars.\"\n\nThen Mom called from the kitchen. \"Don't forget, Senna's birthday is on Saturday!\"\n\nLars hadn't forgotten. He had promised Senna a phone case, and he had checked the price. It was $10.\n\nHe was $5 short, and Saturday was six days away."
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "prop-ex-m1-wallet-r2.webp",
+        "maverick": "prop-ex-m1-wallet-r2.webp",
+        "pathfinder": "prop-ex-m1-wallet-r2.webp"
+      },
+      "gameType": "scenario-beat",
+      "settings": {
+        "explorer": "ID: explorer-m1-l1-beat3\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-l1-beat3-2fb07dfe.mp3\nAUDIO_MS: 0",
+        "maverick": "ID: explorer-m1-l1-beat3\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-l1-beat3-2fb07dfe.mp3\nAUDIO_MS: 0",
+        "pathfinder": "ID: explorer-m1-l1-beat3\nAUDIO: https://ugsvzfbviukmpclvsdct.supabase.co/storage/v1/object/public/academy-media/audio/explorer-m1-l1-beat3-2fb07dfe.mp3\nAUDIO_MS: 0"
+      },
+      "screenLabel": "explorer-m1-l1-beat3",
+      "screenNumber": 0
+    },
+    {
+      "text": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "error": {
+        "explorer": "",
+        "maverick": "",
+        "pathfinder": ""
+      },
+      "image": {
+        "explorer": "medal-skill1-bronze-r2-app.webp",
+        "maverick": "medal-skill1-bronze-r2-app.webp",
+        "pathfinder": "medal-skill1-bronze-r2-app.webp"
+      },
+      "gameType": "completion",
+      "settings": {
+        "explorer": "MEDAL: bronze",
+        "maverick": "MEDAL: bronze",
+        "pathfinder": "MEDAL: bronze"
+      },
+      "screenLabel": "8",
+      "screenNumber": 8
+    }
+  ],
+  "skillId": "stop-and-think",
+  "skillName": "Catch Impulse Spending",
+  "characters": {
+    "support": "Senna",
+    "explorer": "Lars",
+    "maverick": "Lars",
+    "pathfinder": "Lars"
+  },
+  "moduleName": "Control Your Spending",
+  "lessonTitle": "The spending spree",
+  "lessonNumber": 1,
+  "moduleNumber": 1
+}

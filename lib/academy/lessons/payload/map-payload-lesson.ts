@@ -101,7 +101,7 @@ function mergedSettings(copy: PayloadCohortCopy, cohort: MasteryCohort): Setting
 }
 
 const SETTINGS_KEY =
-  /(?:CHOICE\s+[A-Z]|ICON\s+[A-Z]|CORRECT|OPTIONS|BUTTON|CONTINUE|SOURCE|TARGET|RESULT|ORDER|ITEMS|ROUNDS|MEDAL|AVAILABLE|LABEL|HOLD|FROZEN|SUCCESS|ID|SHORT|LONG|NEED|WANT|YES|NO)\s*:|(?:^|\s)([A-H])\s*:/gi;
+  /(?:CHOICE\s+[A-Z]|DOOR\s+\d+|ICON\s+[A-Z]|ENTRY|CORRECT|OPTIONS|BUTTON|CONTINUE|SOURCE|TARGET|RESULT|ORDER|ITEMS|ROUNDS|MEDAL|AVAILABLE|LABEL|HOLD|FROZEN|SUCCESS|ID|SHORT|LONG|NEED|WANT|YES|NO)\s*:|(?:^|\s)([A-H])\s*:/gi;
 
 /** Split one settings line on later keys such as `CHOICE B:` or `CORRECT:`. */
 function settingsParts(line: string): string[] {
@@ -152,8 +152,28 @@ function parseSettings(raw: string): SettingEntry[] {
  */
 function continueGoLabel(raw: string): string | undefined {
   const withoutChoices = raw.replace(/CHOICE\s+[A-Z]\s*:[^\n\r]*/gi, "");
-  const match = /CONTINUE\s*(?:→|->)\s*GO\s+Screen\s+([A-Za-z0-9-]+)/i.exec(withoutChoices);
-  return match?.[1];
+  const match = CONTINUE_GO.exec(withoutChoices);
+  return match?.[2];
+}
+
+/**
+ * `CONTINUE → GO Screen 3`, optionally with cash steps in between:
+ * `CONTINUE → SET cash=cash-5 → GO Screen 5-buy`. Group 1 is the steps.
+ */
+const CONTINUE_GO =
+  /CONTINUE\s*(?:→|->)((?:\s*SET\s+cash\s*=[^→\n\r]*(?:→|->))*)\s*GO\s+Screen\s+([A-Za-z0-9-]+)/i;
+
+/** Cash a continue-only screen applies when Continue is pressed. */
+function continueCashUpdate(raw: string): CashUpdate | undefined {
+  const withoutChoices = raw.replace(/CHOICE\s+[A-Z]\s*:[^\n\r]*/gi, "");
+  const steps = CONTINUE_GO.exec(withoutChoices)?.[1] ?? "";
+  return steps ? parseCashUpdate(steps) : undefined;
+}
+
+/** `ENTRY: SET cash = $9` sets path cash as the screen opens. */
+function entryCashUpdate(raw: string): CashUpdate | undefined {
+  const line = /^\s*ENTRY\s*:\s*(.+)$/im.exec(raw)?.[1] ?? "";
+  return line ? parseCashUpdate(line) : undefined;
 }
 
 /** Button copy only. Routing such as `→ SET cash=6 → GO Screen 2` stays out of the label. */
@@ -173,10 +193,16 @@ function authoredChoices(
   requiresCompletedHub?: boolean;
 }[] {
   const fromChoiceKeys = entries.filter((entry) => /^CHOICE [A-Z]$/.test(entry.key));
+  // `DOOR 1:` … `DOOR 3:` are numbered paths. They take the letters A, B, C in order.
+  const fromDoorKeys = entries
+    .filter((entry) => /^DOOR \d+$/.test(entry.key))
+    .map((entry, index) => ({ ...entry, key: `CHOICE ${String.fromCharCode(65 + index)}` }));
   const source =
     fromChoiceKeys.length > 0
       ? fromChoiceKeys
-      : entries.filter((entry) => /^[A-H]$/.test(entry.key));
+      : fromDoorKeys.length > 0
+        ? fromDoorKeys
+        : entries.filter((entry) => /^[A-H]$/.test(entry.key));
   const seen = new Set<string>();
   const choices: {
     letter: string;
@@ -411,7 +437,7 @@ function leadingSettingsQuestion(raw: string): string | undefined {
     const trimmed = line.trim();
     if (!trimmed) continue;
     if (
-      /^(?:CHOICE\s+[A-Z]|BUTTON|[A-H]|CORRECT|OPTIONS|ITEMS|ROUNDS|ORDER|CONTINUE|IF|ELSE|TEXT|SOURCE|TARGET|YES|NO|NEED|WANT|SHORT|LONG|STEP\d+|ID|HUB|MEDAL|TOTAL|AVAILABLE)\b/i.test(
+      /^(?:CHOICE\s+[A-Z]|DOOR\s+\d+|ENTRY|BUTTON|[A-H]|CORRECT|OPTIONS|ITEMS|ROUNDS|ORDER|CONTINUE|IF|ELSE|TEXT|SOURCE|TARGET|YES|NO|NEED|WANT|SHORT|LONG|STEP\d+|ID|HUB|MEDAL|TOTAL|AVAILABLE)\b/i.test(
         trimmed,
       )
     ) {
@@ -802,7 +828,54 @@ function budgetSelectFromSettings(raw: string, error: string): {
  * Turn one payload row into the existing screen config for that game template.
  * A completion file ending in `-app` keeps the medal id and the pane renders that file.
  */
+const INTERACTION_GAME_TYPES = new Set([
+  "binary-choice",
+  "multiple-choice",
+  "spotlight-rounds",
+  "rank-order",
+  "word-drop",
+  "bucket-sort",
+  "drag-to-target",
+  "true-false",
+  "savings-goal",
+  "tap-reveal",
+  "link-match",
+  "hold-to-fill",
+  "allocation-slider",
+  "budget-select",
+]);
+
+function audioFromSettings(settings: readonly SettingEntry[]):
+  | { src: string; durationMs: number }
+  | undefined {
+  const audioSrc = settingValue(settings, "AUDIO")?.trim();
+  if (!audioSrc) return undefined;
+  const audioMsRaw = Number(settingValue(settings, "AUDIO_MS") ?? "");
+  return {
+    src: audioSrc,
+    durationMs: Number.isFinite(audioMsRaw) ? audioMsRaw : 0,
+  };
+}
+
+function attachInteractionAudio(
+  screen: ScreenConfig,
+  row: PayloadScreenRow,
+  cohort: MasteryCohort,
+): ScreenConfig {
+  if (!INTERACTION_GAME_TYPES.has(row.gameType)) return screen;
+  const audio = audioFromSettings(mergedSettings(row.settings, cohort));
+  return audio ? { ...screen, audio } : screen;
+}
+
 export function mapPayloadScreen(
+  row: PayloadScreenRow,
+  cohort: MasteryCohort,
+  context: PayloadScreenContext = {},
+): ScreenConfig {
+  return attachInteractionAudio(mapPayloadScreenBody(row, cohort, context), row, cohort);
+}
+
+function mapPayloadScreenBody(
   row: PayloadScreenRow,
   cohort: MasteryCohort,
   context: PayloadScreenContext = {},
@@ -1006,12 +1079,14 @@ export function mapPayloadScreen(
       const continueToLabel =
         choices.length === 0 ? continueGoLabel(mergedSettingsRaw(row.settings, cohort)) : undefined;
       if (continueToLabel) {
+        const continueCash = continueCashUpdate(mergedSettingsRaw(row.settings, cohort));
         return {
           type: row.gameType,
           id,
           prompt: text,
           options: [],
           continueToLabel,
+          ...(continueCash ? { continueCashUpdate: continueCash } : {}),
           wrongError: error,
           errorStyle: "inline-red",
           ...picture,
@@ -1322,6 +1397,26 @@ export function mapPayloadScreen(
           settingValue(settings, "CHOICE B") ?? settingValue(settings, "B") ?? "",
         ),
       });
+      if (!sideA.label && !sideB.label) {
+        // Directed spotlight ("No choices (directed)" + CONTINUE): the story
+        // plays out with no pick, so it uses the continue-only card.
+        const rawSettings = mergedSettingsRaw(row.settings, cohort);
+        const directedTo = continueGoLabel(rawSettings);
+        if (directedTo) {
+          const continueCash = continueCashUpdate(rawSettings);
+          return {
+            type: "binary-choice",
+            id,
+            prompt: text,
+            options: [],
+            continueToLabel: directedTo,
+            ...(continueCash ? { continueCashUpdate: continueCash } : {}),
+            wrongError: error,
+            errorStyle: "inline-red",
+            ...picture,
+          };
+        }
+      }
       if (!sideA.label || !sideB.label) {
         throw new Error(
           `Screen ${row.screenLabel} (${row.gameType}) has no choices of its own.`,
@@ -1712,6 +1807,7 @@ function isContinueOnlyScreen(screen: ScreenConfig): boolean {
 function presentClosingResolutions(screens: ScreenConfig[]): ScreenConfig[] {
   return screens.map((screen) => {
     if (!isContinueOnlyScreen(screen)) return screen;
+    if (screen.continueCashUpdate || screen.entryCashUpdate) return screen;
     const targetIndex = continueTargetIndex(screen);
     if (targetIndex === undefined || screens[targetIndex]?.type !== "completion") return screen;
     const narrative = "prompt" in screen && typeof screen.prompt === "string" ? screen.prompt.trim() : "";
@@ -1732,6 +1828,7 @@ function presentClosingResolutions(screens: ScreenConfig[]): ScreenConfig[] {
       illustrationId: screen.illustrationId,
       hubSkillKey: screen.hubSkillKey,
       advance: { mode: "auto-ready" },
+      ...(screen.audio ? { audio: screen.audio } : {}),
     };
   });
 }
@@ -1831,6 +1928,7 @@ export function resolvePayloadLesson(
         leadCharacter: characterName,
       });
       const raw = mergedSettingsRaw(row.settings, cohort);
+      const entryCash = entryCashUpdate(raw);
       const hasGradedChoices =
         "options" in screen &&
         Array.isArray(screen.options) &&
@@ -1849,6 +1947,7 @@ export function resolvePayloadLesson(
         sourceLabel:
           screen.type === "drag-to-target" ? screen.sourceLabel : row.screenLabel,
         ...(continueLabel ? { continueToLabel: continueLabel } : {}),
+        ...(entryCash ? { entryCashUpdate: entryCash } : {}),
         ...( /^\s*HUB\s*$/im.test(raw) ? { skillHub: true as const } : {}),
       };
     }),

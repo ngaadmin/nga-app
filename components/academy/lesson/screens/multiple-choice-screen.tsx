@@ -7,7 +7,7 @@ import { useCompletedHubSkills } from "@/components/academy/lesson/lesson-hub-pr
 import { LessonChoiceButton } from "@/components/academy/lesson/lesson-choice-button";
 import {
   lessonChoiceStackClass,
-  lessonNextButtonClass,
+  lessonContinueButtonClass,
 } from "@/components/academy/lesson/lesson-shared-styles";
 import {
   LessonScreenLayout,
@@ -363,8 +363,9 @@ export function MultipleChoiceScreen({
       <LessonScreenLayout prompt={prompt}>
         <button
           type="button"
-          className={`${lessonNextButtonClass} mt-6`}
+          className={`${lessonContinueButtonClass} mt-6`}
           onClick={() => {
+            if (screen.continueCashUpdate) commitCash(screen.continueCashUpdate);
             const target = screen.continueToIndex;
             if (typeof target === "number") {
               flow.setScreenIndex(target);

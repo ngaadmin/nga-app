@@ -8,6 +8,7 @@ import {
   LessonScreenLayout,
   lessonFeedbackCopy,
 } from "@/components/academy/lesson/lesson-ui";
+import { lessonPromptClass } from "@/components/academy/lesson/lesson-shared-styles";
 import {
   ALLOCATION_KNOB_PX,
   allocationGoalCaption,
@@ -154,7 +155,7 @@ export function AllocationSliderScreen({
           {lines.map((line) => (
             <p
               key={line}
-              className="font-heading text-[20px] font-extrabold leading-[1.375] text-[#031F82]"
+              className={lessonPromptClass}
             >
               {line}
             </p>

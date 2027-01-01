@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useLessonShake } from "@/components/academy/lesson/hooks/use-lesson-screen-flow";
 import { AnswerEmoji } from "@/components/academy/lesson/answer-emoji";
+import { lessonTypeItemClass } from "@/components/academy/lesson/lesson-shared-styles";
 import { LessonAnswerTick, LessonImagePlaceholder } from "@/components/academy/lesson/lesson-ui";
 import { OverlayPortal } from "@/components/ui/overlay-portal";
 import { visibleDragSourceLabel } from "@/lib/academy/lessons/drag-source-column";
@@ -525,7 +526,7 @@ export function LessonDragToTargetGame({
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center">{renderSourceCoins()}</div>
           {sourceColumnLabel ? (
-            <p className="max-w-[9rem] text-center font-heading text-sm font-bold text-[#031F82]">
+            <p className={cn("max-w-[9rem] text-center", lessonTypeItemClass)}>
               {sourceColumnLabel}
             </p>
           ) : null}
@@ -548,7 +549,7 @@ export function LessonDragToTargetGame({
             ) : null}
           </button>
           {showZoneLabels ? (
-            <p className="max-w-[9rem] text-center font-heading text-sm font-bold text-[#031F82]">
+            <p className={cn("max-w-[9rem] text-center", lessonTypeItemClass)}>
               {targetLabel}
             </p>
           ) : null}

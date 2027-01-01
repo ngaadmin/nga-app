@@ -31,6 +31,7 @@ import {
 import { bonusRunUnitForScreen } from "@/lib/academy/lessons/bonus-run";
 import { cn } from "@/lib/utils/cn";
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { useEntryCash } from "@/components/academy/lesson/lesson-cash";
 import { LessonShuffleScope } from "@/components/academy/lesson/hooks/use-play-seed";
 import { LessonImagePreload } from "@/components/academy/lesson/lesson-image-preload";
 import { StoryAudioPlayer } from "@/components/academy/lesson/story-audio-player";
@@ -79,7 +80,7 @@ export function LessonRunner({
   const isLinkMatch = activeScreen?.type === "link-match";
   const roomyScreen = isRoomyLessonScreen(activeScreen);
   const storyClip =
-    activeScreen?.type === "narrative-bonus" ? activeScreen.audio : undefined;
+    activeScreen && "audio" in activeScreen ? activeScreen.audio : undefined;
   const storyCredit =
     activeScreen?.type === "narrative-bonus" ? activeScreen.credit : undefined;
   const storyPreload = nextStoryAudioSrc(content.screens, screenIndex);
@@ -98,6 +99,8 @@ export function LessonRunner({
     setLockKey(beatKey);
     setBeatElapsedMs(0);
   }
+
+  useEntryCash(activeScreen?.entryCashUpdate, screenIndex);
 
   useLayoutEffect(() => {
     if (!activeScreen || activeScreen.type === "spotlight-rounds") return;
@@ -145,6 +148,7 @@ export function LessonRunner({
         clip={storyClip}
         preloadSrc={storyPreload}
         aboveCredit={Boolean(storyCredit)}
+        raised={activeScreen?.type === "word-drop" && Boolean(storyClip)}
       />
       <AcademyLessonShell
         currentScreenIndex={flow.screenIndex}
@@ -236,6 +240,7 @@ export function LessonRunner({
                           ? "lesson-screen-inline-24"
                           : lessonScreenInlinePaddingClass,
                       !isDenseLessonScreen(screen) && lessonScreenContentOffsetClass,
+                      storyClip && "pb-12",
                     )}
                   >
                     {screen.type === "custom" ? (

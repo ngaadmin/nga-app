@@ -15,7 +15,7 @@ export function nextStoryAudioSrc(
 ): string | undefined {
   for (let index = screenIndex + 1; index < screens.length; index += 1) {
     const screen = screens[index];
-    if (screen?.type === "narrative-bonus" && screen.audio?.src) {
+    if (screen && "audio" in screen && screen.audio?.src) {
       return screen.audio.src;
     }
   }

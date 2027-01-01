@@ -5,7 +5,7 @@ import type { LessonFlow } from "@/lib/academy/lessons/hooks/use-lesson-flow";
 import type { LessonRewards, ScreenConfig } from "@/lib/academy/lessons/types";
 import {
   LESSON_CASH_IN_LABEL,
-  lessonNextButtonClass,
+  lessonContinueButtonClass,
 } from "@/components/academy/lesson/lesson-shared-styles";
 import { LessonScreenLayout } from "@/components/academy/lesson/lesson-ui";
 import { AllocationSliderScreen } from "./screens/allocation-slider-screen";
@@ -216,7 +216,7 @@ const LESSON_SCREEN_RENDERERS: Partial<
     <LessonScreenLayout>
       <button
         type="button"
-        className={`${lessonNextButtonClass} mt-6`}
+        className={`${lessonContinueButtonClass} mt-6`}
         onClick={() => flow.handleNext({ canAdvance: true })}
       >
         Continue

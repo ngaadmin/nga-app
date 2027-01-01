@@ -13,6 +13,8 @@ import { GuestModeSaveModal } from "@/components/dashboard/guest-mode-save-modal
 import {
   LESSON_CASH_IN_LABEL,
   LESSON_CASH_IN_RETRY_LABEL,
+  lessonTypeButtonClass,
+  lessonTypeCaptionClass,
 } from "@/components/academy/lesson/lesson-shared-styles";
 import type { LessonCashInOutcome } from "@/lib/academy/lessons/lesson-coin-commit";
 import {
@@ -66,7 +68,7 @@ function celebratingPortrait(name?: string, src?: string): { src: string; alt: s
 }
 
 const GOLD_BUTTON_CLASS =
-  "flex h-[54px] w-full items-center justify-center rounded-full border-0 bg-[#FFA503] px-4 text-center font-heading text-[18px] font-extrabold text-[#031F82] shadow-[0_5px_0_#C88202] transition-opacity duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#031F82] active:translate-y-[3px] active:shadow-[0_2px_0_#C88202] disabled:translate-y-0 disabled:cursor-default disabled:opacity-40 disabled:shadow-none";
+  `flex h-12 w-full items-center justify-center rounded-full border-0 bg-[#FFA503] px-4 text-center ${lessonTypeButtonClass} text-[#031F82] shadow-[0_5px_0_#C88202] transition-opacity duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#031F82] active:translate-y-[3px] active:text-[16px] active:shadow-[0_2px_0_#C88202] disabled:translate-y-0 disabled:cursor-default disabled:opacity-40 disabled:shadow-none`;
 
 type LessonCompletionPaneProps = {
   xpReward: number;
@@ -375,7 +377,7 @@ export function LessonCompletionPane({
             <h2 className="lesson-close-intro mt-[22px] text-center font-heading text-[40px] font-extrabold leading-[46px] tracking-[-0.3px] text-[#031F82]">
               You did it!
             </h2>
-            <p className="lesson-close-intro mt-2.5 text-center font-sans text-[16px] font-medium text-[#5A6A99]">
+            <p className={cn("lesson-close-intro mt-2.5 text-center", lessonTypeCaptionClass)}>
               {title ? (
                 <>
                   Lesson complete - <b className="font-semibold text-[#031F82]">{title}</b>
@@ -399,7 +401,7 @@ export function LessonCompletionPane({
           <h2 className="text-center font-heading text-[30px] font-extrabold leading-9 tracking-[-0.3px] text-[#031F82]">
             Great work!
           </h2>
-          <p className="mt-1.5 text-center font-sans text-[16px] font-medium text-[#5A6A99]">
+          <p className={cn("mt-1.5 text-center", lessonTypeCaptionClass)}>
             Here&apos;s what you earned this lesson
           </p>
           <LessonCompletionRewardsCard
@@ -452,7 +454,7 @@ export function LessonCompletionPane({
           <h2 className="mt-1.5 text-center font-heading text-[34px] font-extrabold leading-10 tracking-[-0.3px] text-[#031F82]">
             Medal earned!
           </h2>
-          <p className="mt-3 text-center font-sans text-[16px] font-medium text-[#5A6A99]">
+          <p className={cn("mt-3 text-center", lessonTypeCaptionClass)}>
             {closerLine ? (
               medalSubtitle
             ) : skillName ? (
@@ -476,7 +478,7 @@ export function LessonCompletionPane({
           <p
             role="status"
             data-cash-in-error=""
-            className="mb-2 text-center font-sans text-[13px] font-semibold text-[#031F82]"
+            className={cn("mb-2 text-center", lessonTypeCaptionClass)}
           >
             {LESSON_CASH_IN_RETRY_LABEL}
           </p>

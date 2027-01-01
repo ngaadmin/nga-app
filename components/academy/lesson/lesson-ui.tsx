@@ -63,6 +63,7 @@ import {
   lessonSpentTotalBarCompleteClass,
   lessonSpentTotalAmountClass,
   lessonSpentTotalCaptionClass,
+  lessonTypeItemClass,
   lessonSuccessMessageClass,
   lessonWrongSelectionChipClass,
   type LessonChoiceVariant,
@@ -167,10 +168,10 @@ export function LessonPromptParagraphs({
   const paragraphs = splitPromptParagraphs(text);
   if (paragraphs.length === 0) return null;
   if (paragraphs.length === 1) {
-    return <p className={className}>{paragraphs[0]}</p>;
+    return <p className={cn("whitespace-pre-line", className)}>{paragraphs[0]}</p>;
   }
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn("space-y-3 whitespace-pre-line", className)}>
       {paragraphs.map((paragraph, index) => (
         <p key={index}>{paragraph}</p>
       ))}
@@ -951,7 +952,7 @@ export const LessonIconOption = forwardRef<
         <span
           className={cn(
             isCompact
-              ? "text-center font-sans text-[13px] font-semibold leading-tight text-[#031F82]"
+              ? cn("text-center", lessonTypeItemClass)
               : lessonIconLabelClass,
             "whitespace-normal break-normal",
             labelClassName,

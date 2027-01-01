@@ -163,6 +163,20 @@ function splitFollow(text: string): { narrative: string; follow: string } {
   return { narrative: text.trim(), follow: "" };
 }
 
+/** Interaction rows keep sheet settings and gain AUDIO lines from Audio File Name. */
+function settingsWithInteractionAudio(
+  settings: string,
+  audioName: string,
+  mediaBase: string,
+): string {
+  if (!audioName.trim()) return settings;
+  if (/(?:^|\n)AUDIO:/.test(settings)) return settings;
+  const audioUrl = resolveAcademyAudioUrl(audioName, mediaBase);
+  if (!audioUrl) return settings;
+  const lines = [`AUDIO: ${audioUrl}`, "AUDIO_MS: 0"];
+  return settings.trim() ? `${settings.trim()}\n${lines.join("\n")}` : lines.join("\n");
+}
+
 function scenarioSettings(input: {
   id: string;
   audioUrl?: string;
@@ -546,7 +560,9 @@ function readCohortSheet(
       gameType,
       text: mirror(text),
       image: mirror(image && resolveAcademyImageUrl(image, context.mediaBase) ? image : ""),
-      settings: mirror(cell(entry.values, settingsCol)),
+      settings: mirror(
+        settingsWithInteractionAudio(cell(entry.values, settingsCol), audioName, context.mediaBase),
+      ),
       error: mirror(errorCol >= 0 ? cell(entry.values, errorCol) : ""),
     });
     lessons.set(lessonNumber, screens);

@@ -12,6 +12,10 @@ import {
 } from "@/lib/academy/lessons/paired-zone-sort";
 import { seededShuffle } from "@/lib/academy/lessons/seeded-shuffle";
 import { AnswerEmoji } from "@/components/academy/lesson/answer-emoji";
+import {
+  lessonPromptClass,
+  lessonTypeItemClass,
+} from "@/components/academy/lesson/lesson-shared-styles";
 import { cn } from "@/lib/utils/cn";
 
 type PairedItem = {
@@ -63,7 +67,7 @@ function SortGlyph({
       )}
     >
       <AnswerEmoji emoji={item.emoji ?? "•"} />
-      <span className="sort-label mt-1 w-full font-heading text-xs font-semibold leading-[1.25] text-[#031F82]">
+      <span className={cn("sort-label mt-1 w-full text-center", lessonTypeItemClass)}>
         {item.label}
       </span>
     </div>
@@ -295,10 +299,7 @@ export function PairedZoneSort({
           return (
             <p
               key={line}
-              className={cn(
-                "font-heading text-[17px] leading-[1.35] text-[#031F82]",
-                instruction ? "font-extrabold" : "font-bold",
-              )}
+              className={cn(lessonPromptClass, instruction && "font-bold")}
             >
               {line}
             </p>

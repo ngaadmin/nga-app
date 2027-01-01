@@ -227,7 +227,6 @@ export function LessonRunner({
                         : isRoomyLessonScreen(screen)
                           ? "lesson-screen-inline-24"
                           : lessonScreenInlinePaddingClass,
-                      supportsLessonScreenIllustration(screen) && "max-lg:pr-[9.5rem]",
                     )}
                   >
                     <LessonScreenIllustration />

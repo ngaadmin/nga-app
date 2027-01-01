@@ -52,10 +52,12 @@ export function LessonScreenIllustration() {
 
   if (context.illustration) {
     return (
-      <LessonIllustrationSlot
-        {...context.illustration}
-        frame={context.illustrationFrame}
-      />
+      <div className="max-lg:pr-[9.5rem]">
+        <LessonIllustrationSlot
+          {...context.illustration}
+          frame={context.illustrationFrame}
+        />
+      </div>
     );
   }
 

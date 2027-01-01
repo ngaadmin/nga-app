@@ -23,6 +23,7 @@ import {
 } from "@/lib/academy/lessons/payload/map-payload-lesson";
 import type { LessonPayload } from "@/lib/academy/lessons/payload/types";
 import { playStoryClipFromGesture } from "@/lib/academy/lessons/story-audio/playback";
+import { medalClosurePreviewEnabled } from "@/lib/academy/lessons/medal-closure/medal-closure-gate";
 
 type PayloadLessonPlayerProps = {
   payload: LessonPayload;
@@ -75,10 +76,21 @@ function PayloadLessonPlayerReady({
     [content.screens, labels],
   );
   const previewScreenRaw = Number.parseInt(searchParams.get("screen") ?? "", 10);
+  const closeJump = searchParams.get("closeJump");
+  const completionIndex = content.screens.findIndex((screen) => screen.type === "completion");
+  const closeJumpIndex =
+    medalClosurePreviewEnabled() && completionIndex >= 0
+      ? closeJump === "closure"
+        ? completionIndex
+        : closeJump === "last"
+          ? Math.max(0, completionIndex - 1)
+          : null
+      : null;
   const initialScreenIndex =
-    isPreview && Number.isFinite(previewScreenRaw)
+    closeJumpIndex ??
+    (isPreview && Number.isFinite(previewScreenRaw)
       ? Math.min(content.meta.totalScreens - 1, Math.max(0, previewScreenRaw))
-      : 0;
+      : 0);
 
   const flow = useLessonFlow({
     milestoneId,

@@ -1,4 +1,5 @@
 import type { IllustrationId } from "@/lib/academy/illustrations/illustration-registry";
+import type { CashUpdate } from "@/lib/academy/lessons/payload/cash-placeholder";
 import type { ScreenAuthoringMeta } from "./meta";
 
 export type AdvancePolicy =
@@ -41,6 +42,10 @@ export type DeclarativeScreenFields = {
   continueToLabel?: string;
   /** Index of `continueToLabel` in this lesson's screen list. */
   continueToIndex?: number;
+  /** `CONTINUE → SET cash … → GO Screen`: applied when Continue is pressed. */
+  continueCashUpdate?: CashUpdate;
+  /** `ENTRY: SET cash …`: applied each time this screen opens, before any choice. */
+  entryCashUpdate?: CashUpdate;
   /** Skill-hub section. Marked done when play returns to the hub. */
   hubSkillKey?: string;
   /** This screen is the skill menu. */

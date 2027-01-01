@@ -3,12 +3,13 @@ export type CashUpdate =
   | { op: "set"; amount: number }
   | { op: "adjust"; delta: number };
 
-const SET_CASH = /SET\s+cash\s*=\s*(?:cash\s*([+-])\s*(\d+)|(\d+))/i;
+/**
+ * `SET cash=6`, `SET cash=cash-8`, and the same with spaces or a dollar sign
+ * (`SET cash = $9`, `SET cash = cash - $5`).
+ */
+const SET_CASH = /SET\s+cash\s*=\s*(?:cash\s*([+-])\s*\$?(\d+)|\$?(\d+))/gi;
 
-/** Pull a cash instruction out of a choice value. Button labels stay separate. */
-export function parseCashUpdate(raw: string): CashUpdate | undefined {
-  const match = SET_CASH.exec(raw);
-  if (!match) return undefined;
+function cashUpdateFromMatch(match: RegExpMatchArray): CashUpdate | undefined {
   const absolute = match[3];
   if (absolute !== undefined) {
     return { op: "set", amount: Number(absolute) };
@@ -16,6 +17,28 @@ export function parseCashUpdate(raw: string): CashUpdate | undefined {
   const delta = Number(match[2]);
   if (!Number.isFinite(delta)) return undefined;
   return { op: "adjust", delta: match[1] === "-" ? -delta : delta };
+}
+
+/** One update that has the same effect as `first` followed by `second`. */
+export function composeCashUpdates(first: CashUpdate, second: CashUpdate): CashUpdate {
+  if (second.op === "set") return second;
+  if (first.op === "set") return { op: "set", amount: first.amount + second.delta };
+  return { op: "adjust", delta: first.delta + second.delta };
+}
+
+/**
+ * Pull the cash instruction out of a choice or continue value. Button labels
+ * stay separate. Several instructions in a row (`SET cash=5 → SET cash=cash-5`)
+ * apply in order and come back as one update.
+ */
+export function parseCashUpdate(raw: string): CashUpdate | undefined {
+  let combined: CashUpdate | undefined;
+  for (const match of raw.matchAll(SET_CASH)) {
+    const update = cashUpdateFromMatch(match);
+    if (!update) continue;
+    combined = combined ? composeCashUpdates(combined, update) : update;
+  }
+  return combined;
 }
 
 export function applyCashUpdate(current: number | null, update: CashUpdate): number {

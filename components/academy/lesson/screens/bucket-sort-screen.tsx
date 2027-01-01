@@ -31,7 +31,12 @@ export function BucketSortScreen({
     setError(lessonFeedbackCopy(screen.wrongError) ?? null);
   };
 
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
+
   const handleSolved = useCallback(() => {
+    setError(null);
     handleSuccess();
     handleComplete();
   }, [handleComplete, handleSuccess]);
@@ -50,6 +55,7 @@ export function BucketSortScreen({
           mode="drag"
           onComplete={handleSolved}
           onMismatch={reportWrongDrop}
+          onCorrect={clearError}
         />
       </LessonScreenLayout>
     );
@@ -66,6 +72,7 @@ export function BucketSortScreen({
         orderKey={screen.id}
         onComplete={handleSolved}
         onMismatch={reportWrongDrop}
+        onCorrect={clearError}
       />
     ) : (
       <LessonBucketSortGame
@@ -77,6 +84,7 @@ export function BucketSortScreen({
         poolColumnLabel={screen.poolColumnLabel}
         onComplete={handleSolved}
         onMismatch={reportWrongDrop}
+        onCorrect={clearError}
       />
     );
 

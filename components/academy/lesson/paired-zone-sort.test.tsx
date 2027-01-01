@@ -66,8 +66,8 @@ describe("PairedZoneSort", () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(document.querySelector(".lesson-tick-pop")).toBeNull();
     expect(document.body.textContent).not.toContain("✓");
-    const placeholders = document.querySelectorAll(".invisible .sort-item");
-    expect(placeholders).toHaveLength(2);
+    expect(document.querySelectorAll(".invisible .sort-item")).toHaveLength(0);
+    expect(document.querySelectorAll("[data-sort-item-id]")).toHaveLength(0);
   });
 
   it("drops an item into a bucket with a real touch drag", () => {

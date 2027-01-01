@@ -52,6 +52,7 @@ type LessonSequenceSortGameProps<TStep extends string> = {
   orderKey: string;
   onComplete: () => void;
   onMismatch?: () => void;
+  onCorrect?: () => void;
 };
 
 type DragState = {
@@ -75,6 +76,7 @@ export function LessonSequenceSortGame<TStep extends string>({
   orderKey,
   onComplete,
   onMismatch,
+  onCorrect,
 }: LessonSequenceSortGameProps<TStep>) {
   const itemById = useMemo(
     () => new Map(items.map((item) => [item.id, item])),
@@ -120,6 +122,8 @@ export function LessonSequenceSortGame<TStep extends string>({
   onCompleteRef.current = onComplete;
   const onMismatchRef = useRef(onMismatch);
   onMismatchRef.current = onMismatch;
+  const onCorrectRef = useRef(onCorrect);
+  onCorrectRef.current = onCorrect;
 
   const pendingEffectsRef = useRef<PendingSideEffect[]>([]);
   const flushTimeoutRef = useRef<number | null>(null);
@@ -224,6 +228,7 @@ export function LessonSequenceSortGame<TStep extends string>({
       });
 
       setLockedStepIds((current) => new Set(current).add(stepId));
+      onCorrectRef.current?.();
       queueSideEffect({ kind: "correct", willComplete: nextPool.length === 0 });
     },
     [itemById, queueSideEffect, shake],

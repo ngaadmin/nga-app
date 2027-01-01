@@ -62,6 +62,7 @@ type LessonBucketSortGameProps<TBucket extends string> = {
   orderKey: string;
   onComplete: () => void;
   onMismatch?: () => void;
+  onCorrect?: () => void;
   layout?: "default" | "spent-total" | "stable-grid" | "statement-sort";
   targetTotal?: number;
   poolColumnLabel?: string;
@@ -93,6 +94,7 @@ export function LessonBucketSortGame<TBucket extends string>({
   orderKey,
   onComplete,
   onMismatch,
+  onCorrect,
   layout = "stable-grid",
   targetTotal,
   poolColumnLabel = "Purchases",
@@ -144,6 +146,8 @@ export function LessonBucketSortGame<TBucket extends string>({
   onCompleteRef.current = onComplete;
   const onMismatchRef = useRef(onMismatch);
   onMismatchRef.current = onMismatch;
+  const onCorrectRef = useRef(onCorrect);
+  onCorrectRef.current = onCorrect;
 
   const pendingEffectsRef = useRef<PendingSideEffect[]>([]);
   const flushTimeoutRef = useRef<number | null>(null);
@@ -253,6 +257,8 @@ export function LessonBucketSortGame<TBucket extends string>({
         }, 350);
         return;
       }
+
+      onCorrectRef.current?.();
 
       const nextPlacedCount =
         Object.values(bucketItemsRef.current).reduce(

@@ -43,6 +43,8 @@ type PairedZoneSortProps = {
   zoneMinClassName?: string;
   onComplete: () => void;
   onMismatch?: () => void;
+  /** A correct drop. The screen uses this to clear a previous wrong-drop banner. */
+  onCorrect?: () => void;
 };
 
 const ZONE_TINT = ["#F7F8FC", "#F7F8FC"] as const;
@@ -61,7 +63,7 @@ function SortGlyph({
   return (
     <div
       className={cn(
-        "sort-item relative flex min-h-24 w-[82px] flex-none flex-col items-center rounded-2xl border-0 bg-[#F7F8FC] px-1 py-2 text-center",
+        "sort-item relative flex min-h-16 w-full flex-col items-center rounded-2xl border-0 bg-[#F7F8FC] px-2 py-2 text-center",
         shaking && "lesson-tile-shake",
         selected && "bg-[#EBEFF9]",
       )}
@@ -94,6 +96,7 @@ export function PairedZoneSort({
   zoneMinClassName,
   onComplete,
   onMismatch,
+  onCorrect,
 }: PairedZoneSortProps) {
   const zones = orderPairedZones(buckets);
   const [orderedItems, setOrderedItems] = useState<readonly PairedItem[]>(items);
@@ -136,6 +139,8 @@ export function PairedZoneSort({
   onCompleteRef.current = onComplete;
   const onMismatchRef = useRef(onMismatch);
   onMismatchRef.current = onMismatch;
+  const onCorrectRef = useRef(onCorrect);
+  onCorrectRef.current = onCorrect;
 
   const placed = new Set(placedIds);
   const complete = items.length > 0 && items.every((item) => placed.has(item.id));
@@ -169,6 +174,7 @@ export function PairedZoneSort({
     }
     setPlacedIds((current) => (current.includes(itemId) ? current : [...current, itemId]));
     setSelectedId(null);
+    onCorrectRef.current?.();
   };
 
   const activateItem = (itemId: string) => {
@@ -307,22 +313,16 @@ export function PairedZoneSort({
         })}
       </div>
 
-      <div ref={poolRef} className="mt-4 flex flex-wrap items-start gap-2">
+      <div ref={poolRef} className="mt-4 grid grid-cols-2 gap-2">
         {orderedItems.map((item) =>
-          placed.has(item.id) ? (
-            // Same glyph, hidden, so the pool keeps its exact size and the
-            // zones below never move as items leave it.
-            <div key={item.id} className="invisible flex-none" aria-hidden>
-              <SortGlyph item={item} />
-            </div>
-          ) : (
+          placed.has(item.id) ? null : (
             <button
               key={item.id}
               type="button"
               data-sort-item-id={item.id}
               aria-pressed={selectedId === item.id}
               className={cn(
-                "lesson-touch-target flex-none border-0 bg-transparent p-0",
+                "lesson-touch-target w-full border-0 bg-transparent p-0",
                 ghost?.id === item.id && "opacity-30",
               )}
               onContextMenu={(event) => event.preventDefault()}
@@ -379,7 +379,7 @@ export function PairedZoneSort({
 
       {/* Shorter than the old 316px well. The row still shrinks on a short
           screen, and placed items can grow it without covering the prompt. */}
-      <div className="mt-4 flex min-h-0 min-w-0 shrink grow-0 basis-[200px] flex-wrap gap-2 pb-4">
+      <div className="mt-4 flex min-h-0 min-w-0 shrink grow-0 basis-[200px] flex-wrap gap-2 pb-28">
         {zones.map((zone, index) => {
           const tint = ZONE_TINT[index] ?? ZONE_TINT[1];
           const activeTint = ZONE_TINT_ACTIVE[index] ?? ZONE_TINT_ACTIVE[1];
@@ -416,7 +416,7 @@ export function PairedZoneSort({
               <h3 className={cn("zone-heading-label sort-label m-0 w-full", lessonTypeItemClass)}>
                 {zone.label}
               </h3>
-              <div className="mt-3 flex flex-col items-center gap-1">
+              <div className="mt-3 flex w-full flex-col items-stretch gap-1">
                 {zoneItems.map((item) => (
                   <SortGlyph key={item.id} item={item} />
                 ))}

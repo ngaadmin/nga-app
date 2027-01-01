@@ -14,6 +14,8 @@ import { runMultipleChoiceNextHandler } from "@/components/academy/lesson/screen
 import { runSpotlightDecisionNextHandler } from "@/components/academy/lesson/screens/spotlight-rounds-screen";
 import { runWordDropNextHandler } from "@/components/academy/lesson/screens/word-drop-screen";
 import {
+  lessonFeedbackBottomSafeClass,
+  lessonFeedbackTopClearanceClass,
   lessonScreenContentOffsetClass,
   lessonScreenInlinePaddingClass,
 } from "@/components/academy/lesson/lesson-shared-styles";
@@ -240,7 +242,9 @@ export function LessonRunner({
                           ? "lesson-screen-inline-24"
                           : lessonScreenInlinePaddingClass,
                       !isDenseLessonScreen(screen) && lessonScreenContentOffsetClass,
-                      storyClip && "pb-12",
+                      !supportsLessonScreenIllustration(screen) &&
+                        lessonFeedbackTopClearanceClass,
+                      lessonFeedbackBottomSafeClass,
                     )}
                   >
                     {screen.type === "custom" ? (

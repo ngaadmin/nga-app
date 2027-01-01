@@ -377,10 +377,9 @@ export function PairedZoneSort({
         )}
       </div>
 
-      {/* The zone row is 316px tall when there is room and shrinks to fit a
-          shorter screen, so it never overflows the lesson pane (an overflow
-          made the pane scrollable and nudged the zones as items were placed). */}
-      <div className="mt-4 flex min-h-0 min-w-0 shrink grow-0 basis-[316px] flex-wrap gap-2">
+      {/* Shorter than the old 316px well. The row still shrinks on a short
+          screen, and placed items can grow it without covering the prompt. */}
+      <div className="mt-4 flex min-h-0 min-w-0 shrink grow-0 basis-[200px] flex-wrap gap-2 pb-4">
         {zones.map((zone, index) => {
           const tint = ZONE_TINT[index] ?? ZONE_TINT[1];
           const activeTint = ZONE_TINT_ACTIVE[index] ?? ZONE_TINT_ACTIVE[1];

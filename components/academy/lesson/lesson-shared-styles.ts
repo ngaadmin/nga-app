@@ -32,6 +32,16 @@ export const lessonInteractiveTextClass = lessonTypeAnswerClass;
 export const lessonScreenContentOffsetClass = "pt-0";
 
 /**
+ * Phone lesson Feedback sits under the mute control: 68px from the top and
+ * 44px tall. Screens with no picture start their prompt in that band.
+ * This inset keeps the prompt below the button, including after the pane scrolls.
+ */
+export const lessonFeedbackTopClearanceClass = "mt-[4.5rem]";
+
+/** Room under the lesson pane so the last line can scroll clear of Replay and Next. */
+export const lessonFeedbackBottomSafeClass = "pb-16";
+
+/**
  * Side inset for every lesson screen. `--lesson-screen-edge-inset` (20px)
  * stays clear, and `--lesson-screen-ink-outset` holds rings and shadows.
  */

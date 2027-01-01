@@ -6,6 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LessonCloseCoinCounter } from "@/components/academy/lesson/lesson-close-coin-counter";
 import { LessonSkillMedal } from "@/components/academy/lesson/lesson-skill-medal";
+import { LessonMedalClosure } from "@/components/academy/lesson/lesson-medal-closure";
+import {
+  isMedalClosureLesson,
+  medalClosurePreviewEnabled,
+} from "@/lib/academy/lessons/medal-closure/medal-closure-gate";
 import { LessonCompletionConfetti } from "@/components/academy/lesson/lesson-completion-confetti";
 import { LessonCompletionRewardsCard } from "@/components/academy/lesson/lesson-completion-rewards-card";
 import { LessonDailyStreakLockIn } from "@/components/academy/lesson/lesson-daily-streak-lock-in";
@@ -229,7 +234,9 @@ export function LessonCompletionPane({
   const portraitSrc = useAcademyMediaSrc(localPortrait.src);
   const portrait = { ...localPortrait, src: portraitSrc };
   const medalList = medals.map((medal) => medal.medalId).join(" ");
-  const hasMedal = medals.length > 0;
+  const medalClosure =
+    medalClosurePreviewEnabled() && isMedalClosureLesson(lessonNumber);
+  const hasMedal = medals.length > 0 || medalClosure;
   const title = lessonTitle?.trim();
   const tierLabel = medals[0]
     ? medalTierLabel(medals[0].medalId, skillMedalTier)
@@ -423,7 +430,13 @@ export function LessonCompletionPane({
         </div>
       ) : null}
 
-      {step === "medal" && medals[0] ? (
+      {step === "medal" && medalClosure && (lessonNumber === 7 || lessonNumber === 8 || lessonNumber === 9) ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center overflow-hidden px-0 pb-0 pt-10">
+          <LessonMedalClosure lessonNumber={lessonNumber} moduleNumber={moduleNumber ?? 1} />
+        </div>
+      ) : null}
+
+      {step === "medal" && !medalClosure && medals[0] ? (
         <div className="flex min-h-0 flex-1 flex-col items-center px-6 pb-0 pt-[60px]">
           <div className="relative mt-auto grid h-[min(330px,42vh)] w-full max-w-[342px] place-items-center">
             <div
@@ -443,7 +456,7 @@ export function LessonCompletionPane({
               size="celebration"
             />
           </div>
-          {tierLabel ? (
+          {tierLabel && !medalClosure ? (
             <p
               className="mt-[22px] text-center font-sans text-[14px] font-semibold uppercase tracking-[1.4px]"
               style={{ color: medalTierColor(tierLabel) }}
@@ -451,9 +464,12 @@ export function LessonCompletionPane({
               {tierLabel}
             </p>
           ) : null}
+          {medalClosure ? null : (
           <h2 className="mt-1.5 text-center font-heading text-[34px] font-extrabold leading-10 tracking-[-0.3px] text-[#031F82]">
             Medal earned!
           </h2>
+          )}
+          {medalClosure ? null : (
           <p className={cn("mt-3 text-center", lessonTypeCaptionClass)}>
             {closerLine ? (
               medalSubtitle
@@ -465,6 +481,7 @@ export function LessonCompletionPane({
               medalSubtitle
             )}
           </p>
+          )}
           <div className="min-h-0 flex-[0.5]" />
         </div>
       ) : null}

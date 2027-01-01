@@ -1,0 +1,223 @@
+/* Locked L7-L9 medal closure, scoped to the medal beat. Geometry matches the prototype screen. */
+.medal-closure-stage {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  background: transparent;
+  transform-origin: top center;
+}
+.medal-closure-stage .screen {
+  min-height: 844px;
+  height: 844px;
+  background: transparent;
+}
+
+
+.medal-closure-stage * { box-sizing: border-box; }
+
+.medal-closure-stage .screen {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  min-height: 844px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+/* Three medal slots, fixed centres: 71, 195, 319 px. Each stage is the approved 194 px stage scaled to 0.746. */
+.medal-closure-stage .slot {
+  position: absolute;
+  top: 99px;
+  width: 194px;
+  height: 194px;
+  margin-left: -97px;
+  pointer-events: none;
+}
+.medal-closure-stage .flight {
+  position: absolute; inset: 0;
+  transform-origin: 50% 50%;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+}
+.medal-closure-stage .depth {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+}
+.medal-closure-stage .fit {
+  position: absolute; inset: 0;
+  transform: scale(0.746);
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+.medal-closure-stage .medal-stage {
+  position: absolute; inset: 0;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+}
+.medal-closure-stage .medal-scale, .medal-closure-stage .medal-rotor {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+}
+.medal-closure-stage .medal-face {
+  position: absolute; inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.medal-closure-stage .medal-front { transform: translateZ(6.25px); }
+.medal-closure-stage .medal-back { transform: translateZ(-6.25px) rotateY(180deg); }
+.medal-closure-stage .medal-edge, .medal-closure-stage .ribbon-edge {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.medal-closure-stage .medal-edge {
+  background: var(--medal-edge);
+  -webkit-mask-image: var(--medal-disc-mask);
+  mask-image: var(--medal-disc-mask);
+}
+.medal-closure-stage .ribbon-edge {
+  background: var(--ribbon-edge);
+  -webkit-mask-image: var(--medal-ribbon-mask);
+  mask-image: var(--medal-ribbon-mask);
+}
+.medal-closure-stage .medal-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.medal-closure-stage .medal-shine {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 45.5%, rgba(255,255,255,.07) 47.5%, rgba(255,255,255,.26) 50%, rgba(255,255,255,.07) 52.5%, transparent 54.5%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  -webkit-mask-image: var(--medal-front-mask);
+  mask-image: var(--medal-front-mask);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  opacity: 0;
+}
+
+/* Lesson 8 gold shimmer: cross-fade to the approved gold medal, plus a soft warm light band masked to its disc. */
+.medal-closure-stage .gold-tint, .medal-closure-stage .gold-band {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  opacity: 0;
+}
+.medal-closure-stage .gold-tint { background: rgba(236, 176, 28, 0.78); mix-blend-mode: multiply; }
+.medal-closure-stage .gold-band {
+  background: linear-gradient(110deg, transparent 36%, rgba(255, 236, 160, .35) 44%, rgba(255, 252, 230, .95) 50%, rgba(255, 236, 160, .35) 56%, transparent 64%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  background-position: 120% 0;
+}
+
+/* Lesson 7: soft ground shadow and faint motion trail ghosts. */
+.medal-closure-stage .ground-shadow {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 100px; height: 96px;
+  margin: -48px 0 0 -50px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(35,48,95,.30) 0%, rgba(35,48,95,.14) 42%, rgba(35,48,95,0) 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.medal-closure-stage .ghost {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 194px; height: 194px;
+  margin: -97px 0 0 -97px;
+  opacity: 0;
+  pointer-events: none;
+}
+.medal-closure-stage .ghost img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(0.746); }
+
+.medal-closure-stage .skill-name {
+  position: absolute; top: 277px; width: 110px;
+  margin: 0 0 0 -55px; padding: 0;
+  text-align: center;
+  font-family: "Inter", sans-serif; font-size: 12px; font-weight: 500; line-height: 16px;
+  color: #5A6A99; text-wrap: balance;
+  z-index: 1; pointer-events: none;
+}
+.medal-closure-stage .screen:not(.ready) .skill-name { visibility: hidden; }
+.medal-closure-stage .tier-gold.preview-gold { z-index: 1; }
+.medal-closure-stage .l7-canvas {
+  position: absolute; inset: 0;
+  width: 390px; height: 844px;
+  pointer-events: none;
+  z-index: 10;
+  display: none;
+}
+.medal-closure-stage .screen[data-lesson="7"] .l7-canvas { display: block; }
+.medal-closure-stage .screen[data-lesson="7"] .slot { display: none; }
+.medal-closure-stage .screen:not(.ready) .l7-canvas { visibility: hidden; }
+
+/* Lesson 8: continuous sweeping watermark ripple (muted gold disc + washed-out navy ribbon + soft light crest). */
+.medal-closure-stage .ripple-layer {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+}
+.medal-closure-stage .ripple-layer img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.medal-closure-stage .ripple-gold-disc {
+  filter: saturate(0.82) brightness(1.0) contrast(0.97);
+  opacity: 0.86;
+}
+.medal-closure-stage .ripple-navy-ribbon {
+  filter: saturate(0.78) brightness(1.10) contrast(0.92);
+  opacity: 0.82;
+}
+.medal-closure-stage .ripple-sheen-disc, .medal-closure-stage .ripple-sheen-ribbon {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  mix-blend-mode: screen;
+}
+
+
+.medal-closure-stage .medal-copy {
+  position: absolute; top: 321.33px; left: 24px; right: 24px;
+  text-align: center;
+  opacity: 0;
+}
+.medal-closure-stage .eyebrow {
+  margin: 0; font-size: 14px; font-weight: 600; line-height: 20px;
+  letter-spacing: 1.4px; color: #3D4F8F; min-height: 20px;
+}
+.medal-closure-stage .eyebrow span span { font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; }
+.medal-closure-stage h1 {
+  margin: 9px 0 0;
+  font-family: "Poppins", sans-serif; font-size: 26px; font-weight: 700;
+  line-height: 34px; letter-spacing: -0.4px; color: #031F82;
+  text-wrap: balance;
+}
+.medal-closure-stage .support { margin: 12px 0 0; font-size: 16px; font-weight: 400; line-height: 24px; color: #5A6A99; }
+.medal-closure-stage .screen.no-eyebrow h1 { margin-top: 32px; }
+
+.medal-closure-stage .sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.medal-closure-stage .screen:not(.ready) .slot { visibility: hidden; }

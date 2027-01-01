@@ -196,7 +196,7 @@ describe("lesson completion 3-screen celebration", () => {
         perfectStreak={false}
         bonusCoins={0}
         bonusRuns={0}
-        lessonNumber={7}
+        lessonNumber={2}
         skillMedalTier={null}
         medalId={undefined}
         suppressMedal

@@ -14,7 +14,10 @@ const V3_CLIP_BASE = "/academy-audio/test-only/explorer-m1-l1-v3";
 /** Re-recorded Lesson 1 clips. Earlier trial files stay in the repo, unreferenced. */
 const TRIAL_CLIPS: Record<string, { file: string; durationMs: number }> = {
   "1": { file: "explorer-m1-l1-s1-dd935bd4-v3.mp3", durationMs: 10527 },
-  "2": { file: "explorer-m1-l1-s2-899cdac6-v3.mp3", durationMs: 5303 },
+  "2": {
+    file: "https://gullnudronyguhkwppta.supabase.co/storage/v1/object/public/academy-media/audio/m1-v4/explorer/m1-l1-s2-drag-v4.mp3",
+    durationMs: 5669,
+  },
   "3": { file: "explorer-m1-l1-s3-9c2aae39-v3.mp3", durationMs: 7758 },
   "4": { file: "explorer-m1-l1-s4-dbe19dae-v3.mp3", durationMs: 5303 },
   "5": { file: "explorer-m1-l1-s5-02c13968-v3.mp3", durationMs: 8438 },
@@ -67,7 +70,9 @@ function attachTrialAudio(screen: PayloadScreenRow): PayloadScreenRow {
   const clip = TRIAL_CLIPS[screen.screenLabel];
   const lessonBeat = screen.gameType === "scenario-beat" && Boolean(clip);
   if (!clip || (!lessonBeat && !INTERACTION_GAME_TYPES.has(screen.gameType))) return screen;
-  const src = `${V3_CLIP_BASE}/${clip.file}`;
+  const src = clip.file.startsWith("https://")
+    ? clip.file
+    : `${V3_CLIP_BASE}/${clip.file}`;
   return {
     ...screen,
     settings: {

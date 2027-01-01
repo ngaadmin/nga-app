@@ -165,7 +165,7 @@ describe("interaction screen audio mapping", () => {
     ]);
     expect(games.map((screen) => screen.audio?.src)).toEqual([
       "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s1-dd935bd4-v3.mp3",
-      "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s2-899cdac6-v3.mp3",
+      "https://gullnudronyguhkwppta.supabase.co/storage/v1/object/public/academy-media/audio/m1-v4/explorer/m1-l1-s2-drag-v4.mp3",
       "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s3-9c2aae39-v3.mp3",
       "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s4-dbe19dae-v3.mp3",
       "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s5-02c13968-v3.mp3",
@@ -173,7 +173,7 @@ describe("interaction screen audio mapping", () => {
       "/academy-audio/test-only/explorer-m1-l1-v3/explorer-m1-l1-s7-3db5ee3f-v3.mp3",
     ]);
     expect(games.map((screen) => screen.audio?.durationMs)).toEqual([
-      10527, 5303, 7758, 5303, 8438, 5303, 8438,
+      10527, 5669, 7758, 5303, 8438, 5303, 8438,
     ]);
     const beat1 = screens.find((screen) => screen.id === "explorer-m1-l1-beat1");
     expect(beat1?.type).toBe("narrative-bonus");
@@ -217,6 +217,13 @@ describe("interaction screen audio mapping", () => {
     }
     for (const screen of screens) {
       if (!("audio" in screen) || !screen.audio) continue;
+      if (screen.audio.src.includes("m1-l1-s2-drag-v4.mp3")) {
+        expect(screen.audio.src).toBe(
+          "https://gullnudronyguhkwppta.supabase.co/storage/v1/object/public/academy-media/audio/m1-v4/explorer/m1-l1-s2-drag-v4.mp3",
+        );
+        expect(screen.audio.durationMs).toBe(5669);
+        continue;
+      }
       expect(screen.audio.src).toContain("/academy-audio/test-only/explorer-m1-l1-v3/");
       expect(screen.audio.src).not.toContain("slow");
     }

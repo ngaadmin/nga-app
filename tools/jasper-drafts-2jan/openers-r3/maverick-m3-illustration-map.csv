@@ -1,0 +1,127 @@
+lesson,screen,screen type,art,description,library file or proposed new asset
+1,Beat 1,scenario-beat,bespoke opener,"Senna stands on a plain tan floor holding his small GoPro-style action camera, beside a basketball hoop and a basketball.",New: scene-mv-m3-l1-opener-r3
+1,Beat 2,scenario-beat,library,Camera thought bubble shows the proper camera Senna is saving for,prop-mv-m1-camera-bubble-r3-glow-v4.png
+1,1,word-drop,library,Senna thinks about how much of his money is safe to spend on fun,senna-older-thinking-r1-512-glow-v4.png
+1,2,bucket-sort,none,No image slot on this screen type,
+1,Beat 3,scenario-beat,library,"Senna's phone shows his money-tracking app, where he sets up his four labeled funds",prop-mv-m2-phone-money-log-r1-sketch-r4-glow-v4.png
+1,3,link-match,none,No image slot on this screen type,
+1,4,multiple-choice,library,Senna decides what each amount of his earnings is for,senna-older-deciding-r1-512-glow-v4.png
+1,5,allocation-slider,library,Wallet represents the money for Senna's Spend fund,prop-mv-m1-wallet-r1-glow-v4.png
+1,Beat 4,scenario-beat,library,Senna assigns his earnings across his four funds in his money-tracking app,prop-mv-m2-phone-money-log-r1-sketch-r4-glow-v4.png
+1,6,binary-choice,library,Senna is ready to go out for burgers with friends,senna-older-waving-r1-512-glow-v4.png
+1,7,savings-goal,library,Coins Senna adds to his camera savings,concept-coin-stack-r2-glow-v4.png
+1,8,completion,none,Locked closure screen; keep existing closure,
+2,Beat 1,scenario-beat,bespoke opener,"Senna looks dismayed at his tripod collapsed on the plain tan floor with a leg snapped, his small GoPro-style action camera on the ground beside it and a basketball nearby.",New: scene-mv-m3-l2-opener-r3
+2,1,true-false,library,"Camera on its tripod, which Senna needs to keep filming steady footage",prop-mv-m1-tripod-r2-app-glow-v4.png
+2,2,bucket-sort,none,No image slot on this screen type,
+2,Beat 2,scenario-beat,library,Coins represent the money from several funds used to replace the tripod,concept-coin-stack-r2-glow-v4.png
+2,3,multiple-choice,library,Filming kit represents the quality footage clubs pay for,prop-mv-m1-group-startup-kit-r3-app-glow-v4.png
+2,4,link-match,none,No image slot on this screen type,
+2,5,binary-choice,library,Piggy bank represents the camera savings Senna had to use,concept-piggy-bank-r2-glow-v4.png
+2,Beat 3,scenario-beat,library,Emergencies jar prop represents the $100 emergency buffer Senna decides to keep,prop-ex-m1-emergencies-jar-r2-glow-v4.png
+2,6,spotlight-rounds,none,No image slot on this screen type,
+2,Beat 4,scenario-beat,library,"Senna and Aiden together, a reminder of the burgers outing Senna misses",senna-older-aiden19-sidebyside-r1-512-glow-v4.png
+2,7,binary-choice,library,Checklist represents Senna's Sunday check of his four funds,prop-mv-m1-chore-list-r1-glow-v4.png
+2,8,completion,none,Locked closure screen; keep existing closure,
+3,Beat 1,scenario-beat,bespoke opener,"Senna smiles beside his new tripod with his small GoPro-style action camera on top, Saskia waving next to him, a small soccer goal and ball behind them, on the plain tan floor.",New: scene-mv-m3-l3-opener-r3
+3,1,binary-choice,library,Senna keeps assigning his earnings across his four funds every week,senna-older-hands-on-hips-r1-512.webp
+3,2,true-false,library,Wallet represents spending everything on fun,concept-wallet-r2-glow-v4.png
+3,Beat 2,scenario-beat,library,Wallet and phone represent gas and cloud storage paid from his Business fund,prop-mv-m1-group-money-r2-app-glow-v4.png
+3,3,allocation-slider,library,Senna decides how much to assign to his Business fund,senna-older-deciding-r1-512-glow-v4.png
+3,4,multiple-choice,library,Tripod represents the filming costs his Business fund covers,prop-mv-m1-tripod-r2-app-glow-v4.png
+3,Beat 3,scenario-beat,library,Senna starts building up his Emergencies fund,prop-ex-m1-emergencies-jar-r2-glow-v4.png
+3,5,drag-to-target,library,Coins to drag into his Emergencies fund,concept-coin-stack-r2-glow-v4.png
+3,Beat 4,scenario-beat,library,Saskia sits with the notebook she uses to track her money,saskia-sitting-r1-512.webp
+3,6,bucket-sort,none,No image slot on this screen type,
+3,7,word-drop,library,Senna's money-tracking app records every total,prop-mv-m2-phone-money-log-r1-sketch-r4-glow-v4.png
+3,8,completion,none,Locked closure screen; keep existing closure,
+4,Beat 1,scenario-beat,bespoke opener,"Senna sits at the home dining table on a matching chair, looking worried at his phone held with its back toward the viewer, with a receipt and his wallet on the table.",New: scene-mv-m3-l4-opener-r3
+4,1,multiple-choice,library,Piggy bank represents the camera savings Senna keeps safe,concept-piggy-bank-r2-glow-v4.png
+4,2,true-false,library,Senna considers how higher filming costs leave less for fun,senna-older-thinking-r1-512-glow-v4.png
+4,Beat 2,scenario-beat,library,Senna walks to games during the quiet off-season break,senna-older-walking-r1-512-glow-v4.png
+4,3,bucket-sort,none,No image slot on this screen type,
+4,Beat 3,scenario-beat,library,Senna decides where to assign his smaller earnings,senna-older-deciding-r1-512-glow-v4.png
+4,4,binary-choice,library,Tripod represents the filming costs that still come first,prop-mv-m1-tripod-r2-app-glow-v4.png
+4,5,drag-to-target,library,Emergencies jar for the top-up,prop-ex-m1-emergencies-jar-r2-glow-v4.png
+4,Beat 4,scenario-beat,library,Growth chart shows his camera savings still increasing,concept-growth-chart-r2-glow-v4.png
+4,6,link-match,none,No image slot on this screen type,
+4,7,word-drop,library,Senna is pleased his camera savings stay safe in a slow week,senna-older-celebrating-r1-512-glow-v4.png
+4,8,completion,none,Locked closure screen; keep existing closure,
+5,Beat 1,scenario-beat,bespoke opener,"Senna sits at the home dining table on a matching chair, holding a tiny memory card between thumb and finger with a worried look, his small GoPro-style action camera on the table.",New: scene-mv-m3-l5-opener-r3
+5,1,binary-choice,library,"Camera on its tripod, which cannot film without a working memory card",prop-mv-m1-tripod-r2-app-glow-v4.png
+5,2,word-drop,library,Emergencies jar is for unexpected costs like a failed memory card,prop-ex-m1-emergencies-jar-r2-glow-v4.png
+5,Beat 2,scenario-beat,library,Senna's money-tracking app shows his funds after paying for the memory card,prop-mv-m2-phone-money-log-r1-sketch-r4-glow-v4.png
+5,3,multiple-choice,library,Senna explains why his other funds stay the same,senna-older-hands-on-hips-r1-512.webp
+5,4,true-false,library,Checklist stands in for the reminder in his money app,prop-mv-m1-chore-list-r1-glow-v4.png
+5,5,link-match,none,No image slot on this screen type,
+5,6,binary-choice,library,Senna decides which fund gets money first,senna-older-deciding-r1-512-glow-v4.png
+5,Beat 3,scenario-beat,library,Senna films three local games again as clubs return,senna-older-walking-r1-512-glow-v4.png
+5,7,bucket-sort,none,No image slot on this screen type,
+5,8,completion,none,Locked closure screen; keep existing closure,
+6,Beat 1,scenario-beat,bespoke opener,"Senna stands at the home dining table with a matching chair, his teal business banner partly unrolled on the table showing a small white video-camera mark.",New: scene-mv-m3-l6-opener-r3
+6,1,binary-choice,library,Wallet represents the extra money paid from his Spend fund,prop-mv-m1-wallet-r1-glow-v4.png
+6,2,bucket-sort,none,No image slot on this screen type,
+6,Beat 2,scenario-beat,library,Senna sits down for his Sunday check of the last few weeks,senna-older-sitting-r1-2048-glow-v4.png
+6,3,multiple-choice,library,Senna's money-tracking app shows where his money went,prop-mv-m2-phone-money-log-r1-sketch-r4-glow-v4.png
+6,4,true-false,library,Phone represents the old editing app he stopped using,prop-mv-m1-phone-r1-glow-v4.png
+6,Beat 3,scenario-beat,library,Senna decides to change how he assigns his money,senna-older-deciding-r1-512-glow-v4.png
+6,5,word-drop,library,Wallet represents his Spend fund,concept-wallet-r2-glow-v4.png
+6,6,spotlight-rounds,none,No image slot on this screen type,
+6,7,rank-order,library,Checklist represents the order of Senna's Sunday steps,prop-mv-m1-chore-list-r1-glow-v4.png
+6,8,completion,none,Locked closure screen; keep existing closure,
+7,Beat 1,scenario-beat,bespoke opener,"Senna and Max sit at a small table, Senna holding his phone with its back toward the viewer, with only a faint contact shadow.",New: scene-mv-m3-l7-opener-r3
+7,1,bucket-sort,none,No image slot on this screen type,
+7,Beat 2,scenario-beat,library,Senna shows Max the last few weeks in his app,senna-older-max-chatting-r1-512-glow-v4.png
+7,2,multiple-choice,library,Senna stands beside Max while explaining his money,senna-older-max-sidebyside-r3-512-glow-v4.png
+7,3,link-match,none,No image slot on this screen type,
+7,Beat 3,scenario-beat,library,Tripod recalls the snapped tripod that taught Senna about unexpected costs,prop-mv-m1-tripod-r2-app-glow-v4.png
+7,4,binary-choice,library,Piggy bank represents his protected camera savings,concept-piggy-bank-r2-glow-v4.png
+7,Beat 4,scenario-beat,library,Max wonders whether he can afford to spend on fun,max-thinking-512.webp
+7,5,true-false,library,"Senna knows what every dollar is for, including money for fun",senna-older-hands-on-hips-r1-512.webp
+7,Beat 5,scenario-beat,library,Senna's money-tracking app shows his Spend fund and Save fund balances,prop-mv-m2-phone-money-log-r1-sketch-r4-glow-v4.png
+7,6,word-drop,library,Wallet represents money for fun,prop-mv-m1-wallet-r1-glow-v4.png
+7,7,spotlight-rounds,none,No image slot on this screen type,
+7,8,completion,none,Locked closure screen; keep existing closure,
+8,Beat 1,scenario-beat,bespoke opener,"Senna and Aiden stand holding flyers with the plain backs toward the viewer, ready for the tournament.",New: scene-mv-m3-l8-opener-r3
+8,1,spotlight-rounds,none,No image slot on this screen type,
+8,1-print,binary-choice,library,Flyers and filming kit bring extra bookings,prop-mv-m1-group-startup-kit-r3-app-glow-v4.png
+8,1-skip,binary-choice,library,Camera ticket represents the three booked games,prop-mv-m1-camera-ticket-r3-glow-v4.png
+8,2-print,spotlight-rounds,none,No image slot on this screen type,
+8,2-skip,spotlight-rounds,none,No image slot on this screen type,
+8,2-emergencies-a,binary-choice,library,Emergencies jar pays for the new power bank,prop-ex-m1-emergencies-jar-r2-glow-v4.png
+8,2-spend-b,binary-choice,library,Wallet with only a little fun money left,prop-mv-m1-wallet-r1-glow-v4.png
+8,2-emergencies-c,binary-choice,library,Coins represent the remaining emergency money,concept-coin-stack-r2-glow-v4.png
+8,2-spend-d,binary-choice,library,Concept wallet with only a little fun money left,concept-wallet-r2-glow-v4.png
+8,3-a,spotlight-rounds,none,No image slot on this screen type,
+8,3-b,spotlight-rounds,none,No image slot on this screen type,
+8,3-c,spotlight-rounds,none,No image slot on this screen type,
+8,3-d,spotlight-rounds,none,No image slot on this screen type,
+8,3-go-a,binary-choice,library,"Senna and Aiden together, heading to the concert",senna-older-aiden19-chatting-r1-512-glow-v4.png
+8,3-stay-a,binary-choice,library,Senna stays home and keeps his fun money,senna-older-sitting-r1-2048-glow-v4.png
+8,3-save-b,binary-choice,library,Senna considers the reduced savings for his camera,senna-older-thinking-r1-512-glow-v4.png
+8,3-skip-b,binary-choice,library,Camera savings stay protected,prop-mv-m1-camera-bubble-r3-glow-v4.png
+8,3-go-c,binary-choice,library,"Senna and Max together, heading to the concert",senna-older-max-chatting-r1-512-glow-v4.png
+8,3-stay-c,binary-choice,library,Senna stays home and keeps his fun money,senna-older-arms-crossed-r2-2048-glow-v4.png
+8,3-save-d,binary-choice,library,Senna considers the reduced savings for his camera,senna-older-deciding-r1-512-glow-v4.png
+8,3-skip-d,binary-choice,library,Piggy bank represents the camera savings that stay safe,concept-piggy-bank-r2-glow-v4.png
+8,4-a,spotlight-rounds,none,No image slot on this screen type,
+8,4-b,spotlight-rounds,none,No image slot on this screen type,
+8,4-c,spotlight-rounds,none,No image slot on this screen type,
+8,4-d,spotlight-rounds,none,No image slot on this screen type,
+8,4-split-1,binary-choice,library,Senna celebrates assigning his earnings the smart way,senna-older-celebrating-r1-512-glow-v4.png
+8,4-split-2,binary-choice,library,Senna gives a confident wave with his money sorted,senna-older-waving-r1-512-glow-v4.png
+8,4-split-3,binary-choice,library,Growth chart shows his savings increasing,concept-growth-chart-r2-glow-v4.png
+8,4-split-4,binary-choice,library,Senna stands confident that no fund needs more money,senna-older-hands-on-hips-r1-512.webp
+8,4-all-1,spotlight-rounds,none,No image slot on this screen type,
+8,4-all-2,spotlight-rounds,none,No image slot on this screen type,
+8,4-all-3,spotlight-rounds,none,No image slot on this screen type,
+8,5,completion,none,Locked closure screen; keep existing closure,
+9,Beat 1,scenario-beat,bespoke opener,"Senna stands confidently giving a thumbs-up and holding his small GoPro-style action camera, ready to show off his three skills.",New: scene-mv-m3-l9-opener-r3
+9,1,binary-choice,library,Senna is ready for the skills check,senna-older-waving-r1-512-glow-v4.png
+9,2,binary-choice,library,Coins represent earnings split by his budget,concept-coin-stack-r2-glow-v4.png
+9,3,true-false,library,Checklist represents sticking to his budget and checking each balance,prop-mv-m1-chore-list-r1-glow-v4.png
+9,4,binary-choice,library,Emergencies jar pays for unexpected costs like a failed memory card,prop-ex-m1-emergencies-jar-r2-glow-v4.png
+9,5,true-false,library,Piggy bank represents savings protected by the emergency buffer,concept-piggy-bank-r2-glow-v4.png
+9,6,binary-choice,library,Senna's money-tracking app shows where his money went,prop-mv-m2-phone-money-log-r1-sketch-r4-glow-v4.png
+9,7,word-drop,library,Senna checks his app to see where his money went,senna-older-thinking-r1-512-glow-v4.png
+9,8,completion,none,Locked closure screen; keep existing closure,

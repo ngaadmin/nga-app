@@ -224,6 +224,14 @@ async function main(): Promise<void> {
     uploads.push(`${result}:${objectPath}`);
     if (result === "failed") failed += 1;
   }
+  for (const file of readdirSync(path.join(ROOT, "openers-r4"))) {
+    if (!file.endsWith(".png")) continue;
+    const versioned = file.replace(/\.png$/, "-jasper-2jan.png");
+    const objectPath = `images/${versioned}`;
+    const result = await uploadNew(base, serviceKey, objectPath, path.join(ROOT, "openers-r4", file));
+    uploads.push(`${result}:${objectPath}`);
+    if (result === "failed") failed += 1;
+  }
   for (const file of readdirSync(path.join(ROOT, "maverick-m3-library"))) {
     const versioned = versionedLibraryName(file);
     const objectPath = `images/${versioned}`;
@@ -449,6 +457,41 @@ function buildMaverickM3(mediaBase: string, iconFiles: string[]): MasterPublishP
   };
 }
 
+function replaceOpenerName(value: string): string {
+  return value.replace(/mv-m3-l([1-9])-opener-sketch-r3-jasper-2jan\.png/g, "mv-m3-l$1-opener-sketch-r4-jasper-2jan.png");
+}
+
+async function pointM3OpenersAtR4(
+  base: string,
+  serviceKey: string,
+  versionId: string,
+): Promise<MasterPublishPayload> {
+  const versions = await rest<Array<{ payload: MasterPublishPayload }>>(
+    base,
+    serviceKey,
+    `academy_lesson_versions?id=eq.${versionId}&select=payload`,
+  );
+  const payload = versions[0]?.payload;
+  if (!payload) throw new Error("Current Module 3 payload is missing.");
+  const next = structuredClone(payload);
+  for (const cohort of ["explorer", "pathfinder", "maverick"] as const) {
+    for (const lesson of next[cohort]) {
+      for (const screen of lesson.screens) {
+        screen.image = {
+          explorer: replaceOpenerName(screen.image.explorer ?? ""),
+          pathfinder: replaceOpenerName(screen.image.pathfinder ?? ""),
+          maverick: replaceOpenerName(screen.image.maverick ?? ""),
+        };
+      }
+    }
+  }
+  next.media = {
+    ...next.media,
+    images: next.media.images.map((image) => replaceOpenerName(image)),
+  };
+  return next;
+}
+
 async function publishMaverickM3(base: string, serviceKey: string, iconFiles: string[]): Promise<void> {
   const current = await rest<Array<{ version_id: string }>>(
     base,
@@ -456,8 +499,10 @@ async function publishMaverickM3(base: string, serviceKey: string, iconFiles: st
     "academy_lesson_current?module_number=eq.3&select=version_id",
   );
   const previousId = current[0]?.version_id ?? null;
-  const payload = buildMaverickM3(`${base}/storage/v1/object/public/${ACADEMY_MEDIA_BUCKET}`, iconFiles);
-  const hash = `jasper-m3-2jan-${createHash("sha256").update(JSON.stringify(payload)).digest("hex")}`;
+  const payload = previousId
+    ? await pointM3OpenersAtR4(base, serviceKey, previousId)
+    : buildMaverickM3(`${base}/storage/v1/object/public/${ACADEMY_MEDIA_BUCKET}`, iconFiles);
+  const hash = `jasper-m3-r4-${createHash("sha256").update(JSON.stringify(payload)).digest("hex")}`;
   const existing = await rest<Array<{ id: string }>>(
     base,
     serviceKey,

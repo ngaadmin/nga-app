@@ -317,9 +317,11 @@ export function LessonRankOrderGame({
               style={{ touchAction: rankSubmitted ? "auto" : "none" }}
             >
               <RankDragHandle />
-              {item.emoji ? <AnswerEmoji emoji={item.emoji} /> : null}
-              <span className="min-w-0 whitespace-normal break-normal leading-snug">
-                {item.label}
+              <span className="flex min-w-0 items-center gap-2">
+                {item.emoji ? <AnswerEmoji emoji={item.emoji} /> : null}
+                <span className="min-w-0 whitespace-normal break-normal leading-snug">
+                  {item.label}
+                </span>
               </span>
             </div>
           );
@@ -348,9 +350,11 @@ export function LessonRankOrderGame({
             }}
           >
             <RankDragHandle />
-            {dragGhost.emoji ? <AnswerEmoji emoji={dragGhost.emoji} /> : null}
-            <span className="min-w-0 whitespace-normal break-normal leading-snug">
-              {dragGhost.label}
+            <span className="flex min-w-0 items-center gap-2">
+              {dragGhost.emoji ? <AnswerEmoji emoji={dragGhost.emoji} /> : null}
+              <span className="min-w-0 whitespace-normal break-normal leading-snug">
+                {dragGhost.label}
+              </span>
             </span>
           </div>
         </OverlayPortal>

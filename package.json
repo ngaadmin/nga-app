@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:clean": "node tools/clean-next.mjs && next dev",
-    "prebuild": "node tools/check-dev-not-running.mjs && npm run --silent academy:preview-job",
+    "prebuild": "node tools/check-dev-not-running.mjs && npm run --silent academy:preview-job && npx tsx tools/jasper-test-art-job.ts",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

@@ -99,5 +99,11 @@ export function explorerPayloadForVoiceoverTrial(
 ): LessonPayload {
   if (!academyInteractionVoiceoverTrialEnabled(env)) return explorer;
   if (lessonNumber !== 1) return explorer;
-  return explorerM1L1VoiceoverTrialPayload();
+  // Keep the lesson the preview just loaded, including TEST icon wiring.
+  // Only the re-recorded clips are overlaid.
+  if (!Array.isArray(explorer.screens)) return explorer;
+  return {
+    ...explorer,
+    screens: explorer.screens.map(attachTrialAudio),
+  };
 }

@@ -1,0 +1,258 @@
+﻿Module Number,Lesson Number,Screen,Game Type,Maverick Text,Maverick Image,Maverick Settings,Error Maverick,Notes,Image Name,Audio File Name
+2,Scenario Beat,,,"Last module, Senna saved $60, bought a mic, and printed flyers, with his cousin Saskia designing the logo. Senna also filmed his first local basketball game.",,,,,,
+2,Scenario Beat,,,"Monday afternoon at home. Senna sends his first highlight video to the basketball coach. Coaches and parents love the clip, but nobody books him for another game.",,,,,,
+2,1,1,word-drop,"Coaches liked Senna's video, but nobody has booked him. Clubs pay for a video when it gives the team something the team ______.",,"OPTIONS: 🔁 ignores | 📁 already has | 🎬 wants
+CORRECT: 🎬 wants",Think about what clubs and families want from a highlight video. Try again.,,,
+2,Scenario Beat,,,It’s Tuesday afternoon at the courts. Senna asks a few players what would make a video worth paying for. The players want next-day videos. Each video should show every player and be easy to share.,,,,,,
+2,1,2,tap-reveal,Tap each item to see if it makes a highlight video worth paying for.,not allowed,"ITEMS:
+YES: ⚡ Ready to watch the next day
+YES: 🌟 Every player gets a moment
+NO: 🌫️ Shaky footage sent three weeks late
+NO: ⭐ Only the best player's moments",,No image slot on this template.,,
+2,1,3,link-match,Match each word with what it means.,not allowed,"PAIRS:
+Demand = People wanting
+Value = Problem solved
+Target market = Likely buyers",,No image slot on this template.,,
+2,1,4,multiple-choice,"On Wednesday, the basketball coach messages Senna to ask his price. Each game takes three hours to film and edit. Which price is fair for both sides?",,"CHOICE A: 💵 $15 per game, which only covers his editing software
+CHOICE B: 💵 $50 per game, which pays for three hours of filming and editing
+CHOICE C: 💰 $150 per game, which is more than local clubs pay
+CORRECT: B",Pick a fair price that covers Senna's time and fits a local club budget. Try again.,,,
+2,Scenario Beat,,,"Wednesday morning at school. Senna messages the basketball coach what he charges: $50 a game. The coach books Saturday's game and pays him $50 on Sunday after the game, when Senna sends the video.",,,,,,
+2,1,5,allocation-slider,Senna has his first $50 from filming and wants more clubs to book him. He needs to market his business. New flyers cost $10 to print. Slide to set aside at least $10 for flyers.,,"TOTAL: 50
+KEEP: 10
+ITEM: 📣 Money for new flyers",Set aside at least $10 of the $50 for new flyers. Try again.,,,
+2,1,6,rank-order,"Put Senna's steps in order, from first to last.",,"ITEMS: 💵 Name a fair price of $50 a game.
+ITEMS: 💬 Ask players what makes a video worth paying for.
+ITEMS: 🎬 Film the game and send the video the next day.
+ORDER: ask, price, film","First he asked what players wanted, then he named his price, then he filmed the game. Try again.",,,
+2,1,7,savings-goal,"Senna filmed one game, and the coach paid him $50. Drag the payment into his earnings box.",,"TARGET: 50
+LABEL: First game earned
+DROP: Paid video work
+ITEMS: 🎥 One game video ($50)",Drag the $50 payment into Senna's earnings box. Try again.,,,
+2,Scenario Beat,,,"Sunday night at home. Senna checks the $50 in his account. The camera costs $800, which is what Senna’s saving for. ",,,,,,
+2,1,8,completion,,,MEDAL: bronze,,Lesson 1 completion screen.,,
+2,Scenario Beat,,,Wednesday afternoon at a print shop. Senna wants more clubs to book him. He spends $10 of his $50 on flyers.,,,,,,
+2,2,1,true-false,Senna bought new flyers before buying anything for himself. True or false: printing flyers to find more customers is a business cost.,,CORRECT: True,"Flyers help Senna find customers, so printing flyers is a business cost. Try again.",,,
+2,2,2,bucket-sort,Who is likely to book Senna to film a team game? Sort each person into YES or NO.,not allowed,"ITEMS:
+YES: 🏀 A youth basketball coach running weekend games
+YES: ⚽ A club manager looking for team videos
+NO: 🏃 A runner training alone who never joins teams
+NO: 🎥 A coach whose club already paid someone else to film next weekend",Look for people who run team games and need someone to film. Try again.,No image slot on this template.,,
+2,Scenario Beat,,,Saturday morning at the sports complex. Max is watching soccer and introduces Senna to the soccer coach. Senna also shows his flyer and sample video to other coaches.,,,,,,
+2,2,3,multiple-choice,"The soccer coach says, 'Sounds cool, maybe next month.' What should Senna say so the coach can book him later?",,"CHOICE A: 📅 'I'll film your practice tomorrow, even if you don't book me.'
+CHOICE B: 💸 'I'll call you next month and tell you my price then.'
+CHOICE C: 🙂 'No problem. Here's my flyer if you want to book me.'
+CORRECT: C",Stay polite and leave clear contact details so the coach can book later. Try again.,,,
+2,2,4,link-match,Match each word with what it means.,not allowed,"PAIRS:
+Lead = Possible customer
+Pitch = Your offer
+Booking = Confirmed job",,No image slot on this template.,,
+2,2,5,spotlight-rounds,Pick what Senna should say or do in each situation to get paid for his videos.,not allowed,"ROUNDS:
+A: 💬 'I'll film your game and send the highlights tomorrow for $50.' | B: 🗣️ 'I sometimes make videos. Maybe we can talk later.' | CORRECT: A
+A: 🤷 'Pay whatever you think is fair.' | B: 💵 'It's $50 a game, and you'll have the video Sunday.' | CORRECT: B
+A: 📲 Send an interested coach a short sample video | B: 🙈 Wait a month without contacting an interested coach | CORRECT: A","Be clear about the offer, the price, and how to book. Try again.",No image slot on this template.,,
+2,Scenario Beat,,,"On Saturday afternoon, two of those coaches book Senna for Sunday. Senna films both games on Sunday and sends the videos that evening. Each coach pays $50, so he earns $100.",,,,,,
+2,2,6,rank-order,"Put Senna's steps for getting a new club to book him in order, from first to last.",,"ITEMS: 🙋 Ask which Saturday game the coach wants filmed.
+ITEMS: 📲 Show the coach a sample highlight video.
+ITEMS: 👋 Introduce himself and explain what he offers.
+ITEMS: 🎬 Film the game and send the video on time.
+ORDER: introduce, sample, ask, film","Introduce the offer first, prove quality with a sample, ask for the game, then deliver. Try again.",,,
+2,2,7,drag-to-target,Both coaches pay $50 after the weekend games. Drag the $100 into Senna's account to add it to his $40.,,"SOURCE: 💵 $100 from two games
+TARGET: 🏦 Senna's account
+SUCCESS: $140 in Senna's account after paying for flyers.",Drag the $100 payment into Senna's account. Try again.,,,
+2,Scenario Beat,,,Monday afternoon at the basketball gym. The basketball coach likes Senna's work and books his next two home games at $50 a game. Senna now has $140 and two more games to film.,,,,,,
+2,2,8,completion,,,MEDAL: bronze,,Lesson 2 completion screen.,,
+2,Scenario Beat,,,"Two weeks later, on Wednesday evening, Senna is at home with $240, including $100 from the basketball coach's two games. Feeling like he has plenty, he buys $120 sneakers and spends $40 on takeout.",,,,,,
+2,3,1,true-false,Senna hasn't written down any of his spending. True or false: he knows exactly how much of his $240 is left.,,CORRECT: False,"Without writing down what he spends, Senna can't know exactly how much he has left. Try again.",,,
+2,3,2,bucket-sort,Which of these took money out of Senna's account? Sort each item into YES or NO.,not allowed,"ITEMS:
+NO: 🏀 Two games he filmed ($100)
+NO: 💼 Money left from earlier video jobs ($140)
+YES: 👟 New sneakers ($120)
+YES: 🌮 Takeout ($40)",Money is spent when Senna pays for something like sneakers or takeout. Try again.,No image slot on this template.,,
+2,Scenario Beat,,,"Thursday night at home. Senna tests his mic before Saturday's game, and the battery dies. A new battery costs $45. He checks his account and is shocked: only $80 is left.",,,,,,
+2,3,3,link-match,Match each word with what it means.,not allowed,"PAIRS:
+Money log = Spending diary
+Receipt = Purchase proof
+Category = Spending group",,No image slot on this template.,,
+2,3,4,rank-order,"Senna wants to work out how much of his $240 is left. Put his steps in order, from first to last.",,"ITEMS: ➖ Subtract his total spending from $240.
+ITEMS: 📝 Write down each thing he bought.
+ITEMS: ➕ Add up all those purchases.
+ORDER: write, add, subtract","List each purchase, add up the purchases, then subtract that total from $240. Try again.",,,
+2,Scenario Beat,,,"That Thursday night at home, Senna starts a money log on his phone. He writes down $120 for sneakers and $40 for takeout. He can still pay the battery but he only has $35 left after that.",,,,,,
+2,3,5,allocation-slider,Senna has $80 left after buying his sneakers and paying for takeout. Set aside at least $45 for a new mic battery.,,"TOTAL: 80
+KEEP: 45
+ITEM: 🎙️ Money for a new mic battery",Set aside at least $45 of the $80 for a new mic battery. Try again.,,,
+2,3,6,multiple-choice,Senna paid for sneakers and takeout without writing anything down. What will help him see where all his money goes from now on?,,"CHOICE A: 📝 Writing down every dollar he earns and spends
+CHOICE B: 🙈 Guessing how much is left before each weekend
+CHOICE C: 🧾 Keeping only the receipt for his sneakers
+CORRECT: A","One complete log shows every dollar earned and spent, including small purchases. Try again.",,,
+2,3,7,word-drop,"Over the last two weeks, Senna spent $40 on takeout. A simple log helps him ______ every dollar he spends.",,"OPTIONS: 🙈 guess | 📝 track | 💵 spend
+CORRECT: 📝 track",Writing down what he earns and spends helps Senna track his money. Try again.,,,
+2,Scenario Beat,,,"That night, Senna puts aside $45 for a new battery. He has $35 left, and he has saved nothing for his camera yet.",,,,,,
+2,3,8,completion,,,MEDAL: bronze,,Lesson 3 completion screen.,,
+2,Scenario Beat,,,"Friday afternoon at the courts. Max shows Senna another filmer's flyer. That filmer charges $25 a game, half Senna's price, but is known for cheap-looking videos, poor sound, and missed deadlines.",,,,,,
+2,4,1,multiple-choice,"Senna tells Max, 'Maybe I should drop my price to $25 too?' Max shakes his head. What's the problem with cutting the price in half?",,"CHOICE A: 📉 Senna would have to film twice as many games to earn the same
+CHOICE B: 🎥 Senna would spend half as much on gas and editing software
+CHOICE C: 📈 Senna would earn more from each game by finding better clubs
+CORRECT: A",Cutting the price in half means Senna needs twice as many games to earn what he earned before. Try again.,,,
+2,4,2,tap-reveal,Tap each detail to see if it describes Senna's edited $50 videos.,not allowed,"ITEMS:
+YES: 🎙️ Clear game sound and clean editing
+YES: 🌟 Every player gets a highlight moment
+NO: 📱 Unedited clips sent straight to a group chat
+NO: ⏱️ A long video showing every break between plays",,No image slot on this template.,,
+2,4,3,spotlight-rounds,Pick the best thing for Senna to say to each coach.,not allowed,"ROUNDS:
+A: 😬 'Sure, I'll drop to $25.' | B: 🎬 'It's $50. My videos have clear sound, and every player gets a moment.' | CORRECT: B
+A: 📲 Would you like to compare my edited video with those cheap phone clips?' | B: 🆓 'I'll do your next game for free.' | CORRECT: A
+A: 📉 'I'll match the $25 price if you book today.' | B: 🤝 'I can film Saturday and send a high-quality video on Sunday for $50.' | CORRECT: B",Show each coach what a $50 video includes instead of cutting the price. Try again.,No image slot on this template.,,
+2,Scenario Beat,,,"That Friday evening at home, Senna hears the basketball coach is comparing prices. He sends her an unedited phone clip and his edited highlight video from the same game.",,,,,,
+2,4,4,binary-choice,The coach watches both clips and decides to keep paying Senna $50. Why did Senna's clip convince her?,,"CHOICE A: ⭐ It showed better editing and included every player
+CHOICE B: 🤷 She thought his edited video took less time to make
+CORRECT: A",Look at what changed the coach's mind when she watched the sample. Try again.,,,
+2,Scenario Beat,,,"That weekend, Senna films two games and earns $100. On Sunday afternoon at home, he checks his account. With his earlier $80, he has $180.",,,,,,
+2,4,5,bucket-sort,Is each item a cost of making his videos? Sort each item into YES or NO.,not allowed,"ITEMS:
+YES: 🎙️ Mic battery, a one-time buy ($45)
+YES: 💻 Editing software, monthly bill due this week ($7)
+YES: ⛽ Gas for this week ($10)
+NO: 🍔 Takeout Senna buys for himself","Items needed to film, edit, and find work are business costs. Meals for himself are personal spending. Try again.",No image slot on this template.,,
+2,Scenario Beat,,,"That Sunday afternoon at home, Senna logs his business costs. He paid $45 for a new mic battery. This week the $7 monthly editing software bill is due, and gas for this week is $10. That leaves $118.",,,,,,
+2,4,6,drag-to-target,Senna has $118 left after business costs. He wants some money ready if equipment breaks again. Drag $20 into his emergency wallet.,,"SOURCE: 💵 $20 for emergencies
+TARGET: 👛 Emergency wallet
+SUCCESS: $20 set aside for emergencies, leaving $98 for his camera.",Drag the $20 into Senna's emergency wallet. Try again.,,,
+2,4,7,savings-goal,Senna puts the remaining $98 toward his $800 camera. Drag the $98 into his camera savings.,,"TARGET: 98
+LABEL: Saved for his camera
+DROP: First camera savings
+ITEMS: 🎬 Money left this week ($98)",Drag the $98 into Senna's camera savings. Try again.,,,
+2,Scenario Beat,,,Sunday night at home. Senna tracks his earnings and expenses for the week. He now has $98 toward the $800 he needs for his camera. The basketball coach books him for the rest of the season at $50 a game.,,,,,,
+2,4,8,completion,,,MEDAL: silver,,Lesson 4 completion screen.,,
+2,Scenario Beat,,,"Tuesday afternoon in Aiden's driveway. Aiden is Senna's cousin and is saving for a car. A neighbor sees the car Aiden just washed and asks, 'Could you clean mine too?'",,,,,,
+2,5,1,multiple-choice,The neighbor wants Aiden to wash and vacuum his car. Why might the neighbor pay Aiden to do it?,,"CHOICE A: 🧼 The neighbor wants to borrow Aiden's soap for the day
+CHOICE B: 🎁 The neighbor expects Aiden to clean the car for free as a favor
+CHOICE C: 🚗 The neighbor gets a clean car without spending an hour cleaning it
+CORRECT: C",Aiden is solving a real chore with real effort and supplies. Try again.,,,
+2,5,2,binary-choice,"Aiden offers a full wash and vacuum. He bought a hose brush, sponges, squeegee, and microfiber towels. This wash uses $2 of soap and tire shine, and he sets aside $3 to earn back the equipment. What should he charge?",,"CHOICE A: 💵 $35 for a full wash and vacuum
+CHOICE B: 🪙 $5, just to cover this wash's costs
+CORRECT: A",The price needs to cover this wash's costs plus Aiden's time and effort. Try again.,,,
+2,5,3,spotlight-rounds,The neighbor asks about Aiden's car cleaning. Pick the answer in each round that gives the neighbor the clearest details.,not allowed,"ROUNDS:
+A: 💵 '$35 for a full wash and vacuum.' | B: 🤷 'I'll charge what other people around here charge.' | CORRECT: A
+A: 😶 'I'll clean it first, and we'll set the price afterward.' | B: 🚗 'That's $35, and I'll do the inside and outside.' | CORRECT: B
+A: 🙈 'I could come by one morning this week.' | B: 📅 'Does Saturday at 9 AM work?' | CORRECT: B","Name a clear price, say what is included, and set a time. Try again.",No image slot on this template.,,
+2,Scenario Beat,,,"Saturday at 9 AM, Aiden washes the car in the neighbor's driveway. He already owns his equipment and uses it for every wash. This wash uses $2 of soap and tire shine. Another neighbor asks, 'Can you do mine for free?'",,,,,,
+2,5,4,bucket-sort,Which offers confirm a clear payment before Aiden starts the job? Sort each offer into YES or NO.,not allowed,"ITEMS:
+YES: 🚗 'Can you wash and vacuum my car Saturday for $35?'
+YES: 📅 'I'll pay you $35 to wash my car next Sunday.'
+NO: 🆓 'Do mine for free while you've got the soap out.'
+NO: 🤷 'Wash it today, and maybe I'll pay you next time.'",Agree on a price with the customer before starting the work. Try again.,No image slot on this template.,,
+2,Scenario Beat,,,"Aiden says, 'Sorry, I charge $35. That covers my equipment and my time.' The second neighbor walks off. The first neighbor pays Aiden $35.",,,,,,
+2,5,6,link-match,Match each word with what it means.,not allowed,"PAIRS:
+Revenue = Total earned
+Subscription = Monthly fee
+Profit = Earnings minus costs",,No image slot on this template.,,
+2,5,7,binary-choice,"Aiden earned $35. This wash used $2 of soap and tire shine. He sets aside $3 to win back his $48 equipment. He bought the hose brush, sponges, tire shine bottle, squeegee, and microfiber towels. How much can he put toward the car he's saving for?",,"CHOICE A: 💰 $35, because that is what the neighbor paid
+CHOICE B: 🚗 $30, after $2 for soap and tire shine and $3 to win back his equipment
+CORRECT: B",Subtract $2 for soap and tire shine and $3 to win back his equipment from $35. Try again.,,,
+2,Scenario Beat,,,"That Saturday afternoon, back at his house, Aiden puts $30 toward the car he's saving for. His neighbor texts, 'The car looks great. I'll call you next month to do it again.'",,,,,,
+2,5,8,completion,,,MEDAL: silver,,Lesson 5 completion screen.,,
+2,Scenario Beat,,,The following Sunday evening at home. Senna filmed three games this weekend for $50 each. On Saturday he spent $25 at the arcade with Max and Saskia.,,,,,,
+2,6,1,binary-choice,Senna earned $150 from three games and already spent $25 at the arcade. Can he spend the other $125 on fun?,,"CHOICE A: 🧾 No, he needs to set aside money for other things first
+CHOICE B: 🎉 Yes, everything in his account is free to spend
+CORRECT: A",Part of every payment has to cover the cost of creating the next videos. Try again.,,,
+2,6,2,multiple-choice,Senna sets aside $10 for gas this week and $10 for new flyers. His $7 monthly editing software bill is not due this week. How much are his expenses this week in total?,,"CHOICE A: 💵 $10
+CHOICE B: 💵 $20
+CHOICE C: 💵 $30
+CORRECT: B",Add $10 for gas this week and $10 for flyers to get $20. Try again.,,,
+2,6,3,bucket-sort,Sort each item into a cost of running Senna's video business (YES) or money spent on fun (NO).,not allowed,"ITEMS:
+YES: 💻 Editing software, a monthly cost
+YES: ⛽ Gas for this week ($10)
+YES: 📄 New flyers ($10)
+NO: 🕹️ Arcade with Max and Saskia ($25)","Business costs are what Senna needs to film, edit, and find clubs. Try again.",No image slot on this template.,,
+2,Scenario Beat,,,"That evening, Senna writes down this week's money in his log. He sets aside $20 for business costs and $20 for emergencies. After the $25 arcade trip, he has $85 left.",,,,,,
+2,6,4,allocation-slider,Slide to set aside at least $20 for this week's business costs: gas and new flyers.,,"TOTAL: 150
+KEEP: 20
+ITEM: 🎬 Business costs",Slide to set aside at least $20 for gas this week and new flyers first. Try again.,,,
+2,6,5,spotlight-rounds,"Senna checks his log: $150 earned, $20 for business costs, $25 for the arcade, and $20 for emergencies. Pick the correct answer in each round.",not allowed,"ROUNDS:
+A: 💵 $85 left for his camera | B: 💰 $105 left for his camera | CORRECT: A
+A: 🕹️ The $25 at the arcade was a business cost | B: 🕹️ The $25 at the arcade was money spent on fun | CORRECT: B
+A: 👛 He's put $20 toward emergencies this week | B: 👛 He's put $40 toward emergencies this week | CORRECT: A",Look at Senna's log. $20 + $25 + $20 + $85 = $150. Try again.,No image slot on this template.,,
+2,Scenario Beat,,,"Max comes over that Sunday evening and reads Senna's log. 'That's way easier to read. So $85 is left for your camera, and your business costs for this week are covered?'",,,,,,
+2,6,6,drag-to-target,Senna already had $98 saved for his camera. Drag this week's $85 into his camera savings to reach $183.,,"SOURCE: 💵 $85 from this week
+TARGET: 📷 Camera savings ($98 so far)
+SUCCESS: $183 saved toward his $800 camera.",Drag the $85 into Senna's camera savings. Try again.,,,
+2,6,7,rank-order,"Put the steps for using Senna's weekly money log in order, from first to last.",,"ITEMS: 📷 Move what is left into camera savings.
+ITEMS: 🎬 Set aside business costs for his next videos.
+ITEMS: 📝 Write down every dollar earned from games.
+ORDER: write, business, camera","Write down what he earned, set aside business costs, then save what's left. Try again.",,,
+2,Scenario Beat,,,"That Sunday night at home, Senna checks his camera savings. He's saved $183 of the $800 camera, so he still needs $617.",,,,,,
+2,6,8,completion,,,MEDAL: silver,,Lesson 6 completion screen.,,
+2,Scenario Beat,,,"Wednesday afternoon at the sports complex. The basketball coach and the soccer coach each need a filmer on Saturday at 10 AM. Each club pays $50, but Senna can go to only one game.",,,,,,
+2,7,1,binary-choice,"If Senna turns down the soccer game, what happens to the $50 the soccer club would have paid?",,"CHOICE A: 💰 He gets half the $50 because he offered to film
+CHOICE B: 📉 He doesn't get the $50, and the club finds someone else
+CORRECT: B","If Senna turns down the game, the club won't pay him for it. Try again.",,,
+2,7,2,word-drop,Aiden is free on Saturday morning and wants extra money for his car. Senna offers to ______ the soccer club's payment with Aiden if Aiden films the game.,,"OPTIONS: 💵 split | 🔁 double | 🧾 refund
+CORRECT: 💵 split",Senna and Aiden can share the $50 the soccer club pays. Try again.,,,
+2,Scenario Beat,,,"That evening at home, Senna calls Aiden, who agrees to film the soccer game. Senna films the basketball game and edits both videos. The club pays Senna $50. He'll pay Aiden half for filming and Senna keeps the other half for editing and sending the video.",,,,,,
+2,7,3,bucket-sort,Sort each Saturday job by who does it. YES means Senna does it. NO means Aiden does it.,not allowed,"ITEMS:
+YES: 🏀 Film the basketball game
+YES: ✂️ Edit and send both highlight videos
+NO: ⚽ Film the 10 AM soccer game
+NO: 🎬 Record the best moments of the soccer game",Senna films the basketball game and edits both videos. Aiden films the soccer game. Try again.,No image slot on this template.,,
+2,7,4,multiple-choice,"Both clubs pay $50. After paying Aiden $25 and setting aside $10 for gas this week, how much is left?",,"CHOICE A: 💵 $75
+CHOICE B: 💵 $65
+CHOICE C: 💵 $90
+CORRECT: B",Subtract $25 for Aiden and $10 for gas this week from $100 ($100 - $35 = $65). Try again.,,,
+2,Scenario Beat,,,"Saturday afternoon. Both clubs pay Senna $50 right after he’s sent the videos. Senna pays Aiden $25 and sets aside $10 for gas this week. On Sunday, he spends $15 on laser tag with Aiden.",,,,,,
+2,7,5,savings-goal,"Senna earned $100 this weekend. Drag $25 for Aiden, $10 for gas this week, and $15 for laser tag into the box. Find out what's left.",,"AVAILABLE: $100
+ITEMS: 🎥 Payment to Aiden ($25) ⛽ Gas this week ($10) 🎯 Laser tag with Aiden ($15)",Drag all three amounts into the box to find out how much is left for his camera. Try again.,,,
+2,Scenario Beat,,,"Sunday afternoon at the laser tag center. Aiden says, 'Thanks, the $25 came through.' Senna gets an idea: this one-off could become a regular income stream.",,,,,,
+2,7,6,bucket-sort,Which of these helped Senna take on both games and keep track of his money? Sort each one into YES or NO.,not allowed,"ITEMS:
+YES: 🎬 Agreeing with Aiden on how to film
+YES: 🤝 Having Aiden film the soccer game
+YES: 📝 Writing down Aiden's payment and gas as costs
+NO: 🙈 Skipping his money log because it was a busy day",All three Module 2 skills worked together on this Saturday. Try again.,No image slot on this template.,,
+2,7,7,drag-to-target,Senna adds his $50 from Saturday to the $183 already saved for his camera. Drag $50 in to reach $233.,,"SOURCE: 💵 $50 earnings from Saturday
+TARGET: 📷 Camera savings ($183 so far)
+SUCCESS: $233 saved toward his $800 camera.",Drag the $50 into Senna's camera savings. Try again.,,,
+2,Scenario Beat,,,"Sunday night at home. Senna tracks his earnings and expenses for the weekend and checks his savings. With $50 more saved, he now has $233 toward his $800 camera.",,,,,,
+2,7,8,completion,,,MEDAL: none,,Lesson 7 completion screen.,,
+2,Scenario Beat,,,"Friday after school, at home. A soccer tournament is two weeks away, and clubs are booking content creators. You’re in the drivers’ seat by deciding what Senna will do. Your choices impact Senna’s financial situation only inside this lesson.",,,,,,
+2,8,1,spotlight-rounds,"Senna starts with $50. With upgraded editing software and Aiden ready to help film, he can handle twice as many games at the tournament. His old flyer lists 1 game for $50. Spending $10 on new flyers adds a 2-game deal for $80 to get more bookings. What should he do?",not allowed,"CHOICE A: 📣 Spend $10 on new flyers (2 games for $80, or 1 for $50) → SET cash=cash-10 → GO Screen 2
+CHOICE B: 💰 Keep his $50 and use his old flyer (1 game for $50 only) → GO Screen 2",,No image slot on this template.,,
+2,8,2,spotlight-rounds,Saturday morning at home. Senna has {cash}. The tournament is still almost two weeks away. What should he do to get coaches to book him?,not allowed,"IF cash <= 40 THEN
+CHOICE A: 📲 Message coaches to offer 2 games for $80 or 1 game for $50 → GO Screen 3-reach-deal
+CHOICE B: 🛋️ Wait and see if coaches call after seeing the new flyer → GO Screen 3-wait-deal
+IF cash > 40 THEN
+CHOICE A: 📲 Message coaches to offer 1 game for $50 → GO Screen 3-reach
+CHOICE B: 🛋️ Wait and see if coaches call after seeing the old flyer → GO Screen 3-wait",,No image slot on this template.,,
+2,8,3-reach-deal,binary-choice,"On Saturday of the tournament, Senna films 3 games at the soccer fields. One club pays $80 for 2 games, and another pays $50 for 1. He earns $130 and now has {cash}.",,"ENTRY: SET cash=cash+130
+CONTINUE → GO Screen 4",,,,
+2,8,3-reach,binary-choice,"On Saturday of the tournament, Senna films 1 game at the soccer fields. The coach who answered his message pays $50. Senna now has {cash}.",,"ENTRY: SET cash=cash+50
+CONTINUE → GO Screen 4",,,,
+2,8,3-wait-deal,binary-choice,"On Saturday of the tournament, Senna films 2 games at the soccer fields. One coach saw his new flyer and pays $80 for both. Senna now has {cash}.",,"ENTRY: SET cash=cash+80
+CONTINUE → GO Screen 4",,,,
+2,8,3-wait,binary-choice,"By Sunday morning of the tournament, no coaches have called Senna. He filmed no games and earned $0. He still has {cash}.",,CONTINUE → GO Screen 4,,,,
+2,8,4,binary-choice,"Sunday morning at home. Aiden texts Senna, ‘I washed two more cars through that neighbor.' Aiden charges 2 × $35 = $70. He reuses equipment he bought once. Both washes use $4 of soap and tire shine. He sets aside $6 to earn back the cost of his equipment. Aiden puts $60 toward the car he's saving for.",not allowed,"No choices (directed)
+CONTINUE → GO Screen 5",,No image slot on this template.,,
+2,8,5,spotlight-rounds,"Sunday afternoon, Senna meets Max at the food court near the soccer fields. Senna has {cash}. A bowl of chicken ramen costs $12. What should he do?",not allowed,"CHOICE A: 🍜 Buy a $12 chicken ramen bowl → SET cash=cash-12 → GO Screen 6
+CHOICE B: 🏠 Wait and eat at home → GO Screen 6",,No image slot on this template.,,
+2,8,6,binary-choice,Monday evening at home. Senna writes down what he earned and spent for the tournament. He has {cash} in this practice. His camera savings stay at $233.,,CONTINUE → GO Screen 8,,,,
+2,8,8,completion,,,MEDAL: none,,Lesson 8 completion screen.,,
+2,Scenario Beat,,,Monday morning at home. Senna checks his money log and sees $233 saved toward his $800 camera. Time to test the three skills from this module.,,,,,,
+2,9,2,binary-choice,Create Value People Will Pay For means offering something customers want. Why do coaches pay Senna $50?,,"CHOICE A: 🤷 The coaches pay him to send the longest videos possible
+CHOICE B: 🎬 He sends edited videos quickly, with every player included → GO Screen 3
+CORRECT: B",Coaches pay when the finished video gives families real value. Try again.,,,
+2,9,3,true-false,Another filmer offers quick phone clips for $25. True or false: Senna should cut his price to $25 instead of showing a sample edit.,,"CORRECT: False
+CONTINUE → GO Screen 4",Proving higher quality with a sample edit protects Senna's price and time. Try again.,,,
+2,9,4,binary-choice,Find & Close Simple Opportunities means asking clearly. A soccer coach shows interest after seeing Senna's example video. Which reply helps get the coach to book him?,,"CHOICE A: 🤷 'I'll decide on a price after I film the game.'
+CHOICE B: 💬 'It's $50 a game. Which Saturday game should I film?' → GO Screen 5
+CORRECT: B","A clear price, delivery time, and direct question make it easy for a coach to say yes. Try again.",,,
+2,9,5,binary-choice,A neighbor asks Aiden to wash his car for free while he's washing another car. What should Aiden do to get paid?,,"CHOICE A: 💬 Politely tell the neighbor his price is $35 → GO Screen 6
+CHOICE B: 🧼 Wash the car and hope the neighbor pays afterward
+CORRECT: A",Aiden can politely say what he charges and let the neighbor decide. Try again.,,,
+2,9,6,binary-choice,Senna earned $150. He spent $25 at the arcade and set aside $20 for business costs and $20 for emergencies. How much is left for his camera?,,"CHOICE A: 💸 $105
+CHOICE B: 💵 $85 → GO Screen 7
+CORRECT: B","Subtract the arcade, business costs, and emergency money from $150. Try again.",,,
+2,9,7,word-drop,"After spending $160 on sneakers and takeout without tracking it, Senna started logging business costs, money for emergencies, fun things, and camera savings. Tracking his money helps him make ______ decisions every week.",,"OPTIONS: 🙈 random | 🧠 better | 🔁 confusing
+CORRECT: 🧠 better
+CONTINUE → GO Screen 8",Knowing the real numbers lets Senna make smarter choices with his money. Try again.,,,
+2,Scenario Beat,,,"That Saturday afternoon at the sports complex, Senna checks his phone. Two more coaches have seen his videos. Both coaches want to book him later this season at $50 a game.",,,,,,
+2,Scenario Beat,,,"Later that evening at home, Senna checks his money log. His business is doing well. He has $233 saved and still needs $567 for his camera.",,,,,,
+2,9,8,completion,,,MEDAL: gold,,Lesson 9 completion screen.,,

@@ -35,11 +35,9 @@ describe("explorer M1 L1 voiceover trial gate", () => {
     expect(academyInteractionVoiceoverTrialEnabled({ NODE_ENV: "test" })).toBe(false);
   });
 
-  it("replaces only lesson 1 while the trial is on", () => {
+  it("overlays lesson 1 clips and keeps the loaded lesson", () => {
     const preview = { VERCEL_ENV: "preview" };
-    expect(explorerPayloadForVoiceoverTrial(1, stub, preview).lessonTitle).toBe(
-      "The spending spree",
-    );
+    expect(explorerPayloadForVoiceoverTrial(1, stub, preview).lessonTitle).toBe("stub");
     expect(explorerPayloadForVoiceoverTrial(2, stub, preview)).toBe(stub);
     expect(explorerPayloadForVoiceoverTrial(1, stub, { VERCEL_ENV: "production" })).toBe(stub);
   });

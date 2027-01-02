@@ -1,4 +1,13 @@
+"use client";
+
+import { useState } from "react";
 import { presentLightningCard } from "@/lib/academy/lessons/peel-leading-emoji";
+import {
+  ANSWER_ICON_BY_EMOJI,
+  answerIconFileName,
+} from "@/lib/academy/lessons/answer-icon-map";
+import { academyImageUrl } from "@/lib/academy/media/academy-media";
+import { useAcademyMediaBase } from "@/lib/academy/media/academy-media-context";
 import { lessonAnswerEmojiClass } from "@/components/academy/lesson/lesson-shared-styles";
 import { cn } from "@/lib/utils/cn";
 
@@ -11,7 +20,30 @@ export function AnswerEmoji({
   className?: string;
 }) {
   const glyph = emoji?.trim();
+  const mediaBase = useAcademyMediaBase();
+  const [failed, setFailed] = useState(false);
   if (!glyph) return null;
+  const iconId = ANSWER_ICON_BY_EMOJI[glyph];
+  const iconSrc =
+    iconId && mediaBase && !failed ? academyImageUrl(answerIconFileName(iconId), mediaBase) : "";
+  if (iconSrc) {
+    return (
+      <span
+        className={cn("inline-grid size-10 shrink-0 place-items-center", className)}
+        aria-hidden
+      >
+        {/* Bare answer icon: 36px art inside a 40px space, no outline. */}
+        <img
+          src={iconSrc}
+          alt=""
+          width={36}
+          height={36}
+          className="size-9 object-contain"
+          onError={() => setFailed(true)}
+        />
+      </span>
+    );
+  }
   return (
     <span
       className={cn(lessonAnswerEmojiClass, "inline-block shrink-0", className)}

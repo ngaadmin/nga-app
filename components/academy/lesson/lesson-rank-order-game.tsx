@@ -14,6 +14,7 @@ import {
   lessonRankOrderCardClass,
   lessonSubmitAnswerClass,
 } from "@/components/academy/lesson/lesson-shared-styles";
+import { AnswerEmoji } from "@/components/academy/lesson/answer-emoji";
 import { LessonAnswerTick, LessonPromptParagraphs } from "@/components/academy/lesson/lesson-ui";
 import { OverlayPortal } from "@/components/ui/overlay-portal";
 import {
@@ -105,6 +106,7 @@ export function LessonRankOrderGame({
     y: number;
     width: number;
     label: string;
+    emoji?: string;
   } | null>(null);
 
   const rankOrderRef = useRef(rankOrder);
@@ -252,6 +254,7 @@ export function LessonRankOrderGame({
       y: event.clientY - 24,
       width: event.currentTarget.getBoundingClientRect().width,
       label: item?.label ?? "",
+      emoji: item?.emoji,
     });
   };
 
@@ -314,8 +317,11 @@ export function LessonRankOrderGame({
               style={{ touchAction: rankSubmitted ? "auto" : "none" }}
             >
               <RankDragHandle />
-              <span className="min-w-0 whitespace-normal break-normal leading-snug">
-                {item.label}
+              <span className="flex min-w-0 items-center gap-2">
+                {item.emoji ? <AnswerEmoji emoji={item.emoji} /> : null}
+                <span className="min-w-0 whitespace-normal break-normal leading-snug">
+                  {item.label}
+                </span>
               </span>
             </div>
           );
@@ -344,8 +350,11 @@ export function LessonRankOrderGame({
             }}
           >
             <RankDragHandle />
-            <span className="min-w-0 whitespace-normal break-normal leading-snug">
-              {dragGhost.label}
+            <span className="flex min-w-0 items-center gap-2">
+              {dragGhost.emoji ? <AnswerEmoji emoji={dragGhost.emoji} /> : null}
+              <span className="min-w-0 whitespace-normal break-normal leading-snug">
+                {dragGhost.label}
+              </span>
             </span>
           </div>
         </OverlayPortal>

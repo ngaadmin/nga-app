@@ -39,32 +39,42 @@ function log(event: string, detail: Record<string, unknown> = {}): void {
 
 function parseCsv(file: string): Record<string, string>[] {
   const text = readFileSync(file, "utf8").replace(/^\uFEFF/, "");
-  const lines = text.split(/\r?\n/).filter((line) => line.trim());
-  const headers = splitCsv(lines[0] ?? "");
-  return lines.slice(1).map((line) => {
-    const cells = splitCsv(line);
-    return Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? ""]));
-  });
+  const rows = splitCsvRows(text);
+  const headers = rows[0] ?? [];
+  return rows.slice(1).filter((cells) => cells.some((cell) => cell.trim())).map((cells) =>
+    Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? ""])),
+  );
 }
 
-function splitCsv(line: string): string[] {
-  const cells: string[] = [];
+/** Split a CSV that may keep line breaks inside quoted cells. */
+function splitCsvRows(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
   let current = "";
   let quoted = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i];
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
     if (ch === '"') {
-      if (quoted && line[i + 1] === '"') {
+      if (quoted && text[i + 1] === '"') {
         current += '"';
         i += 1;
       } else quoted = !quoted;
     } else if (ch === "," && !quoted) {
-      cells.push(current);
+      row.push(current);
+      current = "";
+    } else if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && text[i + 1] === "\n") i += 1;
+      row.push(current);
+      rows.push(row);
+      row = [];
       current = "";
     } else current += ch;
   }
-  cells.push(current);
-  return cells;
+  if (current || row.length > 0) {
+    row.push(current);
+    rows.push(row);
+  }
+  return rows;
 }
 
 function headers(key: string): Record<string, string> {

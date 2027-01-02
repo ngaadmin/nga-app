@@ -1,0 +1,148 @@
+id,meaning,file,count,where_used
+cash,Cash / bills / price,/workspace/academy-art/answer-icons/sample-r2/cash-sketch-r2.png,62,Explorer M1 L1 S2; Explorer M1 L6 S5; Explorer M1 L6 S7; Pathfinder M1 L1 S2; Pathfinder M1 L6 S5; Maverick M1 L1 S2; Explorer M2 L2 S5; Explorer M2 L2 S7 ...
+party-popper,Party popper / fun / treats,/workspace/academy-icons/new/party-popper.png,50,Explorer M2 L6 S1; Explorer M2 L6 S5; Pathfinder M2 L6 S2; Pathfinder M2 L6 S5; Maverick M2 L6 S1; Explorer M3 L1 S4; Explorer M3 L1 S5; Explorer M3 L1 S6 ...
+see-no-evil,Ignore / hide / forget,/workspace/academy-icons/new/see-no-evil.png,45,Explorer M1 L9 S7; Explorer M2 L1 S4; Explorer M2 L3 S6; Explorer M2 L3 S7; Explorer M2 L5 S4; Explorer M2 L6 S2; Explorer M2 L6 S5; Explorer M2 L9 S7 ...
+false-thumbs,False (thumbs down),/workspace/academy-art/answer-icons/sample-r2/false-alt-sketch-r2.png,42,Explorer M1 L2 S1; Explorer M1 L5 S3; Explorer M1 L9 S3; Pathfinder M1 L2 S1; Pathfinder M1 L5 S3; Pathfinder M1 L9 S3; Maverick M1 L2 S1; Maverick M1 L5 S3 ...
+shield,Shield / emergencies / protection,/workspace/academy-icons/new/shield.png,42,Explorer M3 L2 S5; Explorer M3 L2 S6; Explorer M3 L3 S5; Explorer M3 L4 S1; Explorer M3 L4 S5; Explorer M3 L5 S3; Explorer M3 L5 S7; Explorer M3 L6 S5 ...
+true-thumbs,True (thumbs up),/workspace/academy-art/answer-icons/sample-r2/true-alt-sketch-r2.png,42,Explorer M1 L2 S1; Explorer M1 L5 S3; Explorer M1 L9 S3; Pathfinder M1 L2 S1; Pathfinder M1 L5 S3; Pathfinder M1 L9 S3; Maverick M1 L2 S1; Maverick M1 L5 S3 ...
+notebook,Notebook / write down / ledger,/workspace/academy-icons/new/notebook.png,39,Pathfinder M1 L1 S4; Explorer M2 L3 S6; Explorer M2 L3 S7; Explorer M2 L6 S1; Explorer M2 L6 S5; Explorer M2 L7 S4; Explorer M2 L9 S1; Pathfinder M2 L3 S6 ...
+drag-handle,Reorder drag handle,/workspace/academy-art/answer-icons/sample-r2/drag-a-sketch-r2.png,30,Explorer M1 L2 S6; Explorer M1 L3 S4; Explorer M1 L4 S2; Explorer M1 L5 S6; Explorer M1 L6 S6; Pathfinder M1 L2 S6; Pathfinder M1 L3 S4; Pathfinder M1 L4 S2 ...
+lemon,Lemon / lemonade,/workspace/academy-icons/new/lemon.png,29,Explorer M1 L5 S4; Explorer M1 L9 S4; Explorer M2 L1 S2; Explorer M2 L1 S4; Explorer M2 L1 S5; Explorer M2 L3 S2; Explorer M2 L4 S1; Explorer M2 L4 S2 ...
+shopping-bag,Shopping bag / spend,/workspace/academy-icons/new/shopping-bag.png,29,Explorer M1 L2 S5; Explorer M1 L3 S7; Explorer M1 L4 S6; Explorer M1 L7 S1; Pathfinder M1 L2 S5; Pathfinder M1 L6 S7; Pathfinder M1 L7 S1; Maverick M1 L2 S5 ...
+money-bag,Money bag / savings,/workspace/academy-art/answer-icons/sample-r2/money-bag-sketch-r2.png,28,Explorer M1 L1 S7; Explorer M1 L4 S3; Explorer M1 L6 S3; Explorer M1 L7 S3; Explorer M1 L9 S1; Pathfinder M1 L4 S3; Pathfinder M1 L6 S3; Pathfinder M1 L9 S1 ...
+piggy-bank,Piggy bank / saving money,/workspace/academy-icons/new/piggy-bank.png,28,Explorer M1 L2 S5; Explorer M1 L2 S7; Explorer M1 L4 S6; Pathfinder M1 L2 S5; Pathfinder M1 L2 S7; Pathfinder M1 L4 S6; Pathfinder M1 L6 S7; Pathfinder M1 L7 S7 ...
+money-wings,Spending / money flying away,/workspace/academy-icons/new/money-wings.png,27,Explorer M1 L3 S1; Explorer M1 L3 S6; Explorer M1 L9 S7; Pathfinder M1 L9 S7; Maverick M1 L9 S7; Explorer M2 L4 S3; Explorer M2 L5 S7; Explorer M2 L9 S6 ...
+drink-cup,Cold drink cup / slushie / boba,/workspace/academy-icons/new/drink-cup.png,22,Explorer M1 L1 S4; Explorer M1 L2 S4; Explorer M1 L5 S4; Explorer M1 L7 S4; Explorer M1 L7 S5; Explorer M1 L7 S7; Pathfinder M1 L1 S3; Pathfinder M1 L1 S4 ...
+money-jar,Labeled money jar,/workspace/academy-icons/new/money-jar.png,22,Explorer M1 L3 S6; Explorer M1 L4 S1; Explorer M1 L5 S7; Explorer M1 L6 S5; Pathfinder M1 L6 S5; Maverick M1 L5 S7; Explorer M3 L3 S1; Explorer M3 L4 S3 ...
+clapperboard,Clapperboard / video production,/workspace/academy-icons/new/clapperboard.png,21,Maverick M2 L1 S1; Maverick M2 L4 S3; Maverick M2 L4 S7; Maverick M2 L6 S4; Maverick M2 L7 S6; Maverick M2 L9 S2; Maverick M3 L1 S2; Maverick M3 L1 S4 ...
+dice,Dice / guess / chance,/workspace/academy-icons/new/dice.png,21,Explorer M2 L1 S1; Explorer M2 L5 S3; Pathfinder M2 L1 S1; Pathfinder M2 L5 S3; Explorer M3 L2 S6; Explorer M3 L3 S6; Explorer M3 L3 S7; Explorer M3 L7 S7 ...
+airplane,Airplane / travel / trip,/workspace/academy-icons/new/airplane.png,18,Pathfinder M2 L3 S5; Pathfinder M2 L4 S7; Pathfinder M2 L6 S4; Pathfinder M2 L6 S6; Pathfinder M2 L7 S7; Pathfinder M3 L1 S7; Pathfinder M3 L2 S6; Pathfinder M3 L3 S4 ...
+bicycle,Mountain bike / cycling,/workspace/academy-icons/new/bicycle.png,18,Explorer M2 L1 S7; Explorer M2 L3 S5; Explorer M2 L4 S7; Explorer M2 L6 S3; Explorer M2 L6 S4; Explorer M2 L6 S5; Explorer M2 L6 S6; Explorer M2 L7 S7 ...
+game-controller,Game controller / gaming,/workspace/academy-art/answer-icons/sample-r2/game-controller-sketch-r2.png,18,Explorer M1 L1 S4; Explorer M1 L1 S7; Explorer M1 L2 S2; Explorer M1 L4 S7; Explorer M1 L9 S5; Pathfinder M1 L4 S7; Pathfinder M1 L9 S5; Maverick M1 L2 S2 ...
+brain,Brain / think / pause and think,/workspace/academy-art/answer-icons/sample-r2/brain-sketch-r2.png,17,Explorer M1 L4 S1; Explorer M1 L7 S1; Explorer M1 L7 S3; Explorer M1 L9 S1; Pathfinder M1 L1 S5; Pathfinder M1 L7 S1; Pathfinder M1 L9 S1; Pathfinder M1 L7 S3 ...
+camera,Camera / photo,/workspace/academy-icons/new/camera.png,17,Maverick M2 L6 S6; Maverick M2 L7 S7; Pathfinder M3 L2 S3; Maverick M3 L1 S2; Maverick M3 L1 S7; Maverick M3 L2 S2; Maverick M3 L2 S3; Maverick M3 L2 S6 ...
+phone,Smartphone,/workspace/academy-icons/new/phone.png,17,Explorer M1 L2 S2; Explorer M1 L2 S3; Pathfinder M1 L2 S2; Pathfinder M1 L2 S3; Maverick M1 L2 S3; Explorer M2 L7 S3; Explorer M2 L7 S6; Pathfinder M2 L7 S1 ...
+dog,Dog / pet,/workspace/academy-icons/new/dog.png,16,Explorer M1 L3 S1; Pathfinder M1 L2 S3; Pathfinder M1 L2 S4; Explorer M2 L1 S2; Explorer M2 L1 S7; Explorer M2 L2 S2; Pathfinder M2 L1 S1; Pathfinder M2 L1 S2 ...
+handshake,Handshake / deal / teamwork,/workspace/academy-icons/new/handshake.png,16,Explorer M1 L5 S2; Explorer M1 L7 S4; Explorer M1 L7 S7; Pathfinder M1 L5 S5; Pathfinder M1 L7 S5; Pathfinder M1 L7 S7; Maverick M1 L7 S4; Maverick M1 L7 S7 ...
+true-check,Check mark / yes / need,/workspace/academy-art/answer-icons/sample-r2/true-sketch-r2.png,15,Explorer M1 L5 S1; Explorer M1 L6 S1; Explorer M1 L7 S2; Explorer M1 L7 S3; Explorer M1 L9 S1; Pathfinder M1 L7 S2; Pathfinder M1 L9 S1; Pathfinder M1 L7 S3 ...
+clock,Clock / timer / rush,/workspace/academy-icons/new/clock.png,12,Explorer M1 L4 S3; Explorer M1 L9 S2; Pathfinder M1 L4 S3; Maverick M1 L4 S3; Explorer M2 L5 S4; Pathfinder M2 L2 S2; Pathfinder M2 L2 S3; Pathfinder M2 L5 S4 ...
+ice-cream,Ice cream cone / gelato,/workspace/academy-icons/new/ice-cream.png,12,Explorer M1 L5 S1; Explorer M1 L5 S2; Explorer M1 L5 S4; Explorer M1 L5 S7; Pathfinder M1 L5 S4; Pathfinder M1 L5 S5; Pathfinder M1 L7 S4; Pathfinder M1 L7 S5 ...
+neutral-face,Neutral / quiet / awkward face,/workspace/academy-icons/new/neutral-face.png,11,Explorer M1 L6 S2; Pathfinder M1 L6 S2; Explorer M2 L2 S5; Explorer M2 L4 S5; Explorer M2 L5 S3; Pathfinder M2 L2 S5; Pathfinder M2 L5 S3; Maverick M2 L4 S3 ...
+coin,Gold coin / money unit,/workspace/academy-icons/new/coin.png,10,Explorer M1 L2 S7; Pathfinder M1 L2 S7; Pathfinder M1 L4 S6; Maverick M1 L2 S7; Maverick M1 L4 S6; Explorer M2 L5 S2; Pathfinder M2 L5 S2; Maverick M2 L5 S2 ...
+headphones,Wireless headphones,/workspace/academy-icons/new/headphones.png,10,Explorer M1 L1 S3; Explorer M1 L3 S5; Pathfinder M1 L7 S4; Pathfinder M1 L9 S5; Maverick M1 L9 S5; Explorer M2 L7 S6; Pathfinder M2 L7 S6; Explorer M3 L6 S2 ...
+smile,Smiling face / friendly,/workspace/academy-icons/new/smile.png,10,Explorer M1 L3 S7; Explorer M2 L2 S5; Explorer M2 L4 S3; Explorer M2 L5 S3; Explorer M2 L9 S5; Pathfinder M2 L2 S5; Pathfinder M2 L4 S3; Pathfinder M2 L5 S3 ...
+sparkle,Sparkles / shine / glow,/workspace/academy-icons/new/sparkle.png,10,Explorer M1 L4 S7; Explorer M1 L7 S2; Pathfinder M1 L7 S2; Pathfinder M1 L9 S7; Maverick M1 L7 S2; Maverick M1 L9 S7; Explorer M2 L5 S1; Pathfinder M2 L5 S1 ...
+gift,Gift box / present,/workspace/academy-icons/new/gift.png,9,Explorer M1 L2 S3; Explorer M1 L2 S5; Explorer M1 L6 S2; Pathfinder M1 L2 S3; Pathfinder M1 L6 S2; Maverick M1 L2 S2; Maverick M1 L2 S3; Pathfinder M2 L3 S2 ...
+speech-bubble,Speech bubble / chat,/workspace/academy-icons/new/speech-bubble.png,9,Explorer M1 L4 S3; Pathfinder M1 L4 S3; Maverick M1 L4 S3; Explorer M2 L4 S3; Pathfinder M2 L4 S3; Maverick M2 L2 S5; Maverick M2 L9 S4; Maverick M2 L9 S5
+ticket,Ticket / event or flight,/workspace/academy-icons/new/ticket.png,9,Explorer M1 L6 S2; Explorer M1 L6 S3; Explorer M1 L6 S5; Explorer M1 L6 S7; Pathfinder M1 L5 S4; Pathfinder M1 L6 S2; Pathfinder M1 L6 S3; Pathfinder M1 L6 S5 ...
+dog-bone,Dog bone / treats,/workspace/academy-icons/new/dog-bone.png,8,Maverick M1 L5 S4; Pathfinder M2 L4 S1; Pathfinder M2 L4 S2; Pathfinder M2 L4 S3; Pathfinder M2 L4 S4; Pathfinder M2 L4 S5; Pathfinder M2 L6 S2; Pathfinder M2 L9 S2
+paw-print,Paw print / pet business,/workspace/academy-icons/new/paw-print.png,7,Pathfinder M3 L1 S2; Pathfinder M3 L1 S4; Pathfinder M3 L1 S6; Pathfinder M3 L3 S3; Pathfinder M3 L3 S4; Pathfinder M3 L4 S3; Pathfinder M3 L4 S4
+raising-hand,Raising hand / ask,/workspace/academy-icons/new/raising-hand.png,7,Explorer M1 L6 S3; Explorer M1 L7 S1; Explorer M1 L7 S6; Explorer M1 L9 S6; Pathfinder M1 L7 S1; Maverick M1 L6 S3; Maverick M1 L7 S1
+target,Target / goal,/workspace/academy-icons/new/target.png,7,Explorer M1 L3 S7; Explorer M1 L6 S3; Maverick M2 L7 S5; Explorer M3 L2 S6; Pathfinder M3 L2 S6; Pathfinder M3 L7 S7; Maverick M3 L2 S6
+burger,Burger / takeout,/workspace/academy-icons/new/burger.png,6,Maverick M1 L1 S4; Maverick M2 L3 S2; Maverick M2 L4 S5; Maverick M3 L2 S2; Maverick M3 L5 S7; Maverick M3 L6 S2
+calculator,Calculator / count / math,/workspace/academy-icons/new/calculator.png,6,Explorer M2 L5 S3; Pathfinder M2 L5 S3; Pathfinder M2 L6 S1; Explorer M3 L3 S6; Pathfinder M3 L3 S6; Maverick M3 L3 S6
+candy,Candy / sweets,/workspace/academy-art/answer-icons/sample-r2/candy-sketch-r2.png,6,Explorer M1 L1 S2; Explorer M1 L1 S3; Explorer M1 L9 S4; Pathfinder M1 L1 S2; Pathfinder M1 L1 S3; Explorer M2 L6 S3
+charging-cable,Charging cable / plug,/workspace/academy-icons/new/charging-cable.png,6,Explorer M1 L2 S2; Explorer M1 L2 S4; Pathfinder M1 L2 S2; Maverick M1 L2 S2; Maverick M1 L2 S4; Pathfinder M3 L2 S2
+chocolate,Chocolate bar / snack,/workspace/academy-icons/new/chocolate.png,6,Explorer M1 L2 S2; Explorer M1 L3 S2; Explorer M1 L4 S7; Pathfinder M1 L2 S2; Pathfinder M1 L3 S2; Pathfinder M1 L4 S7
+false-cross,Cross / no / stop,/workspace/academy-art/answer-icons/sample-r2/false-sketch-r2.png,6,Explorer M1 L6 S1; Explorer M1 L7 S6; Explorer M1 L9 S6; Pathfinder M1 L6 S3; Explorer M2 L7 S2; Pathfinder M2 L7 S2
+hoodie,Hoodie / jacket,/workspace/academy-icons/new/hoodie.png,6,Pathfinder M1 L1 S3; Pathfinder M1 L2 S3; Maverick M1 L1 S4; Explorer M2 L1 S2; Explorer M2 L7 S6; Pathfinder M2 L7 S6
+shrug,Shrug / unsure,/workspace/academy-icons/new/shrug.png,6,Maverick M2 L2 S5; Maverick M2 L4 S4; Maverick M2 L5 S3; Maverick M2 L5 S4; Maverick M2 L9 S2; Maverick M2 L9 S4
+speaking,Speaking / offer,/workspace/academy-icons/new/speaking.png,6,Explorer M2 L2 S5; Pathfinder M2 L2 S5; Pathfinder M2 L4 S3; Explorer M3 L7 S2; Pathfinder M3 L7 S2; Maverick M3 L7 S2
+cap,Cap / hat,/workspace/academy-icons/new/cap.png,5,Maverick M1 L2 S2; Maverick M1 L4 S7; Explorer M2 L3 S6; Explorer M2 L3 S7; Pathfinder M2 L3 S7
+car,Car / toy car,/workspace/academy-icons/new/car.png,5,Explorer M1 L3 S5; Maverick M2 L5 S1; Maverick M2 L5 S3; Maverick M2 L5 S4; Maverick M2 L5 S7
+paint-palette,Paint palette / art supplies,/workspace/academy-icons/new/paint-palette.png,5,Explorer M1 L7 S5; Pathfinder M1 L6 S3; Explorer M2 L5 S1; Explorer M2 L5 S4; Pathfinder M2 L5 S1
+pizza,Pizza slice,/workspace/academy-icons/new/pizza.png,5,Explorer M1 L1 S4; Maverick M1 L1 S3; Maverick M1 L3 S2; Maverick M1 L4 S7; Maverick M1 L7 S5
+plant,Potted plant / nature,/workspace/academy-icons/new/plant.png,5,Explorer M2 L2 S2; Explorer M2 L2 S3; Explorer M2 L9 S4; Pathfinder M2 L2 S3; Pathfinder M3 L5 S1
+receipt,Receipt / bill,/workspace/academy-icons/new/receipt.png,5,Explorer M1 L5 S1; Pathfinder M2 L3 S6; Maverick M2 L3 S6; Maverick M2 L6 S1; Maverick M2 L7 S2
+sleeping,Sleep on it / wait,/workspace/academy-icons/new/sleeping.png,5,Explorer M1 L4 S3; Explorer M1 L9 S2; Pathfinder M1 L4 S3; Maverick M1 L4 S3; Explorer M2 L7 S2
+thinking,Thinking face / wonder,/workspace/academy-icons/new/thinking.png,5,Explorer M2 L4 S3; Pathfinder M2 L4 S3; Explorer M3 L7 S1; Pathfinder M3 L7 S1; Maverick M3 L7 S1
+tshirt,T-shirt,/workspace/academy-icons/new/tshirt.png,5,Maverick M1 L1 S4; Pathfinder M3 L6 S1; Pathfinder M3 L6 S2; Pathfinder M3 L6 S3; Pathfinder M3 L6 S6
+wallet,Wallet / purse,/workspace/academy-icons/new/wallet.png,5,Pathfinder M2 L2 S7; Pathfinder M2 L4 S6; Maverick M2 L4 S6; Maverick M2 L6 S5
+basketball,Basketball,/workspace/academy-icons/new/basketball.png,4,Maverick M2 L2 S2; Maverick M2 L3 S2; Maverick M2 L7 S3; Explorer M3 L2 S2
+calendar,Calendar / schedule,/workspace/academy-icons/new/calendar.png,4,Pathfinder M2 L6 S2; Maverick M2 L2 S3; Maverick M2 L5 S3; Maverick M2 L5 S4
+chart-down,Falling chart / shrink,/workspace/academy-icons/new/chart-down.png,4,Explorer M2 L6 S2; Maverick M2 L4 S1; Maverick M2 L4 S3; Maverick M2 L7 S1
+cookie,Cookie / baked treat,/workspace/academy-icons/new/cookie.png,4,Maverick M1 L1 S3; Explorer M2 L3 S2; Explorer M3 L6 S1; Explorer M3 L6 S6
+dog-leash,Dog on leash / walking dog,/workspace/academy-icons/new/dog-leash.png,4,Maverick M1 L5 S4; Pathfinder M2 L1 S2; Pathfinder M2 L1 S7; Pathfinder M2 L3 S2
+fishing-lure,Fishing lure / hook,/workspace/academy-icons/new/fishing-lure.png,4,Explorer M2 L4 S2; Explorer M2 L4 S4; Explorer M2 L4 S5; Explorer M2 L4 S6
+gas-pump,Gas pump / fuel,/workspace/academy-icons/new/gas-pump.png,4,Maverick M2 L4 S5; Maverick M2 L6 S3; Maverick M2 L7 S5; Maverick M3 L6 S2
+magnifying-glass,Magnifying glass / inspect,/workspace/academy-icons/new/magnifying-glass.png,4,Explorer M3 L9 S7; Maverick M3 L2 S2; Maverick M3 L6 S3; Maverick M3 L9 S7
+megaphone,Megaphone / announce,/workspace/academy-icons/new/megaphone.png,4,Explorer M2 L7 S3; Pathfinder M2 L1 S5; Pathfinder M2 L7 S3; Maverick M2 L1 S5
+rain-cloud,Rain cloud / bad weather,/workspace/academy-icons/new/rain-cloud.png,4,Explorer M2 L5 S1; Maverick M2 L1 S2; Explorer M3 L2 S2; Explorer M3 L5 S1
+repeat,Repeat / regular cycle,/workspace/academy-icons/new/repeat.png,4,Pathfinder M2 L7 S2; Maverick M2 L1 S1; Maverick M2 L7 S2; Maverick M2 L9 S7
+sandwich,Sandwich / packed lunch,/workspace/academy-icons/new/sandwich.png,4,Explorer M1 L2 S3; Pathfinder M1 L2 S3; Explorer M2 L3 S2; Pathfinder M2 L3 S2
+shrimp-bait,Shrimp / fishing bait,/workspace/academy-icons/new/shrimp-bait.png,4,Explorer M2 L4 S2; Explorer M2 L4 S4; Explorer M2 L4 S5; Explorer M2 L9 S2
+slime,Slime / science kit,/workspace/academy-icons/new/slime.png,4,Explorer M1 L3 S2; Pathfinder M1 L1 S3; Pathfinder M1 L3 S2; Explorer M2 L4 S3
+star,Gold star / quality,/workspace/academy-icons/new/star.png,4,Explorer M2 L5 S5; Pathfinder M2 L5 S5; Maverick M2 L1 S2; Maverick M2 L4 S4
+trash,Trash bin / waste,/workspace/academy-icons/new/trash.png,4,Explorer M1 L3 S6; Explorer M1 L9 S7; Explorer M2 L6 S5; Pathfinder M2 L6 S5
+video-camera,Video camera / filming,/workspace/academy-icons/new/video-camera.png,4,Maverick M2 L1 S7; Maverick M2 L2 S2; Maverick M2 L4 S1; Maverick M2 L7 S5
+wrench,Wrench / fix / repair,/workspace/academy-icons/new/wrench.png,4,Explorer M1 L3 S6; Explorer M1 L3 S7; Maverick M1 L1 S3; Pathfinder M3 L9 S7
+bus,Bus / bus pass,/workspace/academy-icons/new/bus.png,3,Pathfinder M1 L2 S4; Maverick M1 L2 S3; Maverick M1 L2 S4
+cat,Cat / pet sitting,/workspace/academy-icons/new/cat.png,3,Pathfinder M2 L4 S2; Pathfinder M2 L4 S4; Pathfinder M2 L4 S5
+chair,Camping chair / table,/workspace/academy-icons/new/chair.png,3,Explorer M2 L2 S3; Explorer M3 L2 S2; Explorer M3 L6 S2
+fishing-rod,Fishing rod,/workspace/academy-icons/new/fishing-rod.png,3,Explorer M2 L1 S7; Explorer M2 L4 S1; Explorer M2 L4 S6
+flame,Flame / hype / impulse,/workspace/academy-icons/new/flame.png,3,Explorer M1 L4 S3; Pathfinder M1 L4 S3; Maverick M1 L4 S3
+graduation-cap,Graduation cap / learn,/workspace/academy-icons/new/graduation-cap.png,3,Pathfinder M2 L6 S3; Pathfinder M2 L6 S5; Pathfinder M2 L7 S5
+group,Friends / crowd,/workspace/academy-icons/new/group.png,3,Explorer M1 L4 S3; Pathfinder M1 L4 S3; Maverick M1 L4 S3
+ice-cream-bowl,Gelato bowl with toppings,/workspace/academy-icons/new/ice-cream-bowl.png,3,Explorer M1 L5 S4; Pathfinder M1 L5 S4; Maverick M1 L5 S4
+ice-skate,Ice skate / sport,/workspace/academy-icons/new/ice-skate.png,3,Explorer M2 L3 S2; Pathfinder M2 L6 S3; Pathfinder M2 L6 S5
+laptop,Laptop / computer,/workspace/academy-icons/new/laptop.png,3,Pathfinder M2 L5 S4; Maverick M2 L4 S5; Maverick M2 L6 S3
+lightbulb,Lightbulb / bright idea,/workspace/academy-icons/new/lightbulb.png,3,Explorer M1 L2 S3; Pathfinder M1 L4 S7; Maverick M1 L2 S3
+lunchbox,Bento lunchbox / big lunch,/workspace/academy-icons/new/lunchbox.png,3,Explorer M1 L2 S3; Pathfinder M1 L2 S3; Maverick M1 L2 S3
+microphone,Microphone / audio,/workspace/academy-icons/new/microphone.png,3,Maverick M2 L3 S5; Maverick M2 L4 S2; Maverick M2 L4 S5
+no-gesture,Refuse / say no,/workspace/academy-icons/new/no-gesture.png,3,Explorer M3 L7 S4; Pathfinder M3 L7 S4; Maverick M3 L7 S4
+phone-pay,Mobile payment / scan code,/workspace/academy-icons/new/phone-pay.png,3,Pathfinder M2 L7 S3; Maverick M2 L2 S5; Maverick M2 L4 S3
+popcorn,Movie popcorn,/workspace/academy-icons/new/popcorn.png,3,Explorer M1 L1 S3; Maverick M1 L3 S2; Pathfinder M3 L2 S2
+sneaker,Sneaker / shoes,/workspace/academy-icons/new/sneaker.png,3,Explorer M1 L9 S5; Maverick M1 L1 S7; Maverick M2 L3 S2
+snowflake,Snowflake / freeze / pause,/workspace/academy-icons/new/snowflake.png,3,Explorer M1 L1 S6; Explorer M2 L1 S2; Explorer M2 L1 S4
+soccer-ball,Soccer ball,/workspace/academy-icons/new/soccer-ball.png,3,Maverick M2 L2 S2; Maverick M2 L7 S3
+teddy-bear,Plush toy / teddy bear,/workspace/academy-icons/new/teddy-bear.png,3,Explorer M1 L3 S2; Pathfinder M1 L3 S2; Pathfinder M2 L1 S2
+turtle,Turtle / slow,/workspace/academy-icons/new/turtle.png,3,Explorer M1 L4 S1; Explorer M2 L9 S7; Pathfinder M2 L9 S7
+backpack,Backpack / schoolbag,/workspace/academy-icons/new/backpack.png,2,Explorer M1 L2 S4; Maverick M3 L2 S3
+balloon,Balloon / fun or trick,/workspace/academy-icons/new/balloon.png,2,Explorer M2 L1 S1; Pathfinder M2 L1 S1
+bank,Bank / savings account,/workspace/academy-icons/new/bank.png,2,Maverick M2 L2 S7; Pathfinder M3 L7 S7
+box,Supply box / bulk pack,/workspace/academy-icons/new/box.png,2,Explorer M2 L4 S3; Pathfinder M3 L5 S7
+briefcase,Briefcase / business,/workspace/academy-icons/new/briefcase.png,2,Maverick M2 L3 S2; Pathfinder M3 L5 S6
+chart-up,Rising chart / grow,/workspace/academy-icons/new/chart-up.png,2,Maverick M2 L4 S1; Pathfinder M3 L4 S7
+closed-book,Closed book / notebook shut,/workspace/academy-icons/new/closed-book.png,2,Explorer M3 L3 S6; Pathfinder M3 L3 S6
+crossed-fingers,Crossed fingers / hope,/workspace/academy-icons/new/crossed-fingers.png,2,Explorer M1 L3 S5; Pathfinder M3 L1 S1
+eyes,Eyes / look / check,/workspace/academy-icons/new/eyes.png,2,Pathfinder M1 L9 S7; Maverick M1 L9 S7
+family,Family / parents,/workspace/academy-icons/new/family.png,2,Explorer M2 L7 S1; Explorer M2 L7 S3
+flexed-arm,Strong arm / courage,/workspace/academy-icons/new/flexed-arm.png,2,Explorer M2 L5 S5; Pathfinder M2 L5 S5
+game-mouse,Gaming mouse,/workspace/academy-icons/new/game-mouse.png,2,Explorer M1 L2 S3; Maverick M1 L2 S3
+guitar,Guitar / music,/workspace/academy-icons/new/guitar.png,2,Maverick M1 L1 S4; Pathfinder M2 L1 S2
+lightning,Lightning bolt / energy / rush,/workspace/academy-icons/new/lightning.png,2,Pathfinder M1 L2 S4; Maverick M2 L1 S2
+lock,Padlock / safe,/workspace/academy-icons/new/lock.png,2,Explorer M3 L4 S7; Maverick M3 L4 S7
+pin,Pin / location / notice,/workspace/academy-icons/new/pin.png,2,Pathfinder M2 L6 S3; Pathfinder M3 L5 S2
+school,School building,/workspace/academy-icons/new/school.png,2,Pathfinder M2 L2 S2; Pathfinder M2 L9 S4
+shush,Shush / secret,/workspace/academy-icons/new/shush.png,2,Explorer M2 L7 S1; Explorer M2 L7 S3
+sign,Business sign / banner,/workspace/academy-icons/new/sign.png,2,Explorer M2 L2 S2; Maverick M3 L6 S2
+skateboard,Skateboard,/workspace/academy-icons/new/skateboard.png,2,Explorer M1 L1 S3; Explorer M3 L2 S2
+soap,Bar of soap / cleaning,/workspace/academy-icons/new/soap.png,2,Maverick M2 L5 S1; Maverick M2 L9 S5
+speaker,Wireless speaker,/workspace/academy-icons/new/speaker.png,2,Pathfinder M1 L1 S4; Maverick M1 L1 S3
+sun,Sun / sunny morning,/workspace/academy-icons/new/sun.png,2,Explorer M2 L4 S1; Pathfinder M2 L2 S3
+thank-you,Thank you / polite,/workspace/academy-icons/new/thank-you.png,2,Explorer M2 L2 S5; Pathfinder M2 L2 S5
+trophy,Trophy / prize,/workspace/academy-icons/new/trophy.png,2,Explorer M3 L5 S2; Maverick M3 L5 S2
+walking,Walking / on the go,/workspace/academy-icons/new/walking.png,2,Pathfinder M2 L4 S1; Maverick M2 L2 S2
+bandage,Bandage / quick fix,/workspace/academy-icons/new/bandage.png,1,Explorer M1 L3 S1
+bed,Pet bed / cushion,/workspace/academy-icons/new/bed.png,1,Pathfinder M2 L4 S2
+bell-off,Silenced bell,/workspace/academy-icons/new/bell-off.png,1,Pathfinder M1 L1 S6
+coffee,Coffee cup,/workspace/academy-icons/new/coffee.png,1,Explorer M2 L3 S2
+cosmetics,Cosmetics / lipstick,/workspace/academy-icons/new/cosmetics.png,1,Pathfinder M1 L2 S2
+envelope,Cash envelope,/workspace/academy-icons/new/envelope.png,1,Explorer M2 L2 S7
+heart,Heart / care,/workspace/academy-icons/new/heart.png,1,Pathfinder M1 L1 S5
+magic-wand,Glow wand / novelty toy,/workspace/academy-icons/new/magic-wand.png,1,Pathfinder M1 L1 S4
+memory-card,Memory card / SD card,/workspace/academy-icons/new/memory-card.png,1,Maverick M3 L5 S1
+moon,Night / crescent moon,/workspace/academy-icons/new/moon.png,1,Pathfinder M2 L2 S2
+passport,Passport / ID,/workspace/academy-icons/new/passport.png,1,Pathfinder M1 L5 S4
+pause,Pause button,/workspace/academy-icons/new/pause.png,1,Maverick M1 L1 S6
+poodle,Fluffy dog / second pet client,/workspace/academy-icons/new/poodle.png,1,Pathfinder M2 L1 S7
+poop-bag,Dog poop bags,/workspace/academy-icons/new/poop-bag.png,1,Pathfinder M3 L6 S2
+price-tag,Price tag / deal,/workspace/academy-icons/new/price-tag.png,1,Explorer M3 L6 S1
+puzzle,Puzzle piece / game,/workspace/academy-icons/new/puzzle.png,1,Pathfinder M2 L3 S2
+red-flag,Red flag / warning / fake deal,/workspace/academy-icons/new/red-flag.png,1,Explorer M3 L2 S3
+scissors,Scissors / video editing,/workspace/academy-icons/new/scissors.png,1,Maverick M2 L7 S3
+ski-goggles,Ski goggles / winter gear,/workspace/academy-icons/new/ski-goggles.png,1,Explorer M2 L4 S2
+sunset,Evening / sunset,/workspace/academy-icons/new/sunset.png,1,Pathfinder M2 L2 S2
+tennis-ball,Tennis ball / fetch,/workspace/academy-icons/new/tennis-ball.png,1,Pathfinder M2 L1 S4
+umbrella,Umbrella / rainy day fund,/workspace/academy-icons/new/umbrella.png,1,Explorer M3 L5 S2
+water-drop,Water drop / water bowl,/workspace/academy-icons/new/water-drop.png,1,Pathfinder M2 L6 S3

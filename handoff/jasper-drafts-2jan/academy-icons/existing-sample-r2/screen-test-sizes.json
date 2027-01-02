@@ -1,0 +1,660 @@
+[
+  {
+    "screen": "l1-s02",
+    "icon": "candy",
+    "source": "audit screenshot 02-binary-choice.png",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      29.1,
+      27.2
+    ],
+    "object_capture_px": [
+      58.2,
+      54.4
+    ],
+    "original_visible_css": [
+      34.0,
+      33.5
+    ],
+    "original_font_css": 30,
+    "position_css": [
+      44.0,
+      408.5,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "l1-s02",
+    "icon": "cash",
+    "source": "audit screenshot 02-binary-choice.png",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      29.2,
+      19.4
+    ],
+    "object_capture_px": [
+      58.4,
+      38.8
+    ],
+    "original_visible_css": [
+      33.5,
+      21.5
+    ],
+    "original_font_css": 30,
+    "position_css": [
+      44.0,
+      481.5,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "l1-s03",
+    "icon": "candy",
+    "source": "audit screenshot 03-tap-reveal.png",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      29.1,
+      27.2
+    ],
+    "object_capture_px": [
+      58.2,
+      54.4
+    ],
+    "original_visible_css": [
+      34.0,
+      33.5
+    ],
+    "original_font_css": 30,
+    "position_css": [
+      137.0,
+      171.0,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "l1-s04",
+    "icon": "game-controller",
+    "source": "audit screenshot 04-bucket-sort.png",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      29.2,
+      19.8
+    ],
+    "object_capture_px": [
+      58.5,
+      39.7
+    ],
+    "original_visible_css": [
+      33.5,
+      23.5
+    ],
+    "original_font_css": 30,
+    "position_css": [
+      47.0,
+      156.0,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "l1-s06",
+    "icon": "brain",
+    "source": "audit screenshot 06-spotlight-rounds.png",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      29.5,
+      26.0
+    ],
+    "object_capture_px": [
+      58.9,
+      52.0
+    ],
+    "original_visible_css": [
+      33.5,
+      26.5
+    ],
+    "original_font_css": 30,
+    "position_css": [
+      44.0,
+      213.5,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "l1-s08",
+    "icon": "money-bag",
+    "source": "audit screenshot 08-binary-choice.png",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      23.3,
+      29.3
+    ],
+    "object_capture_px": [
+      46.5,
+      58.6
+    ],
+    "original_visible_css": [
+      30.0,
+      33.5
+    ],
+    "original_font_css": 30,
+    "position_css": [
+      44.0,
+      474.0,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "l1-s08",
+    "icon": "game-controller",
+    "source": "audit screenshot 08-binary-choice.png",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      29.2,
+      19.8
+    ],
+    "object_capture_px": [
+      58.5,
+      39.7
+    ],
+    "original_visible_css": [
+      33.5,
+      23.5
+    ],
+    "original_font_css": 30,
+    "position_css": [
+      44.0,
+      406.0,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "tf-main",
+    "icon": "true",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      29.2,
+      22.5
+    ],
+    "object_capture_px": [
+      58.5,
+      45.0
+    ],
+    "original_slot_css": [
+      24,
+      24
+    ],
+    "position_css": [
+      87.5,
+      437,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "tf-main",
+    "icon": "false",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      28.6,
+      29.1
+    ],
+    "object_capture_px": [
+      57.2,
+      58.2
+    ],
+    "original_slot_css": [
+      24,
+      24
+    ],
+    "position_css": [
+      266.484375,
+      437,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "tf-alt",
+    "icon": "true-alt",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      29.1,
+      29.0
+    ],
+    "object_capture_px": [
+      58.2,
+      58.1
+    ],
+    "original_slot_css": [
+      24,
+      24
+    ],
+    "position_css": [
+      87.5,
+      437,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "tf-alt",
+    "icon": "false-alt",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      36,
+      36
+    ],
+    "canvas_capture_px": [
+      72,
+      72
+    ],
+    "object_css": [
+      29.1,
+      29.0
+    ],
+    "object_capture_px": [
+      58.2,
+      58.1
+    ],
+    "original_slot_css": [
+      24,
+      24
+    ],
+    "position_css": [
+      266.484375,
+      437,
+      36,
+      36
+    ]
+  },
+  {
+    "screen": "tf-spotlight-main",
+    "icon": "true",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      72,
+      72
+    ],
+    "canvas_capture_px": [
+      144,
+      144
+    ],
+    "object_css": [
+      58.5,
+      45.0
+    ],
+    "object_capture_px": [
+      117.0,
+      90.0
+    ],
+    "original_slot_css": [
+      40,
+      40
+    ],
+    "position_css": [
+      71.5,
+      218,
+      72,
+      72
+    ]
+  },
+  {
+    "screen": "tf-spotlight-main",
+    "icon": "false",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      72,
+      72
+    ],
+    "canvas_capture_px": [
+      144,
+      144
+    ],
+    "object_css": [
+      57.2,
+      58.2
+    ],
+    "object_capture_px": [
+      114.5,
+      116.4
+    ],
+    "original_slot_css": [
+      40,
+      40
+    ],
+    "position_css": [
+      246.5,
+      218,
+      72,
+      72
+    ]
+  },
+  {
+    "screen": "tf-spotlight-alt",
+    "icon": "true-alt",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      72,
+      72
+    ],
+    "canvas_capture_px": [
+      144,
+      144
+    ],
+    "object_css": [
+      58.2,
+      58.1
+    ],
+    "object_capture_px": [
+      116.4,
+      116.2
+    ],
+    "original_slot_css": [
+      40,
+      40
+    ],
+    "position_css": [
+      71.5,
+      218,
+      72,
+      72
+    ]
+  },
+  {
+    "screen": "tf-spotlight-alt",
+    "icon": "false-alt",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      72,
+      72
+    ],
+    "canvas_capture_px": [
+      144,
+      144
+    ],
+    "object_css": [
+      58.2,
+      58.1
+    ],
+    "object_capture_px": [
+      116.4,
+      116.2
+    ],
+    "original_slot_css": [
+      40,
+      40
+    ],
+    "position_css": [
+      246.5,
+      218,
+      72,
+      72
+    ]
+  },
+  {
+    "screen": "drag-a",
+    "icon": "drag-a",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      32,
+      32
+    ],
+    "canvas_capture_px": [
+      64,
+      64
+    ],
+    "object_css": [
+      25.4,
+      26.0
+    ],
+    "object_capture_px": [
+      50.9,
+      52.0
+    ],
+    "original_slot_css": [
+      37.4375,
+      30
+    ],
+    "position_css": [
+      42,
+      189,
+      32,
+      32
+    ]
+  },
+  {
+    "screen": "drag-a",
+    "icon": "drag-a",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      32,
+      32
+    ],
+    "canvas_capture_px": [
+      64,
+      64
+    ],
+    "object_css": [
+      25.4,
+      26.0
+    ],
+    "object_capture_px": [
+      50.9,
+      52.0
+    ],
+    "original_slot_css": [
+      37.4375,
+      30
+    ],
+    "position_css": [
+      42,
+      243,
+      32,
+      32
+    ]
+  },
+  {
+    "screen": "drag-a",
+    "icon": "drag-a",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      32,
+      32
+    ],
+    "canvas_capture_px": [
+      64,
+      64
+    ],
+    "object_css": [
+      25.4,
+      26.0
+    ],
+    "object_capture_px": [
+      50.9,
+      52.0
+    ],
+    "original_slot_css": [
+      37.4375,
+      30
+    ],
+    "position_css": [
+      42,
+      297,
+      32,
+      32
+    ]
+  },
+  {
+    "screen": "drag-b",
+    "icon": "drag-b",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      32,
+      32
+    ],
+    "canvas_capture_px": [
+      64,
+      64
+    ],
+    "object_css": [
+      14.2,
+      26.1
+    ],
+    "object_capture_px": [
+      28.5,
+      52.2
+    ],
+    "original_slot_css": [
+      37.4375,
+      30
+    ],
+    "position_css": [
+      42,
+      189,
+      32,
+      32
+    ]
+  },
+  {
+    "screen": "drag-b",
+    "icon": "drag-b",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      32,
+      32
+    ],
+    "canvas_capture_px": [
+      64,
+      64
+    ],
+    "object_css": [
+      14.2,
+      26.1
+    ],
+    "object_capture_px": [
+      28.5,
+      52.2
+    ],
+    "original_slot_css": [
+      37.4375,
+      30
+    ],
+    "position_css": [
+      42,
+      243,
+      32,
+      32
+    ]
+  },
+  {
+    "screen": "drag-b",
+    "icon": "drag-b",
+    "source": "new capture, same audit method",
+    "canvas_css": [
+      32,
+      32
+    ],
+    "canvas_capture_px": [
+      64,
+      64
+    ],
+    "object_css": [
+      14.2,
+      26.1
+    ],
+    "object_capture_px": [
+      28.5,
+      52.2
+    ],
+    "original_slot_css": [
+      37.4375,
+      30
+    ],
+    "position_css": [
+      42,
+      297,
+      32,
+      32
+    ]
+  }
+]

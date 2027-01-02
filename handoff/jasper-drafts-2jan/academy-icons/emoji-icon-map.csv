@@ -633,7 +633,7 @@ Maverick,M2,2,3,multiple-choice,📅,calendar,new
 Maverick,M2,2,3,multiple-choice,💸,money-wings,new
 Maverick,M2,2,3,multiple-choice,🙂,smile,new
 Maverick,M2,2,5,spotlight-rounds,💬,speech-bubble,new
-Maverick,M2,2,5,spotlight-rounds,💬,speech-bubble,new
+Maverick,M2,2,5,spotlight-rounds,🗣️,speaking,existing
 Maverick,M2,2,5,spotlight-rounds,🤷,shrug,new
 Maverick,M2,2,5,spotlight-rounds,💵,cash,existing
 Maverick,M2,2,5,spotlight-rounds,📲,phone-pay,new
@@ -723,7 +723,7 @@ Maverick,M2,7,2,word-drop,🧾,receipt,new
 Maverick,M2,7,3,bucket-sort,🏀,basketball,new
 Maverick,M2,7,3,bucket-sort,✂️,scissors,new
 Maverick,M2,7,3,bucket-sort,⚽,soccer-ball,new
-Maverick,M2,7,3,bucket-sort,⚽,soccer-ball,new
+Maverick,M2,7,3,bucket-sort,🎬,clapperboard,existing
 Maverick,M2,7,4,multiple-choice,💵,cash,existing
 Maverick,M2,7,4,multiple-choice,💵,cash,existing
 Maverick,M2,7,4,multiple-choice,💵,cash,existing
@@ -1082,7 +1082,7 @@ Maverick,M3,3,5,drag-to-target,🛡️,shield,new
 Maverick,M3,3,6,bucket-sort,🔢,calculator,new
 Maverick,M3,3,6,bucket-sort,📱,phone,new
 Maverick,M3,3,6,bucket-sort,🎲,dice,new
-Maverick,M3,3,6,bucket-sort,📱,phone,new
+Maverick,M3,3,6,bucket-sort,🙈,see-no-evil,existing
 Maverick,M3,3,7,word-drop,📝,notebook,new
 Maverick,M3,3,7,word-drop,🎲,dice,new
 Maverick,M3,3,7,word-drop,🙈,see-no-evil,new
